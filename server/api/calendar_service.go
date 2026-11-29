@@ -14,6 +14,7 @@ import (
 	"google.golang.org/protobuf/types/known/emptypb"
 	"google.golang.org/protobuf/types/known/timestamppb"
 
+	"github.com/usememos/memos/core/personalrecord"
 	apipb "github.com/usememos/memos/proto/gen/api"
 	"github.com/usememos/memos/store"
 )
@@ -36,6 +37,10 @@ func validateCalendarEventTitle(title string) (string, error) {
 	if utf8.RuneCountInString(title) > maxCalendarEventTitleRunes {
 		return "", status.Errorf(codes.InvalidArgument, "event title must be at most %d characters", maxCalendarEventTitleRunes)
 	}
+	// A memo writes the title on the Event: line, so it has to stay one line.
+	if strings.ContainsAny(title, "\r\n") {
+		return "", status.Error(codes.InvalidArgument, "event title must be a single line")
+	}
 	return title, nil
 }
 
@@ -49,6 +54,9 @@ func validateCalendarEventDescription(description string) error {
 func validateCalendarEventLocation(location string) error {
 	if utf8.RuneCountInString(location) > maxCalendarEventLocationRunes {
 		return status.Errorf(codes.InvalidArgument, "event location must be at most %d characters", maxCalendarEventLocationRunes)
+	}
+	if strings.ContainsAny(location, "\r\n") {
+		return status.Error(codes.InvalidArgument, "event location must be a single line")
 	}
 	return nil
 }
@@ -221,22 +229,26 @@ func (s *APIService) CreateCalendarEvent(ctx context.Context, req *apipb.CreateC
 		return nil, err
 	}
 	now := time.Now().Unix()
-	created, err := s.Store.CreateCalendarEvent(ctx, &store.CreateCalendarEvent{
-		UID:         shortuuid.New(),
-		CreatorID:   user.ID,
-		CreatedTs:   now,
-		UpdatedTs:   now,
+	uid := shortuuid.New()
+	if err := s.checkMemoQuota(ctx, user.ID); err != nil {
+		return nil, err
+	}
+	content := personalrecord.RenderEvent(&personalrecord.Event{
 		Title:       title,
 		Description: req.Event.Description,
 		Location:    req.Event.Location,
-		StartTs:     startTs,
-		EndTs:       endTs,
-		AllDay:      req.Event.AllDay,
 		Color:       color,
 		Timezone:    req.Event.Timezone,
+		Start:       time.Unix(startTs, 0),
+		End:         time.Unix(endTs, 0),
+		AllDay:      req.Event.AllDay,
 	})
-	if err != nil {
+	if err := s.writePersonalRecordMemo(ctx, user, uid, content, now, now); err != nil {
 		return nil, status.Errorf(codes.Internal, "failed to create calendar event: %v", err)
+	}
+	created, err := s.Store.GetCalendarEvent(ctx, &store.FindCalendarEvent{UID: &uid, CreatorID: &user.ID})
+	if err != nil || created == nil {
+		return nil, status.Errorf(codes.Internal, "failed to create calendar event")
 	}
 	return convertCalendarEventFromStore(created, user.Username), nil
 }
@@ -282,69 +294,76 @@ func (s *APIService) UpdateCalendarEvent(ctx context.Context, req *apipb.UpdateC
 	}
 	has := func(path string) bool { return slices.Contains(paths, path) }
 
-	update := &store.UpdateCalendarEvent{ID: existing.ID, CreatorID: user.ID, UpdatedTs: time.Now().Unix()}
-	title := existing.Title
+	now := time.Now().Unix()
 	startTs, endTs := existing.StartTs, existing.EndTs
+	record := &personalrecord.Event{
+		Title:       existing.Title,
+		Description: existing.Description,
+		Location:    existing.Location,
+		Color:       existing.Color,
+		Timezone:    existing.Timezone,
+		Start:       time.Unix(existing.StartTs, 0),
+		End:         time.Unix(existing.EndTs, 0),
+		AllDay:      existing.AllDay,
+	}
 	if has("title") {
-		title, err = validateCalendarEventTitle(req.Event.Title)
+		record.Title, err = validateCalendarEventTitle(req.Event.Title)
 		if err != nil {
 			return nil, err
 		}
-		update.Title = &title
 	}
 	if has("description") {
 		if err := validateCalendarEventDescription(req.Event.Description); err != nil {
 			return nil, err
 		}
-		description := req.Event.Description
-		update.Description = &description
+		record.Description = req.Event.Description
 	}
 	if has("location") {
 		if err := validateCalendarEventLocation(req.Event.Location); err != nil {
 			return nil, err
 		}
-		location := req.Event.Location
-		update.Location = &location
+		record.Location = req.Event.Location
 	}
 	if has("start_time") {
 		if req.Event.StartTime == nil {
 			return nil, status.Error(codes.InvalidArgument, "event start_time is required")
 		}
 		startTs = req.Event.StartTime.AsTime().Unix()
-		update.StartTs = &startTs
+		record.Start = time.Unix(startTs, 0)
 	}
 	if has("end_time") {
 		if req.Event.EndTime == nil {
 			return nil, status.Error(codes.InvalidArgument, "event end_time is required")
 		}
 		endTs = req.Event.EndTime.AsTime().Unix()
-		update.EndTs = &endTs
+		record.End = time.Unix(endTs, 0)
 	}
 	if err := validateCalendarEventTimes(startTs, endTs); err != nil {
 		return nil, err
 	}
 	if has("all_day") {
-		allDay := req.Event.AllDay
-		update.AllDay = &allDay
+		record.AllDay = req.Event.AllDay
 	}
 	if has("color") {
 		color, err := normalizeCalendarEventColor(req.Event.Color)
 		if err != nil {
 			return nil, err
 		}
-		update.Color = &color
+		record.Color = color
 	}
 	if has("timezone") {
 		if err := validateCalendarEventTimezone(req.Event.Timezone); err != nil {
 			return nil, err
 		}
-		timezone := req.Event.Timezone
-		update.Timezone = &timezone
+		record.Timezone = req.Event.Timezone
 	}
 
-	updated, err := s.Store.UpdateCalendarEvent(ctx, update)
-	if err != nil {
+	if err := s.writePersonalRecordMemo(ctx, user, uid, personalrecord.RenderEvent(record), existing.CreatedTs, now); err != nil {
 		return nil, mapPersonalResourceError(err, "calendar event not found")
+	}
+	updated, err := s.Store.GetCalendarEvent(ctx, &store.FindCalendarEvent{UID: &uid, CreatorID: &user.ID})
+	if err != nil || updated == nil {
+		return nil, status.Errorf(codes.Internal, "failed to update calendar event")
 	}
 	return convertCalendarEventFromStore(updated, user.Username), nil
 }
@@ -366,8 +385,15 @@ func (s *APIService) DeleteCalendarEvent(ctx context.Context, req *apipb.DeleteC
 	if event == nil {
 		return nil, status.Error(codes.NotFound, "calendar event not found")
 	}
-	if err := s.Store.DeleteCalendarEvent(ctx, &store.DeleteCalendarEvent{ID: event.ID, CreatorID: user.ID}); err != nil {
-		return nil, status.Errorf(codes.Internal, "failed to delete calendar event: %v", err)
+	// The memo is the record; deleting it also removes the index row.
+	hadMemo, err := s.deletePersonalRecordMemo(ctx, uid, user.ID)
+	if err != nil {
+		return nil, err
+	}
+	if !hadMemo {
+		if err := s.Store.DeleteCalendarEvent(ctx, &store.DeleteCalendarEvent{ID: event.ID, CreatorID: user.ID}); err != nil {
+			return nil, status.Errorf(codes.Internal, "failed to delete calendar event: %v", err)
+		}
 	}
 	return &emptypb.Empty{}, nil
 }

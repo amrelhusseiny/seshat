@@ -22,7 +22,7 @@ func (d *DB) CreateCalendarEvent(ctx context.Context, create *store.CreateCalend
 	return d.getPostgresCalendarEvent(ctx, id, create.CreatorID)
 }
 
-func (d *DB) calendarEventQuery(find *store.FindCalendarEvent) (string, []any) {
+func (*DB) calendarEventQuery(find *store.FindCalendarEvent) (string, []any) {
 	where, args := []string{"1 = 1"}, []any{}
 	if find.ID != nil {
 		where, args = append(where, "id = "+placeholder(len(args)+1)), append(args, *find.ID)

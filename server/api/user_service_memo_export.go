@@ -22,8 +22,6 @@ const archiveQueryChunk = 500
 // entry is written, so the manifest can carry accurate counts.
 type memoExportData struct {
 	memos            []*store.Memo
-	tasks            []*store.Task
-	calendarEvents   []*store.CalendarEvent
 	attachmentsByID  map[int32][]*store.Attachment
 	relatedIDsByID   map[int32][]int32
 	reactionsByID    map[int32][]*store.Reaction
@@ -59,10 +57,8 @@ func (s *APIService) WriteMemoExport(ctx context.Context, user *store.User, w io
 			User: &memoexport.ScopeUser{Username: user.Username, DisplayName: user.Nickname},
 		},
 		Counts: &memoexport.Counts{
-			Memos:          len(export.memos),
-			Attachments:    export.attachmentsCount,
-			Tasks:          len(export.tasks),
-			CalendarEvents: len(export.calendarEvents),
+			Memos:       len(export.memos),
+			Attachments: export.attachmentsCount,
 		},
 	}); err != nil {
 		return err
@@ -77,57 +73,7 @@ func (s *APIService) WriteMemoExport(ctx context.Context, user *store.User, w io
 			return err
 		}
 	}
-	for _, task := range export.tasks {
-		if err := writer.WriteTask(taskExportRecord(task, user.Username)); err != nil {
-			return err
-		}
-	}
-	for _, event := range export.calendarEvents {
-		if err := writer.WriteCalendarEvent(calendarEventExportRecord(event, user.Username)); err != nil {
-			return err
-		}
-	}
 	return writer.Close()
-}
-
-// taskExportRecord maps a stored task onto the archive format.
-func taskExportRecord(task *store.Task, username string) *memoexport.Task {
-	record := &memoexport.Task{
-		UID:         task.UID,
-		Creator:     username,
-		Title:       task.Title,
-		Description: task.Description,
-		Status:      string(task.Status),
-		Priority:    string(task.Priority),
-		Tags:        task.Tags,
-		CreateTime:  memoexport.FormatTime(task.CreatedTs),
-		UpdateTime:  memoexport.FormatTime(task.UpdatedTs),
-	}
-	if task.DueTs != nil {
-		record.DueTime = memoexport.FormatTime(*task.DueTs)
-	}
-	if task.CompletedTs != nil {
-		record.CompletedTime = memoexport.FormatTime(*task.CompletedTs)
-	}
-	return record
-}
-
-// calendarEventExportRecord maps a stored event onto the archive format.
-func calendarEventExportRecord(event *store.CalendarEvent, username string) *memoexport.CalendarEvent {
-	return &memoexport.CalendarEvent{
-		UID:         event.UID,
-		Creator:     username,
-		Title:       event.Title,
-		Description: event.Description,
-		Location:    event.Location,
-		StartTime:   memoexport.FormatTime(event.StartTs),
-		EndTime:     memoexport.FormatTime(event.EndTs),
-		AllDay:      event.AllDay,
-		Color:       event.Color,
-		Timezone:    event.Timezone,
-		CreateTime:  memoexport.FormatTime(event.CreatedTs),
-		UpdateTime:  memoexport.FormatTime(event.UpdatedTs),
-	}
 }
 
 func (s *APIService) loadMemoExportData(ctx context.Context, user *store.User) (*memoExportData, error) {
@@ -217,14 +163,6 @@ func (s *APIService) loadMemoExportData(ctx context.Context, user *store.User) (
 		for _, reactor := range users {
 			export.usernames[reactor.ID] = reactor.Username
 		}
-	}
-	export.tasks, err = s.Store.ListTasks(ctx, &store.FindTask{CreatorID: &user.ID})
-	if err != nil {
-		return nil, errors.Wrap(err, "failed to list tasks")
-	}
-	export.calendarEvents, err = s.Store.ListCalendarEvents(ctx, &store.FindCalendarEvent{CreatorID: &user.ID})
-	if err != nil {
-		return nil, errors.Wrap(err, "failed to list calendar events")
 	}
 	return export, nil
 }

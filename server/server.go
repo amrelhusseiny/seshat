@@ -95,6 +95,11 @@ func NewServer(ctx context.Context, profile *profile.Profile, store *store.Store
 
 	apiService := api.NewAPIService(s.Secret, profile, store)
 	s.apiService = apiService
+	// Tasks and calendar events are memos. Records written before that was
+	// true get the memo they should have had, so every one of them exports.
+	if err := apiService.BackfillPersonalRecordMemos(ctx); err != nil {
+		return nil, errors.Wrap(err, "failed to backfill personal record memos")
+	}
 
 	apiHandler, err := apiService.NewHandler(ctx)
 	if err != nil {

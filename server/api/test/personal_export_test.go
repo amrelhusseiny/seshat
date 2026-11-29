@@ -2,6 +2,7 @@ package test
 
 import (
 	"context"
+	"strings"
 	"testing"
 	"time"
 
@@ -10,13 +11,15 @@ import (
 	"google.golang.org/protobuf/types/known/timestamppb"
 
 	"github.com/usememos/memos/core/memoexport"
+	"github.com/usememos/memos/core/personalrecord"
 	apipb "github.com/usememos/memos/proto/gen/api"
 	"github.com/usememos/memos/server/api"
 	"github.com/usememos/memos/store"
 )
 
-// Tasks and calendar events travel with the same archive as memos: the exporter
-// writes their records, and an importer gets fresh UIDs and their own owner.
+// Tasks and calendar events are memos, so they travel in an archive as memos:
+// the exporter writes no task or event directory, and importing the memos makes
+// the records again.
 func TestExportAndImportTasksAndCalendarEvents(t *testing.T) {
 	ts := NewTestService(t)
 	defer ts.Cleanup()
@@ -71,55 +74,51 @@ func TestExportAndImportTasksAndCalendarEvents(t *testing.T) {
 	require.NoError(t, err)
 
 	archive := exportArchive(t, ts, owner)
-	require.Equal(t, &memoexport.Counts{Tasks: 2, CalendarEvents: 1}, archive.Manifest.Counts)
-	require.Len(t, archive.Tasks, 2)
-	require.Len(t, archive.CalendarEvents, 1)
+	require.Equal(t, &memoexport.Counts{Memos: 3}, archive.Manifest.Counts)
+	require.Empty(t, archive.Tasks)
+	require.Empty(t, archive.CalendarEvents)
 
 	taskUID := taskUIDFromName(t, task.Name)
-	finishedUID := taskUIDFromName(t, finished.Name)
 	eventUID := eventUIDFromName(t, event.Name)
 
-	byUID := make(map[string]*memoexport.Task, len(archive.Tasks))
-	for _, record := range archive.Tasks {
-		byUID[record.UID] = record
-		require.Equal(t, "planner", record.Creator)
+	// The records are memos, with their fields written out.
+	byUID := make(map[string]string, len(archive.Memos))
+	for _, record := range archive.Memos {
+		content, err := archive.Content(record)
+		require.NoError(t, err)
+		byUID[record.UID] = string(content)
 	}
-	exportedTask := byUID[taskUID]
-	require.NotNil(t, exportedTask)
+	exportedTask, ok := personalrecord.ParseTask(byUID[taskUID])
+	require.True(t, ok)
 	require.Equal(t, "File the report", exportedTask.Title)
 	require.Equal(t, "Include Q3 numbers", exportedTask.Description)
-	require.Equal(t, "IN_PROGRESS", exportedTask.Status)
-	require.Equal(t, "HIGH", exportedTask.Priority)
+	require.Equal(t, personalrecord.StatusInProgress, exportedTask.Status)
+	require.Equal(t, personalrecord.PriorityHigh, exportedTask.Priority)
 	require.Equal(t, []string{"work", "finance"}, exportedTask.Tags)
-	require.Equal(t, due.Format(time.RFC3339), exportedTask.DueTime)
-	require.Empty(t, exportedTask.CompletedTime)
+	require.Equal(t, due, exportedTask.Due)
+	require.True(t, exportedTask.Completed.IsZero())
 
-	exportedFinished := byUID[finishedUID]
-	require.NotNil(t, exportedFinished)
-	require.Equal(t, "DONE", exportedFinished.Status)
-	require.NotEmpty(t, exportedFinished.CompletedTime)
-
-	exportedEvent := archive.CalendarEvents[0]
-	require.Equal(t, eventUID, exportedEvent.UID)
-	require.Equal(t, "planner", exportedEvent.Creator)
+	exportedEvent, ok := personalrecord.ParseEvent(byUID[eventUID])
+	require.True(t, ok)
 	require.Equal(t, "Design review", exportedEvent.Title)
 	require.Equal(t, "Room 2", exportedEvent.Location)
-	require.Equal(t, start.Format(time.RFC3339), exportedEvent.StartTime)
-	require.Equal(t, start.Add(time.Hour).Format(time.RFC3339), exportedEvent.EndTime)
-	require.Equal(t, "#3366ff", exportedEvent.Color)
+	require.Equal(t, start, exportedEvent.Start)
+	require.Equal(t, start.Add(time.Hour), exportedEvent.End)
+	require.Equal(t, "3366ff", exportedEvent.Color)
 	require.Equal(t, "Europe/Berlin", exportedEvent.Timezone)
 
-	// Importing into another account owns the records and rerolls their UIDs,
-	// because the exporter still holds the originals.
+	// Importing into another account owns the memos and rerolls their UIDs,
+	// because the exporter still holds the originals. Derivation makes the
+	// records from the imported memos.
 	importer, err := ts.CreateRegularUser(ctx, "importer")
 	require.NoError(t, err)
 	importerCtx := ts.CreateUserContext(ctx, importer.ID)
 	report, err := ts.Service.ImportMemoExport(importerCtx, importer, archive, apipb.ImportMemosRequest_SKIP)
 	require.NoError(t, err)
-	require.Equal(t, int32(2), report.TasksCreated)
-	require.Equal(t, int32(1), report.CalendarEventsCreated)
-	require.Zero(t, report.TasksFailed)
-	require.Zero(t, report.CalendarEventsFailed)
+	require.Equal(t, int32(3), report.Created)
+	require.Zero(t, report.TasksCreated)
+	require.Zero(t, report.CalendarEventsCreated)
+	require.Zero(t, report.Failed)
 	require.Empty(t, report.Failures)
 
 	importedTasks, err := ts.Store.ListTasks(ctx, &store.FindTask{CreatorID: &importer.ID})
@@ -128,46 +127,37 @@ func TestExportAndImportTasksAndCalendarEvents(t *testing.T) {
 	for _, imported := range importedTasks {
 		require.Equal(t, importer.ID, imported.CreatorID)
 		require.NotEqual(t, taskUID, imported.UID)
-		require.NotEqual(t, finishedUID, imported.UID)
 	}
-
 	importedEvents, err := ts.Store.ListCalendarEvents(ctx, &store.FindCalendarEvent{CreatorID: &importer.ID})
 	require.NoError(t, err)
 	require.Len(t, importedEvents, 1)
-	require.Equal(t, importer.ID, importedEvents[0].CreatorID)
-	require.NotEqual(t, eventUID, importedEvents[0].UID)
 	require.Equal(t, "Design review", importedEvents[0].Title)
 	require.Equal(t, start.Unix(), importedEvents[0].StartTs)
 	require.Equal(t, start.Add(time.Hour).Unix(), importedEvents[0].EndTs)
 
-	// Re-importing into the exporter replaces their own records in place.
+	// Re-importing into the exporter replaces their own memos in place, so the
+	// records keep their UIDs.
 	replaceReport, err := ts.Service.ImportMemoExport(ownerCtx, owner, archive, apipb.ImportMemosRequest_REPLACE)
 	require.NoError(t, err)
-	require.Equal(t, int32(2), replaceReport.TasksUpdated)
-	require.Equal(t, int32(1), replaceReport.CalendarEventsUpdated)
-	require.Zero(t, replaceReport.TasksCreated)
-	require.Zero(t, replaceReport.CalendarEventsCreated)
-	require.Zero(t, replaceReport.TasksFailed)
+	require.Equal(t, int32(3), replaceReport.Updated)
+	require.Zero(t, replaceReport.Created)
+	require.Zero(t, replaceReport.Failed)
 
-	keepUID := taskUID
-	keep, err := ts.Store.GetTask(ctx, &store.FindTask{UID: &keepUID, CreatorID: &owner.ID})
+	keep, err := ts.Store.GetTask(ctx, &store.FindTask{UID: &taskUID, CreatorID: &owner.ID})
 	require.NoError(t, err)
 	require.NotNil(t, keep)
 	require.Equal(t, "File the report", keep.Title)
 
-	// Re-importing under SKIP leaves the records alone.
+	// Re-importing under SKIP leaves the memos alone.
 	skipReport, err := ts.Service.ImportMemoExport(ownerCtx, owner, archive, apipb.ImportMemosRequest_SKIP)
 	require.NoError(t, err)
-	require.Equal(t, int32(2), skipReport.TasksSkipped)
-	require.Equal(t, int32(1), skipReport.CalendarEventsSkipped)
+	require.Equal(t, int32(3), skipReport.Skipped)
 
-	// DUPLICATE keeps the owner's records and adds the archive's copies beside them.
+	// DUPLICATE keeps the owner's memos and adds the archive's copies beside
+	// them, which derivation turns into a second set of records.
 	duplicateReport, err := ts.Service.ImportMemoExport(ownerCtx, owner, archive, apipb.ImportMemosRequest_DUPLICATE)
 	require.NoError(t, err)
-	require.Equal(t, int32(2), duplicateReport.TasksCreated)
-	require.Equal(t, int32(1), duplicateReport.CalendarEventsCreated)
-	require.Zero(t, duplicateReport.TasksSkipped)
-	require.Zero(t, duplicateReport.CalendarEventsSkipped)
+	require.Equal(t, int32(3), duplicateReport.Created)
 
 	ownerTasks, err := ts.Store.ListTasks(ctx, &store.FindTask{CreatorID: &owner.ID})
 	require.NoError(t, err)
@@ -175,6 +165,79 @@ func TestExportAndImportTasksAndCalendarEvents(t *testing.T) {
 	ownerEvents, err := ts.Store.ListCalendarEvents(ctx, &store.FindCalendarEvent{CreatorID: &owner.ID})
 	require.NoError(t, err)
 	require.Len(t, ownerEvents, 2)
+}
+
+// An older archive keeps its tasks and calendar events in their own
+// directories. Importing it still yields working records, now as memos.
+func TestImportLegacyPersonalRecordDirectories(t *testing.T) {
+	ts := NewTestService(t)
+	defer ts.Cleanup()
+	ctx := context.Background()
+
+	user, err := ts.CreateRegularUser(ctx, "legacy-planner")
+	require.NoError(t, err)
+	userCtx := ts.CreateUserContext(ctx, user.ID)
+
+	due := time.Date(2026, 12, 1, 9, 0, 0, 0, time.UTC)
+	archive := &memoexport.File{
+		Manifest: &memoexport.Manifest{
+			Format:     memoexport.Format,
+			Generator:  memoexport.Generator{Name: "memos", Version: "0.32.0"},
+			ExportTime: "2026-11-20T09:00:00Z",
+			Scope:      memoexport.Scope{Kind: memoexport.ScopeKindUser, User: &memoexport.ScopeUser{Username: "legacy-planner"}},
+			Counts:     &memoexport.Counts{Tasks: 1, CalendarEvents: 1},
+		},
+		Tasks: []*memoexport.Task{{
+			UID:         "LegacyTask1",
+			Creator:     "legacy-planner",
+			Title:       "Renew the passport",
+			Description: "Book an appointment",
+			Status:      "TODO",
+			Priority:    "HIGH",
+			DueTime:     memoexport.FormatTime(due.Unix()),
+			Tags:        []string{"admin"},
+			CreateTime:  "2026-11-18T09:00:00Z",
+			UpdateTime:  "2026-11-19T09:00:00Z",
+		}},
+		CalendarEvents: []*memoexport.CalendarEvent{{
+			UID:        "LegacyEvent",
+			Creator:    "legacy-planner",
+			Title:      "Visa interview",
+			Location:   "Embassy",
+			StartTime:  memoexport.FormatTime(due.Add(48 * time.Hour).Unix()),
+			EndTime:    memoexport.FormatTime(due.Add(49 * time.Hour).Unix()),
+			Color:      "#112233",
+			Timezone:   "Europe/Berlin",
+			CreateTime: "2026-11-18T09:00:00Z",
+			UpdateTime: "2026-11-19T09:00:00Z",
+		}},
+	}
+
+	report, err := ts.Service.ImportMemoExport(userCtx, user, archive, apipb.ImportMemosRequest_SKIP)
+	require.NoError(t, err)
+	require.Equal(t, int32(1), report.TasksCreated)
+	require.Equal(t, int32(1), report.CalendarEventsCreated)
+
+	// Each record now has the memo it should have had, and the memo alone
+	// describes it.
+	uid := "LegacyTask1"
+	memo, err := ts.Store.GetMemo(ctx, &store.FindMemo{UID: &uid, CreatorID: &user.ID})
+	require.NoError(t, err)
+	require.NotNil(t, memo)
+	task, ok := personalrecord.ParseTask(memo.Content)
+	require.True(t, ok)
+	require.Equal(t, "Renew the passport", task.Title)
+	require.Equal(t, personalrecord.PriorityHigh, task.Priority)
+	require.True(t, strings.Contains(memo.Content, "Task: Renew the passport #admin"))
+
+	eventUID := "LegacyEvent"
+	eventMemo, err := ts.Store.GetMemo(ctx, &store.FindMemo{UID: &eventUID, CreatorID: &user.ID})
+	require.NoError(t, err)
+	require.NotNil(t, eventMemo)
+	event, ok := personalrecord.ParseEvent(eventMemo.Content)
+	require.True(t, ok)
+	require.Equal(t, "Visa interview", event.Title)
+	require.Equal(t, "Embassy", event.Location)
 }
 
 func taskUIDFromName(t *testing.T, name string) string {

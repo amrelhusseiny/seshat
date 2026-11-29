@@ -176,7 +176,7 @@ func (s *APIService) createMemoWithMutation(
 			Type:          relation.Type,
 		})
 	}
-	return s.Store.ApplyMemoMutation(ctx, &store.MemoMutation{
+	if err := s.Store.ApplyMemoMutation(ctx, &store.MemoMutation{
 		MemoCreate:                create,
 		CommentContextMemoID:      commentContextMemoID,
 		MemoCreatorID:             create.CreatorID,
@@ -185,7 +185,20 @@ func (s *APIService) createMemoWithMutation(
 		RequiredAttachmentIDs:     requiredAttachmentIDs,
 		ReplaceReferenceRelations: len(relations) > 0,
 		ReferenceRelations:        relations,
-	})
+	}); err != nil {
+		return err
+	}
+	// A comment is a memo but never a personal record, so only a top-level
+	// write derives one.
+	if commentContextMemoID == nil {
+		uid := create.UID
+		memo, err := s.Store.GetMemo(ctx, &store.FindMemo{UID: &uid, CreatorID: &create.CreatorID})
+		if err != nil {
+			return err
+		}
+		s.derivePersonalRecord(ctx, memo)
+	}
+	return nil
 }
 
 func (s *APIService) applyMemoMutation(
@@ -251,6 +264,14 @@ func (s *APIService) applyMemoMutation(
 	}
 	if err := s.cleanupDeletedAttachmentStorage(ctx, prepared.removed); err != nil {
 		return status.Errorf(codes.Internal, "memo was updated but attachment storage cleanup failed: %v", err)
+	}
+	// Only a content write can change which personal record the memo carries.
+	if memoUpdate != nil && memoUpdate.Content != nil {
+		updated, err := s.Store.GetMemo(ctx, &store.FindMemo{ID: &memo.ID})
+		if err != nil {
+			return status.Errorf(codes.Internal, "failed to read the updated memo: %v", err)
+		}
+		s.derivePersonalRecord(ctx, updated)
 	}
 	return nil
 }

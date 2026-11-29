@@ -378,3 +378,68 @@ Why separate directories instead of memo records: a task is not a memo. It has w
 and no content document, visibility, Space, or attachments, and the app lists it in its own tab. A calendar event is an
 interval with its own fields. Modeling either as a memo would force the memo pipeline's tags, relations, and rendering
 onto records that do not have them, and a 1.0 reader would show them as memos if they reused `memos/`.
+
+### 2026-11-29 (26.12.0) — tasks and calendar events are memos
+
+The 1.1 directories above are no longer written. A task or a calendar event is now an ordinary memo whose content
+starts with a `Task:` or `Event:` block, so it is exported, imported, searched, tagged, commented on, and displayed by
+every Memos client, including an upstream instance that has no task or calendar concept. An archive is again only
+`manifest.json`, `memos/`, and `attachments/`.
+
+`formatVersion` stays `1.1`. The version describes the newest layout a reader accepts, and readers still accept an
+archive that carries `tasks/` and `calendar-events/`, which 26.11.x wrote. Those directories are optional on read and
+never written. The schemas in [`memo-export/1.1/`](memo-export/1.1/manifest.schema.json) document that legacy layout
+so a reader can be written against it; they do not describe a current export.
+
+A record memo starts with the marker, the field lines follow up to the first blank line, and everything after the
+blank line is the Markdown body. Tags are ordinary `#tags` on the marker line, so the memo payload, the tag tree, and
+search need no special case. A `#` that belongs to the title rather than naming a tag is written `\#`, which the tag
+scanner skips and a reader turns back into `#`; this keeps a title such as `Fix #42` intact.
+
+```
+Task: Ship the tasks API #api
+Due: 2026-11-28T12:00:00Z
+Priority: high
+Status: todo
+
+Pagination, tag filter, and tests.
+```
+
+```
+Event: Design review
+Start: 2026-11-24T13:00:00Z
+End: 2026-11-24T14:00:00Z
+All day: false
+Location: Zoom
+Color: 4f46e5
+Timezone: Europe/Berlin
+
+Walk through the month view.
+```
+
+Task fields are `Due`, `Priority`, `Status`, and `Completed`; event fields are `Start`, `End`, `All day`, `Location`,
+`Color`, and `Timezone`. Keys and enum values are case-insensitive, and the values this writer accepts are the ones it
+writes: `Status` is `todo`, `in progress`, `done`, or `canceled`; `Priority` is `none`, `low`, `medium`, `high`, or
+`urgent`; times are RFC 3339 in UTC, and a bare local date or time is also accepted so the format stays writable by
+hand. `Color` is written without the leading `#`, because `#4f46e5` on the marker line would parse as a tag; readers
+add the `#` back. Unknown fields are ignored, which leaves room to add fields without breaking older readers. A memo
+that does not start with one of the markers is a plain memo.
+
+The task and calendar-event tables remain as a derived index, rebuilt from memo content whenever a memo is created,
+updated, or deleted. Keeping them means the existing list, calendar, and search queries do not change. A record memo
+also appears in the timeline, search, and tag tree as a normal note; it is not hidden.
+
+Migration is automatic and idempotent: at startup, every task and calendar event that has no memo is given the memo it
+should have had, under the record's own UID, so references and the export stay stable. A record whose memo exists is
+left alone, because the memo is the truth from then on.
+
+Import semantics: a current archive imports its records as the memos they are, and derivation makes the index rows. An
+older archive's `tasks/` and `calendar-events/` entries are each turned into the memo the record should have had and
+then imported under the same conflict policy as a memo. `TaskService` and `CalendarService` writes render the memo and
+let derivation update the index, so the two views cannot drift. Deleting a task or event deletes its memo, and deleting
+the memo deletes the record.
+
+Why memos now: a task and an event are the user's notes about something they owe or attend, and they benefit from the
+memo pipeline rather than being forced around it. The memo format above is legible to a person, survives a hand edit,
+keeps the record visible on any Memos instance, and needs no archive extension. The 1.1 layout traded that portability
+for a dedicated schema; the schema bought little, and an upstream import silently dropped the records.

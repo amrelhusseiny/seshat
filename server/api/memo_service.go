@@ -579,6 +579,8 @@ func (s *APIService) DeleteMemo(ctx context.Context, request *apipb.DeleteMemoRe
 	}
 
 	s.SSEHub.publishMemoChanged()
+	// A deleted memo can no longer describe a task or an event.
+	s.deletePersonalRecords(ctx, memo.UID, memo.CreatorID)
 	if deletedMemoMessage != nil && deleteResult.ActorCanRead {
 		if err := s.DispatchMemoDeletedWebhook(ctx, deletedMemoMessage); err != nil {
 			slog.Warn("Failed to dispatch memo deleted webhook", slog.Any("err", err))

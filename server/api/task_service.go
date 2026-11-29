@@ -15,6 +15,7 @@ import (
 	"google.golang.org/protobuf/types/known/emptypb"
 	"google.golang.org/protobuf/types/known/timestamppb"
 
+	"github.com/usememos/memos/core/personalrecord"
 	apipb "github.com/usememos/memos/proto/gen/api"
 	"github.com/usememos/memos/store"
 )
@@ -136,6 +137,10 @@ func validateTaskTitle(title string) (string, error) {
 	}
 	if utf8.RuneCountInString(title) > maxTaskTitleRunes {
 		return "", status.Errorf(codes.InvalidArgument, "task title must be at most %d characters", maxTaskTitleRunes)
+	}
+	// A memo writes the title on the Task: line, so it has to stay one line.
+	if strings.ContainsAny(title, "\r\n") {
+		return "", status.Error(codes.InvalidArgument, "task title must be a single line")
 	}
 	return title, nil
 }
@@ -328,25 +333,29 @@ func (s *APIService) CreateTask(ctx context.Context, req *apipb.CreateTaskReques
 		priority = converted
 	}
 	now := time.Now().Unix()
-	var completedTs *int64
+	var completed time.Time
 	if taskStatus == store.TaskStatusDone {
-		completedTs = &now
+		completed = time.Unix(now, 0)
 	}
-	created, err := s.Store.CreateTask(ctx, &store.CreateTask{
-		UID:         shortuuid.New(),
-		CreatorID:   user.ID,
-		CreatedTs:   now,
-		UpdatedTs:   now,
+	uid := shortuuid.New()
+	if err := s.checkMemoQuota(ctx, user.ID); err != nil {
+		return nil, err
+	}
+	content := personalrecord.RenderTask(&personalrecord.Task{
 		Title:       title,
 		Description: req.Task.Description,
-		Status:      taskStatus,
-		Priority:    priority,
-		DueTs:       timestampToUnix(req.Task.DueTime),
-		CompletedTs: completedTs,
+		Status:      string(taskStatus),
+		Priority:    string(priority),
+		Due:         unixTime(timestampToUnix(req.Task.DueTime)),
+		Completed:   completed,
 		Tags:        tags,
 	})
-	if err != nil {
+	if err := s.writePersonalRecordMemo(ctx, user, uid, content, now, now); err != nil {
 		return nil, status.Errorf(codes.Internal, "failed to create task: %v", err)
+	}
+	created, err := s.Store.GetTask(ctx, &store.FindTask{UID: &uid, CreatorID: &user.ID})
+	if err != nil || created == nil {
+		return nil, status.Errorf(codes.Internal, "failed to create task")
 	}
 	return convertTaskFromStore(created, user.Username), nil
 }
@@ -392,20 +401,28 @@ func (s *APIService) UpdateTask(ctx context.Context, req *apipb.UpdateTaskReques
 	}
 	has := func(path string) bool { return slices.Contains(paths, path) }
 
-	update := &store.UpdateTask{ID: existing.ID, CreatorID: user.ID, UpdatedTs: time.Now().Unix()}
+	now := time.Now().Unix()
+	record := &personalrecord.Task{
+		Title:       existing.Title,
+		Description: existing.Description,
+		Status:      string(existing.Status),
+		Priority:    string(existing.Priority),
+		Due:         unixTime(existing.DueTs),
+		Completed:   unixTime(existing.CompletedTs),
+		Tags:        existing.Tags,
+	}
 	if has("title") {
 		title, err := validateTaskTitle(req.Task.Title)
 		if err != nil {
 			return nil, err
 		}
-		update.Title = &title
+		record.Title = title
 	}
 	if has("description") {
 		if err := validateTaskDescription(req.Task.Description); err != nil {
 			return nil, err
 		}
-		description := req.Task.Description
-		update.Description = &description
+		record.Description = req.Task.Description
 	}
 	if has("priority") {
 		priority := existing.Priority
@@ -416,17 +433,17 @@ func (s *APIService) UpdateTask(ctx context.Context, req *apipb.UpdateTaskReques
 			}
 			priority = converted
 		}
-		update.Priority = &priority
+		record.Priority = string(priority)
 	}
 	if has("due_time") {
-		update.DueTs = store.OptionalInt64{Value: timestampToUnix(req.Task.DueTime), Set: true}
+		record.Due = unixTime(timestampToUnix(req.Task.DueTime))
 	}
 	if has("tags") {
 		tags, err := normalizeTaskTags(req.Task.Tags)
 		if err != nil {
 			return nil, err
 		}
-		update.Tags = &tags
+		record.Tags = tags
 	}
 	if has("status") {
 		next := existing.Status
@@ -437,20 +454,22 @@ func (s *APIService) UpdateTask(ctx context.Context, req *apipb.UpdateTaskReques
 			}
 			next = converted
 		}
-		update.Status = &next
+		record.Status = string(next)
 		if next != existing.Status {
 			if next == store.TaskStatusDone {
-				now := time.Now().Unix()
-				update.CompletedTs = store.OptionalInt64{Value: &now, Set: true}
+				record.Completed = time.Unix(now, 0)
 			} else if existing.Status == store.TaskStatusDone {
-				update.CompletedTs = store.OptionalInt64{Value: nil, Set: true}
+				record.Completed = time.Time{}
 			}
 		}
 	}
 
-	updated, err := s.Store.UpdateTask(ctx, update)
-	if err != nil {
+	if err := s.writePersonalRecordMemo(ctx, user, uid, personalrecord.RenderTask(record), existing.CreatedTs, now); err != nil {
 		return nil, mapPersonalResourceError(err, "task not found")
+	}
+	updated, err := s.Store.GetTask(ctx, &store.FindTask{UID: &uid, CreatorID: &user.ID})
+	if err != nil || updated == nil {
+		return nil, status.Errorf(codes.Internal, "failed to update task")
 	}
 	return convertTaskFromStore(updated, user.Username), nil
 }
@@ -472,8 +491,16 @@ func (s *APIService) DeleteTask(ctx context.Context, req *apipb.DeleteTaskReques
 	if task == nil {
 		return nil, status.Error(codes.NotFound, "task not found")
 	}
-	if err := s.Store.DeleteTask(ctx, &store.DeleteTask{ID: task.ID, CreatorID: user.ID}); err != nil {
-		return nil, status.Errorf(codes.Internal, "failed to delete task: %v", err)
+	// The memo is the record. Deleting it also removes the index row; a task
+	// written before memos backed tasks has no memo to delete.
+	hadMemo, err := s.deletePersonalRecordMemo(ctx, uid, user.ID)
+	if err != nil {
+		return nil, err
+	}
+	if !hadMemo {
+		if err := s.Store.DeleteTask(ctx, &store.DeleteTask{ID: task.ID, CreatorID: user.ID}); err != nil {
+			return nil, status.Errorf(codes.Internal, "failed to delete task: %v", err)
+		}
 	}
 	return &emptypb.Empty{}, nil
 }

@@ -19,8 +19,9 @@ own server, and you choose what to keep private or share.
 - **A personal timeline.** Each memo stays with the day you wrote it. Tags
   connect related thoughts across those days.
 - **Tasks and a calendar.** Track what is left to do and see the month, week or
-  agenda, next to the notes they belong to. Both export and import with your
-  memos.
+  agenda, next to the notes they belong to. A task or an event is a memo in a
+  documented `Task:` / `Event:` format, so it exports, imports and opens as a
+  note anywhere, including on an upstream Memos instance.
 - **One search, three places.** A sentence or a regular expression across
   memos, tasks and calendar events, from a single field.
 - **Your own data.** Your record lives on your own server. Export everything as

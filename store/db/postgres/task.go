@@ -26,7 +26,7 @@ func (d *DB) CreateTask(ctx context.Context, create *store.CreateTask) (*store.T
 	return d.getPostgresTask(ctx, id, create.CreatorID)
 }
 
-func (d *DB) taskQuery(find *store.FindTask) (string, []any) {
+func (*DB) taskQuery(find *store.FindTask) (string, []any) {
 	where, args := []string{"1 = 1"}, []any{}
 	if find.ID != nil {
 		where, args = append(where, "id = "+placeholder(len(args)+1)), append(args, *find.ID)
