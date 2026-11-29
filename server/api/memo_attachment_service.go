@@ -2,6 +2,7 @@ package api
 
 import (
 	"context"
+	"log/slog"
 	"net/url"
 	"slices"
 	"strings"
@@ -189,14 +190,17 @@ func (s *APIService) createMemoWithMutation(
 		return err
 	}
 	// A comment is a memo but never a personal record, so only a top-level
-	// write derives one.
+	// write derives one. The memo is committed either way; a read that fails
+	// here is logged and retried by the next write rather than reported as a
+	// failed create.
 	if commentContextMemoID == nil {
 		uid := create.UID
 		memo, err := s.Store.GetMemo(ctx, &store.FindMemo{UID: &uid, CreatorID: &create.CreatorID})
 		if err != nil {
-			return err
+			slog.Warn("Failed to read a new memo for its personal record", slog.String("memo", uid), slog.Any("err", err))
+		} else {
+			s.derivePersonalRecord(ctx, memo)
 		}
-		s.derivePersonalRecord(ctx, memo)
 	}
 	return nil
 }
@@ -266,12 +270,15 @@ func (s *APIService) applyMemoMutation(
 		return status.Errorf(codes.Internal, "memo was updated but attachment storage cleanup failed: %v", err)
 	}
 	// Only a content write can change which personal record the memo carries.
+	// The update is already committed, so a read that fails here is logged
+	// instead of turning a successful write into an error.
 	if memoUpdate != nil && memoUpdate.Content != nil {
 		updated, err := s.Store.GetMemo(ctx, &store.FindMemo{ID: &memo.ID})
 		if err != nil {
-			return status.Errorf(codes.Internal, "failed to read the updated memo: %v", err)
+			slog.Warn("Failed to read an updated memo for its personal record", slog.Int("memo", int(memo.ID)), slog.Any("err", err))
+		} else {
+			s.derivePersonalRecord(ctx, updated)
 		}
-		s.derivePersonalRecord(ctx, updated)
 	}
 	return nil
 }
