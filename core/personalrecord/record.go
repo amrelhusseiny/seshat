@@ -279,14 +279,14 @@ func parseBlock(content string, kind string) (*block, bool) {
 
 func markerValue(line string, kind string) (string, bool) {
 	trimmed := strings.TrimSpace(line)
-	colon := strings.Index(trimmed, ":")
-	if colon < 0 {
+	before, after, ok := strings.Cut(trimmed, ":")
+	if !ok {
 		return "", false
 	}
-	if !strings.EqualFold(strings.TrimSpace(trimmed[:colon]), kind) {
+	if !strings.EqualFold(strings.TrimSpace(before), kind) {
 		return "", false
 	}
-	return strings.TrimSpace(trimmed[colon+1:]), true
+	return strings.TrimSpace(after), true
 }
 
 func splitField(line string) (string, string, bool) {
