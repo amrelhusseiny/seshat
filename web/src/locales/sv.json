@@ -2,16 +2,12 @@
   "about": {
     "documents": "Dokument",
     "github-repository": "GitHub-lagringsplats",
-    "official-website": "Officiell webbplats",
     "api-docs": "API Dokument",
     "api-docs-note": "REST- och gRPC-referens",
-    "build": "Bygg",
     "demo": "Demo",
     "description": "En plats med öppen källkod på din egen server för anteckningar, idéer och vardagstankar.",
-    "distribution": "Distribution",
-    "documents-note": "Distribuera, konfigurera och använd Memos",
+    "documents-note": "Distribuera, konfigurera och använd Seshat",
     "github-repository-note": "Källa, problem och utgåvor",
-    "official-website-note": "Projektets hemsida",
     "powered-by": "Drivs av Memos",
     "project": "Projekt",
     "project-links": "Projektlänkar",
@@ -134,7 +130,7 @@
     "previous-month": "Föregående månad",
     "resize-panel": "Ändra storlek på panelen",
     "resize-sidebar": "Ändra storlek på sidofältet",
-    "sign-in-to-memos": "Logga in på Memos",
+    "sign-in-to-memos": "Logga in på Seshat",
     "open-navigation": "Öppna navigering",
     "navigation": "Navigering",
     "primary-navigation": "Huvudnavigering",
@@ -529,7 +525,7 @@
       "expires": "Upphör att gälla",
       "label": "Åtkomsttoken",
       "create-first": "Skapa din första token",
-      "about-description": "En personlig åtkomsttoken (PAT) är en hemlig nyckel som autentiserar API förfrågningar som ditt konto. Alla appar eller skript som innehåller en – en MCP-server, ett CLI, en mobilklient – ​​kan göra allt du kan göra i Memos, tills token går ut eller du tar bort den. Skicka den som en Bearer-autentiseringsuppgifter i Auktoriseringsrubriken:",
+      "about-description": "En personlig åtkomsttoken (PAT) är en hemlig nyckel som autentiserar API förfrågningar som ditt konto. Alla appar eller skript som innehåller en – en MCP-server, ett CLI, en mobilklient – ​​kan göra allt du kan göra i Seshat, tills token går ut eller du tar bort den. Skicka den som en Bearer-autentiseringsuppgifter i Auktoriseringsrubriken:",
       "empty-description": "En token låter ett skript eller en app anropa API som du. Den visas en gång vid skapandet och listas sedan här så att du kan återkalla den.",
       "empty-title": "Inga åtkomsttokens ännu",
       "guideline-shown-once": "En token visas bara en gång, direkt efter att du har skapat den (den kopieras till ditt urklipp). Förvara den någonstans säkert, som en lösenordshanterare.",
@@ -633,7 +629,9 @@
       "theme-system-short": "System",
       "theme-light": "Ljust",
       "theme-dark": "Mörkt",
-      "theme-paper": "Papper"
+      "theme-paper": "Papper",
+      "theme-seshat": "Seshat",
+      "theme-seshat-dark": "Seshat Dark"
     },
     "editor": {
       "label": "Redigerare",
@@ -986,7 +984,7 @@
       "add-provider": "Lägg till leverantör",
       "api-key": "API-nyckel",
       "api-key-required": "API-nyckel krävs.",
-      "byok-description": "Anslut en AI-tjänst med en API-nyckel från ditt eget konto, eller en modellserver du kör själv. Memos anropar den direkt från den här servern.",
+      "byok-description": "Anslut en AI-tjänst med en API-nyckel från ditt eget konto, eller en modellserver du kör själv. Seshat anropar den direkt från den här servern.",
       "byok-storage-note": "Nycklar stannar på den här instansen och maskeras när inställningarna laddas.",
       "current-key": "Aktuell nyckel: {{key}}",
       "delete-provider-impact": "Om du tar bort leverantören inaktiveras följande funktioner: {{features}}.",
@@ -1101,7 +1099,7 @@
     },
     "memo-export": {
       "review-file": "Fil",
-      "description": "Flytta dina PM och bilagor mellan Memos instanser med en enda ZIP-fil.",
+      "description": "Flytta dina PM och bilagor mellan Seshat instanser med en enda ZIP-fil.",
       "export-action": "Exportera",
       "export-description": "Ladda ner alla PM du skapat, inklusive kommentarer, arkiverade PM och bilagor, som en Memos-exportfil.",
       "export-detail": "En ZIP fil med en Markdown fil och en JSON post per PM.",
@@ -1155,7 +1153,7 @@
       "general": "Allmänt",
       "accept": "Acceptera",
       "accept-success": "Inbjudan accepterad. {{space}} finns nu i dina utrymmen.",
-      "active-user": "Aktiv Memos-användare",
+      "active-user": "Aktiv Seshat-användare",
       "admin-role-description": "Kan redigera detta utrymme, bjuda in användare och hantera medlemmar.",
       "already-invited": "Inbjudan väntar redan",
       "already-member": "Redan medlem",
@@ -1177,7 +1175,7 @@
       "description-help": "Förklara vad detta utrymme är till för.",
       "invitation-pending": "Inbjudan väntar",
       "invitations": "Inbjudningar",
-      "invite-description": "Bjud in en befintlig Memos-användare. De måste acceptera innan de går med i utrymmet.",
+      "invite-description": "Bjud in en befintlig Seshat-användare. De måste acceptera innan de går med i utrymmet.",
       "invite-member": "Bjud in medlem",
       "invite-success": "Inbjudan skickad till @{{username}}.",
       "invite-to": "Bjud in till {{space}}",
@@ -1201,7 +1199,7 @@
       "members-count": "{{count}} medlemmar",
       "members-description": "Personer som kan visa och bidra till det här utrymmet.",
       "members-load-error": "Misslyckades med att ladda medlemmar.",
-      "memos-user": "Memos användare",
+      "memos-user": "Seshat användare",
       "no-description": "Ingen beskrivning än.",
       "no-pending-invitations": "Inga väntande inbjudningar.",
       "no-spaces": "Inga utrymmen än.",
@@ -1226,7 +1224,7 @@
       "spaces-count": "{{count}} utrymmen",
       "title": "Utrymmen",
       "untitled": "Namnlöst utrymme",
-      "user-not-found": "Ingen aktiv Memos användare hittades för @{{username}}.",
+      "user-not-found": "Ingen aktiv Seshat användare hittades för @{{username}}.",
       "user-role-description": "Kan visa och bidra till detta utrymme.",
       "you": "Du",
       "your-access": "Din åtkomst",
@@ -1240,8 +1238,8 @@
   },
   "demo": {
     "banner-description": "Ändringar är tillfälliga och kan återställas.",
-    "banner-title": "Memos demo",
-    "deploy-link": "Distribuera din Memos"
+    "banner-title": "Seshat demo",
+    "deploy-link": "Distribuera din Seshat"
   },
   "attachment-library": {
     "actions": {
@@ -1369,7 +1367,7 @@
       "use-emoji": "Använd {{emoji}}"
     },
     "unavailable": "Detta utrymme finns inte eller så har du inte åtkomst till det.",
-    "back-to-memos": "Tillbaka till Memos",
+    "back-to-memos": "Tillbaka till Seshat",
     "create": "Skapa utrymme",
     "create-description": "Skapa en delad plats för meddelanden och medlemmar.",
     "create-success": "Utrymme skapat",
@@ -1390,7 +1388,7 @@
     "switch": "Byt utrymme"
   },
   "welcome": {
-    "title": "Välkommen till Memos",
+    "title": "Välkommen till Seshat",
     "headline": "Enkla anteckningar för vardagens tankar.",
     "intro-write": "En enda mening kan vara en hel anteckning.",
     "intro-keep": "Varje anteckning stannar hos dagen du skrev den.",

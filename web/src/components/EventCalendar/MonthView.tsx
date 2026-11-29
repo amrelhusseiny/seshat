@@ -60,10 +60,10 @@ const MonthView = ({ anchor, today, events, onCreateAt, onEditEvent, onOpenDay }
   const { compact, showTime, maxVisible } = monthCellLayout(containerWidth / 7);
 
   return (
-    <div ref={containerRef} className="overflow-hidden rounded-mu-lg border border-mu-line bg-mu-canvas">
+    <div ref={containerRef} className="seshat-card overflow-hidden rounded-mu-lg border border-mu-line bg-mu-canvas">
       <div className="grid grid-cols-7 border-b border-mu-line bg-mu-well/40">
         {weekdays.map((label) => (
-          <div key={label} className="px-1 py-2 text-center mu-caption text-mu-text-secondary sm:px-2">
+          <div key={label} className="px-1 py-2 text-center seshat-micro sm:px-2">
             {label}
           </div>
         ))}

@@ -1,6 +1,6 @@
-# Memos
+# Seshat
 
-Memos is the note-taking domain centered on short-form memos and the resources attached to them.
+Seshat is the note-taking domain centered on short-form memos and the resources attached to them.
 
 ## Language
 
@@ -41,11 +41,11 @@ The mutable, non-unique display label of a Space.
 _Avoid_: Space UID, Space resource name
 
 **Space invitation**:
-A pending offer for an existing active Memos user to join a Space with a specified Space role. It grants no membership or Space access until that user accepts it.
+A pending offer for an existing active Seshat user to join a Space with a specified Space role. It grants no membership or Space access until that user accepts it.
 _Avoid_: Pending membership, direct add
 
 **Space membership**:
-An accepted relationship between an active Memos user and a Space, carrying either the `ADMIN` or `USER` Space role.
+An accepted relationship between an active Seshat user and a Space, carrying either the `ADMIN` or `USER` Space role.
 _Avoid_: Invitation, application role
 
 **Memo collection scope**:

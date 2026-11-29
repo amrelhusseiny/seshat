@@ -2,16 +2,12 @@
   "about": {
     "api-docs": "תיעוד API",
     "api-docs-note": "עיון ב־REST וב־gRPC",
-    "build": "פרטי הבנייה",
     "demo": "הדגמה",
     "description": "מרחב בקוד פתוח ובאירוח עצמי להערות, לרעיונות ולמחשבות היומיומיות שלך.",
-    "distribution": "הפצה",
     "documents": "מסמכים",
-    "documents-note": "פריסה, הגדרה ושימוש ב־Memos",
+    "documents-note": "פריסה, הגדרה ושימוש ב־Seshat",
     "github-repository": "מאגר GitHub",
     "github-repository-note": "קוד המקור, בעיות וגרסאות",
-    "official-website": "האתר הרשמי",
-    "official-website-note": "דף הבית של הפרויקט",
     "powered-by": "מופעל על ידי Memos",
     "project": "פרויקט",
     "project-links": "קישורי הפרויקט",
@@ -44,8 +40,8 @@
   },
   "demo": {
     "banner-description": "אתם מוזמנים לסייר! ההדגמה מתאפסת מעת לעת.",
-    "banner-title": "הדגמת Memos",
-    "deploy-link": "פרסו מופע Memos משלכם"
+    "banner-title": "הדגמת Seshat",
+    "deploy-link": "פרסו מופע Seshat משלכם"
   },
   "attachment-details": {
     "actions": {
@@ -185,7 +181,7 @@
     "settings": "הגדרות",
     "share": "שיתוף",
     "sign-in": "התחברות",
-    "sign-in-to-memos": "התחברו ל־Memos",
+    "sign-in-to-memos": "התחברו ל־Seshat",
     "sign-out": "התנתק",
     "sign-up": "הרשמה",
     "statistics": "סטטיסטיקה",
@@ -597,7 +593,7 @@
       },
       "create-first": "צרו את האסימון הראשון שלכם",
       "description": "רשימת כל אסימוני הגישה לחשבון שלכם.",
-      "about-description": "אסימון גישה אישי (PAT) הוא מפתח סודי שמאמת בקשות API כחשבון שלכם. כל אפליקציה או סקריפט שמחזיקים בו — שרת MCP, CLI או לקוח נייד — יכולים לבצע ב־Memos כל פעולה שאתם יכולים לבצע, עד שהאסימון יפוג או שתמחקו אותו. שלחו אותו כאישור Bearer בכותרת Authorization:",
+      "about-description": "אסימון גישה אישי (PAT) הוא מפתח סודי שמאמת בקשות API כחשבון שלכם. כל אפליקציה או סקריפט שמחזיקים בו — שרת MCP, CLI או לקוח נייד — יכולים לבצע ב־Seshat כל פעולה שאתם יכולים לבצע, עד שהאסימון יפוג או שתמחקו אותו. שלחו אותו כאישור Bearer בכותרת Authorization:",
       "empty-description": "אסימון מאפשר לסקריפט או לאפליקציה לקרוא ל־API בשמכם. הוא מוצג פעם אחת בעת היצירה, ולאחר מכן מופיע כאן כדי שתוכלו לבטל אותו.",
       "empty-title": "אין עדיין אסימוני גישה",
       "expires": "יפוג תוקף",
@@ -612,7 +608,7 @@
       "no-expiration": "ללא תפוגה",
       "title": "אסימוני גישה",
       "token": "אסימון",
-      "web-clipper-title": "השתמשו באסימון עם Web Clipper של Memos"
+      "web-clipper-title": "השתמשו באסימון עם Web Clipper של Seshat"
     },
     "account": {
       "change-password": "שנה סיסמה",
@@ -649,7 +645,7 @@
       "add-provider": "הוסף ספק",
       "api-key": "מפתח API",
       "api-key-required": "נדרש מפתח API.",
-      "byok-description": "חברו שירות AI עם מפתח API מהחשבון שלכם, או שרת מודלים שאתם מפעילים. Memos פונה אליו ישירות מהשרת הזה.",
+      "byok-description": "חברו שירות AI עם מפתח API מהחשבון שלכם, או שרת מודלים שאתם מפעילים. Seshat פונה אליו ישירות מהשרת הזה.",
       "byok-storage-note": "המפתחות נשארים במופע הזה ומוסתרים בעת טעינת ההגדרות.",
       "current-key": "מפתח נוכחי: {{key}}",
       "delete-provider-impact": "מחיקת הספק תשבית את התכונות הבאות: {{features}}.",
@@ -812,7 +808,9 @@
       "theme-system-short": "מערכת",
       "theme-light": "בהיר",
       "theme-dark": "כהה",
-      "theme-paper": "נייר"
+      "theme-paper": "נייר",
+      "theme-seshat": "Seshat",
+      "theme-seshat-dark": "Seshat Dark"
     },
     "editor": {
       "label": "עורך",
@@ -1174,7 +1172,7 @@
     },
     "memo-export": {
       "review-file": "קובץ",
-      "description": "העבר את התזכירים והקבצים המצורפים שלך בין Memos מופעים עם קובץ ZIP יחיד.",
+      "description": "העבר את התזכירים והקבצים המצורפים שלך בין Seshat מופעים עם קובץ ZIP יחיד.",
       "export-action": "ייצוא",
       "export-description": "הורד כל תזכיר שיצרת, כולל הערות, תזכירים מאוחסנים וקבצי קבצים מצורפים, כקובץ ייצוא של Memos.",
       "export-detail": "קובץ ZIP עם קובץ Markdown אחד ורשומה JSON אחת לכל תזכיר.",
@@ -1228,7 +1226,7 @@
       "general": "כללי",
       "accept": "קבל",
       "accept-success": "ההזמנה התקבלה. {{space}} נמצא כעת במרחבים שלך.",
-      "active-user": "משתמש פעיל של Memos",
+      "active-user": "משתמש פעיל של Seshat",
       "admin-role-description": "יכול לערוך מרחב זה, להזמין משתמשים ולנהל חברים.",
       "already-invited": "ההזמנה כבר ממתינה",
       "already-member": "כבר חבר",
@@ -1250,7 +1248,7 @@
       "description-help": "הסבר למה מיועד המרחב הזה.",
       "invitation-pending": "הזמנה ממתינה",
       "invitations": "הזמנות",
-      "invite-description": "הזמן משתמש קיים של Memos. עליו לאשר לפני שהוא מצטרף למרחב.",
+      "invite-description": "הזמן משתמש קיים של Seshat. עליו לאשר לפני שהוא מצטרף למרחב.",
       "invite-member": "הזמן חבר",
       "invite-success": "הזמנה נשלחה אל @{{username}}.",
       "invite-to": "הזמנה ל-{{space}}",
@@ -1274,7 +1272,7 @@
       "members-count": "{{count}} חברים",
       "members-description": "אנשים שיכולים לצפות ולתרום למרחב זה.",
       "members-load-error": "טעינת חברים נכשלה.",
-      "memos-user": "Memos משתמש",
+      "memos-user": "Seshat משתמש",
       "no-description": "אין תיאור עדיין.",
       "no-pending-invitations": "אין הזמנות ממתינות.",
       "no-spaces": "אין מרחבים עדיין.",
@@ -1299,7 +1297,7 @@
       "spaces-count": "מרחבים {{count}}",
       "title": "מרחבים",
       "untitled": "מרחב ללא שם",
-      "user-not-found": "לא נמצא משתמש Memos פעיל עבור @{{username}}.",
+      "user-not-found": "לא נמצא משתמש Seshat פעיל עבור @{{username}}.",
       "user-role-description": "יכול לצפות ולתרום למרחב זה.",
       "you": "אתה",
       "your-access": "הגישה שלך",
@@ -1371,7 +1369,7 @@
       "use-emoji": "שימוש ב-{{emoji}}"
     },
     "unavailable": "מרחב זה אינו קיים או שאין לך גישה אליו.",
-    "back-to-memos": "חזרה אל Memos",
+    "back-to-memos": "חזרה אל Seshat",
     "create": "יצירת מרחב",
     "create-description": "יצירת מקום משותף לתזכירים ולחברים.",
     "create-success": "נוצר מרחב",
@@ -1392,7 +1390,7 @@
     "switch": "החלפת מרחב"
   },
   "welcome": {
-    "title": "ברוכים הבאים ל‑Memos",
+    "title": "ברוכים הבאים ל‑Seshat",
     "headline": "רשימות פשוטות למחשבות היומיומיות שלך.",
     "intro-write": "משפט אחד יכול להיות פתק שלם.",
     "intro-keep": "כל פתק נשאר עם היום שבו כתבת אותו.",

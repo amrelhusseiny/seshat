@@ -6,7 +6,7 @@ import { TimelineViewProvider } from "./contexts/ViewContext";
 import useNavigateTo from "./hooks/useNavigateTo";
 import { useUserLocale } from "./hooks/useUserLocale";
 import { useUserTheme } from "./hooks/useUserTheme";
-import { DEFAULT_FAVICON, getCustomLogoUrl } from "./lib/branding";
+import { DEFAULT_FAVICON, getCustomLogoUrl, PRODUCT_NAME } from "./lib/branding";
 import { cleanupExpiredOAuthState } from "./utils/oauth";
 
 const App = () => {
@@ -52,7 +52,7 @@ const App = () => {
   // Dynamic update metadata with customized profile
   useEffect(() => {
     const customProfile = instanceGeneralSetting.customProfile;
-    document.title = customProfile?.title || "Memos";
+    document.title = customProfile?.title || PRODUCT_NAME;
     const link = document.querySelector<HTMLLinkElement>("link[rel~='icon']");
     if (!link) return;
 

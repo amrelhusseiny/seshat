@@ -2,16 +2,12 @@
   "about": {
     "documents": "Documents",
     "github-repository": "Repositori GitHub",
-    "official-website": "Lloc web oficial",
     "api-docs": "API Documentació",
     "api-docs-note": "Referència REST i gRPC",
-    "build": "Compilació",
     "demo": "Demostració",
     "description": "Un espai de codi obert i autoallotjat per a les teves notes, idees i pensaments quotidians.",
-    "distribution": "Distribució",
-    "documents-note": "Implementa, configura i utilitza Memos",
+    "documents-note": "Implementa, configura i utilitza Seshat",
     "github-repository-note": "Codi font, incidències i versions",
-    "official-website-note": "La pàgina d'inici del projecte",
     "powered-by": "Amb tecnologia de Memos",
     "project": "Projecte",
     "project-links": "Enllaços del projecte",
@@ -134,7 +130,7 @@
     "previous-month": "Mes anterior",
     "resize-panel": "Canvia la mida del panell",
     "resize-sidebar": "Canvia la mida de la barra lateral",
-    "sign-in-to-memos": "Inicia la sessió a Memos",
+    "sign-in-to-memos": "Inicia la sessió a Seshat",
     "open-navigation": "Obre la navegació",
     "navigation": "Navegació",
     "primary-navigation": "Principal",
@@ -530,7 +526,7 @@
       "expires": "Caduca",
       "label": "Tokens d'accés",
       "create-first": "Crea el teu primer testimoni",
-      "about-description": "Un testimoni d'accés personal (PAT) és una clau secreta que autentica les sol·licituds API com el teu compte. Qualsevol aplicació o script que en tingui un (un servidor MCP, una CLI, un client mòbil) pot fer tot el que podeu fer a Memos, fins que el testimoni caduqui o el suprimiu. Envieu-lo com a credencial de portador a la capçalera d'autorització:",
+      "about-description": "Un testimoni d'accés personal (PAT) és una clau secreta que autentica les sol·licituds API com el teu compte. Qualsevol aplicació o script que en tingui un (un servidor MCP, una CLI, un client mòbil) pot fer tot el que podeu fer a Seshat, fins que el testimoni caduqui o el suprimiu. Envieu-lo com a credencial de portador a la capçalera d'autorització:",
       "empty-description": "Un testimoni permet que un script o una aplicació cridi el API com a vós. Es mostra una vegada en crear-lo i després apareix aquí perquè el pugueu revocar.",
       "empty-title": "Encara no hi ha testimonis d'accés",
       "guideline-shown-once": "Un testimoni només es mostra una vegada, just després de crear-lo (es copia al porta-retalls). Guardeu-lo en un lloc segur, com ara un gestor de contrasenyes.",
@@ -634,7 +630,9 @@
       "theme-system-short": "Sistema",
       "theme-light": "Clar",
       "theme-dark": "Fosc",
-      "theme-paper": "Paper"
+      "theme-paper": "Paper",
+      "theme-seshat": "Seshat",
+      "theme-seshat-dark": "Seshat Dark"
     },
     "editor": {
       "label": "Editor",
@@ -987,7 +985,7 @@
       "add-provider": "Afegeix un proveïdor",
       "api-key": "Tecla API",
       "api-key-required": "La clau API és necessària.",
-      "byok-description": "Connecteu un servei d'IA amb una clau d'API del vostre compte o un servidor de models que gestioneu. Memos el crida directament des d'aquest servidor.",
+      "byok-description": "Connecteu un servei d'IA amb una clau d'API del vostre compte o un servidor de models que gestioneu. Seshat el crida directament des d'aquest servidor.",
       "byok-storage-note": "Les claus romanen en aquesta instància i s'emmascaren quan es carreguen la configuració.",
       "current-key": "Clau actual: {{key}}",
       "delete-provider-impact": "Si suprimeixes aquest proveïdor, es desactivaran aquestes funcions: {{features}}.",
@@ -1102,7 +1100,7 @@
     },
     "memo-export": {
       "review-file": "Fitxer",
-      "description": "Mou els teus memos i fitxers adjunts entre Memos instàncies amb un únic fitxer ZIP.",
+      "description": "Mou els teus memos i fitxers adjunts entre Seshat instàncies amb un únic fitxer ZIP.",
       "export-action": "Exporta",
       "export-description": "Descarrega tots els memos que has creat, inclosos els comentaris, els memos arxivats i els fitxers adjunts, com a fitxer d’exportació de Memos.",
       "export-detail": "Un fitxer ZIP amb un fitxer Markdown i un registre JSON per memos.",
@@ -1156,7 +1154,7 @@
       "general": "General",
       "accept": "Accepta",
       "accept-success": "Invitació acceptada. {{space}} ara és a Els vostres espais.",
-      "active-user": "Usuari actiu de Memos",
+      "active-user": "Usuari actiu de Seshat",
       "admin-role-description": "Pot editar aquest espai, convidar usuaris i gestionar membres.",
       "already-invited": "La invitació ja està pendent",
       "already-member": "Ja sou membre",
@@ -1178,7 +1176,7 @@
       "description-help": "Explica per a què serveix aquest espai.",
       "invitation-pending": "Invitació pendent",
       "invitations": "Invitacions",
-      "invite-description": "Convida un usuari existent de Memos. Ha d'acceptar-ho abans d'unir-se a l'espai.",
+      "invite-description": "Convida un usuari existent de Seshat. Ha d'acceptar-ho abans d'unir-se a l'espai.",
       "invite-member": "Convida un membre",
       "invite-success": "Invitació enviada a @{{username}}.",
       "invite-to": "Convidar a {{space}}",
@@ -1202,7 +1200,7 @@
       "members-count": "{{count}} membres",
       "members-description": "Persones que poden veure i contribuir a aquest espai.",
       "members-load-error": "No s'han pogut carregar els membres.",
-      "memos-user": "Memos usuari",
+      "memos-user": "Seshat usuari",
       "no-description": "Encara no hi ha descripció.",
       "no-pending-invitations": "No hi ha invitacions pendents.",
       "no-spaces": "Encara no hi ha espais",
@@ -1227,7 +1225,7 @@
       "spaces-count": "{{count}} espais",
       "title": "Espais",
       "untitled": "Espai sense títol",
-      "user-not-found": "No s'ha trobat cap usuari Memos actiu per a @{{username}}.",
+      "user-not-found": "No s'ha trobat cap usuari Seshat actiu per a @{{username}}.",
       "user-role-description": "Pot veure i contribuir a aquest espai.",
       "you": "Tu",
       "your-access": "El teu accés",
@@ -1241,8 +1239,8 @@
   },
   "demo": {
     "banner-description": "Els canvis són temporals i es poden restablir.",
-    "banner-title": "Memos demostració",
-    "deploy-link": "Desplegueu el vostre Memos"
+    "banner-title": "Seshat demostració",
+    "deploy-link": "Desplegueu el vostre Seshat"
   },
   "attachment-library": {
     "actions": {
@@ -1370,7 +1368,7 @@
       "use-emoji": "Utilitza {{emoji}}"
     },
     "unavailable": "Aquest espai no existeix o no hi tens accés.",
-    "back-to-memos": "Torna a Memos",
+    "back-to-memos": "Torna a Seshat",
     "create": "Crea un espai",
     "create-description": "Crea un lloc compartit per a notes i membres.",
     "create-success": "Espai creat",
@@ -1391,7 +1389,7 @@
     "switch": "Canvia l'espai"
   },
   "welcome": {
-    "title": "Et donem la benvinguda a Memos",
+    "title": "Et donem la benvinguda a Seshat",
     "headline": "Notes senzilles per als teus pensaments de cada dia.",
     "intro-write": "Una sola frase pot ser un memo sencer.",
     "intro-keep": "Cada memo es queda amb el dia que el vas escriure.",

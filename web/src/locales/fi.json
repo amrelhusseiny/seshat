@@ -2,16 +2,12 @@
   "about": {
     "documents": "Asiakirjat",
     "github-repository": "GitHub Repo",
-    "official-website": "Virallinen verkkosivusto",
     "api-docs": "API Dokumentit",
     "api-docs-note": "REST- ja gRPC-viite",
-    "build": "Rakentaminen",
     "demo": "Demo",
     "description": "Avoimen lähdekoodin tila omalla palvelimellasi muistiinpanoille, ideoille ja arjen ajatuksille.",
-    "distribution": "Jakelu",
-    "documents-note": "Käyttöönotto, konfigurointi ja käyttö Memos",
+    "documents-note": "Käyttöönotto, konfigurointi ja käyttö Seshat",
     "github-repository-note": "Lähdekoodi, ongelmat ja julkaisut",
-    "official-website-note": "Projektin kotisivu",
     "powered-by": "Toteutettu Memos -alustalla",
     "project": "Projekti",
     "project-links": "Projektilinkit",
@@ -44,8 +40,8 @@
   },
   "demo": {
     "banner-description": "Muutokset ovat väliaikaisia ​​ja ne voidaan nollata.",
-    "banner-title": "Memos demo",
-    "deploy-link": "Ota Memos käyttöön"
+    "banner-title": "Seshat demo",
+    "deploy-link": "Ota Seshat käyttöön"
   },
   "attachment-library": {
     "actions": {
@@ -172,7 +168,7 @@
     "previous-month": "Edellinen kuukausi",
     "resize-panel": "Muuta paneelin kokoa",
     "resize-sidebar": "Muuta sivupalkin kokoa",
-    "sign-in-to-memos": "Kirjaudu sisään Memos",
+    "sign-in-to-memos": "Kirjaudu sisään Seshat",
     "open-navigation": "Avaa navigointi",
     "navigation": "Navigointi",
     "primary-navigation": "Ensisijainen",
@@ -567,7 +563,7 @@
       "expires": "Vanhenee",
       "label": "Pääsytunnukset",
       "create-first": "Luo ensimmäinen tunnuksesi",
-      "about-description": "Henkilökohtainen käyttöoikeustunnus (PAT) on salainen avain, joka todentaa API pyyntöä tilinäsi. Mikä tahansa sovellus tai skripti, jolla on sellainen – MCP-palvelin, CLI, mobiiliasiakasohjelma – voi tehdä kaiken, mitä sinä voit tehdä Memos:ssa, kunnes token vanhenee tai poistat sen. Lähetä se haltijan tunnistetietona valtuutusotsikossa:",
+      "about-description": "Henkilökohtainen käyttöoikeustunnus (PAT) on salainen avain, joka todentaa API pyyntöä tilinäsi. Mikä tahansa sovellus tai skripti, jolla on sellainen – MCP-palvelin, CLI, mobiiliasiakasohjelma – voi tehdä kaiken, mitä sinä voit tehdä Seshat:ssa, kunnes token vanhenee tai poistat sen. Lähetä se haltijan tunnistetietona valtuutusotsikossa:",
       "empty-description": "Tunnuksen avulla skripti tai sovellus voi kutsua API:a sinuna. Se näytetään kerran luonnin yhteydessä ja luetellaan sitten tässä, jotta voit peruuttaa sen.",
       "empty-title": "Ei vielä käyttöoikeustunnuksia",
       "guideline-shown-once": "Tunniste näytetään vain kerran, heti sen luomisen jälkeen (se kopioidaan leikepöydälle). Säilytä se turvallisessa paikassa, kuten salasananhallintaohjelmassa.",
@@ -615,7 +611,7 @@
       "add-provider": "Lisää palveluntarjoaja",
       "api-key": "API avain",
       "api-key-required": "API-avain vaaditaan.",
-      "byok-description": "Yhdistä tekoälypalvelu oman tilisi API-avaimella tai itse ylläpitämäsi mallipalvelin. Memos kutsuu sitä suoraan tältä palvelimelta.",
+      "byok-description": "Yhdistä tekoälypalvelu oman tilisi API-avaimella tai itse ylläpitämäsi mallipalvelin. Seshat kutsuu sitä suoraan tältä palvelimelta.",
       "byok-storage-note": "Näppäimet pysyvät tässä tapauksessa ja peitetään, kun asetukset ladataan.",
       "current-key": "Nykyinen avain: {{key}}",
       "delete-provider-impact": "Palveluntarjoajan poistaminen poistaa käytöstä seuraavat toiminnot: {{features}}.",
@@ -778,7 +774,9 @@
       "theme-system-short": "Järjestelmä",
       "theme-light": "Vaalea",
       "theme-dark": "Tumma",
-      "theme-paper": "Paperi"
+      "theme-paper": "Paperi",
+      "theme-seshat": "Seshat",
+      "theme-seshat-dark": "Seshat Dark"
     },
     "editor": {
       "label": "Editori",
@@ -1139,7 +1137,7 @@
     },
     "memo-export": {
       "review-file": "Tiedosto",
-      "description": "Siirrä muistioita ja liitteitä Memos instanssin välillä yhdellä ZIP-tiedostolla.",
+      "description": "Siirrä muistioita ja liitteitä Seshat instanssin välillä yhdellä ZIP-tiedostolla.",
       "export-action": "Vienti",
       "export-description": "Lataa kaikki luomasi muistiot, mukaan lukien kommentit, arkistoidut muistiot ja liitetiedostot, Memos-vientitiedostona.",
       "export-detail": "Tiedosto ZIP, jossa on yksi Markdown tiedosto ja yksi JSON tietue muistiota kohden.",
@@ -1193,7 +1191,7 @@
       "general": "Kenraali",
       "accept": "Hyväksy.",
       "accept-success": "Kutsu hyväksytty. {{space}} on nyt tiloissasi.",
-      "active-user": "Aktiivinen käyttäjä Memos",
+      "active-user": "Aktiivinen käyttäjä Seshat",
       "admin-role-description": "Voi muokata tätä tilaa, kutsua käyttäjiä ja hallita jäseniä.",
       "already-invited": "Kutsu on jo vireillä",
       "already-member": "Jo jäsen",
@@ -1213,7 +1211,7 @@
       "description-help": "Selitä, mihin tätä tilaa käytetään.",
       "invitation-pending": "Kutsu odottaa",
       "invitations": "Kutsut",
-      "invite-description": "Kutsu olemassa oleva Memos-käyttäjä. Hänen on hyväksyttävä kutsu ennen tilaan liittymistä.",
+      "invite-description": "Kutsu olemassa oleva Seshat-käyttäjä. Hänen on hyväksyttävä kutsu ennen tilaan liittymistä.",
       "invite-member": "Kutsu jäsen",
       "invite-success": "Kutsu lähetetty osoitteeseen @{{username}}.",
       "invite-to": "Kutsu tilaan {{space}}",
@@ -1237,7 +1235,7 @@
       "members-count": "{{count}} jäsentä",
       "members-description": "Ihmiset, jotka voivat tarkastella ja osallistua tähän tilaan.",
       "members-load-error": "Jäsenten lataus epäonnistui.",
-      "memos-user": "Memos käyttäjä",
+      "memos-user": "Seshat käyttäjä",
       "no-description": "Ei vielä kuvausta.",
       "no-pending-invitations": "Ei odottavia kutsuja.",
       "no-spaces": "Ei vielä tiloja",
@@ -1262,7 +1260,7 @@
       "spaces-count": "{{count}} tilaa",
       "title": "Tilat",
       "untitled": "Nimetön tila",
-      "user-not-found": "Ei aktiivista Memos käyttäjää tunnisteelle @{{username}}.",
+      "user-not-found": "Ei aktiivista Seshat käyttäjää tunnisteelle @{{username}}.",
       "user-role-description": "Voi tarkastella ja osallistua tähän tilaan.",
       "you": "Sinä",
       "your-access": "Sinun käyttöoikeutesi",
@@ -1369,7 +1367,7 @@
       "use-emoji": "Käytä {{emoji}}"
     },
     "unavailable": "Tätä tilaa ei ole olemassa tai sinulla ei ole siihen pääsyä.",
-    "back-to-memos": "Takaisin kohteeseen Memos",
+    "back-to-memos": "Takaisin kohteeseen Seshat",
     "create": "Luo tila",
     "create-description": "Luo jaettu paikka muistioille ja jäsenille.",
     "create-success": "Tila luotu",
@@ -1390,7 +1388,7 @@
     "switch": "Vaihda tilaa"
   },
   "welcome": {
-    "title": "Tervetuloa Memos-sovellukseen",
+    "title": "Tervetuloa Seshat-sovellukseen",
     "headline": "Yksinkertaisia muistiinpanoja arjen ajatuksiin.",
     "intro-write": "Yksi lause voi olla kokonainen muistio.",
     "intro-keep": "Jokainen muistio pysyy sen päivän kohdalla, jona kirjoitit sen.",

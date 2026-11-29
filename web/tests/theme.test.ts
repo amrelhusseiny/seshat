@@ -27,7 +27,7 @@ describe("theme-color meta tags update", () => {
     const lightMeta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"][media*="light"]');
     const darkMeta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"][media*="dark"]');
 
-    expect(lightMeta?.content).toBe("#fafafa");
-    expect(darkMeta?.content).toBe("#0f0f0f");
+    expect(lightMeta?.content).toBe("#ececec");
+    expect(darkMeta?.content).toBe("#000000");
   });
 });

@@ -5,7 +5,9 @@ repo. If a fact here conflicts with source files or CI config, trust the source 
 
 ## Project Snapshot
 
-Memos is a self-hosted note-taking app.
+Seshat is a self-hosted note-taking app, a fork of Memos. The engine, API, data directory and export format stay compatible
+with Memos, and identifiers (`memos`, `/api/memos`, `MEMOS_*`, the Go module path) keep their names; only the product brand
+is Seshat.
 
 - Backend: Go 1.27.4, net/http, Connect RPC, gRPC-Gateway, Protocol Buffers.
 - Frontend: React 19, TypeScript 7, Vite 8, Tailwind CSS v4, `@usememos/ui` on Base UI, React Query v5.
@@ -28,7 +30,9 @@ Memos is a self-hosted note-taking app.
   `Status: Implemented in <tag>` and freeze the body. Append later decisions and their rationale under `## Amendments`.
   Date each entry and label it with the first stable tag that includes it, or `Unreleased` until it ships.
   Verify current behavior in source code and tests.
-- Brand copy (tagline, descriptions, README intro) comes verbatim from [`BRAND.md`](https://github.com/usememos/.github/blob/main/BRAND.md) in `usememos/.github`. Change it there first; do not keep brand guidelines in this repo.
+- Brand copy (tagline, descriptions, README intro) is the fork's own: it lives in the README and `web/src/lib/branding.ts`. The
+  upstream [`BRAND.md`](https://github.com/usememos/.github/blob/main/BRAND.md) does not apply to Seshat, and the common noun for
+  notes is still "memo".
 - Keep contributor guidance in this file and package-local `README.md` or `doc.go` files current when relevant code changes.
 
 ## Commands

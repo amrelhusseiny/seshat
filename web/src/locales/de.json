@@ -2,16 +2,12 @@
   "about": {
     "documents": "Dokumente",
     "github-repository": "GitHub Repo",
-    "official-website": "Offizielle Webseite",
     "api-docs": "API-Dokumentation",
     "api-docs-note": "REST- und gRPC-Referenz",
-    "build": "Build",
     "demo": "Demo",
     "description": "Ein quelloffener, selbst gehosteter Ort für deine Notizen, Ideen und alltäglichen Gedanken.",
-    "distribution": "Verteilung",
-    "documents-note": "Bereitstellen, Konfigurieren und Verwenden von Memos",
+    "documents-note": "Bereitstellen, Konfigurieren und Verwenden von Seshat",
     "github-repository-note": "Quellcode, Probleme und Releases",
-    "official-website-note": "Die Projekt-Homepage",
     "powered-by": "Unterstützt von Memos",
     "project": "Projekt",
     "project-links": "Projektlinks",
@@ -134,7 +130,7 @@
     "previous-month": "Vorheriger Monat",
     "resize-panel": "Bedienfeldgröße ändern",
     "resize-sidebar": "Seitenleiste vergrößern/verkleinern",
-    "sign-in-to-memos": "Anmelden bei Memos",
+    "sign-in-to-memos": "Anmelden bei Seshat",
     "open-navigation": "Navigation öffnen",
     "navigation": "Navigation",
     "primary-navigation": "Primär",
@@ -529,7 +525,7 @@
       "expires": "Läuft ab",
       "label": "Zugangstoken",
       "create-first": "Erstellen Sie Ihr erstes Token",
-      "about-description": "Ein persönliches Zugriffstoken (PAT) ist ein geheimer Schlüssel, der API Anfragen als Ihr Konto authentifiziert. Jede App oder jedes Skript, das über ein solches Token verfügt – ein MCP-Server, eine CLI oder ein mobiler Client – ​​kann alle Aktionen ausführen, die auch unter PortMemosmöglich sind, bis das Token abläuft oder Sie es löschen. Senden Sie es als Bearer-Credential im Authorization-Header:",
+      "about-description": "Ein persönliches Zugriffstoken (PAT) ist ein geheimer Schlüssel, der API Anfragen als Ihr Konto authentifiziert. Jede App oder jedes Skript, das über ein solches Token verfügt – ein MCP-Server, eine CLI oder ein mobiler Client – ​​kann alle Aktionen ausführen, die auch unter PortSeshatmöglich sind, bis das Token abläuft oder Sie es löschen. Senden Sie es als Bearer-Credential im Authorization-Header:",
       "empty-description": "Ein Token ermöglicht es einem Skript oder einer App, unter Ihrem Namen auf PortAPIzuzugreifen. Es wird einmalig bei der Erstellung angezeigt und anschließend hier aufgelistet, damit Sie es widerrufen können.",
       "empty-title": "Noch keine Zugriffstoken vorhanden.",
       "guideline-shown-once": "Ein Token wird nur einmalig direkt nach der Erstellung angezeigt (es wird in die Zwischenablage kopiert). Bewahren Sie es sicher auf, z. B. in einem Passwortmanager.",
@@ -633,7 +629,9 @@
       "theme-system-short": "System",
       "theme-light": "Hell",
       "theme-dark": "Dunkel",
-      "theme-paper": "Papier"
+      "theme-paper": "Papier",
+      "theme-seshat": "Seshat",
+      "theme-seshat-dark": "Seshat Dark"
     },
     "editor": {
       "label": "Editor",
@@ -986,7 +984,7 @@
       "add-provider": "Anbieter hinzufügen",
       "api-key": "API-Taste",
       "api-key-required": "Der API-Schlüssel ist erforderlich.",
-      "byok-description": "Verbinde einen KI-Dienst mit einem API-Schlüssel aus deinem eigenen Konto oder einen selbst betriebenen Modellserver. Memos ruft ihn direkt von diesem Server aus auf.",
+      "byok-description": "Verbinde einen KI-Dienst mit einem API-Schlüssel aus deinem eigenen Konto oder einen selbst betriebenen Modellserver. Seshat ruft ihn direkt von diesem Server aus auf.",
       "byok-storage-note": "Schlüssel bleiben auf dieser Instanz und werden beim Laden der Einstellungen maskiert.",
       "current-key": "Aktueller Schlüssel: {{key}}",
       "delete-provider-impact": "Beim Löschen dieses Anbieters werden folgende Funktionen deaktiviert: {{features}}.",
@@ -1101,7 +1099,7 @@
     },
     "memo-export": {
       "review-file": "Datei",
-      "description": "Verschieben Sie Ihre Notizen und Anhänge mit einer einzigen ZIP-Datei zwischen Memos Instanzen.",
+      "description": "Verschieben Sie Ihre Notizen und Anhänge mit einer einzigen ZIP-Datei zwischen Seshat Instanzen.",
       "export-action": "Exportieren",
       "export-description": "Laden Sie alle Ihre erstellten Memos, einschließlich Kommentare, archivierte Memos und Anhänge, als Memos-Exportdatei herunter.",
       "export-detail": "Eine ZIP-Datei mit einer Markdown-Datei und einem JSON-Datensatz pro Memo.",
@@ -1155,7 +1153,7 @@
       "general": "Allgemein",
       "accept": "Annehmen",
       "accept-success": "Einladung angenommen. {{space}} ist jetzt in Ihren Bereichen.",
-      "active-user": "Aktiver Benutzer Memos",
+      "active-user": "Aktiver Benutzer Seshat",
       "admin-role-description": "Kann diesen Bereich bearbeiten, Benutzer einladen und Mitglieder verwalten.",
       "already-invited": "Einladung bereits ausstehend",
       "already-member": "Bereits Mitglied",
@@ -1177,7 +1175,7 @@
       "description-help": "Zweck dieses Bereichs erläutern.",
       "invitation-pending": "Einladung ausstehend",
       "invitations": "Einladungen",
-      "invite-description": "Einen bestehenden Benutzer Memos einladen. Dieser muss die Einladung annehmen, bevor er dem Bereich beitreten kann.",
+      "invite-description": "Einen bestehenden Benutzer Seshat einladen. Dieser muss die Einladung annehmen, bevor er dem Bereich beitreten kann.",
       "invite-member": "Mitglied einladen",
       "invite-success": "Einladung an @{{username}} gesendet.",
       "invite-to": "Einladung zu {{space}}",
@@ -1201,7 +1199,7 @@
       "members-count": "{{count}} Mitglieder",
       "members-description": "Personen, die diesen Bereich ansehen und bearbeiten können.",
       "members-load-error": "Mitglieder konnten nicht geladen werden.",
-      "memos-user": "Memos Benutzer",
+      "memos-user": "Seshat Benutzer",
       "no-description": "Noch keine Beschreibung.",
       "no-pending-invitations": "Keine ausstehenden Einladungen.",
       "no-spaces": "Noch keine Bereiche.",
@@ -1226,7 +1224,7 @@
       "spaces-count": "{{count}} Bereiche",
       "title": "Bereiche",
       "untitled": "Unbenannter Bereich",
-      "user-not-found": "Kein aktiver Memos-Benutzer für @{{username}} gefunden.",
+      "user-not-found": "Kein aktiver Seshat-Benutzer für @{{username}} gefunden.",
       "user-role-description": "Kann diesen Bereich ansehen und bearbeiten.",
       "you": "Sie",
       "your-access": "Ihr Zugriff",
@@ -1240,8 +1238,8 @@
   },
   "demo": {
     "banner-description": "Änderungen sind vorübergehend und können zurückgesetzt werden.",
-    "banner-title": "Memos-Demo",
-    "deploy-link": "Stellen Sie Ihr Memos bereit"
+    "banner-title": "Seshat-Demo",
+    "deploy-link": "Stellen Sie Ihr Seshat bereit"
   },
   "attachment-library": {
     "actions": {
@@ -1369,7 +1367,7 @@
       "use-emoji": "{{emoji}} verwenden"
     },
     "unavailable": "Dieser Bereich existiert nicht oder Sie haben keinen Zugriff darauf.",
-    "back-to-memos": "Zurück zu Memos",
+    "back-to-memos": "Zurück zu Seshat",
     "create": "Bereich erstellen",
     "create-description": "Einen gemeinsamen Bereich für Notizen und Mitglieder erstellen.",
     "create-success": "Bereich erstellt",
@@ -1390,7 +1388,7 @@
     "switch": "Bereich wechseln"
   },
   "welcome": {
-    "title": "Willkommen bei Memos",
+    "title": "Willkommen bei Seshat",
     "headline": "Einfache Notizen für Ihre täglichen Gedanken.",
     "intro-write": "Ein einziger Satz kann eine ganze Notiz sein.",
     "intro-keep": "Jede Notiz bleibt bei dem Tag, an dem Sie sie geschrieben haben.",

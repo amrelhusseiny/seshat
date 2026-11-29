@@ -42,7 +42,7 @@ const WeekView = ({ anchor, today, events, onCreateAt, onEditEvent }: Props) => 
           const isToday = isSameDay(day, today);
           return (
             <div key={day.toISOString()} className="flex min-w-0 flex-1 flex-col items-center gap-0.5 border-s border-mu-line py-2">
-              <span className="mu-caption text-mu-text-secondary">{day.toLocaleDateString(i18n.language, { weekday: "short" })}</span>
+              <span className="seshat-micro">{day.toLocaleDateString(i18n.language, { weekday: "short" })}</span>
               <span
                 className={cn(
                   "inline-flex size-7 items-center justify-center rounded-mu-full mu-body",

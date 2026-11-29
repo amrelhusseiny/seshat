@@ -2,16 +2,12 @@
   "about": {
     "documents": "Dokumenti",
     "github-repository": "GitHub Repo",
-    "official-website": "Oficiālā vietne",
     "api-docs": "API Dokumenti",
     "api-docs-note": "REST un gRPC atsauce",
-    "build": "Izveidot",
     "demo": "Demonstrācija",
     "description": "Atvērtā pirmkoda vieta jūsu serverī piezīmēm, idejām un ikdienas domām.",
-    "distribution": "Izplatīšana",
-    "documents-note": "Izvietošana, konfigurēšana un lietošana Memos",
+    "documents-note": "Izvietošana, konfigurēšana un lietošana Seshat",
     "github-repository-note": "Avots, problēmas un laidieni",
-    "official-website-note": "Projekta sākumlapa",
     "powered-by": "Darbojas ar Memos",
     "project": "Projekts",
     "project-links": "Projekta saites",
@@ -44,8 +40,8 @@
   },
   "demo": {
     "banner-description": "Izmaiņas ir īslaicīgas un var tikt atiestatītas.",
-    "banner-title": "Memos demonstrācija",
-    "deploy-link": "Izvietojiet savu Memos"
+    "banner-title": "Seshat demonstrācija",
+    "deploy-link": "Izvietojiet savu Seshat"
   },
   "attachment-library": {
     "actions": {
@@ -172,7 +168,7 @@
     "previous-month": "Iepriekšējais mēnesis",
     "resize-panel": "Mainīt paneļa izmērus",
     "resize-sidebar": "Mainīt sānu joslas izmērus",
-    "sign-in-to-memos": "Pierakstīties pakalpojumā Memos",
+    "sign-in-to-memos": "Pierakstīties pakalpojumā Seshat",
     "open-navigation": "Atvērt navigāciju",
     "navigation": "Navigācija",
     "primary-navigation": "Galvenā",
@@ -568,7 +564,7 @@
       "expires": "Beidzas",
       "label": "Piekļuves marķieri",
       "create-first": "Izveidojiet savu pirmo pilnvaru",
-      "about-description": "Personīgā piekļuves pilnvara (PAT) ir slepena atslēga, kas autentificē API pieprasījumus kā jūsu kontu. Jebkura lietotne vai skripts, kurā ir šāds žetons — MCP serveris, CLI, mobilais klients — var darīt visu, ko jūs varat darīt Memos, līdz žetonam beidzas derīguma termiņš vai jūs to izdzēšat. Nosūtiet to kā nesēja akreditācijas datus autorizācijas galvenē:",
+      "about-description": "Personīgā piekļuves pilnvara (PAT) ir slepena atslēga, kas autentificē API pieprasījumus kā jūsu kontu. Jebkura lietotne vai skripts, kurā ir šāds žetons — MCP serveris, CLI, mobilais klients — var darīt visu, ko jūs varat darīt Seshat, līdz žetonam beidzas derīguma termiņš vai jūs to izdzēšat. Nosūtiet to kā nesēja akreditācijas datus autorizācijas galvenē:",
       "empty-description": "Žetons ļauj skriptam vai lietotnei izsaukt API jūsu vārdā. Tas tiek parādīts vienreiz izveides laikā un pēc tam šeit uzskaitīts, lai jūs varētu to atsaukt.",
       "empty-title": "Pagaidām nav piekļuves žetonu.",
       "guideline-shown-once": "Žetons tiek parādīts tikai vienreiz, tūlīt pēc tā izveides (tas tiek kopēts jūsu starpliktuvē). Saglabājiet to drošā vietā, piemēram, paroļu pārvaldniekā.",
@@ -616,7 +612,7 @@
       "add-provider": "Pievienojiet pakalpojumu sniedzēju",
       "api-key": "API atslēga",
       "api-key-required": "Nepieciešama API atslēga.",
-      "byok-description": "Pievienojiet MI pakalpojumu ar sava konta API atslēgu vai paša uzturētu modeļu serveri. Memos to izsauc tieši no šī servera.",
+      "byok-description": "Pievienojiet MI pakalpojumu ar sava konta API atslēgu vai paša uzturētu modeļu serveri. Seshat to izsauc tieši no šī servera.",
       "byok-storage-note": "Taustiņi paliek šajā gadījumā un tiek maskēti, kad iestatījumi tiek ielādēti.",
       "current-key": "Pašreizējā atslēga: {{key}}",
       "delete-provider-impact": "Dzēšot šo pakalpojuma sniedzēju, tiks atspējotas šīs funkcijas: {{features}}.",
@@ -779,7 +775,9 @@
       "theme-system-short": "Sistēma",
       "theme-light": "Gaišs",
       "theme-dark": "Tumšs",
-      "theme-paper": "Papīrs"
+      "theme-paper": "Papīrs",
+      "theme-seshat": "Seshat",
+      "theme-seshat-dark": "Seshat Dark"
     },
     "editor": {
       "label": "Redaktors",
@@ -1141,7 +1139,7 @@
     },
     "memo-export": {
       "review-file": "Fails",
-      "description": "Pārvietojiet piezīmes un pielikumus starp Memos instancēm, izmantojot vienu ZIP failu.",
+      "description": "Pārvietojiet piezīmes un pielikumus starp Seshat instancēm, izmantojot vienu ZIP failu.",
       "export-action": "Eksportēt",
       "export-description": "Lejupielādējiet visas izveidotās piezīmes, tostarp komentārus, arhivētās piezīmes un pielikumu failus, kā Memos eksporta failu.",
       "export-detail": "ZIP fails ar vienu Markdown failu un vienu JSON ierakstu katrā piezīmē.",
@@ -1195,7 +1193,7 @@
       "general": "Ģenerālis",
       "accept": "Pieņemt",
       "accept-success": "Ielūgums pieņemts. {{space}} tagad ir jūsu telpās.",
-      "active-user": "Aktīvs lietotājs Memos",
+      "active-user": "Aktīvs lietotājs Seshat",
       "admin-role-description": "Var rediģēt šo telpu, uzaicināt lietotājus un pārvaldīt dalībniekus.",
       "already-invited": "Uzaicinājums jau gaida apstiprinājumu.",
       "already-member": "Jau ir dalībnieks.",
@@ -1217,7 +1215,7 @@
       "description-help": "Paskaidrojiet, kam šī telpa paredzēta.",
       "invitation-pending": "Uzaicinājums gaida apstiprinājumu",
       "invitations": "Ielūgumi",
-      "invite-description": "Uzaiciniet esošu Memos lietotāju. Viņam ir jāpiekrīt, pirms pievienojas telpai.",
+      "invite-description": "Uzaiciniet esošu Seshat lietotāju. Viņam ir jāpiekrīt, pirms pievienojas telpai.",
       "invite-member": "Uzaicināt dalībnieku",
       "invite-success": "Ielūgums nosūtīts uz @{{username}}.",
       "invite-to": "Uzaicināt uz {{space}}",
@@ -1241,7 +1239,7 @@
       "members-count": "{{count}} dalībnieki",
       "members-description": "Personas, kuras var skatīt un piedalīties šajā vietā.",
       "members-load-error": "Neizdevās ielādēt dalībniekus.",
-      "memos-user": "Memos lietotājs",
+      "memos-user": "Seshat lietotājs",
       "no-description": "Pagaidām nav apraksta.",
       "no-pending-invitations": "Nav neapstiprinātu ielūgumu.",
       "no-spaces": "Pagaidām nav vietu.",
@@ -1266,7 +1264,7 @@
       "spaces-count": "{{count}} telpas",
       "title": "Telpas",
       "untitled": "Telpa bez nosaukuma",
-      "user-not-found": "Nav atrasts aktīvs Memos lietotājs ar @{{username}}.",
+      "user-not-found": "Nav atrasts aktīvs Seshat lietotājs ar @{{username}}.",
       "user-role-description": "Var skatīt un piedalīties šajā telpā.",
       "you": "Jūs",
       "your-access": "Jūsu piekļuve",
@@ -1371,7 +1369,7 @@
       "use-emoji": "Izmantot {{emoji}}"
     },
     "unavailable": "Šī telpa neeksistē vai jums nav piekļuves tai.",
-    "back-to-memos": "Atpakaļ uz Memos",
+    "back-to-memos": "Atpakaļ uz Seshat",
     "create": "Izveidot telpu",
     "create-description": "Izveidojiet koplietojamu vietu piezīmēm un dalībniekiem.",
     "create-success": "Telpa izveidota",
@@ -1392,7 +1390,7 @@
     "switch": "Pārslēgt telpu"
   },
   "welcome": {
-    "title": "Laipni lūgti Memos",
+    "title": "Laipni lūgti Seshat",
     "headline": "Vienkāršas piezīmes ikdienas domām.",
     "intro-write": "Viens teikums var būt vesela piezīme.",
     "intro-keep": "Katra piezīme paliek pie tās dienas, kurā to uzrakstījāt.",

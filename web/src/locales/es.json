@@ -2,16 +2,12 @@
   "about": {
     "documents": "Documentos",
     "github-repository": "Repositorio GitHub",
-    "official-website": "Sitio web oficial",
     "api-docs": "Documentación de API",
     "api-docs-note": "Referencia de REST y gRPC",
-    "build": "Compilación",
     "demo": "Demostración",
     "description": "Un espacio de código abierto y autoalojado para tus notas, ideas y pensamientos cotidianos.",
-    "distribution": "Distribución",
-    "documents-note": "Implementación, configuración y uso de Memos",
+    "documents-note": "Implementación, configuración y uso de Seshat",
     "github-repository-note": "Código fuente, incidencias y versiones",
-    "official-website-note": "Página principal del proyecto",
     "powered-by": "Desarrollado por Memos",
     "project": "Proyecto",
     "project-links": "Enlaces del proyecto",
@@ -134,7 +130,7 @@
     "previous-month": "Mes anterior",
     "resize-panel": "Cambiar tamaño del panel",
     "resize-sidebar": "Cambiar tamaño de la barra lateral",
-    "sign-in-to-memos": "Iniciar sesión en Memos",
+    "sign-in-to-memos": "Iniciar sesión en Seshat",
     "open-navigation": "Abrir navegación",
     "navigation": "Navegación",
     "primary-navigation": "Principal",
@@ -530,7 +526,7 @@
       "expires": "Vence",
       "label": "Tokens de acceso",
       "create-first": "Crea tu primer token",
-      "about-description": "Un token de acceso personal (PAT) es una clave secreta que autentica API solicitudes como tu cuenta. Cualquier aplicación o script que contenga un token (un servidor MCP, una CLI, un cliente móvil) puede hacer todo lo que puedes hacer en Memos, hasta que el token caduque o lo elimines. Envíalo como una credencial Bearer en el encabezado de autorización:",
+      "about-description": "Un token de acceso personal (PAT) es una clave secreta que autentica API solicitudes como tu cuenta. Cualquier aplicación o script que contenga un token (un servidor MCP, una CLI, un cliente móvil) puede hacer todo lo que puedes hacer en Seshat, hasta que el token caduque o lo elimines. Envíalo como una credencial Bearer en el encabezado de autorización:",
       "empty-description": "Un token permite que un script o aplicación llame a API como si fueras tú. Se muestra una sola vez al crearlo y luego aparece aquí para que puedas revocarlo.",
       "empty-title": "Aún no hay tokens de acceso.",
       "guideline-shown-once": "Un token se muestra solo una vez, justo después de crearlo (se copia al portapapeles). Guárdalo en un lugar seguro, como un gestor de contraseñas.",
@@ -541,7 +537,7 @@
       "last-used": "Último uso",
       "never-used": "Nunca usado",
       "no-expiration": "Sin caducidad",
-      "web-clipper-title": "Usar un token con Web Clipper (Memos)"
+      "web-clipper-title": "Usar un token con Web Clipper (Seshat)"
     },
     "account": {
       "change-password": "Cambiar contraseña",
@@ -634,7 +630,9 @@
       "theme-system-short": "Sistema",
       "theme-light": "Claro",
       "theme-dark": "Oscuro",
-      "theme-paper": "Papel"
+      "theme-paper": "Papel",
+      "theme-seshat": "Seshat",
+      "theme-seshat-dark": "Seshat Dark"
     },
     "editor": {
       "label": "Editor",
@@ -987,7 +985,7 @@
       "add-provider": "Agregar proveedor",
       "api-key": "clave API",
       "api-key-required": "Se requiere la clave API.",
-      "byok-description": "Conecta un servicio de IA con una clave de API de tu propia cuenta o un servidor de modelos que gestiones. Memos lo llama directamente desde este servidor.",
+      "byok-description": "Conecta un servicio de IA con una clave de API de tu propia cuenta o un servidor de modelos que gestiones. Seshat lo llama directamente desde este servidor.",
       "byok-storage-note": "Las claves permanecen en esta instancia y se enmascaran cuando se cargan las configuraciones.",
       "current-key": "Clave actual: {{key}}",
       "delete-provider-impact": "Al eliminar este proveedor se desactivarán estas funciones: {{features}}.",
@@ -1102,7 +1100,7 @@
     },
     "memo-export": {
       "review-file": "Archivo",
-      "description": "Mueva sus notas y archivos adjuntos entre Memos instancias con un solo archivo ZIP.",
+      "description": "Mueva sus notas y archivos adjuntos entre Seshat instancias con un solo archivo ZIP.",
       "export-action": "Exportar",
       "export-description": "Descargue todas las notas que haya creado, incluidos los comentarios, las notas archivadas y los archivos adjuntos, como un archivo de exportación de Memos.",
       "export-detail": "Un archivo de ZIP bytes con un archivo Markdown y un registro JSON por nota.",
@@ -1156,7 +1154,7 @@
       "general": "General",
       "accept": "Aceptar",
       "accept-success": "Invitación aceptada. {{space}} ya está en Tus espacios.",
-      "active-user": "Usuario activo Memos",
+      "active-user": "Usuario activo Seshat",
       "admin-role-description": "Puede editar este espacio, invitar a usuarios y administrar miembros.",
       "already-invited": "Invitación pendiente",
       "already-member": "Ya es miembro",
@@ -1178,7 +1176,7 @@
       "description-help": "Explicar para qué sirve este espacio.",
       "invitation-pending": "Invitación pendiente",
       "invitations": "Invitaciones",
-      "invite-description": "Invitar a un usuario existente Memos. Debe aceptar antes de unirse al espacio.",
+      "invite-description": "Invitar a un usuario existente Seshat. Debe aceptar antes de unirse al espacio.",
       "invite-member": "Invitar miembro",
       "invite-success": "Invitación enviada a @{{username}}.",
       "invite-to": "Invitación a {{space}}",
@@ -1202,7 +1200,7 @@
       "members-count": "{{count}} miembros",
       "members-description": "Personas que pueden ver y contribuir a este espacio.",
       "members-load-error": "Error al cargar los miembros.",
-      "memos-user": "Memos usuario",
+      "memos-user": "Seshat usuario",
       "no-description": "Sin descripción aún.",
       "no-pending-invitations": "Sin invitaciones pendientes.",
       "no-spaces": "Sin espacios aún",
@@ -1227,7 +1225,7 @@
       "spaces-count": "{{count}} espacios",
       "title": "Espacios",
       "untitled": "Espacio sin título",
-      "user-not-found": "No se encontró ningún usuario activo Memos para @{{username}}.",
+      "user-not-found": "No se encontró ningún usuario activo Seshat para @{{username}}.",
       "user-role-description": "Puede ver y contribuir a este espacio.",
       "you": "Usted",
       "your-access": "Su acceso",
@@ -1241,8 +1239,8 @@
   },
   "demo": {
     "banner-description": "Los cambios son temporales y pueden restablecerse.",
-    "banner-title": "Demostración de Memos",
-    "deploy-link": "Implementa tu Memos"
+    "banner-title": "Demostración de Seshat",
+    "deploy-link": "Implementa tu Seshat"
   },
   "attachment-library": {
     "actions": {
@@ -1370,7 +1368,7 @@
       "use-emoji": "Usar {{emoji}}"
     },
     "unavailable": "Este espacio no existe o no tienes acceso a él.",
-    "back-to-memos": "Volver a Memos",
+    "back-to-memos": "Volver a Seshat",
     "create": "Crear espacio",
     "create-description": "Crear un espacio compartido para notas y miembros.",
     "create-success": "Espacio creado",
@@ -1391,7 +1389,7 @@
     "switch": "Cambiar espacio"
   },
   "welcome": {
-    "title": "Te damos la bienvenida a Memos",
+    "title": "Te damos la bienvenida a Seshat",
     "headline": "Notas sencillas para tus pensamientos de cada día.",
     "intro-write": "Una sola frase puede ser un memo entero.",
     "intro-keep": "Cada memo se queda con el día en que lo escribiste.",

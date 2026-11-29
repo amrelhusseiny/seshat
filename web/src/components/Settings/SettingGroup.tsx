@@ -23,7 +23,7 @@ const SettingGroup: React.FC<SettingGroupProps> = ({ title, description, childre
             {(title || description) && (
               <div className="flex min-w-0 flex-1 flex-col gap-1">
                 {title && (
-                  <h4 id={titleId} className="mu-label text-mu-text">
+                  <h4 id={titleId} className="seshat-micro">
                     {title}
                   </h4>
                 )}

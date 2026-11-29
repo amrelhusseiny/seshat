@@ -213,7 +213,7 @@ func privateWebhookAllowlist() []string {
 }
 
 func printServerInfo(profile *profile.Profile, accessMode storepb.InstanceAccessMode) {
-	fmt.Printf("Memos %s started successfully!\n", profile.Version)
+	fmt.Printf("Seshat %s started successfully!\n", profile.Version)
 
 	if profile.Demo {
 		fmt.Fprint(os.Stderr, "Demo mode is enabled\n")

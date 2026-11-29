@@ -117,8 +117,8 @@ func EmailConfigFromInstanceSetting(setting *storepb.InstanceNotificationSetting
 func NewTestEmailMessage(recipientEmail, replyTo string) *email.Message {
 	return &email.Message{
 		To:      []string{recipientEmail},
-		Subject: "[Memos] Test email",
-		Body:    "This is a test email from your Memos notification settings.",
+		Subject: "[Seshat] Test email",
+		Body:    "This is a test email from your Seshat notification settings.",
 		ReplyTo: replyTo,
 	}
 }
@@ -187,7 +187,7 @@ func (d *EmailDispatcher) buildSpaceInvitationEmailMessage(ctx context.Context, 
 		"",
 		fmt.Sprintf("%s invited you to join the Space \"%s\" as %s.", senderName, space.Title, roleName),
 		"",
-		"Review the invitation in Memos:",
+		"Review the invitation in Seshat:",
 		url,
 		"",
 		"You are receiving this because an administrator of this Space invited you.",
@@ -195,7 +195,7 @@ func (d *EmailDispatcher) buildSpaceInvitationEmailMessage(ctx context.Context, 
 
 	return &email.Message{
 		To:      []string{receiver.Email},
-		Subject: fmt.Sprintf("[Memos] %s invited you to join \"%s\"", senderName, space.Title),
+		Subject: fmt.Sprintf("[Seshat] %s invited you to join \"%s\"", senderName, space.Title),
 		Body:    strings.Join(body, "\n"),
 	}, nil
 }
@@ -220,7 +220,7 @@ func (d *EmailDispatcher) buildMemoCommentEmailMessage(message *storepb.InboxMes
 		"",
 		fmt.Sprintf("%s commented on your memo.", senderName),
 		"",
-		"Open in Memos:",
+		"Open in Seshat:",
 		url,
 		"",
 		"You are receiving this because you own this memo.",
@@ -228,7 +228,7 @@ func (d *EmailDispatcher) buildMemoCommentEmailMessage(message *storepb.InboxMes
 
 	return &email.Message{
 		To:      []string{receiver.Email},
-		Subject: fmt.Sprintf("[Memos] %s commented on your memo", senderName),
+		Subject: fmt.Sprintf("[Seshat] %s commented on your memo", senderName),
 		Body:    strings.Join(body, "\n"),
 	}, nil
 }
@@ -260,7 +260,7 @@ func (d *EmailDispatcher) buildMemoMentionEmailMessage(message *storepb.InboxMes
 		"",
 		fmt.Sprintf("%s mentioned you in a memo.", senderName),
 		"",
-		"Open in Memos:",
+		"Open in Seshat:",
 		url,
 		"",
 		"You are receiving this because you were mentioned in this memo.",
@@ -268,7 +268,7 @@ func (d *EmailDispatcher) buildMemoMentionEmailMessage(message *storepb.InboxMes
 
 	return &email.Message{
 		To:      []string{receiver.Email},
-		Subject: fmt.Sprintf("[Memos] %s mentioned you in a memo", senderName),
+		Subject: fmt.Sprintf("[Seshat] %s mentioned you in a memo", senderName),
 		Body:    strings.Join(body, "\n"),
 	}, nil
 }

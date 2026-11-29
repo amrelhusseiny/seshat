@@ -1,7 +1,7 @@
 blank_issues_enabled: false
 contact_links:
   - name: Questions & Support
-    url: https://github.com/usememos/memos/discussions
+    url: https://github.com/amrelhusseiny/seshat/issues
     about: Ask questions or get help in GitHub Discussions — please don't open issues for questions
   - name: Documentation
     url: https://www.usememos.com/docs

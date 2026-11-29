@@ -45,10 +45,10 @@ describe("instance favicon", () => {
   });
 
   it.each(["", "/logo.webp", "/logo.svg"])("uses the SVG favicon for built-in logo %s", (logoUrl) => {
-    instance.generalSetting.customProfile = { title: "Memos", logoUrl };
+    instance.generalSetting.customProfile = { title: "Seshat", logoUrl };
     render(<App />);
 
-    expect(icon).toHaveAttribute("href", "/favicon.svg?v=bird-blue");
+    expect(icon).toHaveAttribute("href", "/favicon.svg?v=seshat");
     expect(icon).toHaveAttribute("type", "image/svg+xml");
   });
 
@@ -69,26 +69,26 @@ describe("instance favicon", () => {
     instance.generalSetting.customProfile = undefined;
     rerender(<App />);
 
-    expect(document.title).toBe("Memos");
-    expect(icon).toHaveAttribute("href", "/favicon.svg?v=bird-blue");
+    expect(document.title).toBe("Seshat");
+    expect(icon).toHaveAttribute("href", "/favicon.svg?v=seshat");
     expect(icon).toHaveAttribute("type", "image/svg+xml");
   });
 
   it("keeps the same favicon across system color schemes", () => {
     Object.assign(colorScheme, { matches: true });
     render(<App />);
-    expect(icon).toHaveAttribute("href", "/favicon.svg?v=bird-blue");
+    expect(icon).toHaveAttribute("href", "/favicon.svg?v=seshat");
 
     act(() => {
       Object.assign(colorScheme, { matches: false });
       colorScheme.dispatchEvent(new Event("change"));
     });
-    expect(icon).toHaveAttribute("href", "/favicon.svg?v=bird-blue");
+    expect(icon).toHaveAttribute("href", "/favicon.svg?v=seshat");
 
     act(() => {
       Object.assign(colorScheme, { matches: true });
       colorScheme.dispatchEvent(new Event("change"));
     });
-    expect(icon).toHaveAttribute("href", "/favicon.svg?v=bird-blue");
+    expect(icon).toHaveAttribute("href", "/favicon.svg?v=seshat");
   });
 });

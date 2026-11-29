@@ -2,16 +2,12 @@
   "about": {
     "documents": "Dokumenter",
     "github-repository": "GitHub Repo",
-    "official-website": "Officiel hjemmeside",
     "api-docs": "API Dokumenter",
     "api-docs-note": "REST- og gRPC-reference",
-    "build": "Bygg",
     "demo": "Demo",
     "description": "Et sted med åben kildekode på din egen server til dine noter, idéer og hverdagstanker.",
-    "distribution": "Distribution",
-    "documents-note": "Implementer, konfigurer og brug Memos",
+    "documents-note": "Implementer, konfigurer og brug Seshat",
     "github-repository-note": "Kilde, problemer og udgivelser",
-    "official-website-note": "Projektets hjemmeside",
     "powered-by": "Drevet af Memos",
     "project": "Projekt",
     "project-links": "Projektlinks",
@@ -44,8 +40,8 @@
   },
   "demo": {
     "banner-description": "Ændringer er midlertidige og kan blive nulstillet.",
-    "banner-title": "Memos demo",
-    "deploy-link": "Implementer din Memos"
+    "banner-title": "Seshat demo",
+    "deploy-link": "Implementer din Seshat"
   },
   "attachment-library": {
     "actions": {
@@ -172,7 +168,7 @@
     "previous-month": "Forrige måned",
     "resize-panel": "Tilpas størrelse på panel",
     "resize-sidebar": "Tilpas størrelse på sidebjælke",
-    "sign-in-to-memos": "Log ind på Memos",
+    "sign-in-to-memos": "Log ind på Seshat",
     "open-navigation": "Åbn navigation",
     "navigation": "Navigation",
     "primary-navigation": "Primær",
@@ -567,7 +563,7 @@
       "expires": "Udløber",
       "label": "Adgangstokens",
       "create-first": "Opret dit første token",
-      "about-description": "Et personligt adgangstoken (PAT) er en hemmelig nøgle, der godkender API anmodninger som din konto. Enhver app eller et script, der indeholder en – en MCP-server, en CLI, en mobilklient – ​​kan gøre alt, hvad du kan gøre i Memos, indtil tokenet udløber, eller du sletter det. Send det som en Bearer-legitimationsoplysninger i Authorization-headeren:",
+      "about-description": "Et personligt adgangstoken (PAT) er en hemmelig nøgle, der godkender API anmodninger som din konto. Enhver app eller et script, der indeholder en – en MCP-server, en CLI, en mobilklient – ​​kan gøre alt, hvad du kan gøre i Seshat, indtil tokenet udløber, eller du sletter det. Send det som en Bearer-legitimationsoplysninger i Authorization-headeren:",
       "empty-description": "Et token lader et script eller en app kalde API som dig. Det vises én gang ved oprettelsen og vises derefter her, så du kan tilbagekalde det.",
       "empty-title": "Ingen adgangstokens endnu",
       "guideline-shown-once": "Et token vises kun én gang, lige efter du har oprettet det (det kopieres til dit udklipsholder). Gem det et sikkert sted, f.eks. i en adgangskodeadministrator.",
@@ -615,7 +611,7 @@
       "add-provider": "Tilføj udbyder",
       "api-key": "API nøgle",
       "api-key-required": "API nøgle er påkrævet.",
-      "byok-description": "Forbind en AI-tjeneste med en API-nøgle fra din egen konto eller en modelserver, du selv kører. Memos kalder den direkte fra denne server.",
+      "byok-description": "Forbind en AI-tjeneste med en API-nøgle fra din egen konto eller en modelserver, du selv kører. Seshat kalder den direkte fra denne server.",
       "byok-storage-note": "Nøgler forbliver på denne instans og maskeres, når indstillinger indlæses.",
       "current-key": "Nuværende nøgle: {{key}}",
       "delete-provider-impact": "Sletning af denne udbyder deaktiverer følgende: {{features}}.",
@@ -778,7 +774,9 @@
       "theme-system-short": "System",
       "theme-light": "Lyst",
       "theme-dark": "Mørkt",
-      "theme-paper": "Papir"
+      "theme-paper": "Papir",
+      "theme-seshat": "Seshat",
+      "theme-seshat-dark": "Seshat Dark"
     },
     "editor": {
       "label": "Editor",
@@ -1139,7 +1137,7 @@
     },
     "memo-export": {
       "review-file": "Fil",
-      "description": "Flyt dine notater og vedhæftede filer mellem Memos instanser med en enkelt ZIP-fil.",
+      "description": "Flyt dine notater og vedhæftede filer mellem Seshat instanser med en enkelt ZIP-fil.",
       "export-action": "Eksporter",
       "export-description": "Download alle notater, du har oprettet, inklusive kommentarer, arkiverede notater og vedhæftede filer, som en Memos-eksportfil.",
       "export-detail": "En ZIP fil med én Markdown fil og én JSON post pr. notat.",
@@ -1193,7 +1191,7 @@
       "general": "Generel",
       "accept": "Accepter",
       "accept-success": "Invitation accepteret. {{space}} er nu i dine områder.",
-      "active-user": "Aktiv Memos-bruger",
+      "active-user": "Aktiv Seshat-bruger",
       "admin-role-description": "Kan redigere dette område, invitere brugere og administrere medlemmer.",
       "already-invited": "Invitation afventer allerede",
       "already-member": "Allerede medlem",
@@ -1215,7 +1213,7 @@
       "description-help": "Forklar, hvad dette rum er til.",
       "invitation-pending": "Invitation afventer",
       "invitations": "Invitationer",
-      "invite-description": "Inviter en eksisterende Memos-bruger. De skal acceptere, før de deltager i rummet.",
+      "invite-description": "Inviter en eksisterende Seshat-bruger. De skal acceptere, før de deltager i rummet.",
       "invite-member": "Inviter medlem",
       "invite-success": "Invitation sendt til @{{username}}.",
       "invite-to": "Inviter til {{space}}",
@@ -1239,7 +1237,7 @@
       "members-count": "{{count}} medlemmer",
       "members-description": "Personer, der kan se og bidrage til dette rum.",
       "members-load-error": "Medlemmer kunne ikke indlæses.",
-      "memos-user": "Memos bruger",
+      "memos-user": "Seshat bruger",
       "no-description": "Ingen beskrivelse endnu.",
       "no-pending-invitations": "Ingen ventende invitationer.",
       "no-spaces": "Ingen rum endnu",
@@ -1264,7 +1262,7 @@
       "spaces-count": "{{count}} rum",
       "title": "Rum",
       "untitled": "Unavngivet rum",
-      "user-not-found": "Ingen aktive Memos brugere fundet for @{{username}}.",
+      "user-not-found": "Ingen aktive Seshat brugere fundet for @{{username}}.",
       "user-role-description": "Kan se og bidrage til dette rum.",
       "you": "Dig",
       "your-access": "Din adgang",
@@ -1369,7 +1367,7 @@
       "use-emoji": "Brug {{emoji}}"
     },
     "unavailable": "Dette rum findes ikke, eller du har ikke adgang til det.",
-    "back-to-memos": "Tilbage til Memos",
+    "back-to-memos": "Tilbage til Seshat",
     "create": "Opret rum",
     "create-description": "Opret et delt rum til notater og medlemmer.",
     "create-success": "Rum oprettet",
@@ -1390,7 +1388,7 @@
     "switch": "Skift rum"
   },
   "welcome": {
-    "title": "Velkommen til Memos",
+    "title": "Velkommen til Seshat",
     "headline": "Enkle noter til dine daglige tanker.",
     "intro-write": "En enkelt sætning kan være et helt memo.",
     "intro-keep": "Hvert memo bliver hos den dag, du skrev det.",

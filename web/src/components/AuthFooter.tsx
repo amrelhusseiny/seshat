@@ -1,5 +1,5 @@
 import { Toggle, ToggleGroup, Tooltip } from "@usememos/ui";
-import { MonitorIcon, MoonIcon, SunIcon } from "lucide-react";
+import { MonitorIcon, MoonStarIcon, StarIcon } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils";
@@ -10,8 +10,8 @@ import { LocalePickerButton } from "./LocalePicker";
 
 const THEMES: { value: Theme; icon: React.ReactElement; labelKey: Translations }[] = [
   { value: "system", icon: <MonitorIcon />, labelKey: "setting.preference.theme-system-short" },
-  { value: "default", icon: <SunIcon />, labelKey: "setting.preference.theme-light" },
-  { value: "default-dark", icon: <MoonIcon />, labelKey: "setting.preference.theme-dark" },
+  { value: "seshat", icon: <StarIcon />, labelKey: "setting.preference.theme-seshat" },
+  { value: "seshat-dark", icon: <MoonStarIcon />, labelKey: "setting.preference.theme-seshat-dark" },
 ];
 
 interface Props {

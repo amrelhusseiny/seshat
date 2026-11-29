@@ -5,14 +5,21 @@ then its color.md). Every token is a CSS variable named `--mu-<name>`; the Tailw
 carry an `mu-` prefix (`bg-mu-surface`, `text-mu-text-secondary`).
 
 - **Light and Dark** are the package's own themes, selected by `data-theme="light" | "dark"` on `<html>`.
-  `utils/theme.ts` sets the attribute from the saved preference (`default`, `default-dark`, `paper` or
-  `system`, kept as they are in the account setting and in localStorage) and the OS scheme.
-- **Paper** (`paper.css`) is memos' app theme: a `[data-theme="paper"]` rule that must set every name in
-  the package's `themeTokens` (29 colors), with every text pair at 4.5:1 or more.
-  `tests/paper-theme.test.ts` checks both. Its primary stays ink, warm rather than a brand hue.
-- `default.css` only sets the text fonts to the package's and adds the wordmark's serif. Colors and radius
-  are used through the package's `mu-` utilities and `var(--mu-*)`; memos keeps no names of its own for
-  them. The admin "Additional style" setting must target the same tokens and `mu-` classes.
+  `utils/theme.ts` sets the attribute from the saved preference (`default`, `default-dark`, `paper`,
+  `seshat`, `seshat-dark` or `system`, kept as they are in the account setting and in localStorage) and
+  the OS scheme.
+- **Seshat** (`seshat.css`) is the product's default look, in light and dark: paper on a desk, ink
+  hairlines, sharp corners and hard offset shadows. It must set every name in the package's
+  `themeTokens` (29 colors), with every text pair at 4.5:1 or more. `tests/seshat-theme.test.ts` checks
+  both. `--mu-radius-full` is deliberately left alone so radios, switches, avatars and spinners stay
+  round. `system` resolves to `seshat` / `seshat-dark`.
+- **Paper** (`paper.css`) is the earlier warm app theme: a `[data-theme="paper"]` rule with the same
+  token and contrast rules, checked by `tests/paper-theme.test.ts`.
+- `default.css` sets the text fonts (self-hosted Inter and IBM Plex Mono, with platform fallbacks) and
+  adds the wordmark's serif. Colors and radius are used through the package's `mu-` utilities and
+  `var(--mu-*)`; the app keeps no names of its own for them. The admin "Additional style" setting must
+  target the same tokens and `mu-` classes.
 
-There is no `.dark` or `.light` class; `color-scheme` comes from the theme rule, and the memo editor
-follows it.
+`.seshat-micro` in `index.css` is the 10px tracked uppercase mono label used for section headings and
+card facts; it drops tracking and capitalization under Arabic, Hebrew and CJK. There is no `.dark` or
+`.light` class; `color-scheme` comes from the theme rule, and the memo editor follows it.

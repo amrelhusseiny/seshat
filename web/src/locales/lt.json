@@ -2,16 +2,12 @@
   "about": {
     "documents": "Dokumentai",
     "github-repository": "GitHub atpirkimas",
-    "official-website": "Oficiali svetainė",
     "api-docs": "API Dokumentai",
     "api-docs-note": "REST ir gRPC nuoroda",
-    "build": "Sukūrimas",
     "demo": "Demonstracija",
     "description": "Atvirojo kodo erdvė jūsų serveryje užrašams, idėjoms ir kasdienėms mintims.",
-    "distribution": "Platinimas",
-    "documents-note": "Diegimas, konfigūravimas ir naudojimas Memos",
+    "documents-note": "Diegimas, konfigūravimas ir naudojimas Seshat",
     "github-repository-note": "Šaltinis, problemos ir leidimai",
-    "official-website-note": "Projekto pagrindinis puslapis",
     "powered-by": "Sukurta Memos",
     "project": "Projektas",
     "project-links": "Projekto nuorodos",
@@ -44,8 +40,8 @@
   },
   "demo": {
     "banner-description": "Pakeitimai yra laikini ir gali būti nustatyti iš naujo.",
-    "banner-title": "Memos demonstracinė versija",
-    "deploy-link": "Įdiekite savo Memos"
+    "banner-title": "Seshat demonstracinė versija",
+    "deploy-link": "Įdiekite savo Seshat"
   },
   "attachment-library": {
     "actions": {
@@ -172,7 +168,7 @@
     "previous-month": "Ankstesnis mėnuo",
     "resize-panel": "Keisti skydelio dydį",
     "resize-sidebar": "Keisti šoninės juostos dydį",
-    "sign-in-to-memos": "Prisijungti prie Memos",
+    "sign-in-to-memos": "Prisijungti prie Seshat",
     "open-navigation": "Atidaryti naršymą",
     "navigation": "Naršymas",
     "primary-navigation": "Pagrindinis",
@@ -569,7 +565,7 @@
       "expires": "Baigia galioti",
       "label": "Prieigos žetonai",
       "create-first": "Sukurkite savo pirmąjį prieigos raktą",
-      "about-description": "Asmeninis prieigos raktas (PAT) yra slaptas raktas, kuris autentifikuoja API užklausų kaip jūsų paskyrą. Bet kuri programa ar scenarijus, turintis tokį prieigos raktą – MCP serveris, CLI, mobilusis klientas – gali atlikti visus veiksmus, kuriuos galite atlikti Memos, kol prieigos raktas baigsis arba jį ištrinsite. Nusiųskite jį kaip turėtojo kredencialą autorizacijos antraštėje:",
+      "about-description": "Asmeninis prieigos raktas (PAT) yra slaptas raktas, kuris autentifikuoja API užklausų kaip jūsų paskyrą. Bet kuri programa ar scenarijus, turintis tokį prieigos raktą – MCP serveris, CLI, mobilusis klientas – gali atlikti visus veiksmus, kuriuos galite atlikti Seshat, kol prieigos raktas baigsis arba jį ištrinsite. Nusiųskite jį kaip turėtojo kredencialą autorizacijos antraštėje:",
       "empty-description": "Prieigos raktas leidžia scenarijui ar programai iškviesti API jūsų vardu. Jis rodomas vieną kartą kūrimo metu, tada pateikiamas čia, kad galėtumėte jį atšaukti.",
       "empty-title": "Kol kas nėra prieigos raktų.",
       "guideline-shown-once": "Prieigos raktas rodomas tik vieną kartą, iškart po jo sukūrimo (jis nukopijuojamas į iškarpinę). Laikykite jį saugioje vietoje, pvz., slaptažodžių tvarkytuvėje.",
@@ -578,7 +574,7 @@
       "last-used": "Paskutinį kartą naudotas",
       "never-used": "Niekada nenaudotas",
       "no-expiration": "Galiojimo laikas neribojamas",
-      "web-clipper-title": "Naudokite žetoną su Memos „Web Clipper“",
+      "web-clipper-title": "Naudokite žetoną su Seshat „Web Clipper“",
       "guideline-review": "Retkarčiais patikrinkite paskutinio naudojimo laiką ir ištrinkite prieigos raktus, kurių nebeatpažįstate arba nebereikia.",
       "how-to-use": "Kaip naudoti prieigos raktą"
     },
@@ -617,7 +613,7 @@
       "add-provider": "Pridėti teikėją",
       "api-key": "API raktas",
       "api-key-required": "Reikalingas API raktas.",
-      "byok-description": "Prijunkite DI paslaugą savo paskyros API raktu arba savo valdomą modelių serverį. Memos kreipiasi į ją tiesiai iš šio serverio.",
+      "byok-description": "Prijunkite DI paslaugą savo paskyros API raktu arba savo valdomą modelių serverį. Seshat kreipiasi į ją tiesiai iš šio serverio.",
       "byok-storage-note": "Klavišai lieka šiame egzemplioriuje ir yra užmaskuoti, kai įkeliami nustatymai.",
       "current-key": "Dabartinis raktas: {{key}}",
       "delete-provider-impact": "Pašalinus šį teikėją bus išjungtos šios funkcijos: {{features}}.",
@@ -780,7 +776,9 @@
       "theme-system-short": "Sistema",
       "theme-light": "Šviesi",
       "theme-dark": "Tamsi",
-      "theme-paper": "Popierius"
+      "theme-paper": "Popierius",
+      "theme-seshat": "Seshat",
+      "theme-seshat-dark": "Seshat Dark"
     },
     "editor": {
       "label": "Redaktorius",
@@ -1143,7 +1141,7 @@
     },
     "memo-export": {
       "review-file": "Failas",
-      "description": "Perkelkite savo atmintines ir priedus tarp Memos egzempliorių naudodami vieną ZIP failą.",
+      "description": "Perkelkite savo atmintines ir priedus tarp Seshat egzempliorių naudodami vieną ZIP failą.",
       "export-action": "Eksportuoti",
       "export-description": "Atsisiųskite kiekvieną sukurtą atmintinę, įskaitant komentarus, archyvuotas atmintines ir priedų failus, kaip Memos eksporto failą.",
       "export-detail": "ZIP failas su vienu Markdown failu ir vienu JSON įrašu kiekvienam atmintinei.",
@@ -1197,7 +1195,7 @@
       "general": "Generolas",
       "accept": "Priimti",
       "accept-success": "Kvietimas priimtas. {{space}} dabar yra jūsų erdvėse.",
-      "active-user": "Aktyvus Memos vartotojas",
+      "active-user": "Aktyvus Seshat vartotojas",
       "admin-role-description": "Gali redaguoti šią erdvę, kviesti vartotojus ir valdyti narius.",
       "already-invited": "Kvietimas jau laukia patvirtinimo.",
       "already-member": "Jau yra narys.",
@@ -1217,7 +1215,7 @@
       "description-help": "Paaiškinkite, kam skirta ši erdvė.",
       "invitation-pending": "Laukiama kvietimo",
       "invitations": "Kvietimai",
-      "invite-description": "Pakvieskite esamą Memos vartotoją. Prieš prisijungdami prie erdvės, jie turi priimti.",
+      "invite-description": "Pakvieskite esamą Seshat vartotoją. Prieš prisijungdami prie erdvės, jie turi priimti.",
       "invite-member": "Pakviesti narį",
       "invite-success": "Kvietimas išsiųstas adresu @{{username}}.",
       "invite-to": "Pakviesti į {{space}}",
@@ -1241,7 +1239,7 @@
       "members-count": "{{count}} nariai",
       "members-description": "Žmonės, kurie gali peržiūrėti šią erdvę ir prie jos prisidėti.",
       "members-load-error": "Nepavyko įkelti narių.",
-      "memos-user": "Memos vartotojas",
+      "memos-user": "Seshat vartotojas",
       "no-description": "Kol kas nėra aprašymo.",
       "no-pending-invitations": "Laukiančių kvietimų nėra.",
       "no-spaces": "Kol kas nėra erdvių.",
@@ -1266,7 +1264,7 @@
       "spaces-count": "{{count}} erdvės",
       "title": "Erdvės",
       "untitled": "Erdvė be pavadinimo",
-      "user-not-found": "Nerasta aktyvių Memos naudotojų, kuriems būtų @{{username}}.",
+      "user-not-found": "Nerasta aktyvių Seshat naudotojų, kuriems būtų @{{username}}.",
       "user-role-description": "Gali peržiūrėti ir prisidėti prie šios erdvės.",
       "you": "Jūs",
       "your-access": "Jūsų prieiga",
@@ -1373,7 +1371,7 @@
       "use-emoji": "Naudoti {{emoji}}"
     },
     "unavailable": "Šios erdvės nėra arba jūs neturite prieigos prie jos.",
-    "back-to-memos": "Grįžti į Memos",
+    "back-to-memos": "Grįžti į Seshat",
     "create": "Sukurti erdvę",
     "create-description": "Sukurti bendrą vietą atmintinėms ir nariams.",
     "create-success": "Erdvė sukurta",
@@ -1394,7 +1392,7 @@
     "switch": "Perjungti erdvę"
   },
   "welcome": {
-    "title": "Sveiki atvykę į Memos",
+    "title": "Sveiki atvykę į Seshat",
     "headline": "Paprasti užrašai kasdienėms mintims.",
     "intro-write": "Vienas sakinys gali būti visa atmintinė.",
     "intro-keep": "Kiekviena atmintinė lieka prie tos dienos, kurią ją parašėte.",

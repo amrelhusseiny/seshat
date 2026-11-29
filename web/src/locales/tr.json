@@ -25,16 +25,12 @@
   "about": {
     "api-docs": "API Belgeleri",
     "api-docs-note": "REST ve gRPC başvuru kılavuzu",
-    "build": "Derleme",
     "demo": "Demo",
-    "description": "Memos; günlük düşüncelerini kişisel bir zaman tünelinde buluşturan, açık kaynaklı ve kendi sunucuna kurabileceğin bir not alma uygulamasıdır. Verilerin sende kalır; neyi gizli tutacağına, neyi paylaşacağına tamamen sen karar verirsin.",
-    "distribution": "Dağıtım",
+    "description": "Seshat; günlük düşüncelerini kişisel bir zaman tünelinde buluşturan, açık kaynaklı ve kendi sunucuna kurabileceğin bir not alma uygulamasıdır. Verilerin sende kalır; neyi gizli tutacağına, neyi paylaşacağına tamamen sen karar verirsin.",
     "documents": "Belgeler",
-    "documents-note": "Memos'u kur, yapılandır ve kullan",
+    "documents-note": "Seshat'u kur, yapılandır ve kullan",
     "github-repository": "GitHub Deposu",
     "github-repository-note": "Kaynak kod, sorunlar ve sürümler",
-    "official-website": "Resmî Web Sitesi",
-    "official-website-note": "Projenin ana sayfası",
     "powered-by": "Memos altyapısıyla",
     "project": "Proje",
     "project-links": "Proje bağlantıları",
@@ -148,7 +144,7 @@
     "settings": "Ayarlar",
     "share": "Paylaş",
     "sign-in": "Giriş yap",
-    "sign-in-to-memos": "Memos'a giriş yap",
+    "sign-in-to-memos": "Seshat'a giriş yap",
     "sign-out": "Çıkış yap",
     "sign-up": "Kayıt ol",
     "statistics": "İstatistikler",
@@ -570,8 +566,8 @@
         "some-description": "Kısa bir açıklama..."
       },
       "create-first": "İlk belirtecini oluştur",
-      "description": "Başka uygulamaların Memos API'sini senin adına kullanmasını sağlayan gizli anahtarları buradan oluşturup iptal edebilirsin.",
-      "about-description": "Kişisel erişim belirteci (PAT), API isteklerinde hesabının kimliğini doğrulayan gizli bir anahtardır. Bu belirteci taşıyan herhangi bir uygulama ya da betik —bir MCP sunucusu, komut satırı aracı veya mobil istemci— süresi dolana ya da sen silene kadar Memos'ta senin yapabildiğin her şeyi yapabilir. İsteğin Authorization başlığında Bearer kimlik bilgisi olarak göndermen yeterli:",
+      "description": "Başka uygulamaların Seshat API'sini senin adına kullanmasını sağlayan gizli anahtarları buradan oluşturup iptal edebilirsin.",
+      "about-description": "Kişisel erişim belirteci (PAT), API isteklerinde hesabının kimliğini doğrulayan gizli bir anahtardır. Bu belirteci taşıyan herhangi bir uygulama ya da betik —bir MCP sunucusu, komut satırı aracı veya mobil istemci— süresi dolana ya da sen silene kadar Seshat'ta senin yapabildiğin her şeyi yapabilir. İsteğin Authorization başlığında Bearer kimlik bilgisi olarak göndermen yeterli:",
       "empty-description": "Belirteç, bir betiğin ya da uygulamanın API'yi senin adına kullanmasına izin verir. Oluşturulduğunda yalnızca bir kez gösterilir; ardından dilediğinde iptal edebilmen için burada listelenir.",
       "empty-title": "Henüz erişim belirteci yok",
       "expires": "Bitiş tarihi",
@@ -586,7 +582,7 @@
       "no-expiration": "Süresiz",
       "title": "Erişim Belirteçleri",
       "token": "Belirteç",
-      "web-clipper-title": "Memos Web Kırpıcı ile belirteç kullan"
+      "web-clipper-title": "Seshat Web Kırpıcı ile belirteç kullan"
     },
     "account": {
       "attachment-storage": "Ek depolama alanı",
@@ -653,7 +649,7 @@
       "update-success": "Kullanıcı güncellendi"
     },
     "memo-export": {
-      "description": "Notlarını ve eklerini tek bir ZIP dosyasıyla farklı Memos sunucuları arasında taşı.",
+      "description": "Notlarını ve eklerini tek bir ZIP dosyasıyla farklı Seshat sunucuları arasında taşı.",
       "export-action": "Notları dışa aktar",
       "export-description": "Yorumlar, arşivlenmiş notlar ve ek dosyalar dahil oluşturduğun tüm notları Memos Dışa Aktarma Biçiminde indir.",
       "export-detail": "Her not için bir Markdown dosyası ve bir JSON kaydı içeren tek bir ZIP arşivi.",
@@ -710,7 +706,7 @@
     "spaces": {
       "accept": "Kabul et",
       "accept-success": "Daveti kabul ettin. {{space}} artık Alanların listesinde.",
-      "active-user": "Aktif Memos kullanıcısı",
+      "active-user": "Aktif Seshat kullanıcısı",
       "admin-role-description": "Bu alanı düzenleyebilir, yeni kullanıcılar davet edebilir ve üyeleri yönetebilir.",
       "already-invited": "Zaten bekleyen bir daveti var",
       "already-member": "Zaten üye",
@@ -733,7 +729,7 @@
       "general": "Genel",
       "invitation-pending": "Davet bekleniyor",
       "invitations": "Davetler",
-      "invite-description": "Mevcut bir Memos kullanıcısını davet et. Alana katılabilmesi için daveti kabul etmesi gerekir.",
+      "invite-description": "Mevcut bir Seshat kullanıcısını davet et. Alana katılabilmesi için daveti kabul etmesi gerekir.",
       "invite-member": "Üye davet et",
       "invite-success": "@{{username}} kullanıcısına davet gönderildi.",
       "invite-to": "{{space}} alanına davet et",
@@ -757,7 +753,7 @@
       "members-count": "{{count}} üye",
       "members-description": "Bu alanı görebilen ve katkıda bulunabilen kişiler.",
       "members-load-error": "Üyeler yüklenemedi.",
-      "memos-user": "Memos kullanıcısı",
+      "memos-user": "Seshat kullanıcısı",
       "no-description": "Henüz bir açıklama eklenmemiş.",
       "no-pending-invitations": "Bekleyen davet yok.",
       "no-spaces": "Henüz bir alan yok",
@@ -782,7 +778,7 @@
       "spaces-count": "{{count}} alan",
       "title": "Alanlar",
       "untitled": "Adsız alan",
-      "user-not-found": "@{{username}} adında aktif bir Memos kullanıcısı bulunamadı.",
+      "user-not-found": "@{{username}} adında aktif bir Seshat kullanıcısı bulunamadı.",
       "user-role-description": "Bu alanı görüntüleyebilir ve içerik ekleyebilir.",
       "you": "Sen",
       "your-access": "Erişimin",
@@ -812,7 +808,9 @@
       "theme-system-short": "Sistem",
       "theme-light": "Açık",
       "theme-dark": "Koyu",
-      "theme-paper": "Kâğıt"
+      "theme-paper": "Kâğıt",
+      "theme-seshat": "Seshat",
+      "theme-seshat-dark": "Seshat Dark"
     },
     "editor": {
       "label": "Düzenleyici",
@@ -1165,7 +1163,7 @@
       "add-provider": "Sağlayıcı ekle",
       "api-key": "API anahtarı",
       "api-key-required": "API anahtarı gerekli.",
-      "byok-description": "Kendi hesabınızın API anahtarıyla bir yapay zekâ hizmetini ya da kendi çalıştırdığınız bir model sunucusunu bağlayın. Memos onu doğrudan bu sunucudan çağırır.",
+      "byok-description": "Kendi hesabınızın API anahtarıyla bir yapay zekâ hizmetini ya da kendi çalıştırdığınız bir model sunucusunu bağlayın. Seshat onu doğrudan bu sunucudan çağırır.",
       "byok-storage-note": "Anahtarlar bu sunucuda saklanır ve ayarlar açıldığında maskelenmiş olarak gösterilir.",
       "current-key": "Mevcut anahtar: {{key}}",
       "delete-provider-impact": "Bu sağlayıcı silindiğinde şu özellikler devre dışı kalacak: {{features}}.",
@@ -1293,7 +1291,7 @@
       "use-emoji": "{{emoji}} kullan"
     },
     "unavailable": "Böyle bir alan yok ya da buraya erişim yetkin bulunmuyor.",
-    "back-to-memos": "Memos'a dön",
+    "back-to-memos": "Seshat'a dön",
     "create": "Alan oluştur",
     "create-description": "Notlar ve üyeler için ortak bir alan oluştur.",
     "create-success": "Alan oluşturuldu",
@@ -1320,8 +1318,8 @@
   },
   "demo": {
     "banner-description": "Dilediğin gibi kurcala! Bu demo belirli aralıklarla sıfırlanır.",
-    "banner-title": "Memos demosu",
-    "deploy-link": "Kendi Memos sunucunu kur"
+    "banner-title": "Seshat demosu",
+    "deploy-link": "Kendi Seshat sunucunu kur"
   },
   "attachment-details": {
     "actions": {
@@ -1390,7 +1388,7 @@
     }
   },
   "welcome": {
-    "title": "Memos'a Hoş Geldin",
+    "title": "Seshat'a Hoş Geldin",
     "headline": "Günlük düşüncelerini not etmenin en sade yolu.",
     "intro-write": "Tek bir cümle bile başlı başına bir not olabilir.",
     "intro-keep": "Her not, yazıldığı günle birlikte saklanır.",

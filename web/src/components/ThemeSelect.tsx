@@ -1,5 +1,5 @@
 import { Select } from "@usememos/ui";
-import { Monitor, Moon, Palette, Sun } from "lucide-react";
+import { Monitor, Moon, MoonStar, Palette, Star, Sun } from "lucide-react";
 import type { ReactElement } from "react";
 import { useTranslate } from "@/utils/i18n";
 import { loadTheme, THEME_OPTIONS } from "@/utils/theme";
@@ -13,6 +13,8 @@ interface ThemeSelectProps {
 
 const THEME_ICONS: Record<string, ReactElement> = {
   system: <Monitor className="mu-icon" />,
+  seshat: <Star className="mu-icon" />,
+  "seshat-dark": <MoonStar className="mu-icon" />,
   default: <Sun className="mu-icon" />,
   "default-dark": <Moon className="mu-icon" />,
   paper: <Palette className="mu-icon" />,

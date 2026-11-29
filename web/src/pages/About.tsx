@@ -1,27 +1,19 @@
 import { Badge } from "@usememos/ui";
-import { BookOpenIcon, CodeXmlIcon, ExternalLinkIcon, GitForkIcon, GlobeIcon, HeartIcon, ScissorsIcon, SparklesIcon } from "lucide-react";
+import { BookOpenIcon, CodeXmlIcon, ExternalLinkIcon, GitForkIcon, HeartIcon, ScissorsIcon, SparklesIcon } from "lucide-react";
 import { useState } from "react";
-import MemosLogo from "@/components/MemosLogo";
+import SeshatLogo from "@/components/SeshatLogo";
 import { WelcomeGuideDialog } from "@/components/WelcomeGuide";
 import { useInstance } from "@/contexts/InstanceContext";
-import {
-  MEMOS_API_DOCUMENTATION_URL,
-  MEMOS_DOCUMENTATION_URL,
-  MEMOS_GITHUB_URL,
-  MEMOS_WEBSITE_URL,
-  WEB_CLIPPER_URL,
-} from "@/lib/constants";
+import { MEMOS_API_DOCUMENTATION_URL, MEMOS_DOCUMENTATION_URL, MEMOS_GITHUB_URL, WEB_CLIPPER_URL } from "@/lib/constants";
 import { getReleaseTag } from "@/lib/release-version";
 import { useTranslate } from "@/utils/i18n";
 
-const GITHUB_COMMIT_URL_PREFIX = "https://github.com/usememos/memos/commit/";
-const GITHUB_RELEASE_URL_PREFIX = "https://github.com/usememos/memos/releases/tag/";
-
-const DEFAULT_TITLE = "Memos";
+const GITHUB_COMMIT_URL_PREFIX = "https://github.com/amrelhusseiny/seshat/commit/";
+const GITHUB_RELEASE_URL_PREFIX = "https://github.com/amrelhusseiny/seshat/releases/tag/";
 
 /** One card per project link; the welcome guide reopens from a button in the same frame. */
 const PROJECT_CARD_CLASSES =
-  "group flex h-full flex-col rounded-mu-xl border border-mu-edge p-5 transition-colors hover:bg-mu-hover mu-focus focus-visible:border-mu-focus @min-[60rem]:p-6";
+  "seshat-card group flex h-full flex-col rounded-mu-xl border border-mu-edge p-5 transition-colors hover:bg-mu-hover mu-focus focus-visible:border-mu-focus @min-[60rem]:p-6";
 
 const isCommitSha = (commit: string) => /^[0-9a-f]{7,40}$/i.test(commit);
 
@@ -42,16 +34,13 @@ const Chip = ({ href, children }: { href?: string; children: React.ReactNode }) 
   return <span className={className}>{children}</span>;
 };
 
-const SectionLabel = ({ children }: { children: React.ReactNode }) => <h2 className="mu-label text-mu-text-secondary">{children}</h2>;
+const SectionLabel = ({ children }: { children: React.ReactNode }) => <h2 className="seshat-micro">{children}</h2>;
 
 const About = () => {
   const t = useTranslate();
   const { profile, generalSetting } = useInstance();
 
   const customProfile = generalSetting.customProfile;
-  const instanceTitle = customProfile?.title || DEFAULT_TITLE;
-  const isCustomBranded = instanceTitle !== DEFAULT_TITLE;
-
   const releaseTag = getReleaseTag(profile.version);
   const releaseUrl = releaseTag ? `${GITHUB_RELEASE_URL_PREFIX}${releaseTag}` : "";
   const versionLabel = releaseTag ?? profile.version;
@@ -60,18 +49,9 @@ const About = () => {
   const commitUrl = isCommitSha(profile.commit) ? `${GITHUB_COMMIT_URL_PREFIX}${profile.commit}` : "";
   const versionUrl = releaseUrl || commitUrl;
 
-  const buildRows: { label: string; value: React.ReactNode }[] = [];
-  if (isCustomBranded) {
-    buildRows.push({
-      label: t("about.distribution"),
-      value: <span className="mu-caption text-mu-text-secondary">{t("about.powered-by")}</span>,
-    });
-  }
-
   const [guideOpen, setGuideOpen] = useState(false);
 
   const projectLinks = [
-    { label: t("about.official-website"), note: t("about.official-website-note"), href: MEMOS_WEBSITE_URL, icon: GlobeIcon },
     { label: t("about.documents"), note: t("about.documents-note"), href: MEMOS_DOCUMENTATION_URL, icon: BookOpenIcon },
     { label: t("about.api-docs"), note: t("about.api-docs-note"), href: MEMOS_API_DOCUMENTATION_URL, icon: CodeXmlIcon },
     {
@@ -90,7 +70,7 @@ const About = () => {
         <div className="grid gap-10 @min-[52rem]:grid-cols-[minmax(0,0.9fr)_minmax(0,1.5fr)] @min-[52rem]:gap-8">
           <header className="min-w-0 @min-[52rem]:border-e @min-[52rem]:border-mu-line @min-[52rem]:pe-8 @min-[52rem]:pt-7">
             <div className="space-y-3">
-              <MemosLogo as="h1" size="hero" />
+              <SeshatLogo as="h1" size="hero" />
               {(profile.version || profile.demo) && (
                 <div className="flex min-w-0 flex-wrap items-center gap-2.5">
                   {profile.version && (
@@ -111,20 +91,7 @@ const About = () => {
               {customProfile?.description || "Simple note-taking for your everyday thoughts."}
             </p>
             <p className="mt-6 max-w-md mu-body text-mu-text-secondary">{t("about.description")}</p>
-
-            {buildRows.length > 0 && (
-              <section className="mt-8 border-t border-mu-line pt-5">
-                <SectionLabel>{t("about.build")}</SectionLabel>
-                <dl className="mt-3 flex flex-wrap gap-x-8 gap-y-4">
-                  {buildRows.map((row) => (
-                    <div key={row.label} className="min-w-0 max-w-full">
-                      <dt className="mu-caption text-mu-text-secondary">{row.label}</dt>
-                      <dd className="mt-2 flex min-h-6 items-center">{row.value}</dd>
-                    </div>
-                  ))}
-                </dl>
-              </section>
-            )}
+            <p className="mt-3 mu-caption text-mu-text-secondary">{t("about.powered-by")}</p>
           </header>
 
           <section className="min-w-0">

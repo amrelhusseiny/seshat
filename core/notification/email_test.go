@@ -74,7 +74,7 @@ func TestEmailSpaceInvitationFailsClosedWithoutPendingOffer(t *testing.T) {
 	require.NoError(t, err)
 	require.NotNil(t, message)
 	require.Equal(t, []string{"invitee@example.com"}, message.To)
-	require.Equal(t, `[Memos] Ada invited you to join "Design team"`, message.Subject)
+	require.Equal(t, `[Seshat] Ada invited you to join "Design team"`, message.Subject)
 	require.Contains(t, message.Body, `Ada invited you to join the Space "Design team" as an administrator.`)
 	require.Contains(t, message.Body, "https://memos.example.com/inbox")
 

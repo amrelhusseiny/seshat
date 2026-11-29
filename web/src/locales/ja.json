@@ -2,16 +2,12 @@
   "about": {
     "api-docs": "APIドキュメント",
     "api-docs-note": "RESTとgRPCのリファレンス",
-    "build": "ビルド",
     "demo": "デモ",
     "description": "メモやアイデア、日々の思いを残すための、オープンソースでセルフホストできる場所。",
-    "distribution": "ディストリビューション",
     "documents": "ドキュメント",
-    "documents-note": "Memosのデプロイ・設定・使い方",
+    "documents-note": "Seshatのデプロイ・設定・使い方",
     "github-repository": "GitHubリポジトリ",
     "github-repository-note": "ソースコード・Issue・リリース",
-    "official-website": "公式サイト",
-    "official-website-note": "プロジェクトのホームページ",
     "powered-by": "Powered by Memos",
     "project": "プロジェクト",
     "project-links": "プロジェクトリンク",
@@ -113,7 +109,7 @@
     "settings": "設定",
     "share": "共有する",
     "sign-in": "サインイン",
-    "sign-in-to-memos": "Memosにサインイン",
+    "sign-in-to-memos": "Seshatにサインイン",
     "sign-out": "サインアウト",
     "sign-up": "登録",
     "statistics": "統計",
@@ -525,7 +521,7 @@
       },
       "create-first": "最初のトークンを作成",
       "description": "あなたのアカウントにあるアクセストークンの一覧です。",
-      "about-description": "パーソナルアクセストークン（PAT）は、APIリクエストをあなたのアカウントとして認証するためのシークレットキーです。MCPサーバー、CLI、モバイルクライアントなど、トークンを持つアプリやスクリプトは、トークンの有効期限が切れるか削除されるまで、Memosであなたができるすべての操作を行えます。Authorizationヘッダーに Bearer 認証情報として送信します:",
+      "about-description": "パーソナルアクセストークン（PAT）は、APIリクエストをあなたのアカウントとして認証するためのシークレットキーです。MCPサーバー、CLI、モバイルクライアントなど、トークンを持つアプリやスクリプトは、トークンの有効期限が切れるか削除されるまで、Seshatであなたができるすべての操作を行えます。Authorizationヘッダーに Bearer 認証情報として送信します:",
       "empty-description": "トークンを使うと、スクリプトやアプリがあなたとしてAPIを呼び出せます。トークンは作成直後に一度だけ表示され、その後はここに一覧表示されて取り消しできます。",
       "empty-title": "アクセストークンはまだありません",
       "expires": "有効期限",
@@ -633,7 +629,9 @@
       "theme-system-short": "システム",
       "theme-light": "ライト",
       "theme-dark": "ダーク",
-      "theme-paper": "ペーパー"
+      "theme-paper": "ペーパー",
+      "theme-seshat": "Seshat",
+      "theme-seshat-dark": "Seshat Dark"
     },
     "editor": {
       "label": "エディター",
@@ -986,7 +984,7 @@
       "add-provider": "プロバイダーの追加",
       "api-key": "APIキー",
       "api-key-required": "APIキーが必要です。",
-      "byok-description": "自分のアカウントの API キーで AI サービスを、または自分で運用するモデルサーバーを接続します。Memos はこのサーバーから直接呼び出します。",
+      "byok-description": "自分のアカウントの API キーで AI サービスを、または自分で運用するモデルサーバーを接続します。Seshat はこのサーバーから直接呼び出します。",
       "byok-storage-note": "キーはこのインスタンスに残り、設定が読み込まれるときにマスクされます。",
       "current-key": "現在のキー: {{key}}",
       "delete-provider-impact": "このプロバイダーを削除すると、次の機能が無効になります：{{features}}。",
@@ -1101,7 +1099,7 @@
     },
     "memo-export": {
       "review-file": "ファイル",
-      "description": "単一のZIP ファイルを使用して、Memos インスタンス間でメモと添付ファイルを移動できます。",
+      "description": "単一のZIP ファイルを使用して、Seshat インスタンス間でメモと添付ファイルを移動できます。",
       "export-action": "エクスポート",
       "export-description": "コメント、アーカイブ済みメモ、添付ファイルを含む、作成したすべてのメモをMemos エクスポートファイルとしてダウンロードします。",
       "export-detail": "メモごとに Markdown ファイルと JSON レコードを含む ZIP ファイルが作成されます。",
@@ -1155,7 +1153,7 @@
       "general": "全般",
       "accept": "承認",
       "accept-success": "招待を承認しました。{{space}}があなたのスペースに追加されました。",
-      "active-user": "アクティブなユーザー Memos",
+      "active-user": "アクティブなユーザー Seshat",
       "admin-role-description": "このスペースの編集、ユーザーの招待、メンバーの管理が可能です。",
       "already-invited": "招待は既に保留中です",
       "already-member": "既にメンバーです",
@@ -1177,7 +1175,7 @@
       "description-help": "このスペースの用途を説明します。",
       "invitation-pending": "招待保留中",
       "invitations": "招待",
-      "invite-description": "既存のMemosユーザーを招待します。スペースに参加するには、招待を受けたユーザーが招待を承諾する必要があります。",
+      "invite-description": "既存のSeshatユーザーを招待します。スペースに参加するには、招待を受けたユーザーが招待を承諾する必要があります。",
       "invite-member": "メンバーを招待",
       "invite-success": "@{{username}}に招待を送信しました。",
       "invite-to": "{{space}}への招待",
@@ -1201,7 +1199,7 @@
       "members-count": "{{count}} メンバー",
       "members-description": "このスペースを閲覧および投稿できるユーザー。",
       "members-load-error": "メンバーの読み込みに失敗しました。",
-      "memos-user": "Memos ユーザー",
+      "memos-user": "Seshat ユーザー",
       "no-description": "説明がまだありません。",
       "no-pending-invitations": "保留中の招待状はありません。",
       "no-spaces": "スペースがまだありません。",
@@ -1226,7 +1224,7 @@
       "spaces-count": "{{count}} スペース",
       "title": "スペース",
       "untitled": "タイトルなしスペース",
-      "user-not-found": "@{{username}} のアクティブな Memos ユーザーが見つかりませんでした。",
+      "user-not-found": "@{{username}} のアクティブな Seshat ユーザーが見つかりませんでした。",
       "user-role-description": "このスペースを閲覧および投稿できます。",
       "you": "あなた",
       "your-access": "あなたのアクセス権限",
@@ -1240,8 +1238,8 @@
   },
   "demo": {
     "banner-description": "変更は一時的なものであり、リセットされる場合があります。",
-    "banner-title": "Memos デモ",
-    "deploy-link": "Memos を導入する"
+    "banner-title": "Seshat デモ",
+    "deploy-link": "Seshat を導入する"
   },
   "attachment-library": {
     "actions": {
@@ -1369,7 +1367,7 @@
       "use-emoji": "{{emoji}} を使用する"
     },
     "unavailable": "このスペースは存在しないか、アクセス権がありません。",
-    "back-to-memos": "Memos に戻る",
+    "back-to-memos": "Seshat に戻る",
     "create": "スペースを作成する",
     "create-description": "メモとメンバーのための共有スペースを作成します。",
     "create-success": "スペースが作成されました",
@@ -1390,7 +1388,7 @@
     "switch": "スペースを切り替え"
   },
   "welcome": {
-    "title": "Memos へようこそ",
+    "title": "Seshat へようこそ",
     "headline": "日々の考えを書きとめる、シンプルなメモ。",
     "intro-write": "一文だけでも、ひとつのメモになります。",
     "intro-keep": "それぞれのメモは、書いた日とともに残ります。",

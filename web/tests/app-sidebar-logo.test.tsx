@@ -30,8 +30,8 @@ const filteredStatsHook = vi.hoisted(() => vi.fn());
 const filterState = vi.hoisted(() => ({ filters: [] as MemoFilter[] }));
 const tagsSectionHook = vi.hoisted(() => vi.fn());
 
-vi.mock("@/components/MemosLogo", () => ({
-  default: ({ size }: { size?: string }) => <span data-logo-size={size}>Memos logo</span>,
+vi.mock("@/components/SeshatLogo", () => ({
+  default: ({ size }: { size?: string }) => <span data-logo-size={size}>Seshat logo</span>,
 }));
 
 vi.mock("@/components/MemoDisplaySettingMenu", () => ({
@@ -241,7 +241,7 @@ describe("App sidebar logo", () => {
 
     expect(header).toHaveClass("h-13", "px-3");
     expect(switcher).toHaveTextContent("common.explore");
-    expect(within(switcher).queryByText("Memos logo")).not.toBeInTheDocument();
+    expect(within(switcher).queryByText("Seshat logo")).not.toBeInTheDocument();
     expect(switcher.querySelector(".lucide-compass")).toHaveClass("size-5");
     expect(switcher).toHaveClass("min-w-0", "h-7", "gap-1", "px-[7px]");
     expect(switcher).not.toHaveClass("px-1");
@@ -283,7 +283,7 @@ describe("App sidebar logo", () => {
   );
 
   it.each(["/archived", "/inbox", "/setting", "/about", "/views", "/memos/123", "/memos/shares/token", "/404"])(
-    "shows Memos in the switcher on global page %s",
+    "shows Seshat in the switcher on global page %s",
     (path) => {
       const product = { name: "spaces/product", title: "Product", description: "" };
       spaceState.spaces = [product];
@@ -295,9 +295,9 @@ describe("App sidebar logo", () => {
         </MemoryRouter>,
       );
 
-      const brand = screen.getByRole("button", { name: "space.switch: common.memos" });
+      const brand = screen.getByRole("button", { name: "space.switch: Seshat" });
       expect(brand).toHaveClass("h-7", "gap-1", "px-[7px]");
-      expect(within(brand).getByText("Memos logo")).toHaveAttribute("data-logo-size", "header");
+      expect(within(brand).getByText("Seshat logo")).toHaveAttribute("data-logo-size", "header");
     },
   );
 
@@ -356,7 +356,7 @@ describe("App sidebar logo", () => {
     // Nothing unread: the row carries no Inbox mark.
     expect(footer.queryByRole("link")).not.toBeInTheDocument();
     // The title's list holds places only.
-    fireEvent.click(screen.getByRole("button", { name: "space.switch: common.memos" }));
+    fireEvent.click(screen.getByRole("button", { name: "space.switch: Seshat" }));
     expect(screen.queryByRole("button", { name: "User menu" })).not.toBeInTheDocument();
     fireEvent.click(footer.getByRole("button", { name: "setting.sso.account: Tess" }));
     expect(screen.getByRole("button", { name: "User menu" })).toBeInTheDocument();
@@ -443,7 +443,7 @@ describe("App sidebar logo", () => {
       </MemoryRouter>,
     );
 
-    expect(screen.getByRole("button", { name: "space.switch: common.memos" })).toHaveTextContent("Memos logo");
+    expect(screen.getByRole("button", { name: "space.switch: Seshat" })).toHaveTextContent("Seshat logo");
     const primaryNavigation = screen.getByRole("navigation", { name: "common.primary-navigation" });
     expect(primaryNavigation).toHaveClass("h-(--mu-row-height)", "items-center", "gap-1", "px-3");
     expect(primaryNavigation).not.toHaveClass("flex-col");
@@ -500,7 +500,7 @@ describe("App sidebar logo", () => {
     for (const link of creatorLinks) {
       expect(link.querySelector("img")).toHaveAttribute("src", "/avatar.png");
     }
-    expect(screen.queryByRole("link", { name: "Memos logo" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Seshat logo" })).not.toBeInTheDocument();
   });
 
   it("shows the selected username while the guest profile is loading", () => {
@@ -532,12 +532,15 @@ describe("App sidebar logo", () => {
     fireEvent.click(documentationLink);
     expect(sidebarState.setMobileOpen).toHaveBeenCalledWith(false);
     expect(screen.getByRole("link", { name: "about.api-docs" })).toHaveAttribute("href", "https://usememos.com/docs/api");
-    expect(screen.getByRole("link", { name: "about.github-repository" })).toHaveAttribute("href", "https://github.com/usememos/memos");
+    expect(screen.getByRole("link", { name: "about.github-repository" })).toHaveAttribute(
+      "href",
+      "https://github.com/amrelhusseiny/seshat",
+    );
     expect(screen.queryByText("Calendar")).not.toBeInTheDocument();
     expect(screen.queryByRole("region", { name: "common.statistics" })).not.toBeInTheDocument();
     expect(screen.queryByText("common.views")).not.toBeInTheDocument();
     expect(screen.queryByText("Tags")).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "space.switch: common.memos" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "space.switch: Seshat" })).toBeInTheDocument();
     const navigation = within(screen.getByRole("navigation", { name: "common.primary-navigation" }));
     expectDefaultNavPill(navigation.getByRole("link", { name: "common.timeline" }), "common.timeline");
     const attachments = navigation.getByRole("link", { name: "common.attachments" });
@@ -745,7 +748,7 @@ describe("App sidebar logo", () => {
     );
 
     expect(screen.getByRole("button", { name: "common.open-navigation" })).toHaveAttribute("data-mobile-navigation-trigger");
-    const mobileBrand = screen.getByRole("button", { name: "space.switch: common.memos" });
+    const mobileBrand = screen.getByRole("button", { name: "space.switch: Seshat" });
     expect(mobileBrand).toHaveClass("h-9", "gap-1.5", "px-1");
     expect(screen.queryByRole("button", { name: "common.search" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "editor.new-memo" })).not.toBeInTheDocument();

@@ -1,8 +1,8 @@
 import { useInstance } from "@/contexts/InstanceContext";
-import { getCustomLogoUrl } from "@/lib/branding";
+import { getCustomLogoUrl, PRODUCT_NAME } from "@/lib/branding";
 import { cn } from "@/lib/utils";
 import IdentityLabel from "./IdentityLabel";
-import { MemosMark } from "./MemosMark";
+import { SeshatMark } from "./SeshatMark";
 
 interface Props {
   className?: string;
@@ -11,8 +11,6 @@ interface Props {
   /** Navigation uses header/md; auth pages use lg and About uses hero. */
   size?: keyof typeof LOGO_SCALE;
 }
-
-const PRODUCT_NAME = "Memos";
 
 /** `text` sizes the wordmark; `title` sizes a custom instance title, which is a sans title. */
 const LOGO_SCALE = {
@@ -23,20 +21,19 @@ const LOGO_SCALE = {
   hero: { mark: 48, text: "hero", title: "hero" },
 } as const;
 
-function MemosLogo({ collapsed, size = "md", as: Component = "div", className }: Props) {
+function SeshatLogo({ collapsed, size = "md", as: Component = "div", className }: Props) {
   const scale = LOGO_SCALE[size];
   const { generalSetting: instanceGeneralSetting } = useInstance();
   const title = instanceGeneralSetting.customProfile?.title || PRODUCT_NAME;
   // A custom instance title is the operator's own name, not the brand's lettering.
   const wordmark = title === PRODUCT_NAME;
   const logoUrl = getCustomLogoUrl(instanceGeneralSetting.customProfile?.logoUrl);
-  // The bird is narrower than it is tall, so its name lands on the sidebar's label rail. A custom
-  // logo is square: in the header it takes a row's 20px slot and 4px gap to land there too.
+  // A custom logo is square: in the header it takes a row's 20px slot.
   const railLogo = Boolean(logoUrl) && size === "header";
   const logoSize = railLogo ? 20 : scale.mark;
 
   return (
-    <Component className={cn("memos-logo w-fit min-w-0 max-w-full", className)}>
+    <Component className={cn("seshat-logo w-fit min-w-0 max-w-full", className)}>
       <IdentityLabel
         label={title}
         size={wordmark ? scale.text : scale.title}
@@ -57,13 +54,7 @@ function MemosLogo({ collapsed, size = "md", as: Component = "div", className }:
               decoding="async"
             />
           ) : (
-            <MemosMark
-              size={scale.mark}
-              className="text-mu-primary"
-              label={collapsed ? title : undefined}
-              // Like dotcom's lockup, trim transparent margins so the gap follows the visible bird.
-              {...(!collapsed ? { viewBox: "112 32 288 448", width: Math.ceil((scale.mark * 288) / 448) } : {})}
-            />
+            <SeshatMark size={scale.mark} label={collapsed ? title : undefined} />
           )
         }
       />
@@ -71,4 +62,4 @@ function MemosLogo({ collapsed, size = "md", as: Component = "div", className }:
   );
 }
 
-export default MemosLogo;
+export default SeshatLogo;

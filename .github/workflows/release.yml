@@ -283,7 +283,7 @@ jobs:
             COMMIT=${{ github.sha }}
           cache-from: type=gha,scope=release-${{ matrix.platform }}
           cache-to: type=gha,mode=max,scope=release-${{ matrix.platform }}
-          outputs: type=image,name=neosmemo/memos,push-by-digest=true,name-canonical=true,push=true
+          outputs: type=image,name=amrelhusseiny/seshat,push-by-digest=true,name-canonical=true,push=true
 
       - name: Export digest
         run: |
@@ -340,19 +340,19 @@ jobs:
           tags="$(bash "$GITHUB_WORKSPACE/scripts/release_version.sh" image-tags "${{ needs.prepare.outputs.tag }}")"
           args=()
           while IFS= read -r tag; do
-            args+=(-t "neosmemo/memos:${tag}" -t "ghcr.io/usememos/memos:${tag}")
+            args+=(-t "amrelhusseiny/seshat:${tag}" -t "ghcr.io/amrelhusseiny/seshat:${tag}")
           done <<< "$tags"
           digests=()
           for digest in *; do
-            digests+=("neosmemo/memos@sha256:${digest}")
+            digests+=("amrelhusseiny/seshat@sha256:${digest}")
           done
           docker buildx imagetools create "${args[@]}" "${digests[@]}"
 
       - name: Inspect images
         run: |
-          docker buildx imagetools inspect neosmemo/memos:${{ needs.prepare.outputs.version }}
+          docker buildx imagetools inspect amrelhusseiny/seshat:${{ needs.prepare.outputs.version }}
           if [ "${{ needs.prepare.outputs.is_prerelease }}" = "true" ]; then
             exit 0
           fi
 
-          docker buildx imagetools inspect neosmemo/memos:stable
+          docker buildx imagetools inspect amrelhusseiny/seshat:stable

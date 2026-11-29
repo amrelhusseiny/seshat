@@ -2,16 +2,12 @@
   "about": {
     "api-docs": "API 文件",
     "api-docs-note": "REST 與 gRPC 參考",
-    "build": "建置資訊",
     "demo": "示範",
     "description": "一個開源、自架的空間，記錄你的筆記、靈感和日常思緒。",
-    "distribution": "發行版本",
     "documents": "文件",
-    "documents-note": "部署、設定及使用 Memos",
+    "documents-note": "部署、設定及使用 Seshat",
     "github-repository": "GitHub 儲存庫",
     "github-repository-note": "原始碼、問題與版本發佈",
-    "official-website": "官方網站",
-    "official-website-note": "專案首頁",
     "powered-by": "由 Memos 提供支援",
     "project": "專案",
     "project-links": "專案連結",
@@ -53,8 +49,8 @@
   },
   "demo": {
     "banner-description": "這裡的改動是暫時的，可能會被重置。",
-    "banner-title": "Memos demo",
-    "deploy-link": "部署您的 Memos"
+    "banner-title": "Seshat demo",
+    "deploy-link": "部署您的 Seshat"
   },
   "attachment-details": {
     "actions": {
@@ -194,7 +190,7 @@
     "settings": "設定",
     "share": "分享",
     "sign-in": "登入",
-    "sign-in-to-memos": "登入 Memos",
+    "sign-in-to-memos": "登入 Seshat",
     "sign-out": "登出",
     "sign-up": "註冊",
     "statistics": "統計",
@@ -620,7 +616,7 @@
       "no-expiration": "永不過期",
       "title": "存取令牌",
       "token": "令牌",
-      "web-clipper-title": "搭配 Memos 網頁剪藏器使用令牌"
+      "web-clipper-title": "搭配 Seshat 網頁剪藏器使用令牌"
     },
     "account": {
       "attachment-storage": "附件佔用空間",
@@ -657,7 +653,7 @@
       "add-provider": "新增服務供應商",
       "api-key": "API 金鑰",
       "api-key-required": "API 金鑰不可為空。",
-      "byok-description": "用你自己帳號的 API 金鑰連接 AI 服務，或連接你自己執行的模型伺服器。Memos 會直接從這台伺服器呼叫它。",
+      "byok-description": "用你自己帳號的 API 金鑰連接 AI 服務，或連接你自己執行的模型伺服器。Seshat 會直接從這台伺服器呼叫它。",
       "byok-storage-note": "金鑰儲存在本實例中，並在載入設定時進行遮罩處理。",
       "current-key": "目前金鑰：{{key}}",
       "delete-provider-impact": "刪除此供應商後，以下功能將停用：{{features}}。",
@@ -820,7 +816,9 @@
       "theme-system-short": "系統",
       "theme-light": "淺色",
       "theme-dark": "深色",
-      "theme-paper": "紙張"
+      "theme-paper": "紙張",
+      "theme-seshat": "Seshat",
+      "theme-seshat-dark": "Seshat Dark"
     },
     "editor": {
       "label": "編輯器",
@@ -1022,7 +1020,7 @@
     "spaces": {
       "accept": "接受",
       "accept-success": "你已接受邀請並加入 {{space}}。",
-      "active-user": "有效的 Memos 使用者",
+      "active-user": "有效的 Seshat 使用者",
       "admin-role-description": "可以編輯此空間、邀請使用者及管理成員。",
       "already-invited": "已有待處理的邀請",
       "already-member": "已是成員",
@@ -1045,7 +1043,7 @@
       "general": "一般",
       "invitation-pending": "邀請待處理",
       "invitations": "邀請",
-      "invite-description": "邀請現有的 Memos 使用者。對方必須接受邀請後才能加入空間。",
+      "invite-description": "邀請現有的 Seshat 使用者。對方必須接受邀請後才能加入空間。",
       "invite-member": "邀請成員",
       "invite-success": "已將邀請傳送給 @{{username}}。",
       "invite-to": "邀請加入 {{space}}",
@@ -1069,7 +1067,7 @@
       "members-count": "{{count}} 位成員",
       "members-description": "可以查看此空間並在其中貢獻內容的人。",
       "members-load-error": "無法載入成員。",
-      "memos-user": "Memos 使用者",
+      "memos-user": "Seshat 使用者",
       "no-description": "尚無說明。",
       "no-pending-invitations": "沒有待處理的邀請。",
       "no-spaces": "尚無空間",
@@ -1094,7 +1092,7 @@
       "spaces-count": "{{count}} 個空間",
       "title": "空間",
       "untitled": "未命名空間",
-      "user-not-found": "找不到使用者名稱為 @{{username}} 的有效 Memos 使用者。",
+      "user-not-found": "找不到使用者名稱為 @{{username}} 的有效 Seshat 使用者。",
       "user-role-description": "可以查看此空間並在其中貢獻內容。",
       "you": "你",
       "your-access": "你的存取權限",
@@ -1262,7 +1260,7 @@
     },
     "memo-export": {
       "review-file": "檔案",
-      "description": "透過單一檔案，在 Memos 實例之間轉移備忘錄和附件。",
+      "description": "透過單一檔案，在 Seshat 實例之間轉移備忘錄和附件。",
       "export-action": "匯出",
       "export-description": "將您建立的所有備忘錄（包括留言、已封存的備忘錄和附件檔案）下載為 Memos 匯出檔案。",
       "export-detail": "ZIP 檔案中，每則備忘錄分別對應一個 Markdown 檔案和一筆 JSON 記錄。",
@@ -1315,7 +1313,7 @@
   },
   "space": {
     "unavailable": "空間不存在或你沒有存取權限。",
-    "back-to-memos": "返回 Memos",
+    "back-to-memos": "返回 Seshat",
     "create": "建立空間",
     "create-description": "建立供備忘錄與成員共用的空間。",
     "create-success": "已建立空間",
@@ -1390,7 +1388,7 @@
     "place-placeholder": "請先選擇一個位置。"
   },
   "welcome": {
-    "title": "歡迎使用 Memos",
+    "title": "歡迎使用 Seshat",
     "headline": "為日常想法而生的簡單筆記。",
     "intro-write": "一句話就可以是一則完整的備忘錄。",
     "intro-keep": "每則備忘錄都留在你寫下它的那一天。",

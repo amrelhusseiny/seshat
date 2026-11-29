@@ -315,10 +315,10 @@ const Tasks = () => {
           {groups.map((group) => (
             <section key={group.key} className="flex flex-col gap-2" aria-label={t(group.titleKey)}>
               <div className="flex items-center gap-2">
-                <h2 className="mu-label text-mu-text-secondary">{t(group.titleKey)}</h2>
-                <span className="mu-caption text-mu-text-secondary">{group.tasks.length}</span>
+                <h2 className="seshat-micro">{t(group.titleKey)}</h2>
+                <span className="seshat-micro tabular-nums">{group.tasks.length}</span>
               </div>
-              <ul className="divide-y divide-mu-line overflow-hidden rounded-mu-lg border border-mu-line bg-mu-canvas">
+              <ul className="seshat-card divide-y divide-mu-line overflow-hidden rounded-mu-lg border border-mu-line bg-mu-canvas">
                 {group.tasks.map((task) => (
                   <TaskRow
                     key={task.name}

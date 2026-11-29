@@ -5,25 +5,28 @@ import type { Translations } from "@/utils/i18n";
 // ============================================================================
 
 /** The saved preference: the account setting `theme` and localStorage keep these values. */
-const VALID_THEMES = ["system", "default", "default-dark", "paper"] as const;
+const VALID_THEMES = ["system", "default", "default-dark", "paper", "seshat", "seshat-dark"] as const;
 
 export type Theme = (typeof VALID_THEMES)[number];
 export type ResolvedTheme = Exclude<Theme, "system">;
 
-/** The `data-theme` value on <html>: `light` and `dark` are @usememos/ui's themes, `paper` is memos' own. */
-export type Appearance = "light" | "dark" | "paper";
+/** The `data-theme` value on <html>: `light`/`dark` are @usememos/ui's themes, `paper` and `seshat` are the app's. */
+export type Appearance = "light" | "dark" | "paper" | "seshat" | "seshat-dark";
 
 export interface ThemeOption {
   value: string;
   labelKey: Translations;
 }
 
+// A stored identifier, not a brand string: keeping it preserves every saved choice.
 const STORAGE_KEY = "memos-theme";
 
 const APPEARANCES: Record<ResolvedTheme, Appearance> = {
   default: "light",
   "default-dark": "dark",
   paper: "paper",
+  seshat: "seshat",
+  "seshat-dark": "seshat-dark",
 };
 
 /** Each theme's canvas, for the browser chrome on phones; the values in index.html match. */
@@ -31,10 +34,14 @@ const THEME_COLORS: Record<Appearance, string> = {
   light: "#fafafa",
   dark: "#0f0f0f",
   paper: "#f5ede4",
+  seshat: "#ececec",
+  "seshat-dark": "#000000",
 };
 
 export const THEME_OPTIONS: ThemeOption[] = [
   { value: "system", labelKey: "setting.preference.theme-system" },
+  { value: "seshat", labelKey: "setting.preference.theme-seshat" },
+  { value: "seshat-dark", labelKey: "setting.preference.theme-seshat-dark" },
   { value: "default", labelKey: "setting.preference.theme-light" },
   { value: "default-dark", labelKey: "setting.preference.theme-dark" },
   { value: "paper", labelKey: "setting.preference.theme-paper" },
@@ -46,21 +53,21 @@ export const THEME_OPTIONS: ThemeOption[] = [
 
 /**
  * Validates and normalizes a theme string to a valid theme.
- * Falls back to "default" (Light) for unknown values.
+ * Falls back to Seshat for unknown values.
  */
 const validateTheme = (theme: string): Theme => {
-  return VALID_THEMES.includes(theme as Theme) ? (theme as Theme) : "default";
+  return VALID_THEMES.includes(theme as Theme) ? (theme as Theme) : "seshat";
 };
 
 /**
- * Detects the system's preferred color scheme.
- * @returns "default-dark" for dark mode, "default" for light mode
+ * Detects the system's preferred color scheme, in the app's own theme.
+ * @returns "seshat-dark" for dark mode, "seshat" for light mode
  */
 export const getSystemTheme = (): ResolvedTheme => {
   if (typeof window !== "undefined" && window.matchMedia?.("(prefers-color-scheme: dark)").matches) {
-    return "default-dark";
+    return "seshat-dark";
   }
-  return "default";
+  return "seshat";
 };
 
 /**
@@ -75,7 +82,10 @@ export const resolveTheme = (theme: string): ResolvedTheme => {
 /** The `data-theme` value a resolved theme selects. */
 const toAppearance = (theme: ResolvedTheme): Appearance => APPEARANCES[theme];
 
-export const isDarkTheme = (theme: ResolvedTheme): boolean => toAppearance(theme) === "dark";
+export const isDarkTheme = (theme: ResolvedTheme): boolean => {
+  const appearance = toAppearance(theme);
+  return appearance === "dark" || appearance === "seshat-dark";
+};
 
 // ============================================================================
 // LocalStorage Helpers
@@ -151,11 +161,11 @@ export const getThemeWithFallback = (userTheme?: string): Theme => {
 const setThemeAttribute = (appearance: Appearance): void => {
   const root = document.documentElement;
   if (root.getAttribute("data-theme") === appearance) return;
-  root.classList.add("memos-theme-changing");
+  root.classList.add("seshat-theme-changing");
   root.setAttribute("data-theme", appearance);
   // Commit every surface and text color together before restoring interaction transitions.
   void root.offsetHeight;
-  root.classList.remove("memos-theme-changing");
+  root.classList.remove("seshat-theme-changing");
 };
 
 /**
@@ -168,10 +178,10 @@ const updateThemeColorMeta = (theme: Theme): void => {
 
   if (theme === "system") {
     if (lightMeta) {
-      lightMeta.content = THEME_COLORS.light;
+      lightMeta.content = THEME_COLORS.seshat;
     }
     if (darkMeta) {
-      darkMeta.content = THEME_COLORS.dark;
+      darkMeta.content = THEME_COLORS["seshat-dark"];
     }
     return;
   }

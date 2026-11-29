@@ -21,7 +21,7 @@ import (
 var ErrInternalIP = errors.New("internal IP addresses are not allowed")
 
 const (
-	defaultLinkPreviewUserAgent = "MemosBot/1.0 (+https://usememos.com)"
+	defaultLinkPreviewUserAgent = "SeshatBot/1.0 (+https://github.com/amrelhusseiny/seshat)"
 
 	initialHTMLMetaBytes = 512 * 1024
 	maxHTMLMetaBytes     = 2 * 1024 * 1024

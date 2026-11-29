@@ -7,6 +7,7 @@ import { instanceServiceClient } from "@/connect";
 import { useInstance } from "@/contexts/InstanceContext";
 import { isFieldManaged, useManagedResource } from "@/hooks/useConfigurationQueries";
 import useCurrentUser from "@/hooks/useCurrentUser";
+import { PRODUCT_NAME } from "@/lib/branding";
 import { handleError } from "@/lib/error";
 import { showErrorToast, toast } from "@/lib/toast";
 import {
@@ -287,7 +288,7 @@ const NotificationSection = () => {
               className="w-full max-w-full sm:w-80"
               value={emailSetting.fromName}
               disabled={emailLocked("fromName")}
-              placeholder="Memos"
+              placeholder={PRODUCT_NAME}
               onChange={(e) => updateEmailSetting({ fromName: e.target.value })}
             />
           </SettingListItem>

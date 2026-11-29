@@ -2,16 +2,12 @@
   "about": {
     "documents": "Dokumenty",
     "github-repository": "Repozitář na GitHubu",
-    "official-website": "Oficiální web",
     "api-docs": "API Dokumentace",
     "api-docs-note": "Referenční informace o REST a gRPC",
-    "build": "Sestavení",
     "demo": "Demo",
     "description": "Prostor s otevřeným zdrojovým kódem na vlastním serveru pro vaše poznámky, nápady a každodenní myšlenky.",
-    "distribution": "Distribuce",
-    "documents-note": "Nasazení, konfigurace a použití Memos",
+    "documents-note": "Nasazení, konfigurace a použití Seshat",
     "github-repository-note": "Zdroj, problémy a verze",
-    "official-website-note": "Domovská stránka projektu",
     "powered-by": "Vytvořeno pomocí Memos",
     "project": "Projekt",
     "project-links": "Odkazy na projekty",
@@ -134,7 +130,7 @@
     "previous-month": "Předchozí měsíc",
     "resize-panel": "Změnit velikost panelu",
     "resize-sidebar": "Změnit velikost postranního panelu",
-    "sign-in-to-memos": "Přihlásit se do Memos",
+    "sign-in-to-memos": "Přihlásit se do Seshat",
     "open-navigation": "Otevřít navigaci",
     "navigation": "Navigace",
     "primary-navigation": "Hlavní",
@@ -531,7 +527,7 @@
       "expires": "Platnost vyprší",
       "label": "Přístupové tokeny",
       "create-first": "Vytvořte si svůj první token",
-      "about-description": "Osobní přístupový token (PAT) je tajný klíč, který ověřuje požadavky API jako váš účet. Jakákoli aplikace nebo skript, který jej má – MCP server, CLI, mobilní klient – ​​může dělat vše, co můžete dělat v Memos, dokud token nevyprší nebo dokud jej nesmažete. Odešlete jej jako přihlašovací údaje nosiče v hlavičce autorizace:",
+      "about-description": "Osobní přístupový token (PAT) je tajný klíč, který ověřuje požadavky API jako váš účet. Jakákoli aplikace nebo skript, který jej má – MCP server, CLI, mobilní klient – ​​může dělat vše, co můžete dělat v Seshat, dokud token nevyprší nebo dokud jej nesmažete. Odešlete jej jako přihlašovací údaje nosiče v hlavičce autorizace:",
       "empty-description": "Token umožňuje skriptu nebo aplikaci volat API vaším jménem. Zobrazí se jednou při vytvoření a poté je uveden zde, abyste jej mohli zrušit.",
       "empty-title": "Zatím žádné přístupové tokeny",
       "guideline-shown-once": "Token se zobrazí pouze jednou, hned po jeho vytvoření (zkopíruje se do schránky). Uložte jej na bezpečné místo, například do správce hesel.",
@@ -635,7 +631,9 @@
       "theme-system-short": "Systém",
       "theme-light": "Světlý",
       "theme-dark": "Tmavý",
-      "theme-paper": "Papír"
+      "theme-paper": "Papír",
+      "theme-seshat": "Seshat",
+      "theme-seshat-dark": "Seshat Dark"
     },
     "editor": {
       "label": "Editor",
@@ -990,7 +988,7 @@
       "add-provider": "Přidat poskytovatele",
       "api-key": "Klíč API",
       "api-key-required": "Je vyžadován klíč API.",
-      "byok-description": "Připojte službu AI pomocí klíče API z vlastního účtu nebo server s modely, který provozujete. Memos ji volá přímo z tohoto serveru.",
+      "byok-description": "Připojte službu AI pomocí klíče API z vlastního účtu nebo server s modely, který provozujete. Seshat ji volá přímo z tohoto serveru.",
       "byok-storage-note": "Klíče zůstávají v této instanci a jsou maskovány při načítání nastavení.",
       "current-key": "Aktuální klíč: {{key}}",
       "delete-provider-impact": "Odstraněním poskytovatele se vypnou tyto funkce: {{features}}.",
@@ -1105,7 +1103,7 @@
     },
     "memo-export": {
       "review-file": "Soubor",
-      "description": "Přesouvejte poznámky a přílohy mezi Memos instancemi pomocí jednoho souboru ZIP.",
+      "description": "Přesouvejte poznámky a přílohy mezi Seshat instancemi pomocí jednoho souboru ZIP.",
       "export-action": "Exportovat",
       "export-description": "Stáhněte si všechny vytvořené poznámky, včetně komentářů, archivovaných poznámek a příloh, jako exportní soubor Memos.",
       "export-detail": "Soubor typu ZIP s jedním souborem Markdown a jedním záznamem JSON na poznámku.",
@@ -1159,7 +1157,7 @@
       "general": "Obecné",
       "accept": "Přijmout",
       "accept-success": "Pozvánka přijata. {{space}} je nyní ve Vašich prostorech.",
-      "active-user": "Aktivní uživatel Memos",
+      "active-user": "Aktivní uživatel Seshat",
       "admin-role-description": "Může tento prostor upravovat, zvát uživatele a spravovat členy.",
       "already-invited": "Pozvánka již čeká na vyřízení",
       "already-member": "Již člen",
@@ -1181,7 +1179,7 @@
       "description-help": "Vysvětlete, k čemu tento prostor slouží.",
       "invitation-pending": "Pozvánka čeká na vyřízení",
       "invitations": "Pozvánky",
-      "invite-description": "Pozvěte stávajícího uživatele Memos. Před připojením k prostoru musí pozvánku přijmout.",
+      "invite-description": "Pozvěte stávajícího uživatele Seshat. Před připojením k prostoru musí pozvánku přijmout.",
       "invite-member": "Pozvat člena",
       "invite-success": "Pozvánka odeslána uživateli @{{username}}.",
       "invite-to": "Pozvat do {{space}}",
@@ -1205,7 +1203,7 @@
       "members-count": "{{count}} členů",
       "members-description": "Lidé, kteří si mohou tento prostor prohlížet a přispívat do něj.",
       "members-load-error": "Načtení členů se nezdařilo.",
-      "memos-user": "Memos uživatel",
+      "memos-user": "Seshat uživatel",
       "no-description": "Zatím žádný popis.",
       "no-pending-invitations": "Žádné čekající pozvánky.",
       "no-spaces": "Zatím žádné prostory",
@@ -1230,7 +1228,7 @@
       "spaces-count": "{{count}} prostory",
       "title": "Prostory",
       "untitled": "Nepojmenovaný prostor",
-      "user-not-found": "Pro @{{username}} nebyl nalezen žádný aktivní Memos uživatel.",
+      "user-not-found": "Pro @{{username}} nebyl nalezen žádný aktivní Seshat uživatel.",
       "user-role-description": "Může tento prostor prohlížet a přispívat do něj.",
       "you": "Vy",
       "your-access": "Váš přístup",
@@ -1244,8 +1242,8 @@
   },
   "demo": {
     "banner-description": "Změny jsou dočasné a lze je resetovat.",
-    "banner-title": "Ukázka Memos",
-    "deploy-link": "Nasaďte svůj Memos"
+    "banner-title": "Ukázka Seshat",
+    "deploy-link": "Nasaďte svůj Seshat"
   },
   "attachment-library": {
     "actions": {
@@ -1373,7 +1371,7 @@
       "use-emoji": "Použít {{emoji}}"
     },
     "unavailable": "Tento prostor neexistuje nebo k němu nemáte přístup.",
-    "back-to-memos": "Zpět na Memos",
+    "back-to-memos": "Zpět na Seshat",
     "create": "Vytvořit prostor",
     "create-description": "Vytvořte sdílené místo pro poznámky a členy.",
     "create-success": "Prostor vytvořen",
@@ -1394,7 +1392,7 @@
     "switch": "Přepnout prostor"
   },
   "welcome": {
-    "title": "Vítejte v Memos",
+    "title": "Vítejte v Seshat",
     "headline": "Jednoduché poznámky pro vaše každodenní myšlenky.",
     "intro-write": "Jediná věta může být celá poznámka.",
     "intro-keep": "Každá poznámka zůstává u dne, kdy jste ji napsali.",

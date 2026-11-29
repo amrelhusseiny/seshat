@@ -1,7 +1,7 @@
 services:
-  memos:
-    image: neosmemo/memos:stable
-    container_name: memos
+  seshat:
+    image: ghcr.io/amrelhusseiny/seshat:stable
+    container_name: seshat
     volumes:
       - ~/.memos/:/var/opt/memos
     ports:

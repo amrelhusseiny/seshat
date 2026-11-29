@@ -6,6 +6,7 @@ import { identityProviderServiceClient } from "@/connect";
 import { useInstance } from "@/contexts/InstanceContext";
 import { isFieldManaged, useManagedResource } from "@/hooks/useConfigurationQueries";
 import useDialog from "@/hooks/useDialog";
+import { PRODUCT_NAME } from "@/lib/branding";
 import { toast } from "@/lib/toast";
 import { IdentityProvider } from "@/types/proto/api/idp_service_pb";
 import {
@@ -128,7 +129,10 @@ const InstanceSection = () => {
         actions={groupChip(generalLocked("customProfile") || generalLocked("weekStartDayOffset"))}
       >
         <SettingList>
-          <SettingListItem label={t("setting.system.server-name")} description={instanceGeneralSetting.customProfile?.title || "Memos"}>
+          <SettingListItem
+            label={t("setting.system.server-name")}
+            description={instanceGeneralSetting.customProfile?.title || PRODUCT_NAME}
+          >
             <Button variant="neutral" disabled={generalLocked("customProfile")} onClick={customizeDialog.open}>
               {t("common.edit")}
             </Button>

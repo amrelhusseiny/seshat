@@ -2,16 +2,12 @@
   "about": {
     "documents": "Dokumenti",
     "github-repository": "GitHub Repo",
-    "official-website": "Uradna stran",
     "api-docs": "API Dokumenti",
     "api-docs-note": "Referenca za REST in gRPC",
-    "build": "Gradnja",
     "demo": "Demo",
     "description": "Odprtokodni prostor na lastnem strežniku za vaše zapiske, ideje in vsakodnevne misli.",
-    "distribution": "Distribucija",
-    "documents-note": "Uvajanje, konfiguriranje in uporaba Memos",
+    "documents-note": "Uvajanje, konfiguriranje in uporaba Seshat",
     "github-repository-note": "Izvorna koda, težave in izdaje",
-    "official-website-note": "Domača stran projekta",
     "powered-by": "Poganja Memos",
     "project": "Projekt",
     "project-links": "Povezave do projektov",
@@ -134,7 +130,7 @@
     "previous-month": "Prejšnji mesec",
     "resize-panel": "Spremeni velikost plošče",
     "resize-sidebar": "Spremeni velikost stranske vrstice",
-    "sign-in-to-memos": "Prijava v Memos",
+    "sign-in-to-memos": "Prijava v Seshat",
     "open-navigation": "Odpri navigacijo",
     "navigation": "Navigacija",
     "primary-navigation": "Glavna",
@@ -531,7 +527,7 @@
       "expires": "poteče",
       "label": "Dostopni žetoni",
       "create-first": "Ustvarite svoj prvi žeton",
-      "about-description": "Osebni žeton za dostop (PAT) je tajni ključ, ki overja zahteve API kot vaš račun. Vsaka aplikacija ali skript, ki ima žeton – strežnik MCP, CLI, mobilni odjemalec – lahko počne vse, kar lahko počnete v Memos, dokler žeton ne poteče ali ga ne izbrišete. Pošljite ga kot poverilnico nosilca v glavi avtorizacije:",
+      "about-description": "Osebni žeton za dostop (PAT) je tajni ključ, ki overja zahteve API kot vaš račun. Vsaka aplikacija ali skript, ki ima žeton – strežnik MCP, CLI, mobilni odjemalec – lahko počne vse, kar lahko počnete v Seshat, dokler žeton ne poteče ali ga ne izbrišete. Pošljite ga kot poverilnico nosilca v glavi avtorizacije:",
       "empty-description": "Žeton omogoča skriptu ali aplikaciji, da pokliče API v vašem imenu. Prikaže se enkrat ob ustvarjanju, nato pa je naveden tukaj, da ga lahko prekličete.",
       "empty-title": "Žetonov za dostop še ni",
       "guideline-shown-once": "Žeton se prikaže samo enkrat, takoj ko ga ustvarite (kopira se v odložišče). Shranite ga na varno mesto, na primer v upravitelju gesel.",
@@ -635,7 +631,9 @@
       "theme-system-short": "Sistemska",
       "theme-light": "Svetla",
       "theme-dark": "Temna",
-      "theme-paper": "Papir"
+      "theme-paper": "Papir",
+      "theme-seshat": "Seshat",
+      "theme-seshat-dark": "Seshat Dark"
     },
     "editor": {
       "label": "Urejevalnik",
@@ -990,7 +988,7 @@
       "add-provider": "Dodajte ponudnika",
       "api-key": "Ključ API",
       "api-key-required": "Potreben je ključ API.",
-      "byok-description": "Povežite storitev UI s ključem API iz svojega računa ali strežnik modelov, ki ga upravljate sami. Memos jo kliče neposredno s tega strežnika.",
+      "byok-description": "Povežite storitev UI s ključem API iz svojega računa ali strežnik modelov, ki ga upravljate sami. Seshat jo kliče neposredno s tega strežnika.",
       "byok-storage-note": "Ključi ostanejo na tej instanci in so prikriti, ko se naložijo nastavitve.",
       "current-key": "Trenutni ključ: {{key}}",
       "delete-provider-impact": "Z odstranitvijo tega ponudnika bodo izklopljene naslednje funkcije: {{features}}.",
@@ -1105,7 +1103,7 @@
     },
     "memo-export": {
       "review-file": "Datoteka",
-      "description": "Premikajte svoje zapiske in priloge med Memos primerki z eno samo datoteko ZIP.",
+      "description": "Premikajte svoje zapiske in priloge med Seshat primerki z eno samo datoteko ZIP.",
       "export-action": "Izvozi",
       "export-description": "Prenesite vse ustvarjene beležke, vključno s komentarji, arhiviranimi beležkami in prilogami, kot izvozno datoteko Memos.",
       "export-detail": "Datoteka ZIP z eno datoteko Markdown in enim zapisom JSON na beležko.",
@@ -1159,7 +1157,7 @@
       "general": "Splošno",
       "accept": "Sprejmi",
       "accept-success": "Povabilo sprejeto. {{space}} je zdaj v Vaših prostorih.",
-      "active-user": "Aktiven uporabnik Memos",
+      "active-user": "Aktiven uporabnik Seshat",
       "admin-role-description": "Lahko ureja ta prostor, povabi uporabnike in upravlja člane.",
       "already-invited": "Povabilo je že v teku",
       "already-member": "Že član",
@@ -1181,7 +1179,7 @@
       "description-help": "Pojasnite, čemu je namenjen ta prostor.",
       "invitation-pending": "Povabilo čaka na prejem",
       "invitations": "Povabila",
-      "invite-description": "Povabite obstoječega uporabnika Memos. Preden se pridruži prostoru, mora sprejeti.",
+      "invite-description": "Povabite obstoječega uporabnika Seshat. Preden se pridruži prostoru, mora sprejeti.",
       "invite-member": "Povabi člana",
       "invite-success": "Povabilo poslano uporabniku @{{username}}.",
       "invite-to": "Povabilo v {{space}}",
@@ -1205,7 +1203,7 @@
       "members-count": "{{count}} člani",
       "members-description": "Osebe, ki si lahko ogledajo ta prostor in vanj prispevajo.",
       "members-load-error": "Nalaganje članov ni uspelo.",
-      "memos-user": "Memos uporabnik",
+      "memos-user": "Seshat uporabnik",
       "no-description": "Opisa še ni.",
       "no-pending-invitations": "Ni čakajočih povabil.",
       "no-spaces": "Prostorov še ni.",
@@ -1230,7 +1228,7 @@
       "spaces-count": "{{count}} prostorov",
       "title": "Prostori",
       "untitled": "Neimenovan prostor",
-      "user-not-found": "Za @{{username}} ni bilo mogoče najti aktivnega uporabnika Memos.",
+      "user-not-found": "Za @{{username}} ni bilo mogoče najti aktivnega uporabnika Seshat.",
       "user-role-description": "Ta prostor si lahko ogledate in vanj prispevate.",
       "you": "Vi",
       "your-access": "Vaš dostop",
@@ -1244,8 +1242,8 @@
   },
   "demo": {
     "banner-description": "Spremembe so začasne in jih je mogoče ponastaviti.",
-    "banner-title": "Demo Memos",
-    "deploy-link": "Namestite svoj Memos"
+    "banner-title": "Demo Seshat",
+    "deploy-link": "Namestite svoj Seshat"
   },
   "attachment-library": {
     "actions": {
@@ -1373,7 +1371,7 @@
       "use-emoji": "Uporabi {{emoji}}"
     },
     "unavailable": "Ta prostor ne obstaja ali pa do njega nimate dostopa.",
-    "back-to-memos": "Nazaj na Memos",
+    "back-to-memos": "Nazaj na Seshat",
     "create": "Ustvari prostor",
     "create-description": "Ustvari skupno mesto za opombe in člane.",
     "create-success": "Prostor ustvarjen",
@@ -1394,7 +1392,7 @@
     "switch": "Zamenjaj prostor"
   },
   "welcome": {
-    "title": "Dobrodošli v Memos",
+    "title": "Dobrodošli v Seshat",
     "headline": "Preproste beležke za vsakdanje misli.",
     "intro-write": "En sam stavek je lahko cela beležka.",
     "intro-keep": "Vsaka beležka ostane pri dnevu, ko ste jo napisali.",

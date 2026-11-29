@@ -3,6 +3,7 @@ import { Button, Dialog, Field, Input, Textarea } from "@usememos/ui";
 import { useState } from "react";
 import { useInstance } from "@/contexts/InstanceContext";
 import { useFieldErrors } from "@/hooks/useFieldErrors";
+import { PRODUCT_NAME } from "@/lib/branding";
 import { handleError } from "@/lib/error";
 import { buildInstanceSettingName } from "@/lib/resource-names";
 import { showErrorToast, toast } from "@/lib/toast";
@@ -59,7 +60,7 @@ function UpdateCustomizedProfileDialog({ open, onOpenChange, onSuccess }: Props)
 
   const handleRestoreButtonClick = () => {
     setPartialState({
-      title: "Memos",
+      title: PRODUCT_NAME,
       logoUrl: "",
       description: "",
     });

@@ -4,12 +4,13 @@ import { type KeyboardEvent, type ReactNode, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import CreateSpaceDialog from "@/components/CreateSpaceDialog";
 import IdentityLabel from "@/components/IdentityLabel";
-import MemosLogo from "@/components/MemosLogo";
+import SeshatLogo from "@/components/SeshatLogo";
 import SpaceIcon from "@/components/SpaceIcon";
 import UserAvatar from "@/components/UserAvatar";
 import { useSpaceContext } from "@/contexts/SpaceContext";
 import useCurrentUser from "@/hooks/useCurrentUser";
 import { useUser } from "@/hooks/useUserQueries";
+import { PRODUCT_NAME } from "@/lib/branding";
 import { extractSpaceUidFromName } from "@/lib/space-display";
 import { cn } from "@/lib/utils";
 import { getPlaceSwitchPath, getSpaceSwitchPath, resolveCollectionRoute } from "@/router/routes";
@@ -78,7 +79,7 @@ const CreatorAvatar = ({ avatarUrl, name, size }: { avatarUrl?: string; name?: s
 
 /**
  * The title's mark for a place: the bare 20px glyph with no tile behind it, like the wordmark's
- * bird beside "Memos". Home and Explore pass their symbol; a Space draws its own icon.
+ * star beside "Seshat". Home and Explore pass their symbol; a Space draws its own icon.
  * In the sidebar it fills a row's 20px artwork slot.
  */
 const PlaceGlyph = ({ icon, symbol: Glyph }: { icon?: Space_Icon; symbol?: LucideIcon }) => (
@@ -118,7 +119,7 @@ function SpaceSwitcher({ className, size = "md" }: { className?: string; size?: 
   // pages outside the collections.
   const placeLabel = atHome ? t("common.home") : currentUser && atExplore ? t("common.explore") : undefined;
   const showBrand = !placeLabel && !creatorUsername && !selectedSpaceName;
-  const triggerLabel = showBrand ? t("common.memos") : (placeLabel ?? contextLabel);
+  const triggerLabel = showBrand ? PRODUCT_NAME : (placeLabel ?? contextLabel);
   const close = () => setOpen(false);
   // A Space the user is viewing without being a member of still has its row.
   const spaceRows = [
@@ -151,13 +152,13 @@ function SpaceSwitcher({ className, size = "md" }: { className?: string; size?: 
           aria-label={`${t("space.switch")}: ${triggerLabel}`}
           title={triggerLabel}
           className={cn(
-            "memos-brand-trigger text-start transition-colors hover:bg-mu-hover/65 border border-transparent mu-focus focus-visible:border-mu-focus",
+            "seshat-brand-trigger text-start transition-colors hover:bg-mu-hover/65 border border-transparent mu-focus focus-visible:border-mu-focus",
             sidebarSurfaceVariants({ role: size === "header" ? "headerBrand" : "mobileBrand" }),
             className,
           )}
         >
           {showBrand ? (
-            <MemosLogo size={size} />
+            <SeshatLogo size={size} />
           ) : (
             <IdentityLabel
               // In the sidebar the mark is a row's 20px slot and the name follows 4px on, so the title

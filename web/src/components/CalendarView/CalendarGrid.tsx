@@ -12,7 +12,7 @@ import { getDefaultDate } from "./paths";
 
 const DAYS_IN_WEEK = 7;
 /** A step under the 13px dates they head, so the column labels read as labels rather than as a row of dates. */
-const WEEKDAY_LABEL_CLASSES = "mu-caption-xs leading-none text-mu-text-secondary";
+const WEEKDAY_LABEL_CLASSES = "seshat-micro leading-none";
 
 export interface CalendarGridProps {
   /** `YYYY-MM` */
@@ -119,7 +119,7 @@ export const CalendarGrid = ({
           with a floor that keeps the date and a short excerpt visible on short windows. */}
       <div
         ref={cellsRef}
-        className="grid auto-rows-fr grid-cols-7 overflow-hidden rounded-mu-lg border border-mu-line/70 bg-mu-surface md:min-h-0 md:flex-1 md:[grid-auto-rows:minmax(5.5rem,1fr)]"
+        className="seshat-card grid auto-rows-fr grid-cols-7 overflow-hidden rounded-mu-lg border border-mu-line/70 bg-mu-surface md:min-h-0 md:flex-1 md:[grid-auto-rows:minmax(5.5rem,1fr)]"
       >
         {days.map((day, index) => (
           <CalendarDayCell

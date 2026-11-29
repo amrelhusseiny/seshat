@@ -2,16 +2,12 @@
   "about": {
     "api-docs": "API-dokumentasjon",
     "api-docs-note": "Referanse for REST og gRPC",
-    "build": "Bygg",
     "demo": "Demo",
     "description": "Ein stad for notata, ideane og kvardagstankane dine, med open kjeldekode og drift på eigen tenar.",
-    "distribution": "Distribusjon",
     "documents": "Dokumentasjon",
-    "documents-note": "Set opp, tilpass og bruk Memos",
+    "documents-note": "Set opp, tilpass og bruk Seshat",
     "github-repository": "Kodelager på GitHub",
     "github-repository-note": "Kjeldekode, saker og utgåver",
-    "official-website": "Offisiell nettstad",
-    "official-website-note": "Heimesida til prosjektet",
     "powered-by": "Drive av Memos",
     "project": "Prosjekt",
     "project-links": "Prosjektlenkjer",
@@ -191,7 +187,7 @@
     "settings": "Innstillingar",
     "share": "Del",
     "sign-in": "Logg inn",
-    "sign-in-to-memos": "Logg inn i Memos",
+    "sign-in-to-memos": "Logg inn i Seshat",
     "sign-out": "Logg ut",
     "sign-up": "Registrer deg",
     "statistics": "Statistikk",
@@ -232,8 +228,8 @@
   },
   "demo": {
     "banner-description": "Prøv deg gjerne fram! Denne demoen vert nullstilt med jamne mellomrom.",
-    "banner-title": "Memos-demo",
-    "deploy-link": "Set opp din eigen Memos-instans"
+    "banner-title": "Seshat-demo",
+    "deploy-link": "Set opp din eigen Seshat-instans"
   },
   "editor": {
     "suggest-tags": "Føreslå emneknaggar med KI",
@@ -626,7 +622,7 @@
   },
   "setting": {
     "access-token": {
-      "about-description": "Ein personleg åtgangslykel (PAT) er ein løynd lykel som autentiserer API-førespurnader på vegner av kontoen din. Alle appar og skript som har ein slik lykel, til dømes ein MCP-tenar, eit kommandolineverkty eller ein mobilklient, kan gjera alt du kan gjera i Memos, til lykelen går ut eller du slettar han. Send han som Bearer-legitimasjon i Authorization-hovudfeltet:",
+      "about-description": "Ein personleg åtgangslykel (PAT) er ein løynd lykel som autentiserer API-førespurnader på vegner av kontoen din. Alle appar og skript som har ein slik lykel, til dømes ein MCP-tenar, eit kommandolineverkty eller ein mobilklient, kan gjera alt du kan gjera i Seshat, til lykelen går ut eller du slettar han. Send han som Bearer-legitimasjon i Authorization-hovudfeltet:",
       "access-token-copied-to-clipboard": "Åtgangslykelen er kopiert til utklippstavla",
       "access-token-deleted": "Åtgangslykelen `{{description}}` er sletta",
       "access-token-deletion": "Er du viss på at du vil slette åtgangslykelen `{{description}}`?",
@@ -642,7 +638,7 @@
         "some-description": "Ei skildring..."
       },
       "create-first": "Opprett den fyrste lykelen din",
-      "description": "Opprett og kall attende dei løynde lyklane som lèt andre appar nytte Memos-API-et på dine vegner.",
+      "description": "Opprett og kall attende dei løynde lyklane som lèt andre appar nytte Seshat-API-et på dine vegner.",
       "empty-description": "Ein lykel lèt eit skript eller ein app kalle API-et på dine vegner. Han vert vist éin gong når du opprettar han, og vert sidan lista her slik at du kan kalle han attende.",
       "empty-title": "Ingen åtgangslyklar enno",
       "expires": "Går ut",
@@ -657,7 +653,7 @@
       "no-expiration": "Utan utlaup",
       "title": "Åtgangslyklar",
       "token": "Lykel",
-      "web-clipper-title": "Nytt ein lykel med Memos-nettklipparen"
+      "web-clipper-title": "Nytt ein lykel med Seshat-nettklipparen"
     },
     "account": {
       "attachment-storage": "Vedleggslagring",
@@ -694,7 +690,7 @@
       "add-provider": "Legg til tilbydar",
       "api-key": "API-lykel",
       "api-key-required": "API-lykel er naudsynt.",
-      "byok-description": "Kopla til ei KI-teneste med ein API-nøkkel frå din eigen konto, eller ein modelltenar du køyrer sjølv. Memos kallar henne direkte frå denne tenaren.",
+      "byok-description": "Kopla til ei KI-teneste med ein API-nøkkel frå din eigen konto, eller ein modelltenar du køyrer sjølv. Seshat kallar henne direkte frå denne tenaren.",
       "byok-storage-note": "Lyklane vert verande på denne instansen og vert maskerte når innstillingane vert lasta.",
       "current-key": "Noverande lykel: {{key}}",
       "delete-provider-impact": "Om du slettar denne leverandøren, vert desse funksjonane slått av: {{features}}.",
@@ -796,7 +792,7 @@
       "update-success": "Brukaren er oppdatert"
     },
     "memo-export": {
-      "description": "Flytt notata og vedlegga dine mellom Memos-instansar med éi ZIP-fil.",
+      "description": "Flytt notata og vedlegga dine mellom Seshat-instansar med éi ZIP-fil.",
       "export-action": "Eksporter notat",
       "export-description": "Last ned alle notata du har oppretta, med kommentarar, arkiverte notat og vedleggsfiler, i Memos-eksportformatet.",
       "export-detail": "Ei ZIP-fil med éi Markdown-fil og éin JSON-post per notat.",
@@ -1026,7 +1022,9 @@
       "theme-system-short": "System",
       "theme-light": "Lyst",
       "theme-dark": "Mørkt",
-      "theme-paper": "Papir"
+      "theme-paper": "Papir",
+      "theme-seshat": "Seshat",
+      "theme-seshat-dark": "Seshat Dark"
     },
     "editor": {
       "label": "Redigering",
@@ -1053,7 +1051,7 @@
     "spaces": {
       "accept": "Godta",
       "accept-success": "Invitasjonen er godteken. {{space}} er no i Romma dine.",
-      "active-user": "Aktiv Memos-brukar",
+      "active-user": "Aktiv Seshat-brukar",
       "admin-role-description": "Kan redigere dette rommet, invitere brukarar og administrere medlemer.",
       "already-invited": "Ein invitasjon ventar alt på svar",
       "already-member": "Alt medlem",
@@ -1076,7 +1074,7 @@
       "general": "Allment",
       "invitation-pending": "Invitasjonen ventar på svar",
       "invitations": "Invitasjonar",
-      "invite-description": "Inviter nokon som alt har ein Memos-konto. Brukaren må godta invitasjonen før vedkomande vert med i rommet.",
+      "invite-description": "Inviter nokon som alt har ein Seshat-konto. Brukaren må godta invitasjonen før vedkomande vert med i rommet.",
       "invite-member": "Inviter medlem",
       "invite-success": "Invitasjonen er send til @{{username}}.",
       "invite-to": "Inviter til {{space}}",
@@ -1100,7 +1098,7 @@
       "members-count": "{{count}} medlemer",
       "members-description": "Folk som kan sjå og medverke i dette rommet.",
       "members-load-error": "Klarte diverre ikkje å laste medlemene.",
-      "memos-user": "Memos-brukar",
+      "memos-user": "Seshat-brukar",
       "no-description": "Inga skildring enno.",
       "no-pending-invitations": "Ingen invitasjonar ventar på svar.",
       "no-spaces": "Ingen rom enno",
@@ -1125,7 +1123,7 @@
       "spaces-count": "{{count}} rom",
       "title": "Rom",
       "untitled": "Rom utan namn",
-      "user-not-found": "Fann ingen aktiv Memos-brukar for @{{username}}.",
+      "user-not-found": "Fann ingen aktiv Seshat-brukar for @{{username}}.",
       "user-role-description": "Kan sjå og medverke i dette rommet.",
       "you": "Du",
       "your-access": "Åtgangen din",
@@ -1351,7 +1349,7 @@
     }
   },
   "space": {
-    "back-to-memos": "Attende til Memos",
+    "back-to-memos": "Attende til Seshat",
     "create": "Opprett rom",
     "create-description": "Opprett ein felles stad for notat og medlemer.",
     "create-success": "Rommet er oppretta",
@@ -1390,7 +1388,7 @@
     "link-memo-description": "Søk etter og vel eit notat å kople til"
   },
   "welcome": {
-    "title": "Velkomen til Memos",
+    "title": "Velkomen til Seshat",
     "headline": "Enkle notat for kvardagens tankar.",
     "intro-write": "Éi setning kan vere eit heilt notat.",
     "intro-keep": "Kvart notat blir verande på dagen du skreiv det.",

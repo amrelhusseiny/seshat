@@ -247,7 +247,7 @@ describe("SpaceSwitcher", () => {
   it.each(["/setting", "/inbox", "/memos/123"])("marks no place on a page outside the collections: %s", (path) => {
     renderAt(path);
     // No place to name there either, so the title stays the brand.
-    expect(screen.getByRole("button", { name: "space.switch: common.memos" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "space.switch: Seshat" })).toBeInTheDocument();
     openSwitcher();
     expect(screen.getByRole("link", { name: "common.home" })).toHaveAttribute("href", "/");
     expect(screen.getByRole("link", { name: "common.explore" })).toHaveAttribute("href", "/explore");
@@ -280,7 +280,7 @@ describe("SpaceSwitcher", () => {
     state.currentUser = undefined;
     renderAt("/explore");
     // A guest has nowhere else to be, so the title is the brand, not a place.
-    expect(screen.getByRole("button", { name: "space.switch: common.memos" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "space.switch: Seshat" })).toBeInTheDocument();
     openSwitcher();
     const links = within(screen.getByRole("navigation", { name: "space.switch" })).getAllByRole("link");
     expect(links).toHaveLength(1);

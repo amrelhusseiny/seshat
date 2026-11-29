@@ -157,6 +157,8 @@ describe("User menu panel", () => {
         .map((item) => item.textContent),
     ).toEqual([
       "setting.preference.theme-system",
+      "setting.preference.theme-seshat",
+      "setting.preference.theme-seshat-dark",
       "setting.preference.theme-light",
       "setting.preference.theme-dark",
       "setting.preference.theme-paper",

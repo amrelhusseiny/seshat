@@ -50,8 +50,8 @@ describe("<AuthPageLayout>", () => {
     settings.customProfile = { logoUrl };
     const { container } = renderLayout();
 
-    expect(container.querySelector(".memos-mark")).toHaveAttribute("height", "32");
-    expect(screen.getByText("Memos")).toBeInTheDocument();
+    expect(container.querySelector(".seshat-mark")).toHaveAttribute("height", "32");
+    expect(screen.getByText("Seshat")).toBeInTheDocument();
     expect(container.querySelector("img")).toBeNull();
   });
 
@@ -60,7 +60,7 @@ describe("<AuthPageLayout>", () => {
     const { container } = renderLayout();
 
     expect(container.querySelector("img")).toHaveAttribute("src", "/custom-logo.svg");
-    expect(container.querySelector(".memos-mark")).toBeNull();
+    expect(container.querySelector(".seshat-mark")).toBeNull();
     expect(screen.getByText("Team Notes")).toBeInTheDocument();
   });
 });

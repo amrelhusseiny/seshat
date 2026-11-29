@@ -7,7 +7,7 @@ body:
       value: |
         Thanks for suggesting an improvement. Please keep the request focused on one problem.
 
-        Before submitting, search [existing issues](https://github.com/usememos/memos/issues) to avoid duplicates. For broad ideas and questions, use [Discussions](https://github.com/usememos/memos/discussions).
+        Before submitting, search [existing issues](https://github.com/amrelhusseiny/seshat/issues) to avoid duplicates. For broad ideas and questions, use [Discussions](https://github.com/amrelhusseiny/seshat/issues).
 
   - type: checkboxes
     id: pre-check

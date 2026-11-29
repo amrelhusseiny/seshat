@@ -316,8 +316,9 @@ interface NavPillProps {
  * so the artwork and surface never jump.
  *
  * Actions are separated by 4px; icons and labels by 6px. Below a 240px row the current
- * page stays a filled square with its tooltip, leaving room for the other actions: the
- * label opens whole or not at all, never as a three-letter truncation.
+ * page stays a filled square with its tooltip, leaving room for the other actions. The open
+ * label takes only the space left over, so a long translation ellipsizes rather than pushing
+ * an action off the rail; the default sidebar is wide enough for "Timeline" whole.
  * Timeline's trailing arrow shares its surface, with a separate click target.
  */
 const NavPill = ({ label, icon: Icon, to, onClick, active = false, expanded = false, className }: NavPillProps) => {
@@ -473,7 +474,7 @@ export const MobileAppSidebar = () => {
   const { mobileOpen, setMobileOpen, completeMobileClose } = useAppSidebar();
   return (
     <Drawer.Root side="start" open={mobileOpen} onOpenChange={setMobileOpen} onOpenChangeComplete={completeMobileClose}>
-      <Drawer.Popup variant="bare" closeLabel={t("common.close")} className="w-72 max-w-[calc(100%-2rem)]">
+      <Drawer.Popup variant="bare" closeLabel={t("common.close")} className="w-80 max-w-[calc(100%-2rem)]">
         <Drawer.Title className="mu-visually-hidden">{t("common.navigation")}</Drawer.Title>
         <AppSidebar />
       </Drawer.Popup>

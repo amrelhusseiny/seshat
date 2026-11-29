@@ -1,0 +1,162 @@
+/*
+ * Seshat: the product's own theme on @usememos/ui's tokens. Paper on a desk, ink hairlines,
+ * sharp corners, hard offset shadows. It sets all 29 colors in the package's `themeTokens`;
+ * tests/seshat-theme.test.ts checks that and the contrast of every text pair.
+ *
+ * Deviations from a pure console palette, chosen for this app: list dividers use the faint
+ * grey rather than full ink (a writing timeline with black rules on every row is noise), and
+ * disabled text is darker than the design's `faint` so it stays legible. Radius is 0 on every
+ * control, card and sheet; `--mu-radius-full` stays round for radios, switches and avatars.
+ */
+[data-theme="seshat"] {
+  color-scheme: light;
+
+  --mu-canvas: #ececec;
+  --mu-surface: #ffffff;
+  --mu-well: #f3f3f3;
+  --mu-hover: #f3f3f3;
+  --mu-selected: #e2e2e2;
+  --mu-key: #ffffff;
+  --mu-key-hover: #f3f3f3;
+  --mu-edge: #000000;
+  --mu-control-edge: #000000;
+  --mu-line: #c8c8c8;
+  --mu-overlay: rgba(0, 0, 0, 0.45);
+
+  --mu-text: #000000;
+  --mu-text-secondary: #4d4d4d;
+  --mu-text-disabled: #5f5f5f;
+
+  --mu-primary: #00704a;
+  --mu-primary-hover: #000000;
+  --mu-on-primary: #ffffff;
+  --mu-accent: #0047ab;
+  --mu-selection: rgba(0, 71, 171, 0.25);
+  --mu-focus: #000000;
+  --mu-focus-edge: #000000;
+
+  --mu-success: #00704a;
+  --mu-success-soft: #e3f0e9;
+  --mu-warning: #7a5b00;
+  --mu-warning-soft: #fff3a8;
+  --mu-danger: #c4161f;
+  --mu-danger-key: #a3121a;
+  --mu-danger-soft: #fbe4e5;
+  --mu-on-danger: #ffffff;
+
+  --seshat-shade: #a3a3a3;
+  --seshat-signal: #e4202b;
+  --seshat-paper: var(--mu-surface);
+  --seshat-desk: var(--mu-canvas);
+
+  --mu-radius-xs: 0px;
+  --mu-radius-sm: 0px;
+  --mu-radius-md: 0px;
+  --mu-radius-lg: 0px;
+  --mu-radius-xl: 0px;
+  --mu-radius-2xl: 0px;
+
+  /* Menus and toasts lift by a hard pixel, never a blur. */
+  --mu-menu-depth: 1px 1px 0 var(--seshat-shade);
+  --mu-menu-nested-depth: 2px 2px 0 var(--seshat-shade);
+  --mu-focus-edge-width: 2px;
+}
+
+[data-theme="seshat-dark"] {
+  color-scheme: dark;
+
+  --mu-canvas: #000000;
+  --mu-surface: #0d0d0d;
+  --mu-well: #171717;
+  --mu-hover: #171717;
+  --mu-selected: #262626;
+  --mu-key: #0d0d0d;
+  --mu-key-hover: #171717;
+  --mu-edge: #f2f2f2;
+  --mu-control-edge: #a3a3a3;
+  --mu-line: #2a2a2a;
+  --mu-overlay: rgba(0, 0, 0, 0.72);
+
+  --mu-text: #f2f2f2;
+  --mu-text-secondary: #a3a3a3;
+  --mu-text-disabled: #969696;
+
+  --mu-primary: #3ddc97;
+  --mu-primary-hover: #f2f2f2;
+  --mu-on-primary: #000000;
+  --mu-accent: #6ea8fe;
+  --mu-selection: rgba(110, 168, 254, 0.3);
+  --mu-focus: #3ddc97;
+  --mu-focus-edge: #f2f2f2;
+
+  --mu-success: #3ddc97;
+  --mu-success-soft: #10251c;
+  --mu-warning: #ffd86b;
+  --mu-warning-soft: #2a2410;
+  --mu-danger: #ff6b7a;
+  --mu-danger-key: #c4161f;
+  --mu-danger-soft: #2a1416;
+  --mu-on-danger: #ffffff;
+
+  --seshat-shade: #3a3a3a;
+  --seshat-paper: var(--mu-surface);
+  --seshat-desk: var(--mu-canvas);
+
+  --mu-radius-xs: 0px;
+  --mu-radius-sm: 0px;
+  --mu-radius-md: 0px;
+  --mu-radius-lg: 0px;
+  --mu-radius-xl: 0px;
+  --mu-radius-2xl: 0px;
+
+  --mu-menu-depth: 1px 1px 0 var(--seshat-shade);
+  --mu-menu-nested-depth: 2px 2px 0 var(--seshat-shade);
+  --mu-focus-edge-width: 2px;
+}
+
+/*
+ * Shapes the package draws with the full radius stay round where they are controls
+ * (radios, switches, avatars, spinners); a badge is a label, so it takes the square edge.
+ * Dialogs get the same hard offset as menus instead of a soft blur.
+ */
+[data-theme="seshat"] .mu-badge,
+[data-theme="seshat-dark"] .mu-badge {
+  border-radius: 0;
+}
+
+[data-theme="seshat"] .mu-dialog-popup,
+[data-theme="seshat-dark"] .mu-dialog-popup {
+  box-shadow: 4px 4px 0 var(--seshat-shade);
+}
+
+@media (forced-colors: active) {
+  [data-theme="seshat"] .mu-dialog-popup,
+  [data-theme="seshat-dark"] .mu-dialog-popup {
+    box-shadow: none;
+  }
+}
+
+/* Joined tabs read as one instrument: a crisp rule around the group and around the key. */
+[data-theme="seshat"] .mu-segmented,
+[data-theme="seshat-dark"] .mu-segmented {
+  border-color: var(--mu-control-edge);
+}
+
+[data-theme="seshat"] .mu-segmented-key,
+[data-theme="seshat-dark"] .mu-segmented-key {
+  border-color: var(--mu-control-edge);
+}
+
+/* One hard offset for cards; list rows stay flat so a timeline is not a pile of boxes. */
+[data-theme="seshat"] .seshat-card,
+[data-theme="seshat-dark"] .seshat-card {
+  box-shadow: 2px 2px 0 var(--seshat-shade);
+}
+
+/* The auth card sits on the desk like a sheet: a hard shadow once it is a card, not a phone frame. */
+@media (min-width: 40rem) {
+  [data-theme="seshat"] .seshat-auth-card,
+  [data-theme="seshat-dark"] .seshat-auth-card {
+    box-shadow: 4px 4px 0 var(--seshat-shade);
+  }
+}

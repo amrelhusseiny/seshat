@@ -1,14 +1,16 @@
 # Security Policy
 
+The engine is inherited from [Memos](https://github.com/usememos/memos); report engine flaws upstream as well when they are not specific to this fork.
+
 ## Supported Versions
 
-Memos is currently a `0.x` project. Security fixes are only provided for the latest release. Older releases are not supported for security updates, and fixes are not backported.
+Seshat follows the upstream engine version and is currently a `0.x` project. Security fixes are only provided for the latest release. Older releases are not supported for security updates, and fixes are not backported.
 
-If you run Memos in production, keep your instance updated to the latest release.
+If you run Seshat in production, keep your instance updated to the latest release.
 
 ## Reporting a Vulnerability
 
-Please report security issues privately by email: `dev@usememos.com`
+Please report security issues privately through this repository: open a [private security advisory](https://github.com/amrelhusseiny/seshat/security/advisories/new), or email the maintainer listed in the repository profile. Do not use the upstream `dev@usememos.com` address for fork-specific issues.
 
 Do not open public GitHub issues, discussions, or pull requests for suspected vulnerabilities.
 

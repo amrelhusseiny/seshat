@@ -2,16 +2,12 @@
   "about": {
     "documents": "Dokumentumok",
     "github-repository": "GitHub repó",
-    "official-website": "Hivatalos weboldal",
     "api-docs": "API Dokumentációk",
     "api-docs-note": "REST és gRPC referencia",
-    "build": "Build",
     "demo": "Demó",
     "description": "Nyílt forráskódú, saját szerveren futó hely a jegyzeteidnek, ötleteidnek és mindennapi gondolataidnak.",
-    "distribution": "Terjesztés",
-    "documents-note": "Telepítés, konfigurálás és használat Memos",
+    "documents-note": "Telepítés, konfigurálás és használat Seshat",
     "github-repository-note": "Forráskód, problémák és kiadások",
-    "official-website-note": "A projekt honlapja",
     "powered-by": "A Memos működteti",
     "project": "Projekt",
     "project-links": "Projekt linkek",
@@ -134,7 +130,7 @@
     "previous-month": "Előző hónap",
     "resize-panel": "Panel átméretezése",
     "resize-sidebar": "Oldalsáv átméretezése",
-    "sign-in-to-memos": "Bejelentkezés a következőbe: Memos",
+    "sign-in-to-memos": "Bejelentkezés a következőbe: Seshat",
     "open-navigation": "Navigáció megnyitása",
     "navigation": "Navigáció",
     "primary-navigation": "Fő",
@@ -529,7 +525,7 @@
       "expires": "Lejár",
       "label": "Hozzáférési tokenek",
       "create-first": "Hozza létre első tokenjét",
-      "about-description": "A személyes hozzáférési token (PAT) egy titkos kulcs, amely API kérést hitelesít fiókjaként. Bármely alkalmazás vagy szkript, amely rendelkezik ilyennel – MCP-kiszolgáló, CLI, mobil kliens – mindent meg tud tenni, amit te a Memos-ben, amíg a token le nem jár, vagy amíg te nem törlöd. Küldd el tulajdonosi hitelesítő adatként az Authorization fejlécben:",
+      "about-description": "A személyes hozzáférési token (PAT) egy titkos kulcs, amely API kérést hitelesít fiókjaként. Bármely alkalmazás vagy szkript, amely rendelkezik ilyennel – MCP-kiszolgáló, CLI, mobil kliens – mindent meg tud tenni, amit te a Seshat-ben, amíg a token le nem jár, vagy amíg te nem törlöd. Küldd el tulajdonosi hitelesítő adatként az Authorization fejlécben:",
       "empty-description": "Egy token lehetővé teszi, hogy egy szkript vagy alkalmazás meghívja a API-t a te nevedben. Egyszer jelenik meg a létrehozáskor, majd itt jelenik meg, így visszavonhatod.",
       "empty-title": "Még nincsenek hozzáférési tokenek.",
       "guideline-shown-once": "Egy token csak egyszer jelenik meg, közvetlenül a létrehozása után (a vágólapra másolja). Tárold biztonságos helyen, például egy jelszókezelőben.",
@@ -633,7 +629,9 @@
       "theme-system-short": "Rendszer",
       "theme-light": "Világos",
       "theme-dark": "Sötét",
-      "theme-paper": "Papír"
+      "theme-paper": "Papír",
+      "theme-seshat": "Seshat",
+      "theme-seshat-dark": "Seshat Dark"
     },
     "editor": {
       "label": "Szerkesztő",
@@ -986,7 +984,7 @@
       "add-provider": "Szolgáltató hozzáadása",
       "api-key": "API kulcs",
       "api-key-required": "API kulcs szükséges.",
-      "byok-description": "Csatlakoztass egy MI-szolgáltatást a saját fiókod API-kulcsával, vagy egy általad futtatott modellszervert. A Memos közvetlenül erről a szerverről hívja.",
+      "byok-description": "Csatlakoztass egy MI-szolgáltatást a saját fiókod API-kulcsával, vagy egy általad futtatott modellszervert. A Seshat közvetlenül erről a szerverről hívja.",
       "byok-storage-note": "A kulcsok ezen a példányon maradnak, és a beállítások betöltésekor el vannak takarva.",
       "current-key": "Jelenlegi kulcs: {{key}}",
       "delete-provider-impact": "A szolgáltató törlésével a következő funkciók kikapcsolnak: {{features}}.",
@@ -1101,7 +1099,7 @@
     },
     "memo-export": {
       "review-file": "Fájl",
-      "description": "Jegyzetek és mellékletek áthelyezése Memos példány között egyetlen ZIP-fájllal.",
+      "description": "Jegyzetek és mellékletek áthelyezése Seshat példány között egyetlen ZIP-fájllal.",
       "export-action": "Exportálás",
       "export-description": "Minden létrehozott emlékeztető letöltése, beleértve a megjegyzéseket, az archivált emlékeztetőket és a mellékletfájlokat, Memos-exportfájlként.",
       "export-detail": "Egy ZIP fájl, amely emlékeztetőnként egy Markdown fájlt és egy JSON rekordot tartalmaz.",
@@ -1155,7 +1153,7 @@
       "general": "Általános",
       "accept": "Elfogadva",
       "accept-success": "Meghívó elfogadva. {{space}} mostantól a Saját terek között található.",
-      "active-user": "Aktív Memos felhasználó",
+      "active-user": "Aktív Seshat felhasználó",
       "admin-role-description": "Szerkesztheti ezt a teret, meghívhat felhasználókat és kezelheti a tagokat.",
       "already-invited": "Meghívó már függőben van.",
       "already-member": "Már tag.",
@@ -1175,7 +1173,7 @@
       "description-help": "Magyarázza el, hogy mire szolgál ez a tér.",
       "invitation-pending": "Meghívó függőben",
       "invitations": "Meghívók",
-      "invite-description": "Hívjon meg egy meglévő Memos felhasználót. A térhez való csatlakozás előtt el kell fogadnia a meghívást.",
+      "invite-description": "Hívjon meg egy meglévő Seshat felhasználót. A térhez való csatlakozás előtt el kell fogadnia a meghívást.",
       "invite-member": "Tag meghívása",
       "invite-success": "Meghívó elküldve a @{{username}} címre.",
       "invite-to": "Meghívás ide: {{space}}",
@@ -1199,7 +1197,7 @@
       "members-count": "{{count}} tag",
       "members-description": "Személyek, akik megtekinthetik és hozzájárulhatnak ehhez a térhez.",
       "members-load-error": "Nem sikerült betölteni a tagokat.",
-      "memos-user": "Memos felhasználó",
+      "memos-user": "Seshat felhasználó",
       "no-description": "Még nincs leírás.",
       "no-pending-invitations": "Nincsenek függőben lévő meghívók.",
       "no-spaces": "Még nincsenek terek.",
@@ -1224,7 +1222,7 @@
       "spaces-count": "{{count}} tér",
       "title": "Terek",
       "untitled": "Névtelen tér",
-      "user-not-found": "Nem található aktív Memos felhasználó a következőhöz: @{{username}}.",
+      "user-not-found": "Nem található aktív Seshat felhasználó a következőhöz: @{{username}}.",
       "user-role-description": "Megtekintheti és hozzájárulhat ehhez a térhez.",
       "you": "Ön",
       "your-access": "Hozzáférés",
@@ -1240,8 +1238,8 @@
   },
   "demo": {
     "banner-description": "A változtatások ideiglenesek, és visszaállíthatók.",
-    "banner-title": "Memos demó",
-    "deploy-link": "Telepítse az Memos-et"
+    "banner-title": "Seshat demó",
+    "deploy-link": "Telepítse az Seshat-et"
   },
   "attachment-library": {
     "actions": {
@@ -1369,7 +1367,7 @@
       "use-emoji": "{{emoji}} használata"
     },
     "unavailable": "Ez a tér nem létezik, vagy nincs hozzáférésed hozzá.",
-    "back-to-memos": "Vissza ide: Memos",
+    "back-to-memos": "Vissza ide: Seshat",
     "create": "Tér létrehozása",
     "create-description": "Megosztott hely létrehozása emlékeztetők és tagok számára.",
     "create-success": "Tér létrehozva",
@@ -1390,7 +1388,7 @@
     "switch": "Tér váltása"
   },
   "welcome": {
-    "title": "Üdvözli a Memos",
+    "title": "Üdvözli a Seshat",
     "headline": "Egyszerű jegyzetelés a mindennapi gondolataihoz.",
     "intro-write": "Egyetlen mondat is lehet egy egész jegyzet.",
     "intro-keep": "Minden jegyzet annál a napnál marad, amelyiken írta.",

@@ -2,16 +2,12 @@
   "about": {
     "documents": "Documenten",
     "github-repository": "GitHub Repo",
-    "official-website": "Officiële website",
     "api-docs": "API Documentatie",
     "api-docs-note": "REST- en gRPC-referentie",
-    "build": "Bouwen",
     "demo": "Demo",
     "description": "Een opensourceplek op je eigen server voor je notities, ideeën en dagelijkse gedachten.",
-    "distribution": "Distributie",
-    "documents-note": "Implementeren, configureren en gebruiken van Memos",
+    "documents-note": "Implementeren, configureren en gebruiken van Seshat",
     "github-repository-note": "Broncode, problemen en releases",
-    "official-website-note": "De projecthomepage",
     "powered-by": "Mogelijk gemaakt door Memos",
     "project": "Project",
     "project-links": "Projectlinks",
@@ -134,7 +130,7 @@
     "previous-month": "Vorige maand",
     "resize-panel": "Paneelgrootte aanpassen",
     "resize-sidebar": "Zijbalkgrootte aanpassen",
-    "sign-in-to-memos": "Aanmelden bij Memos",
+    "sign-in-to-memos": "Aanmelden bij Seshat",
     "open-navigation": "Navigatie openen",
     "navigation": "Navigatie",
     "primary-navigation": "Hoofd",
@@ -529,7 +525,7 @@
       "expires": "Verloopt",
       "label": "Accesstokens",
       "create-first": "Maak uw eerste token aan",
-      "about-description": "Een persoonlijk toegangstoken (PAT) is een geheime sleutel die API verzoeken authenticeert als uw account. Elke app of script die er een bezit — een MCP-server, een CLI, een mobiele client — kan alles doen wat u in Memos kunt doen, totdat het token verloopt of u het verwijdert. Verstuur het als een Bearer-referentie in de Authorization-header:",
+      "about-description": "Een persoonlijk toegangstoken (PAT) is een geheime sleutel die API verzoeken authenticeert als uw account. Elke app of script die er een bezit — een MCP-server, een CLI, een mobiele client — kan alles doen wat u in Seshat kunt doen, totdat het token verloopt of u het verwijdert. Verstuur het als een Bearer-referentie in de Authorization-header:",
       "empty-description": "Een token stelt een script of app in staat om de API aan te roepen als u. Het wordt eenmaal weergegeven bij het aanmaken en vervolgens hier vermeld, zodat u het kunt intrekken.",
       "empty-title": "Nog geen toegangstokens",
       "guideline-shown-once": "Een token wordt slechts eenmaal weergegeven, direct nadat u het hebt aangemaakt (het wordt naar uw klembord gekopieerd). Bewaar het op een veilige plaats, zoals een wachtwoordmanager.",
@@ -633,7 +629,9 @@
       "theme-system-short": "Systeem",
       "theme-light": "Licht",
       "theme-dark": "Donker",
-      "theme-paper": "Papier"
+      "theme-paper": "Papier",
+      "theme-seshat": "Seshat",
+      "theme-seshat-dark": "Seshat Dark"
     },
     "editor": {
       "label": "Editor",
@@ -986,7 +984,7 @@
       "add-provider": "Aanbieder toevoegen",
       "api-key": "API-sleutel",
       "api-key-required": "API-sleutel is vereist.",
-      "byok-description": "Koppel een AI-dienst met een API-sleutel van je eigen account, of een modelserver die je zelf draait. Memos roept die rechtstreeks aan vanaf deze server.",
+      "byok-description": "Koppel een AI-dienst met een API-sleutel van je eigen account, of een modelserver die je zelf draait. Seshat roept die rechtstreeks aan vanaf deze server.",
       "byok-storage-note": "Sleutels blijven op deze instantie en worden gemaskeerd wanneer instellingen worden geladen.",
       "current-key": "Huidige sleutel: {{key}}",
       "delete-provider-impact": "Als je deze provider verwijdert, worden deze functies uitgeschakeld: {{features}}.",
@@ -1101,7 +1099,7 @@
     },
     "memo-export": {
       "review-file": "Bestand",
-      "description": "Verplaats uw memo's en bijlagen tussen Memos instanties met één ZIP-bestand.",
+      "description": "Verplaats uw memo's en bijlagen tussen Seshat instanties met één ZIP-bestand.",
       "export-action": "Exporteren",
       "export-description": "Download alle memo's die u hebt gemaakt, inclusief opmerkingen, gearchiveerde memo's en bijlagen, als een Memos-exportbestand.",
       "export-detail": "Een ZIP bestand met één Markdown bestand en één JSON record per memo.",
@@ -1155,7 +1153,7 @@
       "general": "Algemeen",
       "accept": "Accepteren",
       "accept-success": "Uitnodiging geaccepteerd. {{space}} bevindt zich nu in Uw ruimtes.",
-      "active-user": "Actieve gebruiker Memos",
+      "active-user": "Actieve gebruiker Seshat",
       "admin-role-description": "Kan deze ruimte bewerken, gebruikers uitnodigen en leden beheren.",
       "already-invited": "Uitnodiging al in behandeling",
       "already-member": "Al lid",
@@ -1177,7 +1175,7 @@
       "description-help": "Leg uit waarvoor deze ruimte dient.",
       "invitation-pending": "Uitnodiging in behandeling",
       "invitations": "Uitnodigingen",
-      "invite-description": "Nodig een bestaande gebruiker Memos uit. Deze moet de uitnodiging accepteren voordat hij/zij lid kan worden van de ruimte.",
+      "invite-description": "Nodig een bestaande gebruiker Seshat uit. Deze moet de uitnodiging accepteren voordat hij/zij lid kan worden van de ruimte.",
       "invite-member": "Lid uitnodigen",
       "invite-success": "Uitnodiging verzonden naar @{{username}}.",
       "invite-to": "Uitnodiging voor {{space}}",
@@ -1201,7 +1199,7 @@
       "members-count": "{{count}} leden",
       "members-description": "Personen die deze ruimte kunnen bekijken en eraan kunnen bijdragen.",
       "members-load-error": "Leden laden mislukt.",
-      "memos-user": "Memos gebruiker",
+      "memos-user": "Seshat gebruiker",
       "no-description": "Nog geen beschrijving.",
       "no-pending-invitations": "Geen openstaande uitnodigingen.",
       "no-spaces": "Nog geen ruimtes",
@@ -1226,7 +1224,7 @@
       "spaces-count": "{{count}} ruimtes",
       "title": "Ruimtes",
       "untitled": "Naamloze ruimte",
-      "user-not-found": "Geen actieve Memos gebruiker gevonden voor @{{username}}.",
+      "user-not-found": "Geen actieve Seshat gebruiker gevonden voor @{{username}}.",
       "user-role-description": "Kan deze ruimte bekijken en eraan bijdragen.",
       "you": "Jij",
       "your-access": "Jouw toegang",
@@ -1240,8 +1238,8 @@
   },
   "demo": {
     "banner-description": "Wijzigingen zijn tijdelijk en kunnen worden gereset.",
-    "banner-title": "Memos-demo",
-    "deploy-link": "Implementeer uw Memos"
+    "banner-title": "Seshat-demo",
+    "deploy-link": "Implementeer uw Seshat"
   },
   "attachment-library": {
     "actions": {
@@ -1369,7 +1367,7 @@
       "use-emoji": "Gebruik {{emoji}}"
     },
     "unavailable": "Deze ruimte bestaat niet of je hebt er geen toegang toe.",
-    "back-to-memos": "Terug naar Memos",
+    "back-to-memos": "Terug naar Seshat",
     "create": "Ruimte aanmaken",
     "create-description": "Maak een gedeelde ruimte aan voor memo's en leden.",
     "create-success": "Ruimte aangemaakt",
@@ -1390,7 +1388,7 @@
     "switch": "Ruimte wisselen"
   },
   "welcome": {
-    "title": "Welkom bij Memos",
+    "title": "Welkom bij Seshat",
     "headline": "Eenvoudige notities voor je dagelijkse gedachten.",
     "intro-write": "Eén zin kan al een hele memo zijn.",
     "intro-keep": "Elke memo blijft bij de dag waarop je hem schreef.",

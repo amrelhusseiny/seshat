@@ -2,16 +2,12 @@
   "about": {
     "documents": "Documente",
     "github-repository": "GitHub Repo",
-    "official-website": "Site-ul oficial",
     "api-docs": "API Documentație",
     "api-docs-note": "Referință REST și gRPC",
-    "build": "Compilare",
     "demo": "Demo",
     "description": "Un spațiu cu sursă deschisă, găzduit pe propriul server, pentru notițe, idei și gânduri de zi cu zi.",
-    "distribution": "Distribuție",
-    "documents-note": "Implementare, configurare și utilizare Memos",
+    "documents-note": "Implementare, configurare și utilizare Seshat",
     "github-repository-note": "Sursă, probleme și versiuni",
-    "official-website-note": "Pagina principală a proiectului",
     "powered-by": "Susținut de Memos",
     "project": "Proiect",
     "project-links": "Linkuri proiect",
@@ -44,8 +40,8 @@
   },
   "demo": {
     "banner-description": "Modificările sunt temporare și pot fi resetate.",
-    "banner-title": "Demo Memos",
-    "deploy-link": "Implementați-vă Memos"
+    "banner-title": "Demo Seshat",
+    "deploy-link": "Implementați-vă Seshat"
   },
   "attachment-library": {
     "actions": {
@@ -172,7 +168,7 @@
     "previous-month": "Luna anterioară",
     "resize-panel": "Redimensionați panoul",
     "resize-sidebar": "Redimensionați bara laterală",
-    "sign-in-to-memos": "Conectați-vă la Memos",
+    "sign-in-to-memos": "Conectați-vă la Seshat",
     "open-navigation": "Deschideți navigarea",
     "navigation": "Navigare",
     "primary-navigation": "Principală",
@@ -568,7 +564,7 @@
       "expires": "Expiră",
       "label": "Jetoane de acces",
       "create-first": "Creați primul dvs. token",
-      "about-description": "Un token de acces personal (PAT) este o cheie secretă care autentifică solicitările API ca fiind contul dvs. Orice aplicație sau script care deține unul — un server MCP, o interfață de comandă (CLI), un client mobil — poate face tot ce puteți face dumneavoastră în Memos, până când token-ul expiră sau îl ștergeți. Trimiteți-l ca o credențială Bearer în antetul Authorization:",
+      "about-description": "Un token de acces personal (PAT) este o cheie secretă care autentifică solicitările API ca fiind contul dvs. Orice aplicație sau script care deține unul — un server MCP, o interfață de comandă (CLI), un client mobil — poate face tot ce puteți face dumneavoastră în Seshat, până când token-ul expiră sau îl ștergeți. Trimiteți-l ca o credențială Bearer în antetul Authorization:",
       "empty-description": "Un token permite unui script sau unei aplicații să apeleze API în numele dumneavoastră. Este afișat o singură dată la creare, apoi listat aici, astfel încât să îl puteți revoca.",
       "empty-title": "Încă nu există token-uri de acces",
       "guideline-shown-once": "Un token este afișat o singură dată, imediat după ce îl creați (este copiat în clipboard). Păstrați-l într-un loc sigur, cum ar fi un manager de parole.",
@@ -616,7 +612,7 @@
       "add-provider": "Adăugați furnizorul",
       "api-key": "Tasta API",
       "api-key-required": "Este necesară cheia API.",
-      "byok-description": "Conectează un serviciu AI cu o cheie API din propriul cont sau un server de modele pe care îl administrezi. Memos îl apelează direct de pe acest server.",
+      "byok-description": "Conectează un serviciu AI cu o cheie API din propriul cont sau un server de modele pe care îl administrezi. Seshat îl apelează direct de pe acest server.",
       "byok-storage-note": "Cheile rămân pe această instanță și sunt mascate atunci când setările sunt încărcate.",
       "current-key": "Cheie curentă: {{key}}",
       "delete-provider-impact": "Ștergerea acestui furnizor va dezactiva următoarele funcții: {{features}}.",
@@ -779,7 +775,9 @@
       "theme-system-short": "Sistem",
       "theme-light": "Luminos",
       "theme-dark": "Întunecat",
-      "theme-paper": "Hârtie"
+      "theme-paper": "Hârtie",
+      "theme-seshat": "Seshat",
+      "theme-seshat-dark": "Seshat Dark"
     },
     "editor": {
       "label": "Editor",
@@ -1141,7 +1139,7 @@
     },
     "memo-export": {
       "review-file": "Fişier",
-      "description": "Mutați notițele și atașamentele între Memos instanțe cu un singur fișier ZIP.",
+      "description": "Mutați notițele și atașamentele între Seshat instanțe cu un singur fișier ZIP.",
       "export-action": "Export",
       "export-description": "Descărcați fiecare notiță creată, inclusiv comentarii, notițe arhivate și fișiere atașate, ca fișier de export Memos.",
       "export-detail": "Un fișier ZIP cu un fișier Markdown și o înregistrare JSON per notiță.",
@@ -1195,7 +1193,7 @@
       "general": "General",
       "accept": "Acceptat",
       "accept-success": "Invitația acceptată. {{space}} este acum în Spațiile dvs.",
-      "active-user": "Utilizator Memos activ",
+      "active-user": "Utilizator Seshat activ",
       "admin-role-description": "Poate edita acest spațiu, invita utilizatori și gestiona membri.",
       "already-invited": "Invitația este deja în așteptare",
       "already-member": "Deja membru",
@@ -1217,7 +1215,7 @@
       "description-help": "Explicați la ce este folosit acest spațiu.",
       "invitation-pending": "Invitație în așteptare",
       "invitations": "Invitații",
-      "invite-description": "Invitați un utilizator Memos existent. Acesta trebuie să accepte înainte de a se alătura spațiului.",
+      "invite-description": "Invitați un utilizator Seshat existent. Acesta trebuie să accepte înainte de a se alătura spațiului.",
       "invite-member": "Invitați un membru",
       "invite-success": "Invitație trimisă către @{{username}}.",
       "invite-to": "Invită la {{space}}",
@@ -1241,7 +1239,7 @@
       "members-count": "{{count}} membri",
       "members-description": "Persoane care pot vizualiza și contribui la acest spațiu.",
       "members-load-error": "Nu s-au putut încărca membrii.",
-      "memos-user": "Memos utilizator",
+      "memos-user": "Seshat utilizator",
       "no-description": "Încă nu există o descriere.",
       "no-pending-invitations": "Nu există invitații în așteptare.",
       "no-spaces": "Încă nu există spații.",
@@ -1266,7 +1264,7 @@
       "spaces-count": "{{count}} spații",
       "title": "Spații",
       "untitled": "Spațiu fără titlu",
-      "user-not-found": "Nu a fost găsit niciun utilizator Memos activ pentru @{{username}}.",
+      "user-not-found": "Nu a fost găsit niciun utilizator Seshat activ pentru @{{username}}.",
       "user-role-description": "Poate vizualiza și contribui la acest spațiu.",
       "you": "Dvs.",
       "your-access": "Accesul dvs.",
@@ -1371,7 +1369,7 @@
       "use-emoji": "Folosește {{emoji}}"
     },
     "unavailable": "Acest spațiu nu există sau nu ai acces la el.",
-    "back-to-memos": "Înapoi la Memos",
+    "back-to-memos": "Înapoi la Seshat",
     "create": "Creează spațiu",
     "create-description": "Creează un loc partajat pentru memo-uri și membri.",
     "create-success": "Spațiu creat",
@@ -1392,7 +1390,7 @@
     "switch": "Schimbă spațiul"
   },
   "welcome": {
-    "title": "Bine ai venit în Memos",
+    "title": "Bine ai venit în Seshat",
     "headline": "Notițe simple pentru gândurile de zi cu zi.",
     "intro-write": "O singură propoziție poate fi o notă întreagă.",
     "intro-keep": "Fiecare notă rămâne la ziua în care ai scris-o.",
