@@ -36,10 +36,12 @@ func (s *APIService) PlanMemoImport(ctx context.Context, user *store.User, archi
 		return nil, errors.Wrap(err, "invalid export time")
 	}
 	plan := &apipb.ImportMemosPlan{
-		ExportTime: timestamppb.New(time.Unix(exportTime, 0)),
-		Generator:  archive.Manifest.Generator.Name + " " + archive.Manifest.Generator.Version,
-		MemoCount:  int32(len(archive.Memos)),
-		Warnings:   archiveIssues(archive.Warnings),
+		ExportTime:         timestamppb.New(time.Unix(exportTime, 0)),
+		Generator:          archive.Manifest.Generator.Name + " " + archive.Manifest.Generator.Version,
+		MemoCount:          int32(len(archive.Memos)),
+		TaskCount:          int32(len(archive.Tasks)),
+		CalendarEventCount: int32(len(archive.CalendarEvents)),
+		Warnings:           archiveIssues(archive.Warnings),
 	}
 	if archive.Manifest.Scope.User != nil {
 		plan.Exporter = archive.Manifest.Scope.User.Username
@@ -177,6 +179,7 @@ func (s *APIService) ImportMemoExport(ctx context.Context, user *store.User, arc
 			importer.warn(written.record.UID, "relations were not applied: "+err.Error())
 		}
 	}
+	s.importPersonalRecords(ctx, user, archive, policy, importer.report)
 	if importer.report.Created > 0 || importer.report.Updated > 0 {
 		s.SSEHub.publishMemoChanged()
 	}

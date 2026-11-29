@@ -88,6 +88,17 @@ func TestProtectedMethodsRequireAuth(t *testing.T) {
 		"/memos.api.SpaceService/GetSpaceMember",
 		"/memos.api.SpaceService/UpdateSpaceMember",
 		"/memos.api.SpaceService/DeleteSpaceMember",
+		// Task and Calendar Service - personal resources require the owner.
+		"/memos.api.TaskService/ListTasks",
+		"/memos.api.TaskService/GetTask",
+		"/memos.api.TaskService/CreateTask",
+		"/memos.api.TaskService/UpdateTask",
+		"/memos.api.TaskService/DeleteTask",
+		"/memos.api.CalendarService/ListCalendarEvents",
+		"/memos.api.CalendarService/GetCalendarEvent",
+		"/memos.api.CalendarService/CreateCalendarEvent",
+		"/memos.api.CalendarService/UpdateCalendarEvent",
+		"/memos.api.CalendarService/DeleteCalendarEvent",
 		// Attachment Service - write operations
 		"/memos.api.AttachmentService/CreateAttachment",
 		"/memos.api.AttachmentService/DeleteAttachment",

@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import MainLayout from "@/layouts/MainLayout";
 import { ROUTES, routeConfig } from "@/router";
 import { RequireAuthRoute, RequireFullInitializationRoute, RequireGuestRoute, RequireInstanceInitializationRoute } from "@/router/guards";
-import { CALENDAR_ROUTE_PATTERN, SPACE_ROUTE_PATTERN } from "@/router/routes";
+import { MEMO_CALENDAR_ROUTE_PATTERN, SPACE_ROUTE_PATTERN } from "@/router/routes";
 import { SpaceRoute } from "@/router/SpaceRoute";
 
 // Walk the nested route config and find the first route with the given path,
@@ -78,9 +78,25 @@ describe("router configuration", () => {
   });
 
   it("wraps authenticated-only pages in RequireAuthRoute", () => {
-    for (const path of [ROUTES.ARCHIVED, ROUTES.VIEWS, ROUTES.ATTACHMENTS, ROUTES.INBOX, ROUTES.SETTING]) {
+    for (const path of [ROUTES.ARCHIVED, ROUTES.VIEWS, ROUTES.ATTACHMENTS, ROUTES.INBOX, ROUTES.SETTING, ROUTES.TASKS, ROUTES.CALENDAR]) {
       expect(hasAncestorOfType(routeConfig, path, RequireAuthRoute)).toBe(true);
     }
+  });
+
+  it("keeps the personal calendar and tasks in the main layout", () => {
+    for (const path of [ROUTES.CALENDAR, ROUTES.TASKS]) {
+      const matches = matchRoutes(routeConfig, path);
+      expect(matches?.map(({ route }) => elementType(route))).toContain(MainLayout);
+    }
+  });
+
+  it("routes the bare calendar to the events page and its subpaths to the memo calendar", () => {
+    // React Router ranks the static segment above the optional params, so the
+    // bare path is the personal events calendar and a month stays a memo view.
+    const paths = (path: string) => matchRoutes(routeConfig, path)?.map(({ route }) => route.path);
+    expect(paths(ROUTES.CALENDAR)).toContain(ROUTES.CALENDAR);
+    expect(paths("/calendar/2026/09")).toContain(MEMO_CALENDAR_ROUTE_PATTERN);
+    expect(paths("/calendar/2026/09")).not.toContain(ROUTES.CALENDAR);
   });
 
   it("keeps non-feed pages behind their full initialization requirements", () => {
@@ -95,7 +111,7 @@ describe("router configuration", () => {
   });
 
   it("leaves memo feeds available for early queries", () => {
-    for (const path of [ROUTES.EXPLORE, ROUTES.ARCHIVED, CALENDAR_ROUTE_PATTERN, "memos/:uid", "memos/shares/:token", "u/:username"]) {
+    for (const path of [ROUTES.EXPLORE, ROUTES.ARCHIVED, MEMO_CALENDAR_ROUTE_PATTERN, "memos/:uid", "memos/shares/:token", "u/:username"]) {
       expect(hasAncestorOfType(routeConfig, path, RequireFullInitializationRoute)).toBe(false);
     }
   });
@@ -104,7 +120,7 @@ describe("router configuration", () => {
     for (const path of [
       ROUTES.ABOUT,
       ROUTES.EXPLORE,
-      CALENDAR_ROUTE_PATTERN,
+      MEMO_CALENDAR_ROUTE_PATTERN,
       ROUTES.MAP,
       "memos/:uid",
       "memos/shares/:token",

@@ -430,6 +430,177 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/Status'
+    /api/calendar-events:
+        get:
+            tags:
+                - CalendarService
+            description: |-
+                ListCalendarEvents lists the caller's events that overlap a time range.
+                 An event overlaps when it starts before the range ends and ends after the
+                 range starts. Recurring events are stored as individual events.
+            operationId: CalendarService_ListCalendarEvents
+            parameters:
+                - name: pageSize
+                  in: query
+                  description: Optional. The maximum number of events to return. Defaults to 100.
+                  schema:
+                    type: integer
+                    format: int32
+                - name: pageToken
+                  in: query
+                  description: Optional. An opaque page token from a previous response.
+                  schema:
+                    type: string
+                - name: timeMin
+                  in: query
+                  description: |-
+                    Required. The inclusive start of the range to list. Events that end at or
+                     before this instant are omitted.
+                  schema:
+                    type: string
+                    format: date-time
+                - name: timeMax
+                  in: query
+                  description: |-
+                    Required. The exclusive end of the range to list. Events that start at or
+                     after this instant are omitted.
+                  schema:
+                    type: string
+                    format: date-time
+                - name: query
+                  in: query
+                  description: |-
+                    Optional. Case-insensitive text matched against the title, description,
+                     and location.
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ListCalendarEventsResponse'
+                default:
+                    description: Default error response
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Status'
+        post:
+            tags:
+                - CalendarService
+            description: CreateCalendarEvent creates an event owned by the authenticated caller.
+            operationId: CalendarService_CreateCalendarEvent
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/CalendarEvent'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/CalendarEvent'
+                default:
+                    description: Default error response
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Status'
+    /api/calendar-events/{calendar-event}:
+        get:
+            tags:
+                - CalendarService
+            description: GetCalendarEvent gets one of the caller's events.
+            operationId: CalendarService_GetCalendarEvent
+            parameters:
+                - name: calendar-event
+                  in: path
+                  description: The calendar-event id.
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/CalendarEvent'
+                default:
+                    description: Default error response
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Status'
+        delete:
+            tags:
+                - CalendarService
+            description: DeleteCalendarEvent permanently deletes one of the caller's events.
+            operationId: CalendarService_DeleteCalendarEvent
+            parameters:
+                - name: calendar-event
+                  in: path
+                  description: The calendar-event id.
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content: {}
+                default:
+                    description: Default error response
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Status'
+        patch:
+            tags:
+                - CalendarService
+            description: |-
+                UpdateCalendarEvent updates the event fields listed in update_mask.
+                 Requires the event creator.
+            operationId: CalendarService_UpdateCalendarEvent
+            parameters:
+                - name: calendar-event
+                  in: path
+                  description: The calendar-event id.
+                  required: true
+                  schema:
+                    type: string
+                - name: updateMask
+                  in: query
+                  description: |-
+                    Optional. The fields to update. Required, and at least one path must be
+                     set; only the listed fields change. Supported paths: title, description,
+                     location, start_time, end_time, all_day, color, timezone.
+                  schema:
+                    type: string
+                    format: field-mask
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/CalendarEvent'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/CalendarEvent'
+                default:
+                    description: Default error response
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Status'
     /api/identity-providers:
         get:
             tags:
@@ -1949,6 +2120,190 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/Status'
+    /api/tasks:
+        get:
+            tags:
+                - TaskService
+            description: |-
+                ListTasks lists the caller's tasks: unfinished before finished, then by
+                 due time, then newest first. The optional status, due-time, and query
+                 filters are applied before pagination.
+            operationId: TaskService_ListTasks
+            parameters:
+                - name: pageSize
+                  in: query
+                  description: Optional. The maximum number of tasks to return. Defaults to 50.
+                  schema:
+                    type: integer
+                    format: int32
+                - name: pageToken
+                  in: query
+                  description: Optional. An opaque page token from a previous response.
+                  schema:
+                    type: string
+                - name: statuses
+                  in: query
+                  description: Optional. Restrict results to these states. Empty means every state.
+                  schema:
+                    type: array
+                    items:
+                        enum:
+                            - TASK_STATUS_UNSPECIFIED
+                            - TASK_STATUS_TODO
+                            - TASK_STATUS_IN_PROGRESS
+                            - TASK_STATUS_DONE
+                            - TASK_STATUS_CANCELED
+                        type: string
+                        format: enum
+                - name: dueAfter
+                  in: query
+                  description: Optional. Restrict results to tasks due at or after this time.
+                  schema:
+                    type: string
+                    format: date-time
+                - name: dueBefore
+                  in: query
+                  description: |-
+                    Optional. Restrict results to tasks due strictly before this time.
+                     Tasks without a due time never match.
+                  schema:
+                    type: string
+                    format: date-time
+                - name: query
+                  in: query
+                  description: |-
+                    Optional. Case-insensitive text matched against the title and
+                     description.
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ListTasksResponse'
+                default:
+                    description: Default error response
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Status'
+        post:
+            tags:
+                - TaskService
+            description: CreateTask creates a task owned by the authenticated caller.
+            operationId: TaskService_CreateTask
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/Task'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Task'
+                default:
+                    description: Default error response
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Status'
+    /api/tasks/{task}:
+        get:
+            tags:
+                - TaskService
+            description: GetTask gets one of the caller's tasks.
+            operationId: TaskService_GetTask
+            parameters:
+                - name: task
+                  in: path
+                  description: The task id.
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Task'
+                default:
+                    description: Default error response
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Status'
+        delete:
+            tags:
+                - TaskService
+            description: DeleteTask permanently deletes one of the caller's tasks.
+            operationId: TaskService_DeleteTask
+            parameters:
+                - name: task
+                  in: path
+                  description: The task id.
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content: {}
+                default:
+                    description: Default error response
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Status'
+        patch:
+            tags:
+                - TaskService
+            description: |-
+                UpdateTask updates the task fields listed in update_mask. Requires the
+                 task creator. Setting the status to DONE records the completion time;
+                 leaving DONE clears it.
+            operationId: TaskService_UpdateTask
+            parameters:
+                - name: task
+                  in: path
+                  description: The task id.
+                  required: true
+                  schema:
+                    type: string
+                - name: updateMask
+                  in: query
+                  description: |-
+                    Optional. The fields to update. Required, and at least one path must be
+                     set; only the listed fields change. Supported paths: title, description,
+                     status, priority, due_time, tags.
+                  schema:
+                    type: string
+                    format: field-mask
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/Task'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Task'
+                default:
+                    description: Default error response
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Status'
     /api/users:
         get:
             tags:
@@ -3427,6 +3782,65 @@ components:
                         $ref: '#/components/schemas/User'
                     description: The active users that match the requested names.
             description: Response message for UserService.BatchGetUsers.
+        CalendarEvent:
+            required:
+                - title
+                - startTime
+                - endTime
+            type: object
+            properties:
+                name:
+                    type: string
+                    description: |-
+                        Identifier. The resource name of the event.
+                         Format: calendar-events/{event}
+                creator:
+                    readOnly: true
+                    type: string
+                    description: |-
+                        Output only. The resource name of the creator.
+                         Format: users/{user}
+                title:
+                    type: string
+                    description: Required. The title of the event. Must not be empty.
+                description:
+                    type: string
+                    description: Optional. Free-form Markdown description of the event.
+                location:
+                    type: string
+                    description: Optional. Where the event takes place.
+                startTime:
+                    type: string
+                    description: Required. When the event starts.
+                    format: date-time
+                endTime:
+                    type: string
+                    description: Required. When the event ends. Must not be before start_time.
+                    format: date-time
+                allDay:
+                    type: boolean
+                    description: |-
+                        Optional. Whether the event occupies whole days. An all-day event still
+                         carries exact start and end instants; clients render it without a clock.
+                color:
+                    type: string
+                    description: 'Optional. A display color as #RGB or #RRGGBB. Empty uses the default.'
+                timezone:
+                    type: string
+                    description: |-
+                        Optional. The IANA time zone the event was entered in, such as
+                         "Europe/Berlin". Empty means the viewer's local zone.
+                createTime:
+                    readOnly: true
+                    type: string
+                    description: Output only. The creation time.
+                    format: date-time
+                updateTime:
+                    readOnly: true
+                    type: string
+                    description: Output only. The last update time.
+                    format: date-time
+            description: CalendarEvent is a personal calendar entry.
         Color:
             type: object
             properties:
@@ -3802,6 +4216,9 @@ components:
                 message:
                     type: string
                     description: A description of the issue.
+                resourceUid:
+                    type: string
+                    description: The archive UID of the task or calendar event the issue concerns, if any.
             description: |-
                 ImportMemosIssue is one warning or failure of an import, tied to the memo
                  UID from the archive when there is one.
@@ -3843,6 +4260,14 @@ components:
                     items:
                         $ref: '#/components/schemas/ImportMemosIssue'
                     description: Deviations the archive reader corrected while validating.
+                taskCount:
+                    type: integer
+                    description: Number of task records in the archive.
+                    format: int32
+                calendarEventCount:
+                    type: integer
+                    description: Number of calendar event records in the archive.
+                    format: int32
             description: ImportMemosPlan describes what importing a staged archive would do.
         ImportMemosReport:
             type: object
@@ -3873,6 +4298,38 @@ components:
                     items:
                         $ref: '#/components/schemas/ImportMemosIssue'
                     description: One entry per failed memo, with the reason.
+                tasksCreated:
+                    type: integer
+                    description: Number of tasks created.
+                    format: int32
+                tasksUpdated:
+                    type: integer
+                    description: Number of existing tasks replaced under the REPLACE policy.
+                    format: int32
+                tasksSkipped:
+                    type: integer
+                    description: Number of existing tasks left untouched under the SKIP policy.
+                    format: int32
+                tasksFailed:
+                    type: integer
+                    description: Number of tasks that could not be imported.
+                    format: int32
+                calendarEventsCreated:
+                    type: integer
+                    description: Number of calendar events created.
+                    format: int32
+                calendarEventsUpdated:
+                    type: integer
+                    description: Number of existing calendar events replaced under the REPLACE policy.
+                    format: int32
+                calendarEventsSkipped:
+                    type: integer
+                    description: Number of existing calendar events left untouched under the SKIP policy.
+                    format: int32
+                calendarEventsFailed:
+                    type: integer
+                    description: Number of calendar events that could not be imported.
+                    format: int32
             description: ImportMemosReport is the outcome of an import.
         ImportMemosRequest:
             required:
@@ -4406,6 +4863,18 @@ components:
                     type: string
                     description: A token to retrieve the next page. Empty when there are no more pages.
             description: Response message for AttachmentService.ListAttachments.
+        ListCalendarEventsResponse:
+            type: object
+            properties:
+                events:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/CalendarEvent'
+                    description: The events of the page, ordered by start time.
+                nextPageToken:
+                    type: string
+                    description: The opaque token for the next page, empty on the last page.
+            description: Response message for CalendarService.ListCalendarEvents.
         ListIdentityProvidersResponse:
             type: object
             properties:
@@ -4538,6 +5007,22 @@ components:
                     type: string
                     description: A token to retrieve the next page. Empty when there are no more pages.
             description: Response message for SpaceService.ListSpaces.
+        ListTasksResponse:
+            type: object
+            properties:
+                tasks:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/Task'
+                    description: The tasks of the page.
+                nextPageToken:
+                    type: string
+                    description: The opaque token for the next page, empty on the last page.
+                totalSize:
+                    type: integer
+                    description: The number of tasks matching the filters, ignoring pagination.
+                    format: int32
+            description: Response message for TaskService.ListTasks.
         ListUserNotificationsResponse:
             type: object
             properties:
@@ -5473,6 +5958,76 @@ components:
                         Up to three matching candidates, most relevant first. If none fit, this may contain one new tag.
                          Values omit the leading hash and exclude tags already in the draft. The list may be empty.
             description: Response message for AIService.SuggestTags.
+        Task:
+            required:
+                - title
+            type: object
+            properties:
+                name:
+                    type: string
+                    description: |-
+                        Identifier. The resource name of the task.
+                         Format: tasks/{task}
+                creator:
+                    readOnly: true
+                    type: string
+                    description: |-
+                        Output only. The resource name of the creator.
+                         Format: users/{user}
+                title:
+                    type: string
+                    description: Required. The title of the task. Must not be empty.
+                description:
+                    type: string
+                    description: Optional. Free-form Markdown description of the task.
+                status:
+                    enum:
+                        - TASK_STATUS_UNSPECIFIED
+                        - TASK_STATUS_TODO
+                        - TASK_STATUS_IN_PROGRESS
+                        - TASK_STATUS_DONE
+                        - TASK_STATUS_CANCELED
+                    type: string
+                    description: Optional. The workflow state. Defaults to TODO on creation.
+                    format: enum
+                priority:
+                    enum:
+                        - TASK_PRIORITY_UNSPECIFIED
+                        - TASK_PRIORITY_NONE
+                        - TASK_PRIORITY_LOW
+                        - TASK_PRIORITY_MEDIUM
+                        - TASK_PRIORITY_HIGH
+                        - TASK_PRIORITY_URGENT
+                    type: string
+                    description: Optional. The urgency of the task. Defaults to NONE on creation.
+                    format: enum
+                dueTime:
+                    type: string
+                    description: Optional. When the task is due. Unset means the task has no due time.
+                    format: date-time
+                completedTime:
+                    readOnly: true
+                    type: string
+                    description: |-
+                        Output only. When the task was last marked DONE. Cleared when the task
+                         leaves the DONE state.
+                    format: date-time
+                tags:
+                    type: array
+                    items:
+                        type: string
+                    description: Optional. Labels attached to the task, such as "work" or "errand".
+                createTime:
+                    readOnly: true
+                    type: string
+                    description: Output only. The creation time.
+                    format: date-time
+                updateTime:
+                    readOnly: true
+                    type: string
+                    description: Output only. The last update time.
+                    format: date-time
+            description: Task is a personal to-do item.
         TestInstanceEmailSettingRequest:
             type: object
             properties:
@@ -6101,6 +6656,11 @@ tags:
       description: AttachmentService manages files attached to memos.
     - name: AuthService
       description: 'AuthService manages sign-in sessions: it issues, refreshes, and revokes the tokens that authenticate API calls.'
+    - name: CalendarService
+      description: |-
+        CalendarService manages the authenticated user's calendar events. Events
+         are personal: every event belongs to exactly one user, and only its creator
+         can read or change it. Use TaskService for to-dos that carry a due time.
     - name: IdentityProviderService
       description: IdentityProviderService manages the external identity providers users can sign in with.
     - name: InstanceService
@@ -6111,6 +6671,12 @@ tags:
          reactions, and share links.
     - name: SpaceService
       description: SpaceService manages collaborative spaces, their members and their invitations.
+    - name: TaskService
+      description: |-
+        TaskService manages the authenticated user's tasks. Tasks are personal
+         to-do items kept separately from memos; they can carry a due time, a
+         priority, tags, and a completion state. Every task belongs to exactly one
+         user and is never readable by anyone else.
     - name: UserService
       description: |-
         UserService manages users and the resources they own: settings, statistics,

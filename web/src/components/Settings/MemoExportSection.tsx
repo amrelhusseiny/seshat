@@ -144,6 +144,12 @@ const MemoExportSection = () => {
                 }`}
               />
               <StatRow label={t("setting.memo-export.review-memos")} value={String(stage.staged.plan.memoCount)} />
+              {stage.staged.plan.taskCount > 0 && (
+                <StatRow label={t("setting.memo-export.review-tasks")} value={String(stage.staged.plan.taskCount)} />
+              )}
+              {stage.staged.plan.calendarEventCount > 0 && (
+                <StatRow label={t("setting.memo-export.review-calendar-events")} value={String(stage.staged.plan.calendarEventCount)} />
+              )}
               <StatRow label={t("setting.memo-export.review-attachments")} value={String(stage.staged.plan.attachmentCount)} />
               <StatRow label={t("setting.memo-export.review-new")} value={String(stage.staged.plan.new + stage.staged.plan.renamed)} />
               <StatRow label={t("setting.memo-export.review-existing")} value={String(stage.staged.plan.existing)} />
@@ -197,6 +203,34 @@ const MemoExportSection = () => {
               <StatRow label={t("setting.memo-export.report-updated")} value={String(stage.report.updated)} />
               <StatRow label={t("setting.memo-export.report-skipped")} value={String(stage.report.skipped)} />
               <StatRow label={t("setting.memo-export.report-failed")} value={String(stage.report.failed)} />
+              {stage.report.tasksCreated + stage.report.tasksUpdated + stage.report.tasksSkipped + stage.report.tasksFailed > 0 && (
+                <>
+                  <StatRow
+                    label={t("setting.memo-export.report-tasks-created")}
+                    value={`${stage.report.tasksCreated} · ${t("setting.memo-export.report-tasks-updated")} ${stage.report.tasksUpdated}`}
+                  />
+                  <StatRow
+                    label={t("setting.memo-export.report-tasks-skipped")}
+                    value={`${stage.report.tasksSkipped} · ${t("setting.memo-export.report-tasks-failed")} ${stage.report.tasksFailed}`}
+                  />
+                </>
+              )}
+              {stage.report.calendarEventsCreated +
+                stage.report.calendarEventsUpdated +
+                stage.report.calendarEventsSkipped +
+                stage.report.calendarEventsFailed >
+                0 && (
+                <>
+                  <StatRow
+                    label={t("setting.memo-export.report-calendar-events-created")}
+                    value={`${stage.report.calendarEventsCreated} · ${t("setting.memo-export.report-calendar-events-updated")} ${stage.report.calendarEventsUpdated}`}
+                  />
+                  <StatRow
+                    label={t("setting.memo-export.report-calendar-events-skipped")}
+                    value={`${stage.report.calendarEventsSkipped} · ${t("setting.memo-export.report-calendar-events-failed")} ${stage.report.calendarEventsFailed}`}
+                  />
+                </>
+              )}
             </SettingList>
             <IssueList issues={stage.report.failures} tone="failure" />
             <IssueList issues={stage.report.warnings} tone="warning" />

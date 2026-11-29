@@ -20,12 +20,13 @@ describe("memo scopes", () => {
     expect(isMemoScopeRoute("/attachments")).toBe(false);
   });
 
-  it("treats Home and calendar as collection routes where views and filters apply in place", () => {
+  it("treats Home and the memo calendar as collection routes where views and filters apply in place", () => {
     expect(isMemoCollectionRoute("/")).toBe(true);
     expect(isMemoCollectionRoute("/archived")).toBe(true);
     expect(isMemoCollectionRoute("/?creator=steven")).toBe(true);
     expect(isMemoCollectionRoute("/u/steven")).toBe(false);
-    expect(isMemoCollectionRoute("/calendar")).toBe(true);
+    // `/calendar` is the personal events calendar; only its memo month and day pages are collections.
+    expect(isMemoCollectionRoute("/calendar")).toBe(false);
     expect(isMemoCollectionRoute("/Calendar/2026/08/02/")).toBe(true);
     expect(isMemoCollectionRoute("/calendars")).toBe(false);
     expect(isMemoScopeRoute("/u/steven")).toBe(false);

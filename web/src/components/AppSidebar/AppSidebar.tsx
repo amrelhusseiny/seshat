@@ -7,6 +7,7 @@ import {
   FileTextIcon,
   ImageIcon,
   LibraryIcon,
+  ListChecksIcon,
   ListIcon,
   type LucideIcon,
   MapIcon,
@@ -257,6 +258,8 @@ const RouteSidebarContent = () => {
   }
   if (kind === "views") return <ViewsSection manageActive />;
   if (kind === "calendar") return <CollectionSidebarContent context="home" showStatistics={false} />;
+  // Tasks and the events calendar are personal pages with no memo collection to narrow.
+  if (kind === "calendar-events" || kind === "tasks") return null;
   if (kind === "map") return <CollectionSidebarContent context="home" showStatistics={false} scopeFilter={MAP_MEMO_FILTER} />;
   if (kind === "attachments") return <AttachmentsSidebarContent />;
   if (kind === "inbox") return <InboxSidebarContent />;
@@ -266,11 +269,33 @@ const RouteSidebarContent = () => {
   return null;
 };
 
-/** Collection views beside Timeline. Attachments is a library of the user's own files, so guests get the reading views only. */
+/** Collection views beside Timeline. Tasks and calendar events are personal, so they keep no Space scope. */
 const NAV_DESTINATIONS = [
-  { kind: "calendar", labelKey: "common.calendar", pathname: ROUTES.CALENDAR, icon: CalendarDaysIcon, signedInOnly: false },
-  { kind: "map", labelKey: "common.map", pathname: ROUTES.MAP, icon: MapIcon, signedInOnly: false },
-  { kind: "attachments", labelKey: "common.attachments", pathname: ROUTES.ATTACHMENTS, icon: PaperclipIcon, signedInOnly: true },
+  {
+    kind: "tasks",
+    labelKey: "common.tasks",
+    pathname: ROUTES.TASKS,
+    icon: ListChecksIcon,
+    signedInOnly: true,
+    personal: true,
+  },
+  {
+    kind: "calendar",
+    labelKey: "common.calendar",
+    pathname: ROUTES.CALENDAR,
+    icon: CalendarDaysIcon,
+    signedInOnly: true,
+    personal: true,
+  },
+  { kind: "map", labelKey: "common.map", pathname: ROUTES.MAP, icon: MapIcon, signedInOnly: false, personal: false },
+  {
+    kind: "attachments",
+    labelKey: "common.attachments",
+    pathname: ROUTES.ATTACHMENTS,
+    icon: PaperclipIcon,
+    signedInOnly: true,
+    personal: false,
+  },
 ] as const;
 
 interface NavPillProps {
@@ -350,7 +375,8 @@ const GlobalNavigation = () => {
   const destinations = NAV_DESTINATIONS.filter((destination) => currentUser || !destination.signedInOnly);
   // The current page shows its label; anywhere else, Timeline does.
   const expandedKind = destinations.find((destination) => destination.kind === routeKind)?.kind ?? "timeline";
-  const navigationPath = (pathname: string) => collectionNavigationPath(pathname, location, currentUser?.username);
+  const navigationPath = (pathname: string, personal?: boolean) =>
+    personal ? pathname : collectionNavigationPath(pathname, location, currentUser?.username);
 
   return (
     <Tooltip.Provider>
@@ -375,7 +401,7 @@ const GlobalNavigation = () => {
         {destinations.map((destination) => (
           <NavPill
             key={destination.kind}
-            to={navigationPath(destination.pathname)}
+            to={navigationPath(destination.pathname, destination.personal)}
             label={t(destination.labelKey)}
             icon={destination.icon}
             active={destination.kind === routeKind}

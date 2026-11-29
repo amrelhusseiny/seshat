@@ -100,7 +100,8 @@ describe("Space route contract", () => {
     expect(getCreatorSwitchPath({ pathname: "/", search: "?filter=tagSearch%3Awork" })).toBe("/explore?filter=tagSearch%3Awork");
     expect(collectionNavigationPath("/calendar", { pathname: "/", search: "" }, "alice")).toBe("/calendar?creator=alice");
     expect(collectionNavigationPath("/calendar", { pathname: "/explore", search: "" }, "alice")).toBe("/calendar");
-    expect(collectionNavigationPath("/", { pathname: "/calendar", search: "" }, "alice")).toBe("/explore");
+    // The bare /calendar is the personal events page, so Timeline returns to the personal Home.
+    expect(collectionNavigationPath("/", { pathname: "/calendar", search: "" }, "alice")).toBe("/");
     expect(collectionNavigationPath("/", { pathname: "/calendar", search: "?creator=alice" }, "alice")).toBe("/");
   });
   it("sends guests to Explore unless a creator is selected", () => {
@@ -120,7 +121,8 @@ describe("Space route contract", () => {
   it.each([
     ["/", "/calendar", "/calendar?filter=tagSearch%3Awork&creator=alice"],
     ["/explore", "/calendar", "/calendar?filter=tagSearch%3Awork"],
-    ["/calendar", "/", "/explore?filter=tagSearch%3Awork"],
+    // The bare /calendar is the events page, not a memo collection, so it carries no memo filter.
+    ["/calendar", "/", "/"],
   ])("carries filters from %s to %s without changing personal or Explore scope", (pathname, destination, expected) => {
     expect(collectionNavigationPath(destination, { pathname, search: "?filter=tagSearch%3Awork" }, "alice")).toBe(expected);
   });

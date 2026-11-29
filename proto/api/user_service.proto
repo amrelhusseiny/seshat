@@ -1447,6 +1447,12 @@ message ImportMemosPlan {
 
   // Deviations the archive reader corrected while validating.
   repeated ImportMemosIssue warnings = 9;
+
+  // Number of task records in the archive.
+  int32 task_count = 10;
+
+  // Number of calendar event records in the archive.
+  int32 calendar_event_count = 11;
 }
 
 // ImportMemosReport is the outcome of an import.
@@ -1468,6 +1474,30 @@ message ImportMemosReport {
 
   // One entry per failed memo, with the reason.
   repeated ImportMemosIssue failures = 6;
+
+  // Number of tasks created.
+  int32 tasks_created = 7;
+
+  // Number of existing tasks replaced under the REPLACE policy.
+  int32 tasks_updated = 8;
+
+  // Number of existing tasks left untouched under the SKIP policy.
+  int32 tasks_skipped = 9;
+
+  // Number of tasks that could not be imported.
+  int32 tasks_failed = 10;
+
+  // Number of calendar events created.
+  int32 calendar_events_created = 11;
+
+  // Number of existing calendar events replaced under the REPLACE policy.
+  int32 calendar_events_updated = 12;
+
+  // Number of existing calendar events left untouched under the SKIP policy.
+  int32 calendar_events_skipped = 13;
+
+  // Number of calendar events that could not be imported.
+  int32 calendar_events_failed = 14;
 }
 
 // ImportMemosIssue is one warning or failure of an import, tied to the memo
@@ -1478,4 +1508,7 @@ message ImportMemosIssue {
 
   // A description of the issue.
   string message = 2;
+
+  // The archive UID of the task or calendar event the issue concerns, if any.
+  string resource_uid = 3;
 }

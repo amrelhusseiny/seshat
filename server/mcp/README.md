@@ -162,7 +162,8 @@ a personal access token as a bearer credential. Example client config:
 The server exposes a curated allowlist (`curatedOperationIDs` in `catalog.go`),
 centered on memos and attachments, plus the space service (memos carry a
 placement and a `SPACE` audience, so agents must be able to discover and
-administer spaces and answer invitations) and two read-only orientation tools:
+administer spaces and answer invitations), the signed-in user's personal tasks
+and calendar events, and two read-only orientation tools:
 `user_list_memo_views` (surfaces a user's named CEL filters for reuse with
 `memo_list_memos`) and `auth_get_current_user` (a "whoami" so an agent can
 resolve its own user — the single allowed auth/identity operation):
@@ -203,6 +204,16 @@ resolve its own user — the single allowed auth/identity operation):
 | `SpaceService_AcceptSpaceInvitation` | `space_accept_space_invitation` |
 | `SpaceService_DeclineSpaceInvitation` | `space_decline_space_invitation` |
 | `SpaceService_DeleteSpaceInvitation` | `space_delete_space_invitation` |
+| `TaskService_ListTasks` | `task_list_tasks` |
+| `TaskService_GetTask` | `task_get_task` |
+| `TaskService_CreateTask` | `task_create_task` |
+| `TaskService_UpdateTask` | `task_update_task` |
+| `TaskService_DeleteTask` | `task_delete_task` |
+| `CalendarService_ListCalendarEvents` | `calendar_list_calendar_events` |
+| `CalendarService_GetCalendarEvent` | `calendar_get_calendar_event` |
+| `CalendarService_CreateCalendarEvent` | `calendar_create_calendar_event` |
+| `CalendarService_UpdateCalendarEvent` | `calendar_update_calendar_event` |
+| `CalendarService_DeleteCalendarEvent` | `calendar_delete_calendar_event` |
 
 **Naming rule** (`toolNameFromOperationID`): drop the `Service` suffix from the
 subject and convert both subject and method from camelCase to snake_case, joined

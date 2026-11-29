@@ -5,10 +5,12 @@ import { getAccessToken, hasStoredToken, isTokenExpired, REQUEST_TOKEN_EXPIRY_BU
 import { AIService } from "./types/proto/api/ai_service_pb";
 import { AttachmentService } from "./types/proto/api/attachment_service_pb";
 import { AuthService } from "./types/proto/api/auth_service_pb";
+import { CalendarService } from "./types/proto/api/calendar_service_pb";
 import { IdentityProviderService } from "./types/proto/api/idp_service_pb";
 import { InstanceService } from "./types/proto/api/instance_service_pb";
 import { MemoService } from "./types/proto/api/memo_service_pb";
 import { SpaceService } from "./types/proto/api/space_service_pb";
+import { TaskService } from "./types/proto/api/task_service_pb";
 import { UserService } from "./types/proto/api/user_service_pb";
 import { redirectOnAuthFailure } from "./utils/auth-redirect";
 
@@ -198,6 +200,8 @@ export const memoServiceClient = createClient(MemoService, transport);
 export const attachmentServiceClient = createClient(AttachmentService, transport);
 export const aiServiceClient = createClient(AIService, transport);
 export const spaceServiceClient = createClient(SpaceService, transport);
+export const taskServiceClient = createClient(TaskService, transport);
+export const calendarServiceClient = createClient(CalendarService, transport);
 
 // Configuration service clients
 export const identityProviderServiceClient = createClient(IdentityProviderService, transport);

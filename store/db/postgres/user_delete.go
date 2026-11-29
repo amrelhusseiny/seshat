@@ -126,6 +126,9 @@ func deleteUserTargetsTx(ctx context.Context, tx *sql.Tx, userID int32, targets 
 	if err := deleteMemoSharesTx(ctx, tx, userID, memoIDs); err != nil {
 		return err
 	}
+	if err := deleteUserTasksAndEventsTx(ctx, tx, userID); err != nil {
+		return err
+	}
 	if err := deleteInboxesByIDsTx(ctx, tx, targets.inboxIDs); err != nil {
 		return err
 	}
@@ -314,6 +317,17 @@ func deleteAttachmentsByIDsTx(ctx context.Context, tx *sql.Tx, attachmentIDs []i
 func deleteReactionsByCreatorTx(ctx context.Context, tx *sql.Tx, userID int32) error {
 	_, err := tx.ExecContext(ctx, `DELETE FROM reaction WHERE creator_id = `+deleteUserPlaceholder(1), userID)
 	return err
+}
+
+// deleteUserTasksAndEventsTx removes the user's personal tasks and calendar
+// events. They have no other owner, so they cannot outlive the account.
+func deleteUserTasksAndEventsTx(ctx context.Context, tx *sql.Tx, userID int32) error {
+	for _, table := range []string{"task", "calendar_event"} {
+		if _, err := tx.ExecContext(ctx, `DELETE FROM `+table+` WHERE creator_id = `+deleteUserPlaceholder(1), userID); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 func deleteMemoSharesTx(ctx context.Context, tx *sql.Tx, userID int32, memoIDs []int32) error {

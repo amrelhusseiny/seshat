@@ -11,7 +11,7 @@ const (
 	// legacyFormat identifies exports written before the format was renamed.
 	legacyFormat = "memos-archive"
 	// FormatVersion is the newest version this package writes.
-	FormatVersion = "1.0"
+	FormatVersion = "1.1"
 	// FormatMajor is the major version this package reads.
 	FormatMajor = 1
 	// MediaType is the HTTP Content-Type of an export. It is deliberately not
@@ -26,6 +26,11 @@ const (
 	MemosDir = "memos/"
 	// AttachmentsDir holds attachment bytes under attachments/<uid>/<name>.
 	AttachmentsDir = "attachments/"
+	// TasksDir holds one record per task at tasks/<uid>.json.
+	TasksDir = "tasks/"
+	// CalendarEventsDir holds one record per calendar event at
+	// calendar-events/<uid>.json.
+	CalendarEventsDir = "calendar-events/"
 
 	// ScopeKindUser is the only scope kind written in 1.0.
 	ScopeKindUser = "USER"
@@ -64,8 +69,41 @@ type ScopeUser struct {
 
 // Counts lets readers detect truncation and report progress.
 type Counts struct {
-	Memos       int `json:"memos"`
-	Attachments int `json:"attachments"`
+	Memos          int `json:"memos"`
+	Attachments    int `json:"attachments"`
+	Tasks          int `json:"tasks,omitempty"`
+	CalendarEvents int `json:"calendarEvents,omitempty"`
+}
+
+// Task is the record stored at tasks/<uid>.json.
+type Task struct {
+	UID           string   `json:"uid"`
+	Creator       string   `json:"creator"`
+	Title         string   `json:"title"`
+	Description   string   `json:"description,omitempty"`
+	Status        string   `json:"status"`
+	Priority      string   `json:"priority"`
+	DueTime       string   `json:"dueTime,omitempty"`
+	CompletedTime string   `json:"completedTime,omitempty"`
+	Tags          []string `json:"tags,omitempty"`
+	CreateTime    string   `json:"createTime"`
+	UpdateTime    string   `json:"updateTime"`
+}
+
+// CalendarEvent is the record stored at calendar-events/<uid>.json.
+type CalendarEvent struct {
+	UID         string `json:"uid"`
+	Creator     string `json:"creator"`
+	Title       string `json:"title"`
+	Description string `json:"description,omitempty"`
+	Location    string `json:"location,omitempty"`
+	StartTime   string `json:"startTime"`
+	EndTime     string `json:"endTime"`
+	AllDay      bool   `json:"allDay,omitempty"`
+	Color       string `json:"color,omitempty"`
+	Timezone    string `json:"timezone,omitempty"`
+	CreateTime  string `json:"createTime"`
+	UpdateTime  string `json:"updateTime"`
 }
 
 // Memo is the record stored at memos/<uid>.json.
@@ -157,4 +195,14 @@ func RecordPath(uid string) string {
 // AttachmentPath is the entry name writers use for attachment bytes.
 func AttachmentPath(uid, filename string) string {
 	return AttachmentsDir + uid + "/" + SafeFilename(filename)
+}
+
+// TaskRecordPath is the entry name of a task record.
+func TaskRecordPath(uid string) string {
+	return TasksDir + uid + ".json"
+}
+
+// CalendarEventRecordPath is the entry name of a calendar event record.
+func CalendarEventRecordPath(uid string) string {
+	return CalendarEventsDir + uid + ".json"
 }

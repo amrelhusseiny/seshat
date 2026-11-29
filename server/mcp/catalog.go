@@ -49,6 +49,18 @@ var curatedOperationIDs = []string{
 	"SpaceService_AcceptSpaceInvitation",
 	"SpaceService_DeclineSpaceInvitation",
 	"SpaceService_DeleteSpaceInvitation",
+	// Tasks and calendar events are personal resources the caller owns, so an
+	// agent can plan the same to-dos and events the user sees in the app.
+	"TaskService_ListTasks",
+	"TaskService_GetTask",
+	"TaskService_CreateTask",
+	"TaskService_UpdateTask",
+	"TaskService_DeleteTask",
+	"CalendarService_ListCalendarEvents",
+	"CalendarService_GetCalendarEvent",
+	"CalendarService_CreateCalendarEvent",
+	"CalendarService_UpdateCalendarEvent",
+	"CalendarService_DeleteCalendarEvent",
 }
 
 type registeredOperation struct {
@@ -101,6 +113,18 @@ var requestBodySchemaOverrides = map[string]requestBodySchemaOverride{
 	"MemoService_UpsertMemoReaction": {
 		required:          []string{"reaction"},
 		omittedProperties: []string{"parent"},
+	},
+	// Partial updates take the task or event name from the path, and any
+	// mutable field may be the one supplied.
+	"TaskService_UpdateTask": {
+		clearRequired:     true,
+		omittedProperties: []string{"name"},
+		minProperties:     1,
+	},
+	"CalendarService_UpdateCalendarEvent": {
+		clearRequired:     true,
+		omittedProperties: []string{"name"},
+		minProperties:     1,
 	},
 	// UpdateSpace requires an update mask, which the REST gateway infers from
 	// the fields present in the body. The space name comes from the path.

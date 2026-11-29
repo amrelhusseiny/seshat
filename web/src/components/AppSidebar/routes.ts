@@ -2,7 +2,18 @@ import { matchPath } from "react-router-dom";
 import { isCalendarRoute, isMemoScopeRoute, type MemoScope, resolveMemoScope } from "@/lib/memo-views";
 import { getCollectionHomePath, ROUTES, resolveCollectionRoute } from "@/router/routes";
 
-export type SidebarRouteKind = MemoScope | "views" | "calendar" | "map" | "attachments" | "inbox" | "settings" | "memo" | "common";
+export type SidebarRouteKind =
+  | MemoScope
+  | "views"
+  | "calendar"
+  | "calendar-events"
+  | "tasks"
+  | "map"
+  | "attachments"
+  | "inbox"
+  | "settings"
+  | "memo"
+  | "common";
 
 export type RouteSearchScope = "route-collection" | "user-collection" | "all";
 
@@ -13,8 +24,12 @@ export interface RouteActionPolicy {
 }
 
 export const getSidebarRouteKind = (path: string): SidebarRouteKind => {
-  const normalizedPath = resolveCollectionRoute(path).pathname;
+  const route = resolveCollectionRoute(path);
+  const normalizedPath = route.pathname;
   if (isMemoScopeRoute(normalizedPath)) return resolveMemoScope(normalizedPath);
+  // Only the bare global path is the personal events calendar; a Space keeps the memo calendar.
+  if (normalizedPath === ROUTES.CALENDAR) return route.spaceName ? "calendar" : "calendar-events";
+  if (normalizedPath === ROUTES.TASKS) return "tasks";
   if (matchPath(ROUTES.VIEWS, normalizedPath)) return "views";
   if (isCalendarRoute(normalizedPath)) return "calendar";
   if (matchPath(ROUTES.MAP, normalizedPath)) return "map";

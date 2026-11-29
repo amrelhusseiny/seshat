@@ -346,7 +346,7 @@ func TestReaderRejectsUnsafeArchives(t *testing.T) {
 					return false
 				}
 				entry, _ := w.Create(ManifestEntry)
-				_, _ = entry.Write(bytes.ReplaceAll(content, []byte(`"formatVersion":"1.0"`), []byte(`"formatVersion":"2.0"`)))
+				_, _ = entry.Write(bytes.ReplaceAll(content, []byte(`"formatVersion":"`+FormatVersion+`"`), []byte(`"formatVersion":"2.0"`)))
 				return true
 			},
 			want: "format version 2.0 is not supported",

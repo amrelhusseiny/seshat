@@ -39,6 +39,10 @@ const (
 type File struct {
 	Manifest *Manifest
 	Memos    []*Memo
+	// Tasks holds every task record of the archive.
+	Tasks []*Task
+	// CalendarEvents holds every calendar event record of the archive.
+	CalendarEvents []*CalendarEvent
 	// Warnings lists every soft deviation the reader corrected.
 	Warnings []Warning
 
@@ -88,6 +92,12 @@ func Read(r io.ReaderAt, size int64) (*File, error) {
 	}
 	archive.Manifest = manifest
 	if err := archive.readMemos(); err != nil {
+		return nil, err
+	}
+	if err := archive.readTasks(); err != nil {
+		return nil, err
+	}
+	if err := archive.readCalendarEvents(); err != nil {
 		return nil, err
 	}
 	return archive, nil
@@ -193,6 +203,92 @@ func (a *File) readMemos() error {
 		a.Warnings = append(a.Warnings, Warning{Message: fmt.Sprintf("manifest counts %d memos but the archive holds %d", a.Manifest.Counts.Memos, len(records))})
 	}
 	a.Memos = orderMemos(records)
+	return nil
+}
+
+// readTasks loads every task record under tasks/. Records are ordered by
+// creation time, then UID.
+func (a *File) readTasks() error {
+	tasks := []*Task{}
+	names := slices.Sorted(maps.Keys(a.entries))
+	for _, name := range names {
+		rest, ok := strings.CutPrefix(name, TasksDir)
+		if !ok || strings.Contains(rest, "/") {
+			continue
+		}
+		uid, isRecord := strings.CutSuffix(rest, ".json")
+		if !isRecord {
+			continue
+		}
+		content, err := a.readEntry(name, maxRecordBytes)
+		if err != nil {
+			return err
+		}
+		task := &Task{}
+		if err := json.Unmarshal(content, task); err != nil {
+			return errors.Wrapf(err, "%s is not valid JSON", name)
+		}
+		if task.UID != uid {
+			return errors.Errorf("%s: uid %q does not match the file name", name, task.UID)
+		}
+		warnings, err := checkTask(task)
+		if err != nil {
+			return err
+		}
+		a.Warnings = append(a.Warnings, warnings...)
+		tasks = append(tasks, task)
+	}
+	slices.SortStableFunc(tasks, func(a, b *Task) int {
+		aTime, _ := ParseTime(a.CreateTime)
+		bTime, _ := ParseTime(b.CreateTime)
+		return cmp.Or(cmp.Compare(aTime, bTime), strings.Compare(a.UID, b.UID))
+	})
+	if a.Manifest.Counts != nil && a.Manifest.Counts.Tasks != len(tasks) {
+		a.Warnings = append(a.Warnings, Warning{Message: fmt.Sprintf("manifest counts %d tasks but the archive holds %d", a.Manifest.Counts.Tasks, len(tasks))})
+	}
+	a.Tasks = tasks
+	return nil
+}
+
+// readCalendarEvents loads every calendar event record under calendar-events/.
+// Records are ordered by start time, then UID.
+func (a *File) readCalendarEvents() error {
+	events := []*CalendarEvent{}
+	names := slices.Sorted(maps.Keys(a.entries))
+	for _, name := range names {
+		rest, ok := strings.CutPrefix(name, CalendarEventsDir)
+		if !ok || strings.Contains(rest, "/") {
+			continue
+		}
+		uid, isRecord := strings.CutSuffix(rest, ".json")
+		if !isRecord {
+			continue
+		}
+		content, err := a.readEntry(name, maxRecordBytes)
+		if err != nil {
+			return err
+		}
+		event := &CalendarEvent{}
+		if err := json.Unmarshal(content, event); err != nil {
+			return errors.Wrapf(err, "%s is not valid JSON", name)
+		}
+		if event.UID != uid {
+			return errors.Errorf("%s: uid %q does not match the file name", name, event.UID)
+		}
+		if err := validateCalendarEvent(event); err != nil {
+			return err
+		}
+		events = append(events, event)
+	}
+	slices.SortStableFunc(events, func(a, b *CalendarEvent) int {
+		aTime, _ := ParseTime(a.StartTime)
+		bTime, _ := ParseTime(b.StartTime)
+		return cmp.Or(cmp.Compare(aTime, bTime), strings.Compare(a.UID, b.UID))
+	})
+	if a.Manifest.Counts != nil && a.Manifest.Counts.CalendarEvents != len(events) {
+		a.Warnings = append(a.Warnings, Warning{Message: fmt.Sprintf("manifest counts %d calendar events but the archive holds %d", a.Manifest.Counts.CalendarEvents, len(events))})
+	}
+	a.CalendarEvents = events
 	return nil
 }
 

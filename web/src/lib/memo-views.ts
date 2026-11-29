@@ -21,10 +21,10 @@ export const isMemoScopeRoute = (pathname: string): boolean => {
   return comparablePath === ROUTES.HOME || comparablePath === ROUTES.EXPLORE || comparablePath === ROUTES.ARCHIVED;
 };
 
-/** `/calendar` and any month or day beneath it. */
+/** A month or day beneath `/calendar`; the bare path is the personal events calendar. */
 export const isCalendarRoute = (pathname: string): boolean => {
   const comparablePath = comparablePathname(pathname);
-  return comparablePath === ROUTES.CALENDAR || comparablePath.startsWith(`${ROUTES.CALENDAR}/`);
+  return comparablePath.startsWith(`${ROUTES.CALENDAR}/`);
 };
 
 /**

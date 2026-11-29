@@ -4138,9 +4138,13 @@ type ImportMemosPlan struct {
 	// Memos whose UID another account holds; they are imported under fresh UIDs.
 	Renamed int32 `protobuf:"varint,8,opt,name=renamed,proto3" json:"renamed,omitempty"`
 	// Deviations the archive reader corrected while validating.
-	Warnings      []*ImportMemosIssue `protobuf:"bytes,9,rep,name=warnings,proto3" json:"warnings,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	Warnings []*ImportMemosIssue `protobuf:"bytes,9,rep,name=warnings,proto3" json:"warnings,omitempty"`
+	// Number of task records in the archive.
+	TaskCount int32 `protobuf:"varint,10,opt,name=task_count,json=taskCount,proto3" json:"task_count,omitempty"`
+	// Number of calendar event records in the archive.
+	CalendarEventCount int32 `protobuf:"varint,11,opt,name=calendar_event_count,json=calendarEventCount,proto3" json:"calendar_event_count,omitempty"`
+	unknownFields      protoimpl.UnknownFields
+	sizeCache          protoimpl.SizeCache
 }
 
 func (x *ImportMemosPlan) Reset() {
@@ -4236,6 +4240,20 @@ func (x *ImportMemosPlan) GetWarnings() []*ImportMemosIssue {
 	return nil
 }
 
+func (x *ImportMemosPlan) GetTaskCount() int32 {
+	if x != nil {
+		return x.TaskCount
+	}
+	return 0
+}
+
+func (x *ImportMemosPlan) GetCalendarEventCount() int32 {
+	if x != nil {
+		return x.CalendarEventCount
+	}
+	return 0
+}
+
 // ImportMemosReport is the outcome of an import.
 type ImportMemosReport struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -4250,9 +4268,25 @@ type ImportMemosReport struct {
 	// Deviations the importer corrected or tolerated.
 	Warnings []*ImportMemosIssue `protobuf:"bytes,5,rep,name=warnings,proto3" json:"warnings,omitempty"`
 	// One entry per failed memo, with the reason.
-	Failures      []*ImportMemosIssue `protobuf:"bytes,6,rep,name=failures,proto3" json:"failures,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	Failures []*ImportMemosIssue `protobuf:"bytes,6,rep,name=failures,proto3" json:"failures,omitempty"`
+	// Number of tasks created.
+	TasksCreated int32 `protobuf:"varint,7,opt,name=tasks_created,json=tasksCreated,proto3" json:"tasks_created,omitempty"`
+	// Number of existing tasks replaced under the REPLACE policy.
+	TasksUpdated int32 `protobuf:"varint,8,opt,name=tasks_updated,json=tasksUpdated,proto3" json:"tasks_updated,omitempty"`
+	// Number of existing tasks left untouched under the SKIP policy.
+	TasksSkipped int32 `protobuf:"varint,9,opt,name=tasks_skipped,json=tasksSkipped,proto3" json:"tasks_skipped,omitempty"`
+	// Number of tasks that could not be imported.
+	TasksFailed int32 `protobuf:"varint,10,opt,name=tasks_failed,json=tasksFailed,proto3" json:"tasks_failed,omitempty"`
+	// Number of calendar events created.
+	CalendarEventsCreated int32 `protobuf:"varint,11,opt,name=calendar_events_created,json=calendarEventsCreated,proto3" json:"calendar_events_created,omitempty"`
+	// Number of existing calendar events replaced under the REPLACE policy.
+	CalendarEventsUpdated int32 `protobuf:"varint,12,opt,name=calendar_events_updated,json=calendarEventsUpdated,proto3" json:"calendar_events_updated,omitempty"`
+	// Number of existing calendar events left untouched under the SKIP policy.
+	CalendarEventsSkipped int32 `protobuf:"varint,13,opt,name=calendar_events_skipped,json=calendarEventsSkipped,proto3" json:"calendar_events_skipped,omitempty"`
+	// Number of calendar events that could not be imported.
+	CalendarEventsFailed int32 `protobuf:"varint,14,opt,name=calendar_events_failed,json=calendarEventsFailed,proto3" json:"calendar_events_failed,omitempty"`
+	unknownFields        protoimpl.UnknownFields
+	sizeCache            protoimpl.SizeCache
 }
 
 func (x *ImportMemosReport) Reset() {
@@ -4327,6 +4361,62 @@ func (x *ImportMemosReport) GetFailures() []*ImportMemosIssue {
 	return nil
 }
 
+func (x *ImportMemosReport) GetTasksCreated() int32 {
+	if x != nil {
+		return x.TasksCreated
+	}
+	return 0
+}
+
+func (x *ImportMemosReport) GetTasksUpdated() int32 {
+	if x != nil {
+		return x.TasksUpdated
+	}
+	return 0
+}
+
+func (x *ImportMemosReport) GetTasksSkipped() int32 {
+	if x != nil {
+		return x.TasksSkipped
+	}
+	return 0
+}
+
+func (x *ImportMemosReport) GetTasksFailed() int32 {
+	if x != nil {
+		return x.TasksFailed
+	}
+	return 0
+}
+
+func (x *ImportMemosReport) GetCalendarEventsCreated() int32 {
+	if x != nil {
+		return x.CalendarEventsCreated
+	}
+	return 0
+}
+
+func (x *ImportMemosReport) GetCalendarEventsUpdated() int32 {
+	if x != nil {
+		return x.CalendarEventsUpdated
+	}
+	return 0
+}
+
+func (x *ImportMemosReport) GetCalendarEventsSkipped() int32 {
+	if x != nil {
+		return x.CalendarEventsSkipped
+	}
+	return 0
+}
+
+func (x *ImportMemosReport) GetCalendarEventsFailed() int32 {
+	if x != nil {
+		return x.CalendarEventsFailed
+	}
+	return 0
+}
+
 // ImportMemosIssue is one warning or failure of an import, tied to the memo
 // UID from the archive when there is one.
 type ImportMemosIssue struct {
@@ -4334,7 +4424,9 @@ type ImportMemosIssue struct {
 	// The archive memo UID the issue concerns, if any.
 	MemoUid string `protobuf:"bytes,1,opt,name=memo_uid,json=memoUid,proto3" json:"memo_uid,omitempty"`
 	// A description of the issue.
-	Message       string `protobuf:"bytes,2,opt,name=message,proto3" json:"message,omitempty"`
+	Message string `protobuf:"bytes,2,opt,name=message,proto3" json:"message,omitempty"`
+	// The archive UID of the task or calendar event the issue concerns, if any.
+	ResourceUid   string `protobuf:"bytes,3,opt,name=resource_uid,json=resourceUid,proto3" json:"resource_uid,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -4379,6 +4471,13 @@ func (x *ImportMemosIssue) GetMemoUid() string {
 func (x *ImportMemosIssue) GetMessage() string {
 	if x != nil {
 		return x.Message
+	}
+	return ""
+}
+
+func (x *ImportMemosIssue) GetResourceUid() string {
+	if x != nil {
+		return x.ResourceUid
 	}
 	return ""
 }
@@ -5488,7 +5587,7 @@ const file_api_user_service_proto_rawDesc = "" +
 	"\x06result\"5\n" +
 	"\x0fImportMemosSpec\x12\"\n" +
 	"\n" +
-	"total_size\x18\x01 \x01(\x03B\x03\xe0A\x01R\ttotalSize\"\xd3\x02\n" +
+	"total_size\x18\x01 \x01(\x03B\x03\xe0A\x01R\ttotalSize\"\xa4\x03\n" +
 	"\x0fImportMemosPlan\x12;\n" +
 	"\vexport_time\x18\x01 \x01(\v2\x1a.google.protobuf.TimestampR\n" +
 	"exportTime\x12\x1a\n" +
@@ -5500,17 +5599,31 @@ const file_api_user_service_proto_rawDesc = "" +
 	"\x03new\x18\x06 \x01(\x05R\x03new\x12\x1a\n" +
 	"\bexisting\x18\a \x01(\x05R\bexisting\x12\x18\n" +
 	"\arenamed\x18\b \x01(\x05R\arenamed\x127\n" +
-	"\bwarnings\x18\t \x03(\v2\x1b.memos.api.ImportMemosIssueR\bwarnings\"\xeb\x01\n" +
+	"\bwarnings\x18\t \x03(\v2\x1b.memos.api.ImportMemosIssueR\bwarnings\x12\x1d\n" +
+	"\n" +
+	"task_count\x18\n" +
+	" \x01(\x05R\ttaskCount\x120\n" +
+	"\x14calendar_event_count\x18\v \x01(\x05R\x12calendarEventCount\"\xdb\x04\n" +
 	"\x11ImportMemosReport\x12\x18\n" +
 	"\acreated\x18\x01 \x01(\x05R\acreated\x12\x18\n" +
 	"\aupdated\x18\x02 \x01(\x05R\aupdated\x12\x18\n" +
 	"\askipped\x18\x03 \x01(\x05R\askipped\x12\x16\n" +
 	"\x06failed\x18\x04 \x01(\x05R\x06failed\x127\n" +
 	"\bwarnings\x18\x05 \x03(\v2\x1b.memos.api.ImportMemosIssueR\bwarnings\x127\n" +
-	"\bfailures\x18\x06 \x03(\v2\x1b.memos.api.ImportMemosIssueR\bfailures\"G\n" +
+	"\bfailures\x18\x06 \x03(\v2\x1b.memos.api.ImportMemosIssueR\bfailures\x12#\n" +
+	"\rtasks_created\x18\a \x01(\x05R\ftasksCreated\x12#\n" +
+	"\rtasks_updated\x18\b \x01(\x05R\ftasksUpdated\x12#\n" +
+	"\rtasks_skipped\x18\t \x01(\x05R\ftasksSkipped\x12!\n" +
+	"\ftasks_failed\x18\n" +
+	" \x01(\x05R\vtasksFailed\x126\n" +
+	"\x17calendar_events_created\x18\v \x01(\x05R\x15calendarEventsCreated\x126\n" +
+	"\x17calendar_events_updated\x18\f \x01(\x05R\x15calendarEventsUpdated\x126\n" +
+	"\x17calendar_events_skipped\x18\r \x01(\x05R\x15calendarEventsSkipped\x124\n" +
+	"\x16calendar_events_failed\x18\x0e \x01(\x05R\x14calendarEventsFailed\"j\n" +
 	"\x10ImportMemosIssue\x12\x19\n" +
 	"\bmemo_uid\x18\x01 \x01(\tR\amemoUid\x12\x18\n" +
-	"\amessage\x18\x02 \x01(\tR\amessage2\xb3%\n" +
+	"\amessage\x18\x02 \x01(\tR\amessage\x12!\n" +
+	"\fresource_uid\x18\x03 \x01(\tR\vresourceUid2\xb3%\n" +
 	"\vUserService\x12Z\n" +
 	"\tListUsers\x12\x1b.memos.api.ListUsersRequest\x1a\x1c.memos.api.ListUsersResponse\"\x12\x82\xd3\xe4\x93\x02\f\x12\n" +
 	"/api/users\x12Y\n" +

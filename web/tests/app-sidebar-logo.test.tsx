@@ -220,7 +220,8 @@ describe("App sidebar logo", () => {
     );
     const search = "?filter=tagSearch%3Awork&creator=alice";
     expect(screen.getByRole("link", { name: "common.timeline" })).toHaveAttribute("href", `/spaces/product${search}`);
-    expect(screen.getByRole("link", { name: "common.calendar" })).toHaveAttribute("href", `/spaces/product/calendar${search}`);
+    // The events calendar is personal, so it keeps neither the Space nor the creator and filters.
+    expect(screen.getByRole("link", { name: "common.calendar" })).toHaveAttribute("href", "/calendar");
     expect(screen.getByRole("link", { name: "common.attachments" })).toHaveAttribute("href", `/spaces/product/attachments${search}`);
   });
 
@@ -449,9 +450,9 @@ describe("App sidebar logo", () => {
     const navigation = within(primaryNavigation);
     expect(navigation.getByRole("button", { name: "common.search" })).toHaveClass("ms-auto", "h-(--mu-row-height)", "px-[5px]");
     expectActiveNavPill(navigation.getByRole("link", { name: "common.timeline" }), "common.timeline");
-    const calendar = navigation.getByRole("link", { name: "common.calendar" });
-    expect(calendar).toHaveAttribute("href", "/calendar");
-    expectCollapsedNavPill(calendar, "common.calendar");
+    // Tasks and the events calendar are personal, so a guest sees neither.
+    expect(navigation.queryByRole("link", { name: "common.calendar" })).not.toBeInTheDocument();
+    expect(navigation.queryByRole("link", { name: "common.tasks" })).not.toBeInTheDocument();
     const map = navigation.getByRole("link", { name: "common.map" });
     expect(map).toHaveAttribute("href", "/map");
     expectCollapsedNavPill(map, "common.map");
@@ -580,21 +581,33 @@ describe("App sidebar logo", () => {
     expect(screen.getByRole("link", { name: "common.sign-in-to-memos" }).closest("footer")).not.toBeNull();
   });
 
-  it.each([
-    ["/calendar/2026/09", "common.calendar"],
-    ["/map", "common.map"],
-  ])("marks the reading view active for a guest on %s", (path, label) => {
+  it("marks the reading view active for a guest on /map", () => {
     authState.currentUser = undefined;
     render(
-      <MemoryRouter initialEntries={[path]}>
+      <MemoryRouter initialEntries={["/map"]}>
         <AppSidebar />
       </MemoryRouter>,
     );
 
     const navigation = within(screen.getByRole("navigation", { name: "common.primary-navigation" }));
     expectCollapsedNavPill(navigation.getByRole("link", { name: "common.timeline" }), "common.timeline");
-    expectActiveNavPill(navigation.getByRole("link", { name: label }), label);
+    expectActiveNavPill(navigation.getByRole("link", { name: "common.map" }), "common.map");
     expect(screen.queryByText("Calendar")).not.toBeInTheDocument();
+  });
+
+  it("leaves a guest on the memo calendar without a personal plans pill", () => {
+    authState.currentUser = undefined;
+    render(
+      <MemoryRouter initialEntries={["/calendar/2026/09"]}>
+        <AppSidebar />
+      </MemoryRouter>,
+    );
+
+    const navigation = within(screen.getByRole("navigation", { name: "common.primary-navigation" }));
+    // No personal plans destination matches this route, so Timeline keeps the open label.
+    expectExpandedNavPill(navigation.getByRole("link", { name: "common.timeline" }), "common.timeline");
+    expect(navigation.queryByRole("link", { name: "common.calendar" })).not.toBeInTheDocument();
+    expect(navigation.queryByRole("link", { name: "common.tasks" })).not.toBeInTheDocument();
   });
 
   it("uses a compact scope menu and places views below the calendar", async () => {

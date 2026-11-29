@@ -9,7 +9,7 @@ import RootLayout from "@/layouts/RootLayout";
 import { lazyWithReload } from "@/utils/lazy";
 import { RequireAuthRoute, RequireFullInitializationRoute, RequireGuestRoute, RequireInstanceInitializationRoute } from "./guards";
 import { LegacyProfileRedirect } from "./LegacyProfileRedirect";
-import { CALENDAR_ROUTE_PATTERN, getCollectionCreator, ROUTES, SPACE_ROUTE_PATTERN, withCollectionCreator } from "./routes";
+import { getCollectionCreator, MEMO_CALENDAR_ROUTE_PATTERN, ROUTES, SPACE_ROUTE_PATTERN, withCollectionCreator } from "./routes";
 import { SpaceRoute } from "./SpaceRoute";
 
 const AdminSignIn = lazyWithReload(() => import("@/pages/AdminSignIn"));
@@ -18,6 +18,8 @@ const Archived = lazyWithReload(() => import("@/pages/Archived"));
 const AuthCallback = lazyWithReload(() => import("@/pages/AuthCallback"));
 const MemoMap = lazyWithReload(() => import("@/pages/Map"));
 const Calendar = lazyWithReload(() => import("@/pages/Calendar"));
+const CalendarEvents = lazyWithReload(() => import("@/pages/CalendarEvents"));
+const Tasks = lazyWithReload(() => import("@/pages/Tasks"));
 const Home = lazyWithReload(() => import("@/pages/Home"));
 // A signed-in user's Home composes at once, so the page's code arrives together with the
 // editing session's and the composer renders with the page, never after it.
@@ -104,13 +106,18 @@ export const routeConfig: RouteObject[] = [
               { path: Routes.EXPLORE, element: <ExploreRoute /> },
               { path: "memos/:uid", element: <MemoDetail /> },
               { path: "memos/shares/:token", element: <MemoDetail /> },
-              // Like Timeline, the calendar is public: guests see the memos readable to them.
-              { path: CALENDAR_ROUTE_PATTERN, element: <Calendar /> },
+              // The memo activity calendar stays public, like Timeline: guests see
+              // the memos readable to them. A year and month are required so the
+              // bare `/calendar` below is the personal events calendar.
+              { path: MEMO_CALENDAR_ROUTE_PATTERN, element: <Calendar /> },
               { path: Routes.USER_PROFILE, element: <LegacyProfileRedirect /> },
               {
                 element: <RequireAuthRoute />,
                 children: [
                   { path: Routes.ARCHIVED, element: <Archived /> },
+                  // Personal plans: tasks and the events calendar need a signed-in caller.
+                  { path: Routes.TASKS, element: <Tasks /> },
+                  { path: Routes.CALENDAR, element: <CalendarEvents /> },
                   {
                     element: <RequireFullInitializationRoute />,
                     children: [{ path: Routes.VIEWS, element: <MemoViews /> }],

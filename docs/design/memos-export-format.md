@@ -326,3 +326,55 @@ the reader rejects.
 
 The export route is a plain HTTP route and no longer appears in the generated clients or the OpenAPI document. The
 `Export semantics` and `Transport` sections above describe the RPC as it shipped in 26.10.0-rc.2.
+
+### 2026-11-29 (Unreleased) — tasks and calendar events in the archive (format 1.1)
+
+Tasks and calendar events are personal resources of the same user a memo archive already belongs to, so they travel in
+the same file and restore through the same `ImportMemos` upload. `formatVersion` becomes `1.1`. The addition is minor:
+1.1 writers still produce a 1.0-compatible `memos/` and `attachments/` layout, a 1.0 reader ignores the new directories,
+and a 1.1 reader imports a 1.0 archive with no personal records. Normative schemas for the version live in
+[`memo-export/1.1/`](memo-export/1.1/manifest.schema.json).
+
+Additive entries and members:
+
+```
+memos-export-<username>-<YYYYMMDDTHHMMSSZ>.zip
+├── manifest.json                  counts.tasks and counts.calendarEvents are optional
+├── memos/...
+├── attachments/...
+├── tasks/<uid>.json               one personal task record
+└── calendar-events/<uid>.json     one personal calendar event record
+```
+
+| Record | Required members | Optional members |
+| --- | --- | --- |
+| `tasks/{uid}.json` | `uid`, `creator`, `title`, `status`, `priority`, `createTime`, `updateTime` | `description`, `dueTime`, `completedTime`, `tags` |
+| `calendar-events/{uid}.json` | `uid`, `creator`, `title`, `startTime`, `endTime`, `createTime`, `updateTime` | `description`, `location`, `allDay`, `color`, `timezone` |
+
+Both records use the same proto3 JSON conventions as memo records: lowerCamelCase names, enum names as strings,
+RFC 3339 UTC timestamps written in whole seconds, and bare UIDs for references. `status` is `TODO`, `IN_PROGRESS`,
+`DONE`, or `CANCELED`; `priority` is `NONE`, `LOW`, `MEDIUM`, `HIGH`, or `URGENT`, and a reader applies `TODO` and
+`NONE` to unknown values with a warning. `color` is `#RGB` or `#RRGGBB`; `timezone` is the IANA zone the event was
+edited in and is diagnostic, because start and end are absolute instants.
+
+Import semantics extend [step 3](#import-semantics) to each personal record:
+
+- Every record belongs to the importing user. `creator` is informational, exactly as `Memo.creator` is in a `USER`
+  archive, so importing another account's archive gives the importer the tasks and events.
+- The UID is the import key. A UID another account holds is re-rolled to a fresh UID. A UID the importer holds follows
+  `conflict_policy`: `SKIP` (default) leaves their record, `REPLACE` updates content and metadata in place, and
+  `DUPLICATE` creates the archive's version under a fresh UID.
+- A malformed personal record fails alone: it is counted in `tasksFailed` or `calendarEventsFailed` and listed in
+  `failures` with its archive UID, while the rest of the archive imports. Records are validated against the schemas
+  with the rest of the archive before the first write.
+- The import plan carries `taskCount` and `calendarEventCount` beside the memo count; the report carries `tasksCreated`,
+  `tasksUpdated`, `tasksSkipped`, `tasksFailed`, and the same four `calendarEvents*` counts.
+
+Export semantics are unchanged: the requesting user's tasks and events are written, no administrator bypass exists,
+and the personal records are read before the first byte like memo rows so a refusal is a status code rather than a
+truncated archive.
+
+Why separate directories instead of memo records: a task is not a memo. It has workflow state, priority, a due time,
+and no content document, visibility, Space, or attachments, and the app lists it in its own tab. A calendar event is an
+interval with its own fields. Modeling either as a memo would force the memo pipeline's tags, relations, and rendering
+onto records that do not have them, and a 1.0 reader would show them as memos if they reused `memos/`.

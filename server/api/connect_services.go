@@ -788,3 +788,87 @@ func (s *ConnectServiceHandler) DeleteIdentityProvider(ctx context.Context, req 
 	}
 	return connect.NewResponse(resp), nil
 }
+
+// TaskService
+
+func (s *ConnectServiceHandler) ListTasks(ctx context.Context, req *connect.Request[apipb.ListTasksRequest]) (*connect.Response[apipb.ListTasksResponse], error) {
+	resp, err := s.APIService.ListTasks(ctx, req.Msg)
+	if err != nil {
+		return nil, convertGRPCError(err)
+	}
+	return connect.NewResponse(resp), nil
+}
+
+func (s *ConnectServiceHandler) GetTask(ctx context.Context, req *connect.Request[apipb.GetTaskRequest]) (*connect.Response[apipb.Task], error) {
+	resp, err := s.APIService.GetTask(ctx, req.Msg)
+	if err != nil {
+		return nil, convertGRPCError(err)
+	}
+	return connect.NewResponse(resp), nil
+}
+
+func (s *ConnectServiceHandler) CreateTask(ctx context.Context, req *connect.Request[apipb.CreateTaskRequest]) (*connect.Response[apipb.Task], error) {
+	resp, err := s.APIService.CreateTask(ctx, req.Msg)
+	if err != nil {
+		return nil, convertGRPCError(err)
+	}
+	return connect.NewResponse(resp), nil
+}
+
+func (s *ConnectServiceHandler) UpdateTask(ctx context.Context, req *connect.Request[apipb.UpdateTaskRequest]) (*connect.Response[apipb.Task], error) {
+	resp, err := s.APIService.UpdateTask(ctx, req.Msg)
+	if err != nil {
+		return nil, convertGRPCError(err)
+	}
+	return connect.NewResponse(resp), nil
+}
+
+func (s *ConnectServiceHandler) DeleteTask(ctx context.Context, req *connect.Request[apipb.DeleteTaskRequest]) (*connect.Response[emptypb.Empty], error) {
+	resp, err := s.APIService.DeleteTask(ctx, req.Msg)
+	if err != nil {
+		return nil, convertGRPCError(err)
+	}
+	return connect.NewResponse(resp), nil
+}
+
+// CalendarService
+
+func (s *ConnectServiceHandler) ListCalendarEvents(ctx context.Context, req *connect.Request[apipb.ListCalendarEventsRequest]) (*connect.Response[apipb.ListCalendarEventsResponse], error) {
+	resp, err := s.APIService.ListCalendarEvents(ctx, req.Msg)
+	if err != nil {
+		return nil, convertGRPCError(err)
+	}
+	return connect.NewResponse(resp), nil
+}
+
+func (s *ConnectServiceHandler) GetCalendarEvent(ctx context.Context, req *connect.Request[apipb.GetCalendarEventRequest]) (*connect.Response[apipb.CalendarEvent], error) {
+	resp, err := s.APIService.GetCalendarEvent(ctx, req.Msg)
+	if err != nil {
+		return nil, convertGRPCError(err)
+	}
+	return connect.NewResponse(resp), nil
+}
+
+func (s *ConnectServiceHandler) CreateCalendarEvent(ctx context.Context, req *connect.Request[apipb.CreateCalendarEventRequest]) (*connect.Response[apipb.CalendarEvent], error) {
+	resp, err := s.APIService.CreateCalendarEvent(ctx, req.Msg)
+	if err != nil {
+		return nil, convertGRPCError(err)
+	}
+	return connect.NewResponse(resp), nil
+}
+
+func (s *ConnectServiceHandler) UpdateCalendarEvent(ctx context.Context, req *connect.Request[apipb.UpdateCalendarEventRequest]) (*connect.Response[apipb.CalendarEvent], error) {
+	resp, err := s.APIService.UpdateCalendarEvent(ctx, req.Msg)
+	if err != nil {
+		return nil, convertGRPCError(err)
+	}
+	return connect.NewResponse(resp), nil
+}
+
+func (s *ConnectServiceHandler) DeleteCalendarEvent(ctx context.Context, req *connect.Request[apipb.DeleteCalendarEventRequest]) (*connect.Response[emptypb.Empty], error) {
+	resp, err := s.APIService.DeleteCalendarEvent(ctx, req.Msg)
+	if err != nil {
+		return nil, convertGRPCError(err)
+	}
+	return connect.NewResponse(resp), nil
+}

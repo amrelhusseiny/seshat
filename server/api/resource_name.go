@@ -28,6 +28,8 @@ const (
 	IdentityProviderNamePrefix = identityprovider.NamePrefix
 	WebhookNamePrefix          = "webhooks/"
 	SpaceNamePrefix            = "spaces/"
+	TaskNamePrefix             = "tasks/"
+	CalendarEventNamePrefix    = "calendar-events/"
 	SpaceMemberNamePrefix      = "members/"
 	SpaceInvitationNamePrefix  = "invitations/"
 )
@@ -97,6 +99,26 @@ func ExtractMemoUIDFromName(name string) (string, error) {
 
 func buildMemoName(uid string) string {
 	return MemoNamePrefix + uid
+}
+
+// ExtractTaskUIDFromName returns the task UID from a resource name.
+// e.g., "tasks/uuid" -> "uuid".
+func ExtractTaskUIDFromName(name string) (string, error) {
+	tokens, err := GetNameParentTokens(name, TaskNamePrefix)
+	if err != nil {
+		return "", err
+	}
+	return tokens[0], nil
+}
+
+// ExtractCalendarEventUIDFromName returns the calendar event UID from a
+// resource name. e.g., "calendar-events/uuid" -> "uuid".
+func ExtractCalendarEventUIDFromName(name string) (string, error) {
+	tokens, err := GetNameParentTokens(name, CalendarEventNamePrefix)
+	if err != nil {
+		return "", err
+	}
+	return tokens[0], nil
 }
 
 // ExtractSpaceUIDFromName returns the UID from a Space resource name.

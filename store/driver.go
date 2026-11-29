@@ -40,6 +40,19 @@ type Driver interface {
 	// ListMemoIDs lists the ID of every memo, comments included, in every row status and Space, in ascending order.
 	ListMemoIDs(ctx context.Context) ([]int32, error)
 
+	// Task model related methods.
+	CreateTask(ctx context.Context, create *CreateTask) (*Task, error)
+	ListTasks(ctx context.Context, find *FindTask) ([]*Task, error)
+	CountTasks(ctx context.Context, find *FindTask) (int32, error)
+	UpdateTask(ctx context.Context, update *UpdateTask) (*Task, error)
+	DeleteTask(ctx context.Context, delete *DeleteTask) error
+
+	// CalendarEvent model related methods.
+	CreateCalendarEvent(ctx context.Context, create *CreateCalendarEvent) (*CalendarEvent, error)
+	ListCalendarEvents(ctx context.Context, find *FindCalendarEvent) ([]*CalendarEvent, error)
+	UpdateCalendarEvent(ctx context.Context, update *UpdateCalendarEvent) (*CalendarEvent, error)
+	DeleteCalendarEvent(ctx context.Context, delete *DeleteCalendarEvent) error
+
 	// Space model related methods.
 	CreateSpace(ctx context.Context, create *Space, creatorID int32) (*Space, error)
 	ListSpaces(ctx context.Context, find *FindSpace) ([]*Space, error)

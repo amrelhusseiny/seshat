@@ -1,0 +1,177 @@
+syntax = "proto3";
+
+package memos.api;
+
+import "google/api/annotations.proto";
+import "google/api/client.proto";
+import "google/api/field_behavior.proto";
+import "google/api/resource.proto";
+import "google/protobuf/empty.proto";
+import "google/protobuf/field_mask.proto";
+import "google/protobuf/timestamp.proto";
+
+option go_package = "gen/api";
+
+// CalendarService manages the authenticated user's calendar events. Events
+// are personal: every event belongs to exactly one user, and only its creator
+// can read or change it. Use TaskService for to-dos that carry a due time.
+service CalendarService {
+  // ListCalendarEvents lists the caller's events that overlap a time range.
+  // An event overlaps when it starts before the range ends and ends after the
+  // range starts. Recurring events are stored as individual events.
+  rpc ListCalendarEvents(ListCalendarEventsRequest) returns (ListCalendarEventsResponse) {
+    option (google.api.http) = {get: "/api/calendar-events"};
+    option (google.api.method_signature) = "";
+  }
+
+  // GetCalendarEvent gets one of the caller's events.
+  rpc GetCalendarEvent(GetCalendarEventRequest) returns (CalendarEvent) {
+    option (google.api.http) = {get: "/api/{name=calendar-events/*}"};
+    option (google.api.method_signature) = "name";
+  }
+
+  // CreateCalendarEvent creates an event owned by the authenticated caller.
+  rpc CreateCalendarEvent(CreateCalendarEventRequest) returns (CalendarEvent) {
+    option (google.api.http) = {
+      post: "/api/calendar-events"
+      body: "event"
+    };
+    option (google.api.method_signature) = "event";
+  }
+
+  // UpdateCalendarEvent updates the event fields listed in update_mask.
+  // Requires the event creator.
+  rpc UpdateCalendarEvent(UpdateCalendarEventRequest) returns (CalendarEvent) {
+    option (google.api.http) = {
+      patch: "/api/{event.name=calendar-events/*}"
+      body: "event"
+    };
+    option (google.api.method_signature) = "event,update_mask";
+  }
+
+  // DeleteCalendarEvent permanently deletes one of the caller's events.
+  rpc DeleteCalendarEvent(DeleteCalendarEventRequest) returns (google.protobuf.Empty) {
+    option (google.api.http) = {delete: "/api/{name=calendar-events/*}"};
+    option (google.api.method_signature) = "name";
+  }
+}
+
+// CalendarEvent is a personal calendar entry.
+message CalendarEvent {
+  option (google.api.resource) = {
+    type: "memos.api/CalendarEvent"
+    pattern: "calendar-events/{event}"
+    singular: "event"
+    plural: "events"
+  };
+
+  // Identifier. The resource name of the event.
+  // Format: calendar-events/{event}
+  string name = 1 [(google.api.field_behavior) = IDENTIFIER];
+
+  // Output only. The resource name of the creator.
+  // Format: users/{user}
+  string creator = 2 [
+    (google.api.field_behavior) = OUTPUT_ONLY,
+    (google.api.resource_reference) = {type: "memos.api/User"}
+  ];
+
+  // Required. The title of the event. Must not be empty.
+  string title = 3 [(google.api.field_behavior) = REQUIRED];
+
+  // Optional. Free-form Markdown description of the event.
+  string description = 4 [(google.api.field_behavior) = OPTIONAL];
+
+  // Optional. Where the event takes place.
+  string location = 5 [(google.api.field_behavior) = OPTIONAL];
+
+  // Required. When the event starts.
+  google.protobuf.Timestamp start_time = 6 [(google.api.field_behavior) = REQUIRED];
+
+  // Required. When the event ends. Must not be before start_time.
+  google.protobuf.Timestamp end_time = 7 [(google.api.field_behavior) = REQUIRED];
+
+  // Optional. Whether the event occupies whole days. An all-day event still
+  // carries exact start and end instants; clients render it without a clock.
+  bool all_day = 8 [(google.api.field_behavior) = OPTIONAL];
+
+  // Optional. A display color as #RGB or #RRGGBB. Empty uses the default.
+  string color = 9 [(google.api.field_behavior) = OPTIONAL];
+
+  // Optional. The IANA time zone the event was entered in, such as
+  // "Europe/Berlin". Empty means the viewer's local zone.
+  string timezone = 10 [(google.api.field_behavior) = OPTIONAL];
+
+  // Output only. The creation time.
+  google.protobuf.Timestamp create_time = 11 [(google.api.field_behavior) = OUTPUT_ONLY];
+
+  // Output only. The last update time.
+  google.protobuf.Timestamp update_time = 12 [(google.api.field_behavior) = OUTPUT_ONLY];
+}
+
+// Request message for CalendarService.ListCalendarEvents.
+message ListCalendarEventsRequest {
+  // Optional. The maximum number of events to return. Defaults to 100.
+  int32 page_size = 1 [(google.api.field_behavior) = OPTIONAL];
+
+  // Optional. An opaque page token from a previous response.
+  string page_token = 2 [(google.api.field_behavior) = OPTIONAL];
+
+  // Required. The inclusive start of the range to list. Events that end at or
+  // before this instant are omitted.
+  google.protobuf.Timestamp time_min = 3 [(google.api.field_behavior) = REQUIRED];
+
+  // Required. The exclusive end of the range to list. Events that start at or
+  // after this instant are omitted.
+  google.protobuf.Timestamp time_max = 4 [(google.api.field_behavior) = REQUIRED];
+
+  // Optional. Case-insensitive text matched against the title, description,
+  // and location.
+  string query = 5 [(google.api.field_behavior) = OPTIONAL];
+}
+
+// Response message for CalendarService.ListCalendarEvents.
+message ListCalendarEventsResponse {
+  // The events of the page, ordered by start time.
+  repeated CalendarEvent events = 1;
+
+  // The opaque token for the next page, empty on the last page.
+  string next_page_token = 2;
+}
+
+// Request message for CalendarService.GetCalendarEvent.
+message GetCalendarEventRequest {
+  // Required. The resource name of the event.
+  // Format: calendar-events/{event}
+  string name = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.api.resource_reference) = {type: "memos.api/CalendarEvent"}
+  ];
+}
+
+// Request message for CalendarService.CreateCalendarEvent.
+message CreateCalendarEventRequest {
+  // Required. The event to create. Its name is ignored; the server assigns one.
+  CalendarEvent event = 1 [(google.api.field_behavior) = REQUIRED];
+}
+
+// Request message for CalendarService.UpdateCalendarEvent.
+message UpdateCalendarEventRequest {
+  // Required. The event with its name set and the fields to change populated.
+  CalendarEvent event = 1 [(google.api.field_behavior) = REQUIRED];
+
+  // Optional. The fields to update. Required, and at least one path must be
+  // set; only the listed fields change. Supported paths: title, description,
+  // location, start_time, end_time, all_day, color, timezone.
+  google.protobuf.FieldMask update_mask = 2 [(google.api.field_behavior) = OPTIONAL];
+}
+
+// Request message for CalendarService.DeleteCalendarEvent.
+message DeleteCalendarEventRequest {
+  // Required. The resource name of the event.
+  // Format: calendar-events/{event}
+  string name = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.api.resource_reference) = {type: "memos.api/CalendarEvent"}
+  ];
+}

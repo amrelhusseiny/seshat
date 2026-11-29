@@ -26,10 +26,13 @@ describe("type roles", () => {
     // section titles `mu-label`, body text `mu-body`.
     expect(filesUsing(/\bmu-title\b/)).toEqual([
       // The sidebar title: a place, Space, person or custom instance name.
+      "components/EventCalendar/AgendaView.tsx",
       "components/IdentityLabel.tsx",
       "components/MemoActionMenu/MemoShareImagePreview.tsx",
       "components/MemoPanel/MemoPanel.tsx",
       "components/WelcomeGuide/WelcomeGuideDialog.tsx",
+      // Empty-state titles for the personal task list.
+      "pages/Tasks.tsx",
     ]);
   });
 

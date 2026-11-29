@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"strconv"
 	"strings"
+	"unicode/utf8"
 
 	"github.com/pkg/errors"
 )
@@ -25,6 +26,8 @@ func (w Warning) String() string {
 var (
 	knownStates       = map[string]struct{}{"NORMAL": {}, "ARCHIVED": {}}
 	knownVisibilities = map[string]struct{}{"PRIVATE": {}, "PROTECTED": {}, "PUBLIC": {}, "SPACE": {}}
+	knownTaskStatuses = map[string]struct{}{"TODO": {}, "IN_PROGRESS": {}, "DONE": {}, "CANCELED": {}}
+	knownPriorities   = map[string]struct{}{"NONE": {}, "LOW": {}, "MEDIUM": {}, "HIGH": {}, "URGENT": {}}
 )
 
 // parseFormatVersion splits MAJOR.MINOR.
@@ -67,7 +70,8 @@ func validateManifest(manifest *Manifest) error {
 	if manifest.Scope.Kind == ScopeKindUser && (manifest.Scope.User == nil || manifest.Scope.User.Username == "") {
 		return errors.New("scope.user.username is required for a USER archive")
 	}
-	if manifest.Counts != nil && (manifest.Counts.Memos < 0 || manifest.Counts.Attachments < 0) {
+	if manifest.Counts != nil && (manifest.Counts.Memos < 0 || manifest.Counts.Attachments < 0 ||
+		manifest.Counts.Tasks < 0 || manifest.Counts.CalendarEvents < 0) {
 		return errors.New("counts must not be negative")
 	}
 	return nil
@@ -185,4 +189,121 @@ func validateMemo(memo *Memo) ([]Warning, error) {
 		}
 	}
 	return warnings, nil
+}
+
+// validateTask checks a task record written by this package.
+func validateTask(task *Task) error {
+	_, err := checkTask(task)
+	return err
+}
+
+// checkTask checks the hard rules of a task record and applies the documented
+// fallbacks for soft ones.
+func checkTask(task *Task) ([]Warning, error) {
+	if err := ValidateUID(task.UID); err != nil {
+		return nil, err
+	}
+	fail := func(format string, args ...any) error {
+		return errors.Errorf("task %s: %s", task.UID, fmt.Sprintf(format, args...))
+	}
+	if task.Creator == "" {
+		return nil, fail("creator is required")
+	}
+	if strings.TrimSpace(task.Title) == "" {
+		return nil, fail("title is required")
+	}
+	if utf8.RuneCountInString(task.Title) > 500 {
+		return nil, fail("title is longer than 500 characters")
+	}
+	if _, err := ParseTime(task.CreateTime); err != nil {
+		return nil, fail("createTime is invalid: %v", err)
+	}
+	if _, err := ParseTime(task.UpdateTime); err != nil {
+		return nil, fail("updateTime is invalid: %v", err)
+	}
+	if task.DueTime != "" {
+		if _, err := ParseTime(task.DueTime); err != nil {
+			return nil, fail("dueTime is invalid: %v", err)
+		}
+	}
+	if task.CompletedTime != "" {
+		if _, err := ParseTime(task.CompletedTime); err != nil {
+			return nil, fail("completedTime is invalid: %v", err)
+		}
+	}
+	if len(task.Tags) > 50 {
+		return nil, fail("more than 50 tags")
+	}
+	for _, tag := range task.Tags {
+		if utf8.RuneCountInString(tag) > 64 {
+			return nil, fail("tag %q is longer than 64 characters", tag)
+		}
+	}
+
+	var warnings []Warning
+	if _, ok := knownTaskStatuses[task.Status]; !ok {
+		warnings = append(warnings, Warning{UID: task.UID, Message: fmt.Sprintf("unknown status %q, using TODO", task.Status)})
+		task.Status = "TODO"
+	}
+	if _, ok := knownPriorities[task.Priority]; !ok {
+		warnings = append(warnings, Warning{UID: task.UID, Message: fmt.Sprintf("unknown priority %q, using NONE", task.Priority)})
+		task.Priority = "NONE"
+	}
+	if task.Status == "DONE" && task.CompletedTime == "" {
+		warnings = append(warnings, Warning{UID: task.UID, Message: "DONE task has no completedTime"})
+	}
+	return warnings, nil
+}
+
+// validateCalendarEvent checks the hard rules of a calendar event record.
+func validateCalendarEvent(event *CalendarEvent) error {
+	fail := func(format string, args ...any) error {
+		return errors.Errorf("calendar event %s: %s", event.UID, fmt.Sprintf(format, args...))
+	}
+	if err := ValidateUID(event.UID); err != nil {
+		return err
+	}
+	if event.Creator == "" {
+		return fail("creator is required")
+	}
+	if strings.TrimSpace(event.Title) == "" {
+		return fail("title is required")
+	}
+	if utf8.RuneCountInString(event.Title) > 500 {
+		return fail("title is longer than 500 characters")
+	}
+	start, err := ParseTime(event.StartTime)
+	if err != nil {
+		return fail("startTime is invalid: %v", err)
+	}
+	end, err := ParseTime(event.EndTime)
+	if err != nil {
+		return fail("endTime is invalid: %v", err)
+	}
+	if end < start {
+		return fail("endTime is before startTime")
+	}
+	if _, err := ParseTime(event.CreateTime); err != nil {
+		return fail("createTime is invalid: %v", err)
+	}
+	if _, err := ParseTime(event.UpdateTime); err != nil {
+		return fail("updateTime is invalid: %v", err)
+	}
+	if event.Color != "" {
+		color := strings.TrimSpace(event.Color)
+		valid := len(color) == 4 || len(color) == 7
+		if !strings.HasPrefix(color, "#") {
+			valid = false
+		}
+		for _, r := range strings.TrimPrefix(color, "#") {
+			if !strings.ContainsRune("0123456789abcdefABCDEF", r) {
+				valid = false
+				break
+			}
+		}
+		if !valid {
+			return fail("color %q is not #RGB or #RRGGBB", event.Color)
+		}
+	}
+	return nil
 }

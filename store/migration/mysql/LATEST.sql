@@ -155,3 +155,42 @@ CREATE TABLE `user_identity` (
 );
 
 CREATE INDEX `idx_user_identity_user_id` ON `user_identity`(`user_id`);
+
+-- task: personal to-do items, separate from memos
+CREATE TABLE `task` (
+  `id`           INT          NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  `uid`          VARCHAR(256) NOT NULL UNIQUE,
+  `creator_id`   INT          NOT NULL,
+  `created_ts`   BIGINT       NOT NULL DEFAULT (UNIX_TIMESTAMP()),
+  `updated_ts`   BIGINT       NOT NULL DEFAULT (UNIX_TIMESTAMP()),
+  `title`        TEXT         NOT NULL,
+  `description`  LONGTEXT     NOT NULL,
+  `status`       VARCHAR(32)  NOT NULL DEFAULT 'TODO',
+  `priority`     VARCHAR(32)  NOT NULL DEFAULT 'NONE',
+  `due_ts`       BIGINT       DEFAULT NULL,
+  `completed_ts` BIGINT       DEFAULT NULL,
+  `tags`         LONGTEXT     NOT NULL
+);
+
+CREATE INDEX `idx_task_creator_status_due` ON `task`(`creator_id`, `status`, `due_ts`);
+CREATE INDEX `idx_task_creator_due` ON `task`(`creator_id`, `due_ts`);
+CREATE INDEX `idx_task_creator_created` ON `task`(`creator_id`, `created_ts`);
+
+-- calendar_event: personal calendar entries
+CREATE TABLE `calendar_event` (
+  `id`          INT          NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  `uid`         VARCHAR(256) NOT NULL UNIQUE,
+  `creator_id`  INT          NOT NULL,
+  `created_ts`  BIGINT       NOT NULL DEFAULT (UNIX_TIMESTAMP()),
+  `updated_ts`  BIGINT       NOT NULL DEFAULT (UNIX_TIMESTAMP()),
+  `title`       TEXT         NOT NULL,
+  `description` LONGTEXT     NOT NULL,
+  `location`    TEXT         NOT NULL,
+  `start_ts`    BIGINT       NOT NULL,
+  `end_ts`      BIGINT       NOT NULL,
+  `all_day`     TINYINT(1)   NOT NULL DEFAULT 0,
+  `color`       VARCHAR(32)  NOT NULL DEFAULT '',
+  `timezone`    VARCHAR(64)  NOT NULL DEFAULT ''
+);
+
+CREATE INDEX `idx_calendar_event_creator_start` ON `calendar_event`(`creator_id`, `start_ts`, `end_ts`);

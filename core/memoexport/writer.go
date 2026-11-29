@@ -88,6 +88,28 @@ func (w *Writer) WriteMemo(memo *Memo, content []byte) error {
 	return nil
 }
 
+// WriteTask writes a task record.
+func (w *Writer) WriteTask(record *Task) error {
+	if record == nil {
+		return errors.New("task record is required")
+	}
+	if err := validateTask(record); err != nil {
+		return err
+	}
+	return w.writeJSON(TaskRecordPath(record.UID), record)
+}
+
+// WriteCalendarEvent writes a calendar event record.
+func (w *Writer) WriteCalendarEvent(record *CalendarEvent) error {
+	if record == nil {
+		return errors.New("calendar event record is required")
+	}
+	if err := validateCalendarEvent(record); err != nil {
+		return err
+	}
+	return w.writeJSON(CalendarEventRecordPath(record.UID), record)
+}
+
 // WriteAttachment copies attachment bytes into the entry at path and returns
 // the digest and length it observed, which the caller records on the
 // attachment entry.
