@@ -8,6 +8,8 @@ const state = vi.hoisted(() => ({
   creator: undefined as { username: string; displayName: string; avatarUrl: string } | undefined,
   currentUser: undefined as { name: string } | undefined,
   isEditing: false,
+  readonly: false,
+  openEditor: vi.fn(),
 }));
 
 vi.mock("@/components/RelativeTime", () => ({
@@ -52,9 +54,10 @@ vi.mock("@/components/MemoView/MemoViewContext", () => ({
     currentUser: state.currentUser,
     parentPage: "/explore?filter=tagSearch%3Awork",
     isArchived: false,
-    readonly: false,
+    readonly: state.readonly,
     isEditing: state.isEditing,
-    openEditor: vi.fn(),
+    editorFocusMode: false,
+    openEditor: state.openEditor,
   }),
   useMemoViewDerived: () => ({
     createTime: new Date("2026-08-26T00:00:00Z"),
@@ -83,6 +86,8 @@ describe("MemoHeader navigation", () => {
     state.creator = undefined;
     state.currentUser = undefined;
     state.isEditing = false;
+    state.readonly = false;
+    state.openEditor.mockReset();
   });
 
   it("steps aside while the card edits in place", () => {
@@ -99,6 +104,43 @@ describe("MemoHeader navigation", () => {
     // The session's timestamp row is the header now: it leads with the creator and shows
     // the editable time, visibility and Space; reacting and the menu wait.
     expect(container).toBeEmptyDOMElement();
+  });
+
+  it("puts Edit and Focus Mode on the card for a memo its viewer can manage", () => {
+    state.currentUser = { name: "users/alice" };
+    render(
+      <MemoryRouter>
+        <MemoHeader />
+      </MemoryRouter>,
+    );
+
+    const edit = screen.getByRole("button", { name: "common.edit" });
+    const focus = screen.getByRole("button", { name: "editor.focus-mode" });
+    const actionRail = screen.getByRole("button", { name: "memo-actions" }).closest('[data-slot="memo-header-actions"]');
+
+    expect(actionRail).toContainElement(edit);
+    expect(actionRail).toContainElement(focus);
+    expect(edit).toHaveClass("mu-button", "mu-button-ghost", "mu-button-icon", "mu-s-sm");
+
+    fireEvent.click(edit);
+    expect(state.openEditor).toHaveBeenLastCalledWith();
+    // The same session, opened already expanded over the page.
+    fireEvent.click(focus);
+    expect(state.openEditor).toHaveBeenLastCalledWith({ focusMode: true });
+  });
+
+  it("keeps those actions off a memo the viewer cannot manage", () => {
+    state.currentUser = { name: "users/alice" };
+    state.readonly = true;
+    render(
+      <MemoryRouter>
+        <MemoHeader />
+      </MemoryRouter>,
+    );
+
+    expect(screen.queryByRole("button", { name: "common.edit" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "editor.focus-mode" })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "memo-actions" })).toBeInTheDocument();
   });
 
   it("uses one compact interaction surface for memo header actions", () => {

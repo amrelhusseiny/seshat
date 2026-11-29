@@ -87,6 +87,12 @@ export interface MemoEditingProps {
    * into focus mode and exits by calling this to dismiss the host.
    */
   onFocusModeExit?: () => void;
+  /**
+   * Starts an inline session expanded over the page, as a card's Focus Mode action asks.
+   * Unlike `onFocusModeExit`, the frame is still the editor's own: the exit button
+   * minimizes back into the card.
+   */
+  initialFocusMode?: boolean;
   /** Reports inline focus-mode changes, for a host whose layout must let the editor take the viewport. */
   onFocusModeChange?: (isFocusMode: boolean) => void;
   onConfirm?: (memoName: string) => void;
@@ -239,8 +245,9 @@ const EditingSession = ({
     return initialEditorState({
       memo,
       draftKey,
-      // A hosted editor starts in focus mode and stays there.
-      initialFocusMode: Boolean(editing.onFocusModeExit),
+      // A hosted editor starts in focus mode and stays there; an inline one an action asked
+      // to expand starts there too, but can minimize back into its card.
+      initialFocusMode: Boolean(editing.onFocusModeExit || editing.initialFocusMode),
       defaultVisibility,
       defaultCreateTime,
       defaultLocation,

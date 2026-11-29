@@ -1,5 +1,5 @@
 import { Badge, Button, buttonClasses, Popover, Tooltip } from "@usememos/ui";
-import { SmilePlusIcon } from "lucide-react";
+import { Edit3Icon, Maximize2Icon, SmilePlusIcon } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 import RelativeTime from "@/components/RelativeTime";
 import { useNewMemo } from "@/contexts/NewMemoContext";
@@ -85,6 +85,34 @@ const MemoHeader: React.FC<MemoHeaderProps> = ({ cardRef, timeDisplay = "relativ
       </div>
 
       <div data-slot="memo-header-actions" className="flex shrink-0 select-none flex-row items-center justify-end gap-1">
+        {/* Editing is the card's most common action, so it sits on the card instead of behind the menu. */}
+        {!readonly && !isArchived && (
+          <>
+            <Tooltip.Root>
+              <Tooltip.Trigger
+                render={
+                  <Button variant="ghost" size="sm" aria-label={t("common.edit")} icon={<Edit3Icon />} onClick={() => openEditor()} />
+                }
+              />
+              <Tooltip.Popup>{t("common.edit")}</Tooltip.Popup>
+            </Tooltip.Root>
+            <Tooltip.Root>
+              <Tooltip.Trigger
+                render={
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    aria-label={t("editor.focus-mode")}
+                    icon={<Maximize2Icon />}
+                    onClick={() => openEditor({ focusMode: true })}
+                  />
+                }
+              />
+              <Tooltip.Popup>{t("editor.focus-mode")}</Tooltip.Popup>
+            </Tooltip.Root>
+          </>
+        )}
+
         {currentUser && !isArchived && (
           // On desktop the picker's trigger shows only while the card is engaged or the picker is open.
           <span className="flex sm:hidden sm:group-hover:flex sm:group-focus-within:flex sm:has-[[data-popup-open]]:flex">

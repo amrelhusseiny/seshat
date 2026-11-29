@@ -37,6 +37,7 @@ const MemoBody: React.FC<MemoBodyProps> = ({ compact, showCreator }) => {
     blurred,
     readonly,
     isEditing,
+    editorFocusMode,
     openEditor,
     closeEditor,
     onEditorFocusModeChange,
@@ -68,6 +69,7 @@ const MemoBody: React.FC<MemoBodyProps> = ({ compact, showCreator }) => {
           name={memo.name}
           frameless
           timestampLead={showCreator && creator ? <CreatorDisplay creator={creator} /> : undefined}
+          initialFocusMode={editorFocusMode}
           autoFocus
           onConfirm={closeEditor}
           onCancel={closeEditor}

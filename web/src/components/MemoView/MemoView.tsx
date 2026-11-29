@@ -34,6 +34,7 @@ const MemoView = forwardRef<MemoViewHandle, MemoViewProps>((props, ref) => {
   } = props;
   const cardRef = useRef<HTMLElement>(null);
   const [isEditing, setIsEditing] = useState(false);
+  const [editorFocusMode, setEditorFocusMode] = useState(false);
   const [cardWidth, setCardWidth] = useState(0);
 
   const currentUser = useCurrentUser();
@@ -73,15 +74,23 @@ const MemoView = forwardRef<MemoViewHandle, MemoViewProps>((props, ref) => {
   }, []);
 
   // The body edits in place: the card, its header and its frame stay, and the memo's
-  // own editing session takes the body's place until it saves or cancels.
-  const openEditor = useCallback(() => {
-    if (isEditing) {
-      focusMountedEditor();
-      return;
-    }
-    setIsEditing(true);
-  }, [focusMountedEditor, isEditing]);
-  const closeEditor = useCallback(() => setIsEditing(false), []);
+  // own editing session takes the body's place until it saves or cancels. The Focus
+  // Mode action opens the same session already expanded over the page.
+  const openEditor = useCallback(
+    (options?: { focusMode?: boolean }) => {
+      if (isEditing) {
+        focusMountedEditor();
+        return;
+      }
+      setEditorFocusMode(Boolean(options?.focusMode));
+      setIsEditing(true);
+    },
+    [focusMountedEditor, isEditing],
+  );
+  const closeEditor = useCallback(() => {
+    setIsEditing(false);
+    setEditorFocusMode(false);
+  }, []);
 
   // The grid keys tiles by memo name (see getMemoKey), so the focused editor
   // identifies its own tile by name and untraps it for the duration.
@@ -158,6 +167,7 @@ const MemoView = forwardRef<MemoViewHandle, MemoViewProps>((props, ref) => {
       showBlurredContent,
       blurred,
       isEditing,
+      editorFocusMode,
       openEditor,
       closeEditor,
       onEditorFocusModeChange: handleFocusModeChange,
@@ -175,6 +185,7 @@ const MemoView = forwardRef<MemoViewHandle, MemoViewProps>((props, ref) => {
       showBlurredContent,
       blurred,
       isEditing,
+      editorFocusMode,
       openEditor,
       closeEditor,
       handleFocusModeChange,

@@ -36,6 +36,7 @@ const STUB_CONTEXT: MemoViewContextValue = {
   showBlurredContent: false,
   blurred: false,
   isEditing: false,
+  editorFocusMode: false,
   openEditor: () => {},
   closeEditor: () => {},
   onEditorFocusModeChange: () => {},

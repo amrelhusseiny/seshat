@@ -13,6 +13,8 @@ const mockState = vi.hoisted(() => ({
   },
   blurred: false,
   showBlurredContent: false,
+  isEditing: false,
+  editorFocusMode: false,
   toggleBlurVisibility: vi.fn(),
   reactionClick: vi.fn(),
 }));
@@ -29,7 +31,11 @@ vi.mock("@/contexts/MentionResolutionContext", () => ({
 }));
 
 vi.mock("@/components/MemoEditor/MemoEditor", () => ({
-  MemoEditor: ({ name }: { name: string }) => <div data-testid="memo-text">{mockState.memo.content ?? name}</div>,
+  MemoEditor: ({ name, mode, initialFocusMode }: { name: string; mode?: string; initialFocusMode?: boolean }) => (
+    <div data-testid={mode === "edit" ? "memo-editor" : "memo-text"} data-focus-mode={String(Boolean(initialFocusMode))}>
+      {mockState.memo.content ?? name}
+    </div>
+  ),
 }));
 
 vi.mock("@/hooks/useMemoQueries", () => ({
@@ -64,6 +70,8 @@ vi.mock("@/components/MemoView/MemoViewContext", () => ({
     showBlurredContent: mockState.showBlurredContent,
     blurred: mockState.blurred,
     readonly: false,
+    isEditing: mockState.isEditing,
+    editorFocusMode: mockState.editorFocusMode,
     openEditor: vi.fn(),
     openPreview: vi.fn(),
     toggleBlurVisibility: mockState.toggleBlurVisibility,
@@ -81,6 +89,8 @@ const createMemo = (content: string, reactions: Array<{ reactionType: string; cr
 afterEach(() => {
   mockState.blurred = false;
   mockState.showBlurredContent = false;
+  mockState.isEditing = false;
+  mockState.editorFocusMode = false;
   mockState.toggleBlurVisibility.mockReset();
   mockState.reactionClick.mockReset();
   vi.restoreAllMocks();
@@ -116,6 +126,20 @@ describe("<MemoBody /> compact body clamp", () => {
     mockState.memo = createMemo("A caption");
     rerender(<MemoBody />);
     expect(screen.getByTestId("memo-text")).toHaveTextContent("A caption");
+  });
+
+  it("passes the card's focus intent into the editing session", () => {
+    mockState.memo = createMemo("A caption");
+    const { rerender } = render(<MemoBody />);
+    expect(screen.queryByTestId("memo-editor")).not.toBeInTheDocument();
+
+    mockState.isEditing = true;
+    rerender(<MemoBody />);
+    expect(screen.getByTestId("memo-editor")).toHaveAttribute("data-focus-mode", "false");
+
+    mockState.editorFocusMode = true;
+    rerender(<MemoBody />);
+    expect(screen.getByTestId("memo-editor")).toHaveAttribute("data-focus-mode", "true");
   });
 
   it("renders no clamp when compact is off", () => {

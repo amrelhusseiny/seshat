@@ -20,7 +20,9 @@ export interface MemoViewContextValue {
   blurred: boolean;
   /** Whether the card shows the memo's editing session in place of its body. */
   isEditing: boolean;
-  openEditor: () => void;
+  /** Whether that session opens in focus mode, as the header's Focus Mode action asks. */
+  editorFocusMode: boolean;
+  openEditor: (options?: { focusMode?: boolean }) => void;
   closeEditor: () => void;
   /** The session reports focus mode so the card's layout can let it take the viewport. */
   onEditorFocusModeChange: (isFocusMode: boolean) => void;
