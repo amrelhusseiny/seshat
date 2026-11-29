@@ -337,7 +337,11 @@
     "remove-location": "Odebrat místo",
     "recording-unsupported": "Tento prohlížeč nepodporuje nahrávání zvuku.",
     "microphone-denied": "Přístup k mikrofonu byl odepřen.",
-    "recording-failed": "Nahrávání zvuku se nepodařilo spustit."
+    "recording-failed": "Nahrávání zvuku se nepodařilo spustit.",
+    "autosave-saving": "Saving…",
+    "autosave-saved": "Saved",
+    "autosave-error": "Not saved",
+    "undo-last-change": "Undo last change"
   },
   "inbox": {
     "failed-to-load": "Nepodařilo se načíst položku doručené pošty",
@@ -1593,6 +1597,8 @@
     "view": "Calendar view",
     "view-agenda": "Agenda",
     "view-month": "Month",
-    "view-week": "Week"
+    "view-week": "Week",
+    "empty-week-description": "Add an event or open a day to plan the week.",
+    "empty-week-title": "No events this week"
   }
 }

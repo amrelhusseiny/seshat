@@ -41,6 +41,14 @@ export const monthMatrix = (anchor: Date): Date[][] => {
 
 export const formatTime = (date: Date, locale: string): string => date.toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit" });
 
+/**
+ * A month cell is narrow, and its chip spends most of its width on the title, so
+ * the clock there keeps only what the event needs: `2 PM` on the hour, `2:30 PM`
+ * otherwise, and `14` / `14:30` in locales that write 24 hours.
+ */
+export const formatCompactTime = (date: Date, locale: string): string =>
+  date.toLocaleTimeString(locale, date.getMinutes() === 0 ? { hour: "numeric" } : { hour: "numeric", minute: "2-digit" });
+
 export const formatMonthTitle = (date: Date, locale: string): string => date.toLocaleDateString(locale, { month: "long", year: "numeric" });
 
 export const formatDayTitle = (date: Date, locale: string): string =>

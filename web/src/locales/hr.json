@@ -337,7 +337,11 @@
     "remove-location": "Ukloni lokaciju",
     "recording-unsupported": "Ovaj preglednik ne podržava snimanje zvuka.",
     "microphone-denied": "Dopuštenje za mikrofon je odbijeno.",
-    "recording-failed": "Pokretanje snimanja zvuka nije uspjelo."
+    "recording-failed": "Pokretanje snimanja zvuka nije uspjelo.",
+    "autosave-saving": "Saving…",
+    "autosave-saved": "Saved",
+    "autosave-error": "Not saved",
+    "undo-last-change": "Undo last change"
   },
   "inbox": {
     "failed-to-load": "Neuspjelo učitavanje stavke pristigle pošte",
@@ -1591,6 +1595,8 @@
     "view": "Calendar view",
     "view-agenda": "Agenda",
     "view-month": "Month",
-    "view-week": "Week"
+    "view-week": "Week",
+    "empty-week-description": "Add an event or open a day to plan the week.",
+    "empty-week-title": "No events this week"
   }
 }

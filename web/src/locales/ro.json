@@ -375,7 +375,11 @@
     "remove-location": "Eliminați locația",
     "recording-unsupported": "Înregistrarea audio nu este acceptată în acest browser.",
     "microphone-denied": "Permisiunea pentru microfon a fost refuzată.",
-    "recording-failed": "Pornirea înregistrării audio a eșuat."
+    "recording-failed": "Pornirea înregistrării audio a eșuat.",
+    "autosave-saving": "Saving…",
+    "autosave-saved": "Saved",
+    "autosave-error": "Not saved",
+    "undo-last-change": "Undo last change"
   },
   "inbox": {
     "failed-to-load": "Nu s-a încărcat elementul din căsuța de e-mail",
@@ -1591,6 +1595,8 @@
     "view": "Calendar view",
     "view-agenda": "Agenda",
     "view-month": "Month",
-    "view-week": "Week"
+    "view-week": "Week",
+    "empty-week-description": "Add an event or open a day to plan the week.",
+    "empty-week-title": "No events this week"
   }
 }

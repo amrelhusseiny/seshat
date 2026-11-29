@@ -440,7 +440,11 @@
     "remove-location": "Məkanı çıxar",
     "recording-unsupported": "Bu brauzer audio yazmağı dəstəkləmir.",
     "microphone-denied": "Mikrofon icazəsi rədd edildi.",
-    "recording-failed": "Audio yazmağa başlamaq alınmadı."
+    "recording-failed": "Audio yazmağa başlamaq alınmadı.",
+    "autosave-saving": "Saving…",
+    "autosave-saved": "Saved",
+    "autosave-error": "Not saved",
+    "undo-last-change": "Undo last change"
   },
   "inbox": {
     "failed-to-load": "Gələnlər elementi yüklənmədi",
@@ -1589,6 +1593,8 @@
     "view": "Calendar view",
     "view-agenda": "Agenda",
     "view-month": "Month",
-    "view-week": "Week"
+    "view-week": "Week",
+    "empty-week-description": "Add an event or open a day to plan the week.",
+    "empty-week-title": "No events this week"
   }
 }

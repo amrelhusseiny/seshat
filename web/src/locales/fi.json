@@ -375,7 +375,11 @@
     "remove-location": "Poista sijainti",
     "recording-unsupported": "Tämä selain ei tue äänen tallennusta.",
     "microphone-denied": "Mikrofonin käyttöoikeus evättiin.",
-    "recording-failed": "Äänen tallennuksen aloittaminen epäonnistui."
+    "recording-failed": "Äänen tallennuksen aloittaminen epäonnistui.",
+    "autosave-saving": "Saving…",
+    "autosave-saved": "Saved",
+    "autosave-error": "Not saved",
+    "undo-last-change": "Undo last change"
   },
   "inbox": {
     "failed-to-load": "Saapuneet-kansion kohteen lataaminen epäonnistui",
@@ -1589,6 +1593,8 @@
     "view": "Calendar view",
     "view-agenda": "Agenda",
     "view-month": "Month",
-    "view-week": "Week"
+    "view-week": "Week",
+    "empty-week-description": "Add an event or open a day to plan the week.",
+    "empty-week-title": "No events this week"
   }
 }

@@ -375,7 +375,11 @@
     "remove-location": "Noņemt atrašanās vietu",
     "recording-unsupported": "Šī pārlūkprogramma neatbalsta audio ierakstīšanu.",
     "microphone-denied": "Piekļuve mikrofonam tika liegta.",
-    "recording-failed": "Neizdevās sākt audio ierakstīšanu."
+    "recording-failed": "Neizdevās sākt audio ierakstīšanu.",
+    "autosave-saving": "Saving…",
+    "autosave-saved": "Saved",
+    "autosave-error": "Not saved",
+    "undo-last-change": "Undo last change"
   },
   "inbox": {
     "failed-to-load": "Neizdevās ielādēt iesūtnes vienumu",
@@ -1591,6 +1595,8 @@
     "view": "Calendar view",
     "view-agenda": "Agenda",
     "view-month": "Month",
-    "view-week": "Week"
+    "view-week": "Week",
+    "empty-week-description": "Add an event or open a day to plan the week.",
+    "empty-week-title": "No events this week"
   }
 }

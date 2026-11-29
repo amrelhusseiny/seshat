@@ -337,7 +337,11 @@
     "remove-location": "إزالة الموقع",
     "recording-unsupported": "تسجيل الصوت غير مدعوم في هذا المتصفح.",
     "microphone-denied": "تم رفض إذن الميكروفون.",
-    "recording-failed": "فشل بدء تسجيل الصوت."
+    "recording-failed": "فشل بدء تسجيل الصوت.",
+    "autosave-saving": "Saving…",
+    "autosave-saved": "Saved",
+    "autosave-error": "Not saved",
+    "undo-last-change": "Undo last change"
   },
   "inbox": {
     "failed-to-load": "فشل تحميل عنصر صندوق الوارد",
@@ -1597,6 +1601,8 @@
     "view": "Calendar view",
     "view-agenda": "Agenda",
     "view-month": "Month",
-    "view-week": "Week"
+    "view-week": "Week",
+    "empty-week-description": "Add an event or open a day to plan the week.",
+    "empty-week-title": "No events this week"
   }
 }

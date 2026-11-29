@@ -239,11 +239,10 @@ const Tasks = () => {
     <section className="mx-auto flex w-full max-w-4xl flex-col gap-6 pb-10">
       <div className="flex flex-col gap-3 border-b border-mu-line pb-5 sm:flex-row sm:items-end sm:justify-between">
         <div className="space-y-1">
-          <div className="flex items-center gap-2 text-mu-text-secondary">
-            <ClipboardCheckIcon className="mu-icon" />
-            <span className="mu-label">{t("tasks.title")}</span>
+          <div className="flex items-center gap-2">
+            <ClipboardCheckIcon className="mu-icon text-mu-text-secondary" />
+            <h1 className="mu-heading tracking-normal text-mu-text">{t("tasks.title")}</h1>
           </div>
-          <h1 className="mu-heading tracking-normal text-mu-text">{t("tasks.title")}</h1>
           <p className="max-w-2xl mu-body text-mu-text-secondary">{t("tasks.subtitle")}</p>
         </div>
         <Button variant="primary" icon={<PlusIcon />} onClick={openCreate}>

@@ -375,7 +375,11 @@
     "remove-location": "Премахване на местоположението",
     "recording-unsupported": "Аудиозаписът не се поддържа в този браузър.",
     "microphone-denied": "Достъпът до микрофона е отказан.",
-    "recording-failed": "Неуспешно стартиране на аудиозаписа."
+    "recording-failed": "Неуспешно стартиране на аудиозаписа.",
+    "autosave-saving": "Saving…",
+    "autosave-saved": "Saved",
+    "autosave-error": "Not saved",
+    "undo-last-change": "Undo last change"
   },
   "inbox": {
     "failed-to-load": "Неуспешно зареждане на елемент от входящата кутия",
@@ -1589,6 +1593,8 @@
     "view": "Calendar view",
     "view-agenda": "Agenda",
     "view-month": "Month",
-    "view-week": "Week"
+    "view-week": "Week",
+    "empty-week-description": "Add an event or open a day to plan the week.",
+    "empty-week-title": "No events this week"
   }
 }

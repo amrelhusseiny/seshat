@@ -176,12 +176,11 @@ const EventEditorDialog = ({ open, onOpenChange, viewerName, event, defaultStart
 
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
-      <Dialog.Popup>
+      {/* A date form needs more than the default dialog width: two datetime fields share one row. */}
+      <Dialog.Popup closeLabel={t("common.close")} className="sm:[--mu-dialog-width:32.5rem]">
         <form className="flex flex-col gap-4" onSubmit={handleSubmit}>
-          <div>
-            <Dialog.Title>{isEditing ? t("calendar-events.form-edit-title") : t("calendar-events.form-create-title")}</Dialog.Title>
-            <Dialog.Description>{t("calendar-events.form-description")}</Dialog.Description>
-          </div>
+          <Dialog.Title>{isEditing ? t("calendar-events.form-edit-title") : t("calendar-events.form-create-title")}</Dialog.Title>
+          <Dialog.Description>{t("calendar-events.form-description")}</Dialog.Description>
           <Field.Root invalid={Boolean(fieldErrors.errors.title)}>
             <Field.Label>{t("calendar-events.field-title")}</Field.Label>
             <Input
@@ -193,7 +192,7 @@ const EventEditorDialog = ({ open, onOpenChange, viewerName, event, defaultStart
                 fieldErrors.clear("title");
               }}
             />
-            <Field.Error match>{fieldErrors.errors.title}</Field.Error>
+            {fieldErrors.errors.title && <Field.Error match>{fieldErrors.errors.title}</Field.Error>}
           </Field.Root>
           <Field.Root orientation="horizontal">
             <Field.Label>{t("calendar-events.all-day")}</Field.Label>
@@ -215,7 +214,7 @@ const EventEditorDialog = ({ open, onOpenChange, viewerName, event, defaultStart
                 value={allDayEndValue}
                 onChange={(changeEvent) => handleEndChange(changeEvent.target.value)}
               />
-              <Field.Error match>{fieldErrors.errors.end}</Field.Error>
+              {fieldErrors.errors.end && <Field.Error match>{fieldErrors.errors.end}</Field.Error>}
             </Field.Root>
           </div>
           <Field.Root>

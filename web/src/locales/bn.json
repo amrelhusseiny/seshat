@@ -440,7 +440,11 @@
     "remove-location": "লোকেশন সরান",
     "recording-unsupported": "এই ব্রাউজারে অডিও রেকর্ডিং সমর্থিত নয়।",
     "microphone-denied": "মাইক্রোফোনের অনুমতি দেওয়া হয়নি।",
-    "recording-failed": "অডিও রেকর্ডিং শুরু করা যায়নি।"
+    "recording-failed": "অডিও রেকর্ডিং শুরু করা যায়নি।",
+    "autosave-saving": "Saving…",
+    "autosave-saved": "Saved",
+    "autosave-error": "Not saved",
+    "undo-last-change": "Undo last change"
   },
   "inbox": {
     "failed-to-load": "ইনবক্সের আইটেম লোড করা যায়নি",
@@ -1589,6 +1593,8 @@
     "view": "Calendar view",
     "view-agenda": "Agenda",
     "view-month": "Month",
-    "view-week": "Week"
+    "view-week": "Week",
+    "empty-week-description": "Add an event or open a day to plan the week.",
+    "empty-week-title": "No events this week"
   }
 }

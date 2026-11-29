@@ -5,9 +5,14 @@ import { MemoryRouter, useSearchParams } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { type CalendarEvent, CalendarEventSchema } from "@/types/proto/api/calendar_service_pb";
 
-const { deleteEvent, editorSpy } = vi.hoisted(() => ({
+const { deleteEvent, editorSpy, elementWidth } = vi.hoisted(() => ({
   deleteEvent: vi.fn(),
   editorSpy: vi.fn(),
+  elementWidth: { value: 0 },
+}));
+
+vi.mock("@/hooks/useElementWidth", () => ({
+  useElementWidth: () => [{ current: null }, elementWidth.value],
 }));
 
 let events: CalendarEvent[] = [];
@@ -62,6 +67,7 @@ const event = (title: string, start: Date, end: Date, color = "") =>
 beforeEach(() => {
   vi.clearAllMocks();
   queryState = { isLoading: false, error: null };
+  elementWidth.value = 0;
   events = [event("Design review", at(2026, 11, 24, 14), at(2026, 11, 24, 15), "#3366ff")];
 });
 
@@ -126,6 +132,23 @@ describe("events calendar page", () => {
     events = [];
     renderPage("/calendar?view=agenda&date=2026-11-24");
     expect(screen.getByText("No events in this month")).toBeInTheDocument();
+  });
+
+  it("lists the week as days when the page is too narrow for seven columns", () => {
+    events = [];
+    elementWidth.value = 500;
+    renderPage("/calendar?view=week&date=2026-11-24");
+    expect(screen.getByText("No events this week")).toBeInTheDocument();
+  });
+
+  it("trades event titles for dots in a narrow month and opens the day instead", () => {
+    elementWidth.value = 300;
+    renderPage();
+
+    expect(screen.queryByRole("button", { name: /Design review/ })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Show November 24 in the agenda" }));
+    expect(screen.getByTestId("params")).toHaveTextContent("view=agenda");
+    expect(screen.getByTestId("params")).toHaveTextContent("date=2026-11-24");
   });
 
   it("reports a load failure instead of an empty month", () => {

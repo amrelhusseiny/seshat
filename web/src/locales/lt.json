@@ -375,7 +375,11 @@
     "remove-location": "Pašalinti vietą",
     "recording-unsupported": "Ši naršyklė nepalaiko garso įrašymo.",
     "microphone-denied": "Prieiga prie mikrofono atmesta.",
-    "recording-failed": "Nepavyko pradėti garso įrašymo."
+    "recording-failed": "Nepavyko pradėti garso įrašymo.",
+    "autosave-saving": "Saving…",
+    "autosave-saved": "Saved",
+    "autosave-error": "Not saved",
+    "undo-last-change": "Undo last change"
   },
   "inbox": {
     "failed-to-load": "Nepavyko įkelti gautųjų elemento",
@@ -1593,6 +1597,8 @@
     "view": "Calendar view",
     "view-agenda": "Agenda",
     "view-month": "Month",
-    "view-week": "Week"
+    "view-week": "Week",
+    "empty-week-description": "Add an event or open a day to plan the week.",
+    "empty-week-title": "No events this week"
   }
 }

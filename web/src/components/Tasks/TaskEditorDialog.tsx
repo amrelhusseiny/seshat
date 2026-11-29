@@ -122,12 +122,10 @@ const TaskEditorDialog = ({ open, onOpenChange, viewerName, task, defaultDueTime
 
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
-      <Dialog.Popup>
+      <Dialog.Popup closeLabel={t("common.close")} className="sm:[--mu-dialog-width:32.5rem]">
         <form className="flex flex-col gap-4" onSubmit={handleSubmit}>
-          <div>
-            <Dialog.Title>{isEditing ? t("tasks.form-edit-title") : t("tasks.form-create-title")}</Dialog.Title>
-            <Dialog.Description>{t("tasks.form-description")}</Dialog.Description>
-          </div>
+          <Dialog.Title>{isEditing ? t("tasks.form-edit-title") : t("tasks.form-create-title")}</Dialog.Title>
+          <Dialog.Description>{t("tasks.form-description")}</Dialog.Description>
           <Field.Root invalid={Boolean(fieldErrors.errors.title)}>
             <Field.Label>{t("tasks.field-title")}</Field.Label>
             <Input
@@ -139,7 +137,7 @@ const TaskEditorDialog = ({ open, onOpenChange, viewerName, task, defaultDueTime
                 fieldErrors.clear("title");
               }}
             />
-            <Field.Error match>{fieldErrors.errors.title}</Field.Error>
+            {fieldErrors.errors.title && <Field.Error match>{fieldErrors.errors.title}</Field.Error>}
           </Field.Root>
           <div className="grid gap-4 sm:grid-cols-2">
             <Field.Root>

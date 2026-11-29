@@ -25,6 +25,7 @@ import {
   useInlineImageUpload,
   useMemoInit,
   useMemoSave,
+  useServerAutoSave,
 } from "./hooks";
 import { useTagSuggestions } from "./hooks/useTagSuggestions";
 import { canChooseSpaceFor } from "./initialState";
@@ -120,6 +121,8 @@ export const EditSession: React.FC<EditSessionProps> = ({
 
   // Auto-save content to localStorage (subscribes to the store internally).
   const { discardDraft } = useAutoSave(draftKey, isInitialized && isDraftCacheEnabled);
+  // An existing memo's text also follows the server, so a click elsewhere keeps it.
+  const autoSave = useServerAutoSave({ memoName, initialContent: memo?.content ?? "" });
 
   const { containerRef: editorContainerRef, placeholderHeight, animateFocusMode } = useFocusMode(isFocusMode);
 
@@ -415,6 +418,7 @@ export const EditSession: React.FC<EditSessionProps> = ({
             sourceMode={sourceMode}
             onInsertImages={handleInsertImages}
             onDrawingClick={drawing.openNew}
+            autoSave={memoName ? autoSave : undefined}
           />
         </div>
       </div>

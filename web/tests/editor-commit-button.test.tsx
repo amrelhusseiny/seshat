@@ -1,4 +1,5 @@
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import type { ComponentProps } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { createInitialState, EditorProvider, type EditorState, useEditorContext } from "@/components/MemoEditor/edit/state";
 import { EditorToolbar } from "@/components/MemoEditor/edit/Toolbar/EditorToolbar";
@@ -12,7 +13,15 @@ let dispatchContent: ((content: string) => void) | undefined;
 let dispatchDrawingError: ((error: EditorState["drawingSaveError"]) => void) | undefined;
 const onSave = vi.fn();
 
-const Toolbar = ({ memoName, parentMemoName }: { memoName?: string; parentMemoName?: string }) => {
+const Toolbar = ({
+  memoName,
+  parentMemoName,
+  autoSave,
+}: {
+  memoName?: string;
+  parentMemoName?: string;
+  autoSave?: ComponentProps<typeof EditorToolbar>["autoSave"];
+}) => {
   const { actions, dispatch } = useEditorContext();
   dispatchSaving = (saving) => dispatch(actions.setLoading("saving", saving));
   dispatchContent = (content) => dispatch(actions.updateContent(content));
@@ -25,11 +34,15 @@ const Toolbar = ({ memoName, parentMemoName }: { memoName?: string; parentMemoNa
       onAudioRecorderClick={vi.fn()}
       sourceMode={{ isSourceMode: false, onToggle: vi.fn() }}
       onInsertImages={vi.fn()}
+      autoSave={autoSave}
     />
   );
 };
 
-const renderToolbar = (content: string, props: { memoName?: string; parentMemoName?: string } = {}) => {
+const renderToolbar = (
+  content: string,
+  props: { memoName?: string; parentMemoName?: string; autoSave?: ComponentProps<typeof EditorToolbar>["autoSave"] } = {},
+) => {
   const initial = createInitialState();
   initial.content = content;
   render(
@@ -141,5 +154,21 @@ describe("EditorToolbar commit button", () => {
     expect(button.firstElementChild?.tagName.toLowerCase()).toBe("svg");
     expect(button.querySelector(".mu-button-label")).toBe(label);
     expect(button).toHaveFocus();
+  });
+
+  it("reports an auto-save and offers undo next to the audience menu", () => {
+    const undo = vi.fn();
+    renderToolbar("A thought", { memoName: "memos/existing", autoSave: { status: "saved", canUndo: true, undo } });
+
+    expect(screen.getByRole("status")).toHaveTextContent("editor.autosave-saved");
+    fireEvent.click(screen.getByRole("button", { name: "editor.undo-last-change" }));
+    expect(undo).toHaveBeenCalledOnce();
+  });
+
+  it("keeps undo out of the way until an auto-save lands", () => {
+    renderToolbar("A thought", { memoName: "memos/existing", autoSave: { status: "idle", canUndo: false, undo: vi.fn() } });
+
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "editor.undo-last-change" })).toBeDisabled();
   });
 });

@@ -337,7 +337,11 @@
     "remove-location": "Standort entfernen",
     "recording-unsupported": "Audioaufnahme wird in diesem Browser nicht unterstützt.",
     "microphone-denied": "Der Zugriff auf das Mikrofon wurde verweigert.",
-    "recording-failed": "Audioaufnahme konnte nicht gestartet werden."
+    "recording-failed": "Audioaufnahme konnte nicht gestartet werden.",
+    "autosave-saving": "Saving…",
+    "autosave-saved": "Saved",
+    "autosave-error": "Not saved",
+    "undo-last-change": "Undo last change"
   },
   "inbox": {
     "failed-to-load": "Fehler beim Laden des Eintrags",
@@ -1589,6 +1593,8 @@
     "view": "Calendar view",
     "view-agenda": "Agenda",
     "view-month": "Month",
-    "view-week": "Week"
+    "view-week": "Week",
+    "empty-week-description": "Add an event or open a day to plan the week.",
+    "empty-week-title": "No events this week"
   }
 }

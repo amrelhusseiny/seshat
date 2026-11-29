@@ -414,7 +414,11 @@
     "remove-location": "Fjern staden",
     "recording-unsupported": "Ljodopptak er ikkje støtta i denne nettlesaren.",
     "microphone-denied": "Tilgang til mikrofonen vart avslått.",
-    "recording-failed": "Klarte ikkje å starte ljodopptaket."
+    "recording-failed": "Klarte ikkje å starte ljodopptaket.",
+    "autosave-saving": "Saving…",
+    "autosave-saved": "Saved",
+    "autosave-error": "Not saved",
+    "undo-last-change": "Undo last change"
   },
   "inbox": {
     "failed-to-load": "Klarte diverre ikkje å laste innbokselementet",
@@ -1589,6 +1593,8 @@
     "view": "Calendar view",
     "view-agenda": "Agenda",
     "view-month": "Month",
-    "view-week": "Week"
+    "view-week": "Week",
+    "empty-week-description": "Add an event or open a day to plan the week.",
+    "empty-week-title": "No events this week"
   }
 }

@@ -337,7 +337,11 @@
     "remove-location": "Quitar a localización",
     "recording-unsupported": "Este navegador non admite a gravación de audio.",
     "microphone-denied": "Denegouse o permiso do micrófono.",
-    "recording-failed": "Non se puido iniciar a gravación de audio."
+    "recording-failed": "Non se puido iniciar a gravación de audio.",
+    "autosave-saving": "Saving…",
+    "autosave-saved": "Saved",
+    "autosave-error": "Not saved",
+    "undo-last-change": "Undo last change"
   },
   "inbox": {
     "failed-to-load": "Fallou a carga do elemento da caixa de entrada",
@@ -1589,6 +1593,8 @@
     "view": "Calendar view",
     "view-agenda": "Agenda",
     "view-month": "Month",
-    "view-week": "Week"
+    "view-week": "Week",
+    "empty-week-description": "Add an event or open a day to plan the week.",
+    "empty-week-title": "No events this week"
   }
 }

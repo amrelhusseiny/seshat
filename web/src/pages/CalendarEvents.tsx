@@ -20,6 +20,7 @@ import MonthView from "@/components/EventCalendar/MonthView";
 import WeekView from "@/components/EventCalendar/WeekView";
 import { useCalendarEvents, useDeleteCalendarEvent } from "@/hooks/useCalendarEventQueries";
 import useCurrentUser from "@/hooks/useCurrentUser";
+import { useElementWidth } from "@/hooks/useElementWidth";
 import i18n from "@/i18n";
 import { getErrorMessage } from "@/lib/error";
 import { showErrorToast, toast } from "@/lib/toast";
@@ -49,11 +50,19 @@ const defaultHourOn = (day: Date): Date => new Date(day.getFullYear(), day.getMo
 const CalendarEvents = () => {
   const t = useTranslate();
   const user = useCurrentUser();
+  const [pageRef, pageWidth] = useElementWidth<HTMLElement>();
   const [searchParams, setSearchParams] = useSearchParams();
   const view = parseView(searchParams.get("view"));
   const dateParam = searchParams.get("date");
   const anchor = useMemo(() => parseDateInputValue(dateParam ?? "") ?? startOfDay(new Date()), [dateParam]);
   const today = useMemo(() => startOfDay(new Date()), []);
+  // A week squeezed into a phone's width reads as a list of days, the way Google
+  // Calendar and FullCalendar's list week do. A sidebar leaves even a tablet narrow.
+  const narrow = pageWidth > 0 && pageWidth < 600;
+  const weekDays = useMemo(() => {
+    const start = startOfWeek(anchor);
+    return Array.from({ length: 7 }, (_, index) => addDays(start, index));
+  }, [anchor]);
 
   const { rangeStart, rangeEnd } = useMemo(() => {
     if (view === "week") {
@@ -112,14 +121,14 @@ const CalendarEvents = () => {
   };
 
   return (
-    <section className="mx-auto flex w-full max-w-7xl flex-col gap-4 pb-10">
+    <section ref={pageRef} className="mx-auto flex w-full max-w-7xl flex-col gap-4 pb-10">
       <div className="flex flex-col gap-3 border-b border-mu-line pb-4 lg:flex-row lg:items-end lg:justify-between">
         <div className="min-w-0 space-y-1">
           <div className="flex items-center gap-2 text-mu-text-secondary">
             <CalendarDaysIcon className="mu-icon" />
             <span className="mu-label">{t("calendar-events.title")}</span>
           </div>
-          <div className="flex min-w-0 items-center gap-1">
+          <div className="flex min-w-0 flex-wrap items-center gap-1">
             <Button
               variant="ghost"
               size="sm"
@@ -162,11 +171,24 @@ const CalendarEvents = () => {
       ) : isLoading ? (
         <div className="grid grid-cols-7 gap-px overflow-hidden rounded-mu-lg border border-mu-line bg-mu-line" aria-hidden="true">
           {Array.from({ length: 35 }, (_, index) => (
-            <div key={index} className="h-24 animate-pulse bg-mu-well/40" />
+            <div key={index} className="h-16 animate-pulse bg-mu-well/40 sm:h-24" />
           ))}
         </div>
       ) : view === "week" ? (
-        <WeekView anchor={anchor} today={today} events={events} onCreateAt={openCreate} onEditEvent={openEdit} />
+        narrow ? (
+          <AgendaView
+            anchor={anchor}
+            today={today}
+            days={weekDays}
+            events={events}
+            onCreateAt={openCreate}
+            onEditEvent={openEdit}
+            emptyTitleKey="calendar-events.empty-week-title"
+            emptyDescriptionKey="calendar-events.empty-week-description"
+          />
+        ) : (
+          <WeekView anchor={anchor} today={today} events={events} onCreateAt={openCreate} onEditEvent={openEdit} />
+        )
       ) : view === "agenda" ? (
         <AgendaView anchor={anchor} today={today} events={events} onCreateAt={openCreate} onEditEvent={openEdit} />
       ) : (

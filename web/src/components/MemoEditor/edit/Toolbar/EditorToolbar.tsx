@@ -1,6 +1,7 @@
 import { Button, Tooltip } from "@usememos/ui";
-import { CircleAlertIcon } from "lucide-react";
+import { CircleAlertIcon, Undo2Icon } from "lucide-react";
 import { type FC, useId } from "react";
+import { cn } from "@/lib/utils";
 import { type Location, Visibility } from "@/types/proto/api/memo_service_pb";
 import { useTranslate } from "@/utils/i18n";
 import { primaryModifierGlyph } from "@/utils/platform";
@@ -9,6 +10,13 @@ import { useEditorContext, useEditorSelector } from "../state";
 import type { EditorToolbarProps } from "../types";
 import AudienceMenu from "./AudienceMenu";
 import InsertMenu from "./InsertMenu";
+
+/** The auto-save status as a key under `editor.`; idle never renders. */
+const AUTO_SAVE_LABEL = {
+  saving: "editor.autosave-saving",
+  saved: "editor.autosave-saved",
+  error: "editor.autosave-error",
+} as const;
 
 export const EditorToolbar: FC<EditorToolbarProps> = ({
   onSave,
@@ -23,6 +31,7 @@ export const EditorToolbar: FC<EditorToolbarProps> = ({
   sourceMode,
   onInsertImages,
   onDrawingClick,
+  autoSave,
 }) => {
   const t = useTranslate();
   const { actions, dispatch } = useEditorContext();
@@ -128,9 +137,40 @@ export const EditorToolbar: FC<EditorToolbarProps> = ({
       </div>
 
       <div className="flex shrink-0 flex-row items-center justify-end gap-1">
+        {/* Undo sits with the save controls it belongs to, so the audience menu keeps
+            its label on a phone. A successful auto-save is otherwise silent there. */}
+        {autoSave && (
+          <Tooltip.Root>
+            <Tooltip.Trigger
+              render={
+                <Button
+                  variant="ghost"
+                  size="md"
+                  icon={<Undo2Icon />}
+                  onClick={autoSave.undo}
+                  disabled={!autoSave.canUndo}
+                  aria-label={t("editor.undo-last-change")}
+                />
+              }
+            />
+            <Tooltip.Popup side="top">{t("editor.undo-last-change")}</Tooltip.Popup>
+          </Tooltip.Root>
+        )}
+        {autoSave && autoSave.status !== "idle" && (
+          <span
+            role="status"
+            aria-live="polite"
+            className={cn(
+              "shrink-0 mu-caption",
+              autoSave.status === "error" ? "text-mu-danger" : "hidden text-mu-text-secondary sm:inline",
+            )}
+          >
+            {t(AUTO_SAVE_LABEL[autoSave.status])}
+          </span>
+        )}
         {onCancel && (
           <Button variant="ghost" onClick={onCancel} disabled={isSaving}>
-            {t("common.cancel")}
+            {t(memoName ? "common.close" : "common.cancel")}
           </Button>
         )}
 

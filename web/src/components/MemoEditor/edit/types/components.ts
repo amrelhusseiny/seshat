@@ -4,6 +4,7 @@ import type { Attachment } from "@/types/proto/api/attachment_service_pb";
 import type { Location, Memo, Visibility } from "@/types/proto/api/memo_service_pb";
 import type { EditorFileOrigin } from "../extensions";
 import type { AudioRecorderStatus } from "../hooks/useAudioRecorder";
+import type { ServerAutoSave } from "../hooks/useServerAutoSave";
 import type { DrawingSource, LocalFile } from "./attachment";
 
 /** What MemoEditor hands an editing session: its subject, the host's defaults, and where the draft lives. */
@@ -97,6 +98,8 @@ export interface EditorToolbarProps {
   onInsertImages: (files: File[]) => void;
   /** Opens the drawing sheet for a new drawing. */
   onDrawingClick?: () => void;
+  /** Present while editing an existing memo: its text auto-saves, and the toolbar reports and undoes it. */
+  autoSave?: ServerAutoSave;
 }
 
 export interface EditorMetadataProps {

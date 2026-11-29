@@ -29,8 +29,9 @@ const WeekView = ({ anchor, today, events, onCreateAt, onEditEvent }: Props) => 
   const scroller = useRef<HTMLDivElement>(null);
 
   // A full day starts before sunrise; opening on 07:00 keeps the working hours visible.
+  // Stop a little above the hour so its label, drawn on the border, is not clipped.
   useEffect(() => {
-    if (scroller.current) scroller.current.scrollTop = 7 * HOUR_HEIGHT;
+    if (scroller.current) scroller.current.scrollTop = 7 * HOUR_HEIGHT - 16;
   }, [weekStart]);
 
   return (
@@ -84,8 +85,9 @@ const WeekView = ({ anchor, today, events, onCreateAt, onEditEvent }: Props) => 
           <div className="w-14 shrink-0">
             {HOUR_LABELS.map((hour) => (
               <div key={hour} className="relative border-e border-transparent" style={{ height: HOUR_HEIGHT }}>
+                {/* An hour alone reads faster in the narrow gutter: 7 AM, or 7 Uhr where the locale says so. */}
                 <span className="absolute end-2 -top-2 mu-caption tabular-nums text-mu-text-secondary">
-                  {hour === 0 ? "" : new Date(2024, 0, 1, hour).toLocaleTimeString(i18n.language, { hour: "2-digit", minute: "2-digit" })}
+                  {hour === 0 ? "" : new Date(2024, 0, 1, hour).toLocaleTimeString(i18n.language, { hour: "numeric" })}
                 </span>
               </div>
             ))}
@@ -101,7 +103,7 @@ const WeekView = ({ anchor, today, events, onCreateAt, onEditEvent }: Props) => 
                     type="button"
                     aria-label={t("calendar-events.add-at", {
                       date: day.toLocaleDateString(i18n.language, { weekday: "long", month: "long", day: "numeric" }),
-                      time: new Date(2024, 0, 1, hour).toLocaleTimeString(i18n.language, { hour: "2-digit", minute: "2-digit" }),
+                      time: new Date(2024, 0, 1, hour).toLocaleTimeString(i18n.language, { hour: "numeric" }),
                     })}
                     onClick={() =>
                       onCreateAt(
@@ -167,7 +169,10 @@ const NowLine = ({ day }: { day: Date }) => {
   const minutes = now.getHours() * 60 + now.getMinutes();
   return (
     <div className="pointer-events-none absolute inset-x-0 z-20" style={{ top: (minutes / 60) * HOUR_HEIGHT }} aria-hidden="true">
-      <div className="h-px bg-mu-danger" />
+      <div className="relative h-px bg-mu-danger">
+        {/* The dot anchors the line to the column it belongs to, the way calendar apps mark the current time. */}
+        <span className="absolute -start-1 -top-1 size-2 rounded-mu-full bg-mu-danger" />
+      </div>
     </div>
   );
 };

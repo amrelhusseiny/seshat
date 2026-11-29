@@ -337,7 +337,11 @@
     "remove-location": "स्थान काढा",
     "recording-unsupported": "या ब्राउझरमध्ये ऑडिओ रेकॉर्डिंग समर्थित नाही.",
     "microphone-denied": "मायक्रोफोनची परवानगी नाकारली गेली.",
-    "recording-failed": "ऑडिओ रेकॉर्डिंग सुरू करण्यात अयशस्वी."
+    "recording-failed": "ऑडिओ रेकॉर्डिंग सुरू करण्यात अयशस्वी.",
+    "autosave-saving": "Saving…",
+    "autosave-saved": "Saved",
+    "autosave-error": "Not saved",
+    "undo-last-change": "Undo last change"
   },
   "inbox": {
     "failed-to-load": "इनबॉक्स आयटम लोड करण्यात अयशस्वी",
@@ -1589,6 +1593,8 @@
     "view": "Calendar view",
     "view-agenda": "Agenda",
     "view-month": "Month",
-    "view-week": "Week"
+    "view-week": "Week",
+    "empty-week-description": "Add an event or open a day to plan the week.",
+    "empty-week-title": "No events this week"
   }
 }

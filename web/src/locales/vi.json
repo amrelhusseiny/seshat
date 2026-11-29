@@ -337,7 +337,11 @@
     "remove-location": "Xóa vị trí",
     "recording-unsupported": "Trình duyệt này không hỗ trợ ghi âm.",
     "microphone-denied": "Quyền truy cập micrô đã bị từ chối.",
-    "recording-failed": "Không thể bắt đầu ghi âm."
+    "recording-failed": "Không thể bắt đầu ghi âm.",
+    "autosave-saving": "Saving…",
+    "autosave-saved": "Saved",
+    "autosave-error": "Not saved",
+    "undo-last-change": "Undo last change"
   },
   "inbox": {
     "failed-to-load": "Không thể tải mục hộp thư",
@@ -1589,6 +1593,8 @@
     "view": "Calendar view",
     "view-agenda": "Agenda",
     "view-month": "Month",
-    "view-week": "Week"
+    "view-week": "Week",
+    "empty-week-description": "Add an event or open a day to plan the week.",
+    "empty-week-title": "No events this week"
   }
 }

@@ -337,7 +337,11 @@
     "remove-location": "Hapus lokasi",
     "recording-unsupported": "Perekaman audio tidak didukung di browser ini.",
     "microphone-denied": "Izin mikrofon ditolak.",
-    "recording-failed": "Gagal memulai perekaman audio."
+    "recording-failed": "Gagal memulai perekaman audio.",
+    "autosave-saving": "Saving…",
+    "autosave-saved": "Saved",
+    "autosave-error": "Not saved",
+    "undo-last-change": "Undo last change"
   },
   "inbox": {
     "failed-to-load": "Gagal memuat item kotak masuk",
@@ -1589,6 +1593,8 @@
     "view": "Calendar view",
     "view-agenda": "Agenda",
     "view-month": "Month",
-    "view-week": "Week"
+    "view-week": "Week",
+    "empty-week-description": "Add an event or open a day to plan the week.",
+    "empty-week-title": "No events this week"
   }
 }

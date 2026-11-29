@@ -337,7 +337,11 @@
     "remove-location": "場所を削除",
     "recording-unsupported": "このブラウザーは音声録音に対応していません。",
     "microphone-denied": "マイクへのアクセスが拒否されました。",
-    "recording-failed": "音声録音を開始できませんでした。"
+    "recording-failed": "音声録音を開始できませんでした。",
+    "autosave-saving": "Saving…",
+    "autosave-saved": "Saved",
+    "autosave-error": "Not saved",
+    "undo-last-change": "Undo last change"
   },
   "inbox": {
     "failed-to-load": "受信トレイアイテムの読み込みに失敗しました",
@@ -1589,6 +1593,8 @@
     "view": "Calendar view",
     "view-agenda": "Agenda",
     "view-month": "Month",
-    "view-week": "Week"
+    "view-week": "Week",
+    "empty-week-description": "Add an event or open a day to plan the week.",
+    "empty-week-title": "No events this week"
   }
 }

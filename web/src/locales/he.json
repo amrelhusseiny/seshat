@@ -408,7 +408,11 @@
     "remove-location": "הסרת המיקום",
     "recording-unsupported": "הקלטת שמע אינה נתמכת בדפדפן זה.",
     "microphone-denied": "הגישה למיקרופון נדחתה.",
-    "recording-failed": "הפעלת הקלטת השמע נכשלה."
+    "recording-failed": "הפעלת הקלטת השמע נכשלה.",
+    "autosave-saving": "Saving…",
+    "autosave-saved": "Saved",
+    "autosave-error": "Not saved",
+    "undo-last-change": "Undo last change"
   },
   "inbox": {
     "failed-to-load": "טעינת פריט מתיבת הדואר הנכנס נכשלה",
@@ -1591,6 +1595,8 @@
     "view": "Calendar view",
     "view-agenda": "Agenda",
     "view-month": "Month",
-    "view-week": "Week"
+    "view-week": "Week",
+    "empty-week-description": "Add an event or open a day to plan the week.",
+    "empty-week-title": "No events this week"
   }
 }

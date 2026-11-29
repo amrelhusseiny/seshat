@@ -6,6 +6,7 @@ import {
   addMonths,
   endOfDay,
   eventOverlapsDay,
+  formatCompactTime,
   formatWeekTitle,
   isSameDay,
   layoutDayEvents,
@@ -80,6 +81,14 @@ describe("calendar date math", () => {
     expect(title).toContain("Nov 23");
     expect(title).toContain("Nov 29");
     expect(title).toContain("2026");
+  });
+
+  it("keeps a month cell's clock short by dropping a zero minutes part", () => {
+    const compact = (hour: number, minute: number) => formatCompactTime(at(2026, 11, 24, hour, minute), "en-US").replace(/\s/g, " ");
+    expect(compact(14, 0)).toBe("2 PM");
+    expect(compact(14, 30)).toBe("2:30 PM");
+    // A 24-hour locale writes no AM/PM, so the hour alone is already unambiguous.
+    expect(formatCompactTime(at(2026, 11, 24, 14, 0), "de-DE").replace(/\s/g, " ")).toMatch(/^14( Uhr)?$/);
   });
 });
 

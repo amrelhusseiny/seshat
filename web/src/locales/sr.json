@@ -375,7 +375,11 @@
     "remove-location": "Уклони локацију",
     "recording-unsupported": "Овај прегледач не подржава снимање звука.",
     "microphone-denied": "Приступ микрофону је одбијен.",
-    "recording-failed": "Покретање снимања звука није успело."
+    "recording-failed": "Покретање снимања звука није успело.",
+    "autosave-saving": "Saving…",
+    "autosave-saved": "Saved",
+    "autosave-error": "Not saved",
+    "undo-last-change": "Undo last change"
   },
   "inbox": {
     "failed-to-load": "Учитавање ставке пријемног сандучета није успело",
@@ -1591,6 +1595,8 @@
     "view": "Calendar view",
     "view-agenda": "Agenda",
     "view-month": "Month",
-    "view-week": "Week"
+    "view-week": "Week",
+    "empty-week-description": "Add an event or open a day to plan the week.",
+    "empty-week-title": "No events this week"
   }
 }

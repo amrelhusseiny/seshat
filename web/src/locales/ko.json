@@ -337,7 +337,11 @@
     "remove-location": "위치 제거",
     "recording-unsupported": "이 브라우저에서는 오디오 녹음을 지원하지 않습니다.",
     "microphone-denied": "마이크 권한이 거부되었습니다.",
-    "recording-failed": "오디오 녹음을 시작하지 못했습니다."
+    "recording-failed": "오디오 녹음을 시작하지 못했습니다.",
+    "autosave-saving": "Saving…",
+    "autosave-saved": "Saved",
+    "autosave-error": "Not saved",
+    "undo-last-change": "Undo last change"
   },
   "inbox": {
     "failed-to-load": "알림함 항목을 불러오지 못했습니다",
@@ -1589,6 +1593,8 @@
     "view": "Calendar view",
     "view-agenda": "Agenda",
     "view-month": "Month",
-    "view-week": "Week"
+    "view-week": "Week",
+    "empty-week-description": "Add an event or open a day to plan the week.",
+    "empty-week-title": "No events this week"
   }
 }

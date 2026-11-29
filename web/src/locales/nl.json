@@ -337,7 +337,11 @@
     "remove-location": "Locatie verwijderen",
     "recording-unsupported": "Audio opnemen wordt niet ondersteund in deze browser.",
     "microphone-denied": "Toegang tot de microfoon is geweigerd.",
-    "recording-failed": "Kan audio-opname niet starten."
+    "recording-failed": "Kan audio-opname niet starten.",
+    "autosave-saving": "Saving…",
+    "autosave-saved": "Saved",
+    "autosave-error": "Not saved",
+    "undo-last-change": "Undo last change"
   },
   "inbox": {
     "failed-to-load": "Postvak-item laden mislukt",
@@ -1589,6 +1593,8 @@
     "view": "Calendar view",
     "view-agenda": "Agenda",
     "view-month": "Month",
-    "view-week": "Week"
+    "view-week": "Week",
+    "empty-week-description": "Add an event or open a day to plan the week.",
+    "empty-week-title": "No events this week"
   }
 }

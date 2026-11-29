@@ -3,7 +3,7 @@ import { useMemo } from "react";
 import i18n from "@/i18n";
 import { cn } from "@/lib/utils";
 import type { CalendarEvent } from "@/types/proto/api/calendar_service_pb";
-import { useTranslate } from "@/utils/i18n";
+import { type Translations, useTranslate } from "@/utils/i18n";
 import {
   addDays,
   endOfDay,
@@ -23,11 +23,24 @@ interface Props {
   events: CalendarEvent[];
   onCreateAt: (start: Date) => void;
   onEditEvent: (event: CalendarEvent) => void;
+  /** The days this list covers; defaults to every day of the anchor's month. */
+  days?: Date[];
+  emptyTitleKey?: Translations;
+  emptyDescriptionKey?: Translations;
 }
 
-const AgendaView = ({ anchor, today, events, onCreateAt, onEditEvent }: Props) => {
+const AgendaView = ({
+  anchor,
+  today,
+  events,
+  onCreateAt,
+  onEditEvent,
+  days: range,
+  emptyTitleKey = "calendar-events.empty-title",
+  emptyDescriptionKey = "calendar-events.empty-description",
+}: Props) => {
   const t = useTranslate();
-  const days = useMemo(() => {
+  const monthDays = useMemo(() => {
     const days: Date[] = [];
     let cursor = startOfDay(startOfMonth(anchor));
     const last = startOfDay(endOfMonth(anchor));
@@ -38,19 +51,21 @@ const AgendaView = ({ anchor, today, events, onCreateAt, onEditEvent }: Props) =
     return days;
   }, [anchor]);
 
+  const days = range ?? monthDays;
   const sections = days
     .map((day) => ({ day, events: events.filter((event) => eventOverlapsDay(event, day)) }))
     .filter((section) => section.events.length > 0);
 
   if (sections.length === 0) {
+    const firstDay = days[0] ?? today;
     return (
       <div className="flex flex-col items-center gap-2 rounded-mu-lg border border-dashed border-mu-line px-6 py-14 text-center">
         <CalendarPlusIcon className="mu-icon text-mu-text-secondary" />
-        <h2 className="mu-title text-mu-text">{t("calendar-events.empty-title")}</h2>
-        <p className="max-w-sm mu-body text-mu-text-secondary">{t("calendar-events.empty-description")}</p>
+        <h2 className="mu-title text-mu-text">{t(emptyTitleKey)}</h2>
+        <p className="max-w-sm mu-body text-mu-text-secondary">{t(emptyDescriptionKey)}</p>
         <button
           type="button"
-          onClick={() => onCreateAt(new Date(today.getFullYear(), today.getMonth(), today.getDate(), 9))}
+          onClick={() => onCreateAt(new Date(firstDay.getFullYear(), firstDay.getMonth(), firstDay.getDate(), 9))}
           className="mu-focus mt-2 rounded-mu-md border border-mu-line px-3 py-1.5 mu-label text-mu-text hover:bg-mu-well"
         >
           {t("calendar-events.new")}
