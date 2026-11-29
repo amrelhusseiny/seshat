@@ -40,6 +40,7 @@ import { cn } from "@/lib/utils";
 import { collectionNavigationPath, ROUTES } from "@/router/routes";
 import { User_Role, UserNotification_Status } from "@/types/proto/api/user_service_pb";
 import { useTranslate } from "@/utils/i18n";
+import CalendarSidebarContent from "./CalendarSidebarContent";
 import CommonSidebarContent from "./CommonSidebarContent";
 import { getSidebarRouteKind } from "./routes";
 import SidebarAccount from "./SidebarAccount";
@@ -48,6 +49,7 @@ import SidebarSection, { SIDEBAR_SECTION_STACK_CLASSES } from "./SidebarSection"
 import SpaceSwitcher from "./SpaceSwitcher";
 import { SIDEBAR_NAV_LEADING_SLOT_CLASSES, SIDEBAR_RAIL_CLASSES, sidebarSurfaceVariants } from "./sidebar-layout";
 import TagsSection from "./TagsSection";
+import TasksSidebarContent from "./TasksSidebarContent";
 import ViewsSection from "./ViewsSection";
 
 const NewMemoAction = ({ onClick }: { onClick: () => void }) => {
@@ -258,8 +260,8 @@ const RouteSidebarContent = () => {
   }
   if (kind === "views") return <ViewsSection manageActive />;
   if (kind === "calendar") return <CollectionSidebarContent context="home" showStatistics={false} />;
-  // Tasks and the events calendar are personal pages with no memo collection to narrow.
-  if (kind === "calendar-events" || kind === "tasks") return null;
+  if (kind === "tasks") return <TasksSidebarContent />;
+  if (kind === "calendar-events") return <CalendarSidebarContent />;
   if (kind === "map") return <CollectionSidebarContent context="home" showStatistics={false} scopeFilter={MAP_MEMO_FILTER} />;
   if (kind === "attachments") return <AttachmentsSidebarContent />;
   if (kind === "inbox") return <InboxSidebarContent />;

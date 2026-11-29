@@ -1,6 +1,4 @@
-import { timestampDate } from "@bufbuild/protobuf/wkt";
 import { Badge, Button, Input, Toggle, ToggleGroup } from "@usememos/ui";
-import dayjs from "dayjs";
 import {
   CalendarClockIcon,
   CheckCircle2Icon,
@@ -12,10 +10,13 @@ import {
   RotateCcwIcon,
   SearchIcon,
   Trash2Icon,
+  XIcon,
 } from "lucide-react";
 import { useMemo, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import ConfirmDialog from "@/components/ConfirmDialog";
 import TaskEditorDialog from "@/components/Tasks/TaskEditorDialog";
+import { dueDateOf, groupTasks, isOverdue, isTaskDone, type TaskGroupKey, taskGroupKey } from "@/components/Tasks/task-groups";
 import useCurrentUser from "@/hooks/useCurrentUser";
 import { useDeleteTask, useTasks, useUpdateTask } from "@/hooks/useTaskQueries";
 import i18n from "@/i18n";
@@ -52,51 +53,17 @@ const PRIORITY_TONE: Record<TaskPriority, "neutral" | "warning" | "danger" | "pr
   [TaskPriority.URGENT]: "danger",
 };
 
-/** The list's four buckets, in the order a day is planned. */
-interface TaskGroup {
-  key: "overdue" | "today" | "upcoming" | "no-due-date" | "completed";
-  titleKey: Translations;
-  tasks: Task[];
-}
+const TASK_BUCKETS: TaskGroupKey[] = ["overdue", "today", "upcoming", "no-due-date", "completed"];
 
-const dueDateOf = (task: Task): Date | undefined => (task.dueTime ? timestampDate(task.dueTime) : undefined);
+const parseBucket = (value: string | null): TaskGroupKey | undefined =>
+  TASK_BUCKETS.includes(value as TaskGroupKey) ? (value as TaskGroupKey) : undefined;
 
-/** A task is finished only when its status is DONE; CANCELED stays visible as closed. */
-const isTaskDone = (task: Task): boolean => task.status === TaskStatus.DONE;
-
-const isOverdue = (task: Task, now: Date): boolean => {
-  const due = dueDateOf(task);
-  return Boolean(due) && !isTaskDone(task) && due!.getTime() < now.getTime();
-};
-
-const groupTasks = (tasks: Task[], now: Date): TaskGroup[] => {
-  const groups: TaskGroup[] = [
-    { key: "overdue", titleKey: "tasks.group-overdue", tasks: [] },
-    { key: "today", titleKey: "tasks.group-today", tasks: [] },
-    { key: "upcoming", titleKey: "tasks.group-upcoming", tasks: [] },
-    { key: "no-due-date", titleKey: "tasks.group-no-due-date", tasks: [] },
-    { key: "completed", titleKey: "tasks.group-completed", tasks: [] },
-  ];
-  const byKey = new Map(groups.map((group) => [group.key, group]));
-  const todayStart = dayjs(now).startOf("day");
-  const tomorrowStart = todayStart.add(1, "day");
-  for (const task of tasks) {
-    if (isTaskDone(task)) {
-      byKey.get("completed")?.tasks.push(task);
-      continue;
-    }
-    const due = dueDateOf(task);
-    if (!due) {
-      byKey.get("no-due-date")?.tasks.push(task);
-    } else if (dayjs(due).isBefore(todayStart)) {
-      byKey.get("overdue")?.tasks.push(task);
-    } else if (dayjs(due).isBefore(tomorrowStart)) {
-      byKey.get("today")?.tasks.push(task);
-    } else {
-      byKey.get("upcoming")?.tasks.push(task);
-    }
-  }
-  return groups.filter((group) => group.tasks.length > 0);
+const BUCKET_LABEL: Record<TaskGroupKey, Translations> = {
+  overdue: "tasks.group-overdue",
+  today: "tasks.group-today",
+  upcoming: "tasks.group-upcoming",
+  "no-due-date": "tasks.group-no-due-date",
+  completed: "tasks.group-completed",
 };
 
 const formatDue = (task: Task, locale: string): string => {
@@ -182,6 +149,9 @@ const Tasks = () => {
   const { data: tasks = [], isLoading, error } = useTasks(user?.name);
   const updateTask = useUpdateTask(user?.name);
   const deleteTask = useDeleteTask(user?.name);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const bucket = parseBucket(searchParams.get("bucket"));
+  const tagFilter = searchParams.get("tag") ?? "";
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
   const [query, setQuery] = useState("");
   const [editing, setEditing] = useState<Task | undefined>(undefined);
@@ -189,17 +159,51 @@ const Tasks = () => {
   const [deleteTarget, setDeleteTarget] = useState<Task | undefined>(undefined);
   const now = new Date();
 
+  // A sidebar bucket is a whole filter of its own, so it overrides the status
+  // toggle; picking a status toggle again drops the bucket.
+  const effectiveStatus = bucket ? "all" : statusFilter;
   const visibleTasks = useMemo(() => {
     const needle = query.trim().toLocaleLowerCase();
     return tasks.filter((task) => {
-      const done = isTaskDone(task);
-      if (statusFilter === "open" && (done || task.status === TaskStatus.CANCELED)) return false;
-      if (statusFilter === "done" && !done) return false;
-      if (statusFilter === "canceled" && task.status !== TaskStatus.CANCELED) return false;
+      if (bucket) {
+        if (taskGroupKey(task, now) !== bucket) return false;
+      } else {
+        const done = isTaskDone(task);
+        if (statusFilter === "open" && (done || task.status === TaskStatus.CANCELED)) return false;
+        if (statusFilter === "done" && !done) return false;
+        if (statusFilter === "canceled" && task.status !== TaskStatus.CANCELED) return false;
+      }
+      if (tagFilter && !task.tags.includes(tagFilter)) return false;
       if (!needle) return true;
       return [task.title, task.description, ...task.tags].some((value) => value.toLocaleLowerCase().includes(needle));
     });
-  }, [tasks, statusFilter, query]);
+  }, [tasks, bucket, tagFilter, statusFilter, query, now]);
+
+  const updateParam = (key: string, value?: string) => {
+    setSearchParams(
+      (previous) => {
+        const params = new URLSearchParams(previous);
+        if (value) params.set(key, value);
+        else params.delete(key);
+        return params;
+      },
+      { replace: true },
+    );
+  };
+
+  const clearSidebarFilters = () => {
+    setStatusFilter("all");
+    setQuery("");
+    setSearchParams(
+      (previous) => {
+        const params = new URLSearchParams(previous);
+        params.delete("bucket");
+        params.delete("tag");
+        return params;
+      },
+      { replace: true },
+    );
+  };
 
   const groups = groupTasks(visibleTasks, now);
 
@@ -233,7 +237,7 @@ const Tasks = () => {
     }
   };
 
-  const filtersActive = statusFilter !== "all" || query.trim() !== "";
+  const filtersActive = effectiveStatus !== "all" || Boolean(bucket) || Boolean(tagFilter) || query.trim() !== "";
 
   return (
     <section className="mx-auto flex w-full max-w-4xl flex-col gap-6 pb-10">
@@ -252,8 +256,12 @@ const Tasks = () => {
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <ToggleGroup
-          value={[statusFilter]}
-          onValueChange={([next]) => next && setStatusFilter(next as StatusFilter)}
+          value={[effectiveStatus]}
+          onValueChange={([next]) => {
+            if (!next) return;
+            setStatusFilter(next as StatusFilter);
+            updateParam("bucket");
+          }}
           aria-label={t("tasks.filter-label")}
         >
           {STATUS_FILTERS.map((filter) => (
@@ -275,6 +283,34 @@ const Tasks = () => {
         </div>
       </div>
 
+      {(bucket || tagFilter) && (
+        <div className="flex flex-wrap items-center gap-1.5">
+          <span className="mu-caption text-mu-text-secondary">{t("tasks.filtered-by")}</span>
+          {bucket && (
+            <button
+              type="button"
+              onClick={() => updateParam("bucket")}
+              aria-label={`${t("tasks.filtered-by")}: ${t(BUCKET_LABEL[bucket])}`}
+              className="mu-focus inline-flex items-center gap-1 rounded-mu-full border border-mu-line bg-mu-well px-2 py-0.5 mu-caption text-mu-text-secondary hover:text-mu-text"
+            >
+              {t(BUCKET_LABEL[bucket])}
+              <XIcon className="mu-icon-xs" />
+            </button>
+          )}
+          {tagFilter && (
+            <button
+              type="button"
+              onClick={() => updateParam("tag")}
+              aria-label={`${t("tasks.filtered-by")}: #${tagFilter}`}
+              className="mu-focus inline-flex items-center gap-1 rounded-mu-full border border-mu-line bg-mu-well px-2 py-0.5 mu-caption text-mu-text-secondary hover:text-mu-text"
+            >
+              #{tagFilter}
+              <XIcon className="mu-icon-xs" />
+            </button>
+          )}
+        </div>
+      )}
+
       {error ? (
         <p className="rounded-mu-lg border border-mu-line bg-mu-canvas p-6 mu-body text-mu-danger">
           {getErrorMessage(error, t("tasks.load-failed"))}
@@ -293,15 +329,7 @@ const Tasks = () => {
             {filtersActive ? t("tasks.empty-filtered-description") : t("tasks.empty-description")}
           </p>
           {filtersActive ? (
-            <Button
-              variant="neutral"
-              icon={<RotateCcwIcon />}
-              className="mt-2"
-              onClick={() => {
-                setStatusFilter("all");
-                setQuery("");
-              }}
-            >
+            <Button variant="neutral" icon={<RotateCcwIcon />} className="mt-2" onClick={clearSidebarFilters}>
               {t("tasks.clear-filters")}
             </Button>
           ) : (

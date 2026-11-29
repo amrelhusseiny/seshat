@@ -1,6 +1,7 @@
 import { create, type MessageInitShape } from "@bufbuild/protobuf";
 import { timestampFromDate } from "@bufbuild/protobuf/wkt";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { MemoryRouter } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { type Task, TaskPriority, TaskSchema, TaskStatus } from "@/types/proto/api/task_service_pb";
 
@@ -64,7 +65,11 @@ beforeEach(() => {
 
 describe("tasks page", () => {
   it("groups tasks by urgency and marks finished work", () => {
-    render(<Tasks />);
+    render(
+      <MemoryRouter>
+        <Tasks />
+      </MemoryRouter>,
+    );
 
     expect(within(screen.getByRole("region", { name: "Overdue" })).getByText("Renew passport")).toBeInTheDocument();
     expect(within(screen.getByRole("region", { name: "Today" })).getByText("Write standup notes")).toBeInTheDocument();
@@ -80,7 +85,11 @@ describe("tasks page", () => {
   });
 
   it("filters by status and searches title, notes and tags", () => {
-    render(<Tasks />);
+    render(
+      <MemoryRouter>
+        <Tasks />
+      </MemoryRouter>,
+    );
 
     fireEvent.click(screen.getByRole("button", { name: "Done" }));
     expect(screen.getByRole("region", { name: "Completed" })).toBeInTheDocument();
@@ -97,7 +106,11 @@ describe("tasks page", () => {
   });
 
   it("shows an empty state that resets the filters", () => {
-    render(<Tasks />);
+    render(
+      <MemoryRouter>
+        <Tasks />
+      </MemoryRouter>,
+    );
     fireEvent.change(screen.getByRole("searchbox", { name: "Search tasks" }), { target: { value: "nothing matches" } });
 
     expect(screen.getByText("No tasks match these filters")).toBeInTheDocument();
@@ -107,7 +120,11 @@ describe("tasks page", () => {
 
   it("toggles a task through the status-only update mask", async () => {
     updateTask.mockResolvedValueOnce({});
-    render(<Tasks />);
+    render(
+      <MemoryRouter>
+        <Tasks />
+      </MemoryRouter>,
+    );
 
     const overdueRow = within(screen.getByRole("region", { name: "Overdue" }));
     fireEvent.click(overdueRow.getByRole("button", { name: "Mark as done" }));
@@ -120,7 +137,11 @@ describe("tasks page", () => {
   });
 
   it("opens the editor with the clicked task and creates a new one", () => {
-    render(<Tasks />);
+    render(
+      <MemoryRouter>
+        <Tasks />
+      </MemoryRouter>,
+    );
 
     fireEvent.click(within(screen.getByRole("region", { name: "Today" })).getByText("Write standup notes"));
     expect(screen.getByTestId("task-editor")).toHaveTextContent("Write standup notes");
@@ -132,7 +153,11 @@ describe("tasks page", () => {
 
   it("deletes only after the confirmation dialog", async () => {
     deleteTask.mockResolvedValueOnce({});
-    render(<Tasks />);
+    render(
+      <MemoryRouter>
+        <Tasks />
+      </MemoryRouter>,
+    );
 
     fireEvent.click(within(screen.getByRole("region", { name: "Today" })).getByRole("button", { name: "Delete" }));
     const dialog = screen.getByRole("alertdialog");
@@ -143,9 +168,35 @@ describe("tasks page", () => {
     await waitFor(() => expect(deleteTask).toHaveBeenCalledWith("tasks/write-standup-notes"));
   });
 
+  it("narrows to the sidebar's due bucket and tag", () => {
+    render(
+      <MemoryRouter initialEntries={["/tasks?bucket=overdue"]}>
+        <Tasks />
+      </MemoryRouter>,
+    );
+    expect(screen.getByRole("region", { name: "Overdue" })).toHaveTextContent("Renew passport");
+    expect(screen.queryByRole("region", { name: "Today" })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Filtered by: Overdue" })).toBeInTheDocument();
+  });
+
+  it("narrows to one sidebar tag", () => {
+    render(
+      <MemoryRouter initialEntries={["/tasks?tag=admin"]}>
+        <Tasks />
+      </MemoryRouter>,
+    );
+    expect(screen.getByRole("region", { name: "Overdue" })).toHaveTextContent("Renew passport");
+    expect(screen.queryByRole("region", { name: "Today" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: "Completed" })).not.toBeInTheDocument();
+  });
+
   it("explains a load failure instead of an empty list", () => {
     queryState = { isLoading: false, error: new Error("Network down") };
-    render(<Tasks />);
+    render(
+      <MemoryRouter>
+        <Tasks />
+      </MemoryRouter>,
+    );
     expect(screen.getByText("Network down")).toBeInTheDocument();
   });
 });
