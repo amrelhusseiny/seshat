@@ -33,6 +33,7 @@ const Setting = lazyWithReload(() => import("@/pages/Setting"));
 const MemoViews = lazyWithReload(() => import("@/pages/MemoViews"));
 const SignIn = lazyWithReload(() => import("@/pages/SignIn"));
 const SignUp = lazyWithReload(() => import("@/pages/SignUp"));
+const Search = lazyWithReload(() => import("@/pages/Search"));
 
 const HomeRoute = () => {
   const { isIdentityInitialized } = useAuth();
@@ -104,6 +105,8 @@ export const routeConfig: RouteObject[] = [
                 children: [{ path: Routes.ABOUT, element: <About /> }],
               },
               { path: Routes.EXPLORE, element: <ExploreRoute /> },
+              // Search reads memos the viewer may read; tasks and events join it once signed in.
+              { path: Routes.SEARCH, element: <Search /> },
               { path: "memos/:uid", element: <MemoDetail /> },
               { path: "memos/shares/:token", element: <MemoDetail /> },
               // The memo activity calendar stays public, like Timeline: guests see

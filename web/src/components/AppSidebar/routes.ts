@@ -8,6 +8,7 @@ export type SidebarRouteKind =
   | "calendar"
   | "calendar-events"
   | "tasks"
+  | "search"
   | "map"
   | "attachments"
   | "inbox"
@@ -30,6 +31,7 @@ export const getSidebarRouteKind = (path: string): SidebarRouteKind => {
   // Only the bare global path is the personal events calendar; a Space keeps the memo calendar.
   if (normalizedPath === ROUTES.CALENDAR) return route.spaceName ? "calendar" : "calendar-events";
   if (normalizedPath === ROUTES.TASKS) return "tasks";
+  if (normalizedPath === ROUTES.SEARCH) return "search";
   if (matchPath(ROUTES.VIEWS, normalizedPath)) return "views";
   if (isCalendarRoute(normalizedPath)) return "calendar";
   if (matchPath(ROUTES.MAP, normalizedPath)) return "map";

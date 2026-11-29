@@ -99,15 +99,48 @@ describe("Quick Find navigation", () => {
     return router;
   };
   const openQuickFind = () => fireEvent.click(screen.getByRole("button", { name: "Open Quick Find" }));
+  const chooseScope = (scope: "everything" | "view") =>
+    fireEvent.click(screen.getByRole("button", { name: scope === "view" ? "search.this-view" : "search.everything" }));
 
-  it("submits a text query from the input's search action", async () => {
+  it("searches everything by default and leaves the collection filters behind", async () => {
+    state.filters = [{ factor: "tagSearch", value: "work" }];
+    const router = renderSearch("/explore");
+    openQuickFind();
+    const input = await screen.findByRole("textbox");
+    fireEvent.change(input, { target: { value: "the calendar now has" } });
+    fireEvent.submit(input.closest("form")!);
+
+    await waitFor(() => expect(screen.getByTestId("path")).toHaveTextContent("/search?q=the+calendar+now+has&mode=text"));
+    // The results page owns its query; the collection's facet would not narrow it.
+    expect(state.setFilters).toHaveBeenCalledWith([]);
+    expect(state.setMemoView).toHaveBeenCalledWith(undefined);
+
+    await act(async () => {
+      await router.navigate(-1);
+    });
+    expect(screen.getByTestId("path")).toHaveTextContent("/explore");
+  });
+
+  it("submits a text query from the input's search action in view scope", async () => {
     renderSearch();
     openQuickFind();
+    chooseScope("view");
     fireEvent.change(await screen.findByRole("textbox"), { target: { value: "roadmap" } });
     fireEvent.click(screen.getByRole("button", { name: "common.search" }));
 
     expect(state.setFilters).toHaveBeenCalledWith([{ factor: "contentSearch", value: "roadmap" }]);
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+  });
+
+  it("submits a regex to the collection in view scope", async () => {
+    renderSearch();
+    openQuickFind();
+    fireEvent.click(screen.getByRole("button", { name: "search.regex" }));
+    chooseScope("view");
+    fireEvent.change(await screen.findByRole("textbox"), { target: { value: "cal\\w+" } });
+    fireEvent.submit(screen.getByRole("textbox").closest("form")!);
+
+    expect(state.setFilters).toHaveBeenCalledWith([{ factor: "regexSearch", value: "cal\\w+" }]);
   });
 
   it("preserves the draft when changing modes and submits CEL with Enter", async () => {
@@ -133,12 +166,12 @@ describe("Quick Find navigation", () => {
     const textMode = screen.getByRole("button", { name: "search.text" });
     act(() => textMode.focus());
     fireEvent.keyDown(textMode, { key: "ArrowRight" });
-    const expressionMode = screen.getByRole("button", { name: "search.expression-mode" });
-    await waitFor(() => expect(expressionMode).toHaveFocus());
+    const regexMode = screen.getByRole("button", { name: "search.regex" });
+    await waitFor(() => expect(regexMode).toHaveFocus());
     // Arrow keys move focus; pressing a mode chooses it.
     expect(textMode).toHaveAttribute("aria-pressed", "true");
-    fireEvent.click(expressionMode);
-    expect(expressionMode).toHaveAttribute("aria-pressed", "true");
+    fireEvent.click(regexMode);
+    expect(regexMode).toHaveAttribute("aria-pressed", "true");
     expect(screen.getByRole("textbox")).toHaveValue("pinned");
   });
 
@@ -200,6 +233,7 @@ describe("Quick Find navigation", () => {
 
     expect(screen.getByTestId("scope")).toHaveTextContent("all");
     openQuickFind();
+    chooseScope("view");
     const input = await screen.findByRole("textbox");
     fireEvent.change(input, { target: { value: "roadmap" } });
     fireEvent.submit(input.closest("form")!);
@@ -219,6 +253,7 @@ describe("Quick Find navigation", () => {
     renderSearch("/spaces/product");
 
     openQuickFind();
+    chooseScope("view");
     const input = await screen.findByRole("textbox");
     expect(input).toHaveAttribute("placeholder", "common.search Product · common.memos");
     expect(input).toHaveAttribute("aria-label", "common.search Product · common.memos");
@@ -233,6 +268,7 @@ describe("Quick Find navigation", () => {
     renderSearch(`/spaces/${uuid}`);
 
     openQuickFind();
+    chooseScope("view");
     const input = await screen.findByRole("textbox");
     expect(input).toHaveAttribute("placeholder", "common.search Product (123e4567…) · common.memos");
     expect(input).toHaveAttribute("aria-label", `common.search Product (${uuid}) · common.memos`);
@@ -244,6 +280,7 @@ describe("Quick Find navigation", () => {
     const router = renderSearch("/about");
 
     openQuickFind();
+    chooseScope("view");
     const input = await screen.findByRole("textbox");
     fireEvent.change(input, { target: { value: "roadmap" } });
     fireEvent.submit(input.closest("form")!);

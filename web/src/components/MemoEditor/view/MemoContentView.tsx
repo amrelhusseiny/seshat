@@ -4,7 +4,8 @@ import { createPortal } from "react-dom";
 import { useNavigate } from "react-router-dom";
 import { MemoMarkdown } from "@/components/MemoEditor/MemoMarkdown";
 import { createMemoNavigationState } from "@/components/MemoView/navigation";
-import { useContentSearchTerms } from "@/contexts/MemoFilterContext";
+import { useMemoSearchHighlight } from "@/contexts/MemoFilterContext";
+import { useSearchHighlightOverride } from "@/contexts/SearchHighlightContext";
 import { useDevicePreferences } from "@/hooks/useDevicePreferences";
 import { useNearViewport } from "@/hooks/useNearViewport";
 import { markdownStyles } from "@/lib/markdownStyles";
@@ -70,8 +71,11 @@ const MemoContentViewImpl = (props: MemoContentViewProps) => {
   const { linkPreview: linkPreviewEnabled } = useDevicePreferences();
   const navigateToTag = useTagNavigation(parentPage);
   // Whatever the page's search matched is painted here, without altering the rendered tree.
+  // A results page supplies its own query; a collection page paints its search filters.
   const contentRef = useRef<HTMLDivElement>(null);
-  useSearchMatchHighlight(contentRef, useContentSearchTerms());
+  const ownHighlight = useMemoSearchHighlight();
+  const highlightOverride = useSearchHighlightOverride();
+  useSearchMatchHighlight(contentRef, highlightOverride ?? ownHighlight);
   const [editor, setEditor] = useState<Editor | null>(null);
 
   // Bare links become preview cards through the editor's block view: it hands over an

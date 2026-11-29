@@ -21,8 +21,30 @@ own server, and you choose what to keep private or share.
 - **Tasks and a calendar.** Track what is left to do and see the month, week or
   agenda, next to the notes they belong to. Both export and import with your
   memos.
+- **One search, three places.** A sentence or a regular expression across
+  memos, tasks and calendar events, from a single field.
 - **Your own data.** Your record lives on your own server. Export everything as
   one ZIP whenever you want.
+
+## Search
+
+The search pill in the sidebar opens Quick Find. Type a query and press Enter;
+the **Everything** scope opens `/search` with one section each for memos, tasks
+and calendar events. **This view** keeps the old behaviour and narrows the
+collection you are looking at instead.
+
+- **Text** matches the whole query as a single phrase, ignoring case. `the
+  calendar now has` finds that sentence, not every memo containing either word.
+- **Regex** matches a case-insensitive regular expression, so `sprint\s+\d+`
+  finds "sprint 12". A leading `(?i)` is implied.
+- **Expression** is the server's filter language, for queries a pattern cannot
+  write. It stays inside the collection you are looking at, since it filters on
+  more than text.
+
+Memos are matched by the server, page by page; tasks and events are matched
+locally against their full lists. A memo hit opens the memo, and a task or
+event hit opens its editor without leaving the results. The query and mode live
+in the URL (`/search?q=…&mode=regex`), so a search can be bookmarked or shared.
 
 ## Quick start
 

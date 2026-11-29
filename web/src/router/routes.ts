@@ -9,6 +9,7 @@ export const ROUTES = {
   ARCHIVED: "/archived",
   CALENDAR: "/calendar",
   TASKS: "/tasks",
+  SEARCH: "/search",
   MAP: "/map",
   VIEWS: "/views",
   SETTING: "/setting",

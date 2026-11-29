@@ -111,7 +111,15 @@ describe("router configuration", () => {
   });
 
   it("leaves memo feeds available for early queries", () => {
-    for (const path of [ROUTES.EXPLORE, ROUTES.ARCHIVED, MEMO_CALENDAR_ROUTE_PATTERN, "memos/:uid", "memos/shares/:token", "u/:username"]) {
+    for (const path of [
+      ROUTES.EXPLORE,
+      ROUTES.SEARCH,
+      ROUTES.ARCHIVED,
+      MEMO_CALENDAR_ROUTE_PATTERN,
+      "memos/:uid",
+      "memos/shares/:token",
+      "u/:username",
+    ]) {
       expect(hasAncestorOfType(routeConfig, path, RequireFullInitializationRoute)).toBe(false);
     }
   });
@@ -120,6 +128,7 @@ describe("router configuration", () => {
     for (const path of [
       ROUTES.ABOUT,
       ROUTES.EXPLORE,
+      ROUTES.SEARCH,
       MEMO_CALENDAR_ROUTE_PATTERN,
       ROUTES.MAP,
       "memos/:uid",

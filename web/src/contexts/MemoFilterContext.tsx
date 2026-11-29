@@ -1,11 +1,13 @@
 import { uniqBy } from "lodash-es";
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useSearchParams } from "react-router-dom";
+import { javascriptFlags, javascriptPattern, type SearchHighlight } from "@/lib/search";
 
 export type FilterFactor =
   | "tagSearch"
   | "visibility"
   | "contentSearch"
+  | "regexSearch"
   | "celSearch"
   | "displayTime"
   | "pinned"
@@ -50,8 +52,9 @@ export const getFilterSearch = (filters: MemoFilter[]): string => {
   return filterQuery ? `?${new URLSearchParams({ filter: filterQuery })}` : "";
 };
 
-/** Search filters carry the user's query itself (plain words or a CEL expression), as opposed to facets. */
-export const isSearchFilter = (filter: MemoFilter): boolean => filter.factor === "contentSearch" || filter.factor === "celSearch";
+/** Search filters carry the user's query itself (plain phrase, regex pattern, or a CEL expression), as opposed to facets. */
+export const isSearchFilter = (filter: MemoFilter): boolean =>
+  filter.factor === "contentSearch" || filter.factor === "regexSearch" || filter.factor === "celSearch";
 
 export const replaceFiltersByFactor = (filters: MemoFilter[], factor: FilterFactor, replacements: MemoFilter[]): MemoFilter[] => [
   ...filters.filter((filter) => filter.factor !== factor),
@@ -194,16 +197,22 @@ export function useMemoFilterContext() {
 // Alias for backwards compatibility during migration
 export const useMemoFilter = useMemoFilterContext;
 
-const NO_TERMS: string[] = [];
+const NO_HIGHLIGHT: SearchHighlight = {};
 
 /**
- * The words of the active plain-text search, in the order the user typed them. Safe outside a
- * provider (share previews, tests), where there is no search and therefore nothing to match.
+ * What the memo bodies on this page should light up. A literal search contributes one
+ * phrase (the whole query), a regex search its pattern. Safe outside a provider (share
+ * previews, tests), where there is no search and therefore nothing to match.
  */
-export function useContentSearchTerms(): string[] {
+export function useMemoSearchHighlight(): SearchHighlight {
   const filters = useContext(MemoFilterContext)?.filters;
   return useMemo(() => {
+    const regexFilter = (filters ?? []).find((filter) => filter.factor === "regexSearch");
+    if (regexFilter?.value.trim()) {
+      const pattern = regexFilter.value.trim();
+      return { regex: javascriptPattern(pattern), flags: javascriptFlags(pattern) };
+    }
     const terms = (filters ?? []).filter((filter) => filter.factor === "contentSearch").map((filter) => filter.value);
-    return terms.length > 0 ? terms : NO_TERMS;
+    return terms.length > 0 ? { terms } : NO_HIGHLIGHT;
   }, [filters]);
 }

@@ -31,7 +31,8 @@ describe("type roles", () => {
       "components/MemoActionMenu/MemoShareImagePreview.tsx",
       "components/MemoPanel/MemoPanel.tsx",
       "components/WelcomeGuide/WelcomeGuideDialog.tsx",
-      // Empty-state titles for the personal task list.
+      // Empty-state titles for the personal task list and the search results page.
+      "pages/Search.tsx",
       "pages/Tasks.tsx",
     ]);
   });

@@ -1,5 +1,5 @@
 import { Button, Dialog, Input, Textarea, Toggle, ToggleGroup, Tooltip } from "@usememos/ui";
-import { CornerDownLeftIcon, SearchIcon } from "lucide-react";
+import { CornerDownLeftIcon, Regex as RegexIcon, SearchIcon } from "lucide-react";
 import { type ChangeEvent, type FormEvent, type KeyboardEvent, useEffect, useId, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useAppSidebar } from "@/contexts/AppSidebarContext";
@@ -8,17 +8,32 @@ import { useSpaceContext } from "@/contexts/SpaceContext";
 import useCurrentUser from "@/hooks/useCurrentUser";
 import { useMemoViews } from "@/hooks/useUserQueries";
 import { getMemoViewId, isMemoCollectionRoute } from "@/lib/memo-views";
+import { isSearchMode, type SearchMode } from "@/lib/search";
 import { extractSpaceUidFromName, formatSpaceUidForDisplay } from "@/lib/space-display";
-import { getCollectionCreator, resolveCollectionRoute, withCollectionCreator } from "@/router/routes";
+import { getCollectionCreator, ROUTES, resolveCollectionRoute, withCollectionCreator } from "@/router/routes";
 import { useTranslate } from "@/utils/i18n";
 import { getRouteActionPolicy, getSidebarRouteKind } from "./routes";
 
-export type QuickFindMode = "text" | "cel";
+/** Expression mode is the CEL editor; text and regex are the two ways to search everything. */
+export type QuickFindMode = SearchMode | "cel";
 
+/** `everything` searches across the instance; `view` narrows the collection in place, as before. */
+export type QuickFindScope = "everything" | "view";
+
+export const QUICK_FIND_MODES: readonly QuickFindMode[] = ["text", "regex", "cel"];
+
+const trimmedQuery = (query: string): string => query.trim();
+
+/**
+ * Text is one phrase, not a bag of words: the whole query is matched as a substring, so
+ * "project plan" finds that sentence and not every memo containing either word.
+ */
 const buildSearchFilters = (query: string, mode: QuickFindMode): MemoFilter[] => {
-  const trimmed = query.trim();
-  if (mode === "cel") return trimmed ? [{ factor: "celSearch", value: trimmed }] : [];
-  return Array.from(new Set(trimmed.split(/\s+/).filter(Boolean))).map((value) => ({ factor: "contentSearch", value }));
+  const trimmed = trimmedQuery(query);
+  if (!trimmed) return [];
+  if (mode === "cel") return [{ factor: "celSearch", value: trimmed }];
+  if (mode === "regex") return [{ factor: "regexSearch", value: trimmed }];
+  return [{ factor: "contentSearch", value: trimmed }];
 };
 
 export const buildQuickFindFilters = (
@@ -35,6 +50,8 @@ export const buildQuickFindFilters = (
 export const readQuickFindQuery = (filters: MemoFilter[]): { query: string; mode: QuickFindMode } => {
   const celSearch = filters.find((filter) => filter.factor === "celSearch");
   if (celSearch) return { query: celSearch.value, mode: "cel" };
+  const regexSearch = filters.find((filter) => filter.factor === "regexSearch");
+  if (regexSearch) return { query: regexSearch.value, mode: "regex" };
   return {
     query: filters
       .filter((filter) => filter.factor === "contentSearch")
@@ -42,6 +59,21 @@ export const readQuickFindQuery = (filters: MemoFilter[]): { query: string; mode
       .join(" "),
     mode: "text",
   };
+};
+
+/** The results page URL that carries a global search, or the bare page for an empty query. */
+export const buildSearchDestination = (query: string, mode: SearchMode): string => {
+  const trimmed = trimmedQuery(query);
+  if (!trimmed) return ROUTES.SEARCH;
+  return `${ROUTES.SEARCH}?${new URLSearchParams({ q: trimmed, mode }).toString()}`;
+};
+
+/** The search a results page URL carries. Undefined when the page was opened without one. */
+export const readSearchDestination = (search: string): { query: string; mode: SearchMode } | undefined => {
+  const params = new URLSearchParams(search);
+  const query = (params.get("q") ?? "").trim();
+  if (!query) return undefined;
+  return { query, mode: isSearchMode(params.get("mode")) ? (params.get("mode") as SearchMode) : "text" };
 };
 
 export interface QuickFindSubmission {
@@ -55,7 +87,12 @@ export const resolveQuickFindSubmission = (
   currentFilters: MemoFilter[],
   mode: QuickFindMode,
   search = "",
+  scope: QuickFindScope = "view",
 ): QuickFindSubmission => {
+  // A global search leaves the collection behind: its facets do not narrow the results.
+  if (scope === "everything" && mode !== "cel") {
+    return { filters: [], destination: buildSearchDestination(query, mode) };
+  }
   const routePolicy = getRouteActionPolicy(pathname, search);
   const filters = buildQuickFindFilters(query, currentFilters, routePolicy.searchScope !== "all", mode);
   return {
@@ -68,10 +105,17 @@ export const resolveQuickFindSubmission = (
 
 const getScopeLabel = (pathname: string, t: ReturnType<typeof useTranslate>) => {
   const routeKind = getSidebarRouteKind(pathname);
+  if (routeKind === "search") return t("search.everything");
   if (routeKind === "archived") return t("common.archived");
   // A Space's timeline shares Explore's scope but is not the Explore page.
   if (routeKind === "explore" && !resolveCollectionRoute(pathname).spaceName) return t("common.explore");
   return t("common.memos");
+};
+
+const MODE_LABEL: Record<QuickFindMode, "search.text" | "search.regex" | "search.expression-mode"> = {
+  text: "search.text",
+  regex: "search.regex",
+  cel: "search.expression-mode",
 };
 
 const QuickFindDialog = () => {
@@ -85,8 +129,12 @@ const QuickFindDialog = () => {
   const { quickFindOpen, setQuickFindOpen } = useAppSidebar();
   const [query, setQuery] = useState("");
   const [mode, setMode] = useState<QuickFindMode>("text");
+  const [scope, setScope] = useState<QuickFindScope>("everything");
   const [autoFocusField, setAutoFocusField] = useState(true);
   const hintId = useId();
+  const onSearchPage = location.pathname === ROUTES.SEARCH;
+  // The results page has no collection to narrow, so its search is always global.
+  const scopeAvailable = mode !== "cel" && !onSearchPage;
   const viewApplies = isMemoCollectionRoute(location.pathname);
   const selectedMemoView = viewApplies ? memoViews.find((item) => getMemoViewId(item.name) === memoView) : undefined;
   const lensLabel = selectedMemoView?.title || getScopeLabel(location.pathname, t);
@@ -101,25 +149,41 @@ const QuickFindDialog = () => {
   }`;
   const scopeLabel = selectedSpaceName ? `${selectedSpaceLabel} · ${lensLabel}` : lensLabel;
   const compactScopeLabel = selectedSpaceName ? `${compactSelectedSpaceLabel} · ${lensLabel}` : lensLabel;
+  const globalSearch = mode !== "cel" && (onSearchPage || scope === "everything");
 
   useEffect(() => {
     if (!quickFindOpen) return;
     setAutoFocusField(true);
+    // A results page owns the query in its URL; reopening Quick Find there edits the same search.
+    const fromPage = onSearchPage ? readSearchDestination(location.search) : undefined;
+    if (fromPage) {
+      setMode(fromPage.mode);
+      setQuery(fromPage.query);
+      setScope("everything");
+      return;
+    }
     const active = readQuickFindQuery(filters);
     setMode(active.mode);
     setQuery(active.query);
-  }, [filters, quickFindOpen]);
+    setScope(active.mode === "cel" ? "view" : "everything");
+  }, [filters, quickFindOpen, onSearchPage, location.search]);
 
   const submitQuery = () => {
-    const submission = resolveQuickFindSubmission(location.pathname, query, filters, mode, location.search);
-
+    if (globalSearch) {
+      // The results page is where the query lives; the collection's own filters are left behind.
+      setFilters([]);
+      setMemoView(undefined);
+      navigate(buildSearchDestination(query, mode as SearchMode));
+      setQuickFindOpen(false);
+      return;
+    }
+    const submission = resolveQuickFindSubmission(location.pathname, query, filters, mode, location.search, scope);
     if (submission.destination) {
       setMemoView(undefined);
       navigate(submission.destination);
     } else {
       setFilters(submission.filters);
     }
-
     setQuickFindOpen(false);
   };
 
@@ -154,12 +218,12 @@ const QuickFindDialog = () => {
       >
         <Dialog.Title className="mu-visually-hidden">{t("common.search")}</Dialog.Title>
         <Dialog.Description className="mu-visually-hidden">
-          {t("common.search")} {scopeLabel}
+          {t("common.search")} {globalSearch ? t("search.everything") : scopeLabel}
         </Dialog.Description>
         <form onSubmit={handleSubmit}>
           <div className="flex items-center justify-between gap-3 border-b border-mu-line/50 px-4 py-2">
-            <span className="min-w-0 truncate mu-caption text-mu-text-secondary" title={scopeLabel}>
-              {compactScopeLabel}
+            <span className="min-w-0 truncate mu-caption text-mu-text-secondary" title={globalSearch ? t("search.everything") : scopeLabel}>
+              {globalSearch ? t("search.everything") : compactScopeLabel}
             </span>
             <ToggleGroup
               size="sm"
@@ -171,9 +235,9 @@ const QuickFindDialog = () => {
               onKeyDownCapture={() => setAutoFocusField(false)}
               onClickCapture={() => setAutoFocusField(true)}
             >
-              {(["text", "cel"] as const).map((value) => (
+              {QUICK_FIND_MODES.map((value) => (
                 <Toggle key={value} value={value}>
-                  {value === "cel" ? t("search.expression-mode") : t("search.text")}
+                  {t(MODE_LABEL[value])}
                 </Toggle>
               ))}
             </ToggleGroup>
@@ -209,9 +273,9 @@ const QuickFindDialog = () => {
             <div className="px-4 py-3">
               <Input
                 {...fieldProps}
-                prefix={<SearchIcon />}
-                placeholder={`${t("common.search")} ${compactScopeLabel}`}
-                aria-label={`${t("common.search")} ${scopeLabel}`}
+                prefix={mode === "regex" ? <RegexIcon /> : <SearchIcon />}
+                placeholder={globalSearch ? t("search.placeholder-all") : `${t("common.search")} ${compactScopeLabel}`}
+                aria-label={globalSearch ? t("search.placeholder-all") : `${t("common.search")} ${scopeLabel}`}
                 suffix={
                   <Tooltip.Root>
                     <Tooltip.Trigger
@@ -223,6 +287,26 @@ const QuickFindDialog = () => {
                   </Tooltip.Root>
                 }
               />
+              <div className="mt-2 flex items-center justify-between gap-3">
+                {scopeAvailable ? (
+                  <ToggleGroup
+                    size="sm"
+                    aria-label={t("search.scope")}
+                    value={[scope]}
+                    onValueChange={([next]: string[]) => next && setScope(next as QuickFindScope)}
+                    onKeyDownCapture={() => setAutoFocusField(false)}
+                    onClickCapture={() => setAutoFocusField(true)}
+                  >
+                    <Toggle value="everything">{t("search.everything")}</Toggle>
+                    <Toggle value="view">{t("search.this-view")}</Toggle>
+                  </ToggleGroup>
+                ) : (
+                  <span />
+                )}
+                <span className="min-w-0 truncate mu-caption text-mu-text-secondary">
+                  {mode === "regex" ? t("search.regex-hint") : t("search.enter-hint")}
+                </span>
+              </div>
             </div>
           )}
         </form>

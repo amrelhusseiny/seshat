@@ -86,3 +86,20 @@ export const findSearchMatches = (text: string, preparedTerms: readonly string[]
   }
   return merged;
 };
+
+/**
+ * Every non-empty match of `regex` in `text`, in order. The expression is re-run with
+ * the global flag whatever its original flags were, because a highlight needs every
+ * occurrence, not just the first. A zero-length match paints nothing, so it is skipped.
+ */
+export const findRegexMatches = (text: string, regex: RegExp): TextRange[] => {
+  if (!text) return [];
+  const flags = regex.flags.includes("g") ? regex.flags : `${regex.flags}g`;
+  const scan = new RegExp(regex.source, flags);
+  const ranges: TextRange[] = [];
+  for (const match of text.matchAll(scan)) {
+    if (match[0].length === 0 || match.index === undefined) continue;
+    ranges.push({ start: match.index, end: match.index + match[0].length });
+  }
+  return ranges;
+};

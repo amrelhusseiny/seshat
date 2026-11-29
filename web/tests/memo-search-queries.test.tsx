@@ -33,6 +33,18 @@ describe("memo search requests", () => {
     },
   );
 
+  it("sends a sentence as one phrase and a regex as a case-insensitive pattern", () => {
+    expect(buildMemoFilter({ filters: buildQuickFindFilters("the calendar now has", [], true, "text"), includePinned: false })).toBe(
+      '(content.contains("the calendar now has"))',
+    );
+    expect(buildMemoFilter({ filters: buildQuickFindFilters("cal\\w+", [], true, "regex"), includePinned: false })).toBe(
+      '(content.matches("(?i)cal\\\\w+"))',
+    );
+    expect(buildMemoFilter({ filters: buildQuickFindFilters("(?i)cal\\w+", [], true, "regex"), includePinned: false })).toBe(
+      '(content.matches("(?i)cal\\\\w+"))',
+    );
+  });
+
   it.each([Code.InvalidArgument, Code.PermissionDenied, Code.Unauthenticated])(
     "does not retry terminal search errors (%i)",
     async (code) => {
