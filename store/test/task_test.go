@@ -10,8 +10,6 @@ import (
 	"github.com/usememos/memos/store"
 )
 
-func int64Ptr(value int64) *int64 { return &value }
-
 func TestTaskCRUDAndOwnership(t *testing.T) {
 	t.Parallel()
 	ctx := context.Background()
@@ -117,9 +115,9 @@ func TestTaskFiltersPaginationAndTags(t *testing.T) {
 		status store.TaskStatus
 		due    *int64
 	}{
-		{"task-early", store.TaskStatusTodo, int64Ptr(1_000)},
-		{"task-middle", store.TaskStatusInProgress, int64Ptr(2_000)},
-		{"task-late", store.TaskStatusDone, int64Ptr(3_000)},
+		{"task-early", store.TaskStatusTodo, new(int64(1_000))},
+		{"task-middle", store.TaskStatusInProgress, new(int64(2_000))},
+		{"task-late", store.TaskStatusDone, new(int64(3_000))},
 		{"task-no-due", store.TaskStatusCanceled, nil},
 		{"task-errands", store.TaskStatusTodo, nil},
 	}

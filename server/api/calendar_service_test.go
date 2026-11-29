@@ -243,7 +243,7 @@ func TestCalendarServiceListOverlapAndPagination(t *testing.T) {
 
 	seen := map[string]struct{}{}
 	token := ""
-	for pages := 0; pages < 10; pages++ {
+	for range 10 {
 		response, err := service.ListCalendarEvents(ownerCtx, &apipb.ListCalendarEventsRequest{
 			TimeMin: timestamppb.New(base), TimeMax: timestamppb.New(base.Add(7 * time.Hour)),
 			PageSize: 3, PageToken: token,

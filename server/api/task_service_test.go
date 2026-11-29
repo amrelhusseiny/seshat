@@ -241,7 +241,7 @@ func TestTaskServiceListFiltersAndPagination(t *testing.T) {
 
 	seen := map[string]struct{}{}
 	token := ""
-	for pages := 0; pages < 10; pages++ {
+	for range 10 {
 		response, err := service.ListTasks(ownerCtx, &apipb.ListTasksRequest{PageSize: 2, PageToken: token})
 		require.NoError(t, err)
 		for _, task := range response.Tasks {
