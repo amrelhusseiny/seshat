@@ -1,8 +1,12 @@
 name: Build Canary Image
 
+# Paused on 2026-11-30 so pushes do not run the checks; restore by reverting
+# this commit.
+# on:
+#   push:
+#     branches: [main]
 on:
-  push:
-    branches: [main]
+  workflow_dispatch:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.repository }}

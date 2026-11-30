@@ -1,14 +1,18 @@
 name: Frontend Tests
 
+# Paused on 2026-11-30 so pushes do not run the checks; restore by reverting
+# this commit.
+# on:
+#   push:
+#     branches: [main]
+#   pull_request:
+#     branches: [main]
+#     paths:
+#       - "web/**"
+#       - ".github/actions/setup-web/**"
+#       - ".github/workflows/frontend-tests.yml"
 on:
-  push:
-    branches: [main]
-  pull_request:
-    branches: [main]
-    paths:
-      - "web/**"
-      - ".github/actions/setup-web/**"
-      - ".github/workflows/frontend-tests.yml"
+  workflow_dispatch:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}

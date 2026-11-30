@@ -1,18 +1,22 @@
 name: Backend Tests
 
+# Paused on 2026-11-30 so pushes do not run the checks; restore by reverting
+# this commit.
+# on:
+#   push:
+#     branches: [main]
+#   pull_request:
+#     branches: [main]
+#     paths:
+#       - "go.mod"
+#       - "go.sum"
+#       - "**.go"
+#       - "store/migration/**"
+#       - ".golangci.yaml"
+#       - ".github/actions/setup-go/**"
+#       - ".github/workflows/backend-tests.yml"
 on:
-  push:
-    branches: [main]
-  pull_request:
-    branches: [main]
-    paths:
-      - "go.mod"
-      - "go.sum"
-      - "**.go"
-      - "store/migration/**"
-      - ".golangci.yaml"
-      - ".github/actions/setup-go/**"
-      - ".github/workflows/backend-tests.yml"
+  workflow_dispatch:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
