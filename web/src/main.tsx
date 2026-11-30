@@ -1,6 +1,5 @@
 import "@github/relative-time-element";
 import { QueryClientProvider } from "@tanstack/react-query";
-import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
 import React, { useEffect, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import { RouterProvider } from "react-router-dom";
@@ -41,8 +40,8 @@ function AppInitializer({ children }: { children: React.ReactNode }) {
     init();
   }, [initAuth, initInstance]);
 
-  // The profile names what a signed-in user may see (the admin, the AI features that are ready),
-  // so signing in or out without a page load fetches it again.
+  // The profile names what a signed-in user may see (the admin part), so signing
+  // in or out without a page load fetches it again.
   const identity = currentUser?.name ?? "";
   useEffect(() => {
     if (!isIdentityInitialized || !isProfileInitialized) return;
@@ -90,7 +89,6 @@ function Main() {
             </Tooltip.Provider>
           </AuthProvider>
         </InstanceProvider>
-        <ReactQueryDevtools initialIsOpen={false} />
       </QueryClientProvider>
     </ErrorBoundary>
   );
