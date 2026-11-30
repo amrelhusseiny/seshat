@@ -66,8 +66,11 @@ CREATE TABLE memo (
   space_id INTEGER DEFAULT NULL
 );
 
-CREATE INDEX idx_memo_creator_id ON memo(creator_id);
 CREATE INDEX idx_memo_space_id ON memo(space_id, row_status, created_ts DESC, id DESC);
+CREATE INDEX idx_memo_timeline_created ON memo(created_ts, id);
+CREATE INDEX idx_memo_timeline_updated ON memo(updated_ts, id);
+CREATE INDEX idx_memo_creator_timeline_created ON memo(creator_id, created_ts, id);
+CREATE INDEX idx_memo_creator_timeline_updated ON memo(creator_id, updated_ts, id);
 
 -- memo_relation
 CREATE TABLE memo_relation (
