@@ -15,7 +15,6 @@ func TestValidateRequiresValueMatchingKey(t *testing.T) {
 		storepb.InstanceSettingKey_STORAGE,
 		storepb.InstanceSettingKey_TAGS,
 		storepb.InstanceSettingKey_NOTIFICATION,
-		storepb.InstanceSettingKey_AI,
 		storepb.InstanceSettingKey_ACCESS,
 		storepb.InstanceSettingKey_USAGE_LIMITS,
 	} {

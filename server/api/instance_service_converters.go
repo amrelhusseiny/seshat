@@ -18,8 +18,7 @@ func convertInstanceSettingFromStore(setting *storepb.InstanceSetting) *apipb.In
 	return result
 }
 
-// redactInstanceSetting clears the S3 secrets and SMTP password and replaces
-// each AI API key with whether it is set and a masked hint.
+// redactInstanceSetting clears the S3 secrets and SMTP password.
 func redactInstanceSetting(setting *apipb.InstanceSetting) {
 	if storage := setting.GetStorageSetting(); storage != nil {
 		if storage.S3Config != nil {
@@ -33,10 +32,5 @@ func redactInstanceSetting(setting *apipb.InstanceSetting) {
 	}
 	if email := setting.GetNotificationSetting().GetEmail(); email != nil {
 		email.SmtpPassword = ""
-	}
-	for _, provider := range setting.GetAiSetting().GetProviders() {
-		provider.ApiKeySet = provider.ApiKey != ""
-		provider.ApiKeyHint = maskAPIKey(provider.ApiKey)
-		provider.ApiKey = ""
 	}
 }

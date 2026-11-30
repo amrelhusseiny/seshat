@@ -42,7 +42,6 @@ const maxGeneralRequestBytes = 16 << 20
 // against the user's upload limits.
 var inlineContentProcedures = map[string]struct{}{
 	"/memos.api.AttachmentService/CreateAttachment": {},
-	"/memos.api.AIService/Transcribe":               {},
 }
 
 // requestBodyLimit returns the request body cap for a procedure. Chunked
@@ -66,7 +65,6 @@ type APIService struct {
 	apipb.UnimplementedTaskServiceServer
 	apipb.UnimplementedCalendarServiceServer
 	apipb.UnimplementedAttachmentServiceServer
-	apipb.UnimplementedAIServiceServer
 	apipb.UnimplementedIdentityProviderServiceServer
 
 	Secret                  string
@@ -217,9 +215,6 @@ func (s *APIService) NewHandler(ctx context.Context) (http.Handler, error) {
 		return nil, err
 	}
 	if err := apipb.RegisterAttachmentServiceHandlerServer(ctx, gwMux, s); err != nil {
-		return nil, err
-	}
-	if err := apipb.RegisterAIServiceHandlerServer(ctx, gwMux, s); err != nil {
 		return nil, err
 	}
 	if err := apipb.RegisterIdentityProviderServiceHandlerServer(ctx, gwMux, s); err != nil {

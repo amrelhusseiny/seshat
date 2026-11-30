@@ -117,7 +117,6 @@ func TestLoadDecodesStrictly(t *testing.T) {
 		"unknown field":   {`{"identityProviders":[{"name":"identity-providers/sso","titel":"SSO"}]}`, `unknown field "titel"`},
 		"numeric enum":    {`{"users":[{"name":"users/admin","username":"admin","role":1}]}`, "users[0].role: use the enum value name"},
 		"output only":     {`{"users":[{"name":"users/admin","username":"admin","role":"ADMIN","createTime":"2026-01-01T00:00:00Z"}]}`, "users[0].createTime is output only"},
-		"nested output":   {`{"instanceSettings":[{"name":"instance/settings/AI","aiSetting":{"providers":[{"id":"a","apiKeySet":true}]}}]}`, "aiSetting.providers[0].apiKeySet is output only"},
 		"wrong value":     {`{"lifecycle":[{"resource":"users/admin","preventDestroy":"yes"}]}`, "invalid value for bool field preventDestroy"},
 		"oneof conflict":  {`{"instanceSettings":[{"name":"instance/settings/ACCESS","accessSetting":{},"generalSetting":{}}]}`, "is already set"},
 		"proto name keys": {`{"identity_providers":[` + validIDP + `]}`, ""},
@@ -245,10 +244,6 @@ func TestLoadChecksResourceRules(t *testing.T) {
 			"storages":[{"id":"main","type":"LOCAL"}]}}]}`, `instance/settings/STORAGE: default storage "mian" is not configured`},
 		"incomplete s3": {`{"instanceSettings":[{"name":"instance/settings/STORAGE","storageSetting":{"defaultStorageId":"s3",
 			"storages":[{"id":"s3","type":"S3","s3Config":{"endpoint":"https://s3.example.com","bucket":"memos"}}]}}]}`, "storage s3 region is required"},
-		"ai without key": {`{"instanceSettings":[{"name":"instance/settings/AI","aiSetting":{"providers":[{"id":"openai","title":"OpenAI","type":"OPENAI"}]}}]}`,
-			`provider "openai" API key is required`},
-		"ai without id": {`{"instanceSettings":[{"name":"instance/settings/AI","aiSetting":{"providers":[{"title":"OpenAI","type":"OPENAI","apiKey":"k"}]}}]}`,
-			"providers[0].id is required"},
 		"email without host": {`{"instanceSettings":[{"name":"instance/settings/NOTIFICATION","notificationSetting":{"email":{"enabled":true}}}]}`,
 			"requires smtp_host"},
 		"usage limits order": {`{"instanceSettings":[{"name":"instance/settings/USAGE_LIMITS","usageLimitsSetting":{"limits":[
@@ -268,10 +263,9 @@ func TestLoadChecksResourceRules(t *testing.T) {
 
 	_, err := Load(writeFiles(t, map[string]string{"config.json": `{"instanceSettings":[
 		{"name":"instance/settings/USAGE_LIMITS","usageLimitsSetting":{"limits":[{"users":["users/alice","users/bob"],"memoCount":"100"},{"allUsers":true,"memoCount":"10"}]}},
-		{"name":"instance/settings/AI","aiSetting":{"providers":[{"id":"openai","title":"OpenAI","type":"OPENAI","apiKey":"k"}],"transcription":{"providerId":"openai","model":"gpt-transcribe"}}},
 		{"name":"instance/settings/STORAGE","storageSetting":{"storageType":"LOCAL"}}
 	]}`}), placeholderResolver())
-	require.NoError(t, err, "valid usage limits, AI, and legacy storage settings load")
+	require.NoError(t, err, "valid usage limits and legacy storage settings load")
 }
 
 func TestLoadRejectsDeclarationsInTwoFiles(t *testing.T) {

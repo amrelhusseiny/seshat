@@ -494,11 +494,11 @@ Validation runs in three layers, and the first two are the same code the API use
 1. Schema: strict decoding, substitution, resource name format, the `oneof` matching the setting key, `username` matching `{user}`, a
    linked identity's user declared and its subject declared once.
 2. Resource: the per-resource rules the API applies on create and update, called from one shared package per resource under `core/`
-   (S3 credentials present for an S3 storage, SMTP host and sender present when email is enabled, AI providers have IDs and keys,
+   (S3 credentials present for an S3 storage, SMTP host and sender present when email is enabled,
    `ACCESS` mode is explicit, week start offset in range, `defaultStorageId` names a declared storage, storage IDs unique and non-empty,
    every S3 storage complete). A rule that exists in one path and not the other is a bug, and the shared package is how that is
    enforced. The packages check the complete value as it will be stored; a write path's own conveniences, such as the API treating an
-   empty secret as "keep the stored one" or generating a missing AI provider ID, run before validation and never inside it. An update
+   empty secret as "keep the stored one", run before validation and never inside it. An update
    does not re-check a storage it leaves unchanged, so a storage stored before a rule existed does not block editing the others; a
    declared file has no such exemption, since it states the whole value. An OAuth2 provider needs a client ID, absolute HTTP(S)
    endpoints, and an identifier mapping; a client secret and scopes stay optional because public clients have neither.
@@ -797,8 +797,7 @@ compatibility policy.
 
 **Explicit import (Terraform's default).** Rejected for the reasons given under "Adoption is implicit".
 
-**Environment variables.** Fine for a dozen scalars; identity providers, storage registries, and AI provider lists are nested and
-repeated. Substitution gives environment variables their proper role, carrying secrets into a structured document.
+**Environment variables.** Fine for a dozen scalars; identity providers and storage registries are nested and repeated. Substitution gives environment variables their proper role, carrying secrets into a structured document.
 
 **HCL or YAML.** HCL is Terraform's and would need a new parser and a schema mapping; YAML is a superset of JSON and adds a dependency for
 comments and less quoting. Protobuf JSON is already the API's wire format and needs nothing new. YAML remains an open question.

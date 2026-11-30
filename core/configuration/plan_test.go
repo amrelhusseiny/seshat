@@ -179,22 +179,16 @@ func TestPlanCreateAdoptNoOpAndDrift(t *testing.T) {
 
 func TestPlanComparesNormalizedValues(t *testing.T) {
 	reader := newFakeReader()
-	reader.settings[storepb.InstanceSettingKey_AI] = &storepb.InstanceSetting{Key: storepb.InstanceSettingKey_AI, Value: &storepb.InstanceSetting_AiSetting{
-		AiSetting: &storepb.InstanceAISetting{Providers: []*storepb.AIProviderConfig{
-			{Id: "openai", Title: "OpenAI", Type: storepb.AIProviderType_OPENAI, Endpoint: "https://api.openai.com/v1", ApiKey: "placeholder"},
-		}},
-	}}
 	storage := &storepb.InstanceStorageSetting{StorageType: storepb.InstanceStorageSetting_LOCAL}
 	store.NormalizeInstanceStorageSetting(storage)
 	reader.settings[storepb.InstanceSettingKey_STORAGE] = &storepb.InstanceSetting{Key: storepb.InstanceSettingKey_STORAGE, Value: &storepb.InstanceSetting_StorageSetting{StorageSetting: storage}}
 
 	desired := loadDesired(t, map[string]string{"settings.json": `{"instanceSettings":[
-		{"name":"instance/settings/AI","aiSetting":{"providers":[{"id":"openai","title":"OpenAI","type":"OPENAI","apiKey":"${env:KEY}"}]}},
 		{"name":"instance/settings/STORAGE","storageSetting":{"storageType":"LOCAL"}}
 	]}`})
 	for _, change := range planFor(t, desired, reader).Message.ResourceChanges {
 		require.Equal(t, apipb.ResourceChange_ADOPT, change.Action, change.Resource)
-		require.Empty(t, change.FieldChanges, "a default endpoint and a normalized storage registry are not differences: %s", change.Resource)
+		require.Empty(t, change.FieldChanges, "a normalized storage registry is not a difference: %s", change.Resource)
 	}
 }
 

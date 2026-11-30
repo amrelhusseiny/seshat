@@ -13,7 +13,6 @@ import (
 	"google.golang.org/protobuf/proto"
 
 	storepb "github.com/usememos/memos/proto/gen/store"
-	"github.com/usememos/memos/provider/ai"
 	"github.com/usememos/memos/store"
 )
 
@@ -52,8 +51,6 @@ func ValidateUpdate(setting, existing *storepb.InstanceSetting) error {
 			return errors.New("notification setting is required")
 		}
 		return validateNotificationSetting(setting.GetNotificationSetting())
-	case storepb.InstanceSettingKey_AI:
-		return ai.ValidateSetting(setting.GetAiSetting())
 	case storepb.InstanceSettingKey_ACCESS:
 		access := setting.GetAccessSetting()
 		if access == nil {
@@ -163,11 +160,9 @@ func validateNotificationSetting(setting *storepb.InstanceNotificationSetting) e
 }
 
 // Normalize applies to a setting the normalization every stored write applies:
-// trimmed AI providers with default endpoints, and a normalized storage registry.
+// a normalized storage registry.
 func Normalize(setting *storepb.InstanceSetting) {
 	switch setting.Key {
-	case storepb.InstanceSettingKey_AI:
-		ai.NormalizeSetting(setting.GetAiSetting())
 	case storepb.InstanceSettingKey_STORAGE:
 		store.NormalizeInstanceStorageSetting(setting.GetStorageSetting())
 	default:

@@ -251,7 +251,6 @@ func TestOpenAPIPathsReachTheirGatewayMethods(t *testing.T) {
 	require.NoError(t, apipb.RegisterTaskServiceHandlerServer(ctx, mux, apipb.UnimplementedTaskServiceServer{}))
 	require.NoError(t, apipb.RegisterCalendarServiceHandlerServer(ctx, mux, apipb.UnimplementedCalendarServiceServer{}))
 	require.NoError(t, apipb.RegisterAttachmentServiceHandlerServer(ctx, mux, apipb.UnimplementedAttachmentServiceServer{}))
-	require.NoError(t, apipb.RegisterAIServiceHandlerServer(ctx, mux, apipb.UnimplementedAIServiceServer{}))
 	require.NoError(t, apipb.RegisterIdentityProviderServiceHandlerServer(ctx, mux, apipb.UnimplementedIdentityProviderServiceServer{}))
 
 	var spec struct {

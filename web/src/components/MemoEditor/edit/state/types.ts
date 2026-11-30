@@ -3,7 +3,7 @@ import type { Location, MemoRelation } from "@/types/proto/api/memo_service_pb";
 import { Visibility } from "@/types/proto/api/memo_service_pb";
 import type { LocalFile } from "../types/attachment";
 
-export type LoadingKey = "saving" | "uploading" | "loading" | "transcribing";
+export type LoadingKey = "saving" | "uploading" | "loading";
 
 /** `limited`: the hourly budget is spent, so asking again cannot help. `stale`: the draft changed after an empty answer. */
 export type TagSuggestions = { status: "loading" | "error" | "limited" } | { status: "ready"; tags: string[]; stale?: boolean };
@@ -26,7 +26,6 @@ export interface EditorState {
       saving: boolean;
       uploading: boolean;
       loading: boolean;
-      transcribing: boolean;
     };
   };
   timestamps: {
@@ -81,7 +80,6 @@ const defaultState: EditorState = {
       saving: false,
       uploading: false,
       loading: false,
-      transcribing: false,
     },
   },
   timestamps: {

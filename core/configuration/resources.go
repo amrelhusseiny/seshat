@@ -53,8 +53,6 @@ func checkResources(desired *Desired) []string {
 func instanceSettingToStore(setting *apipb.InstanceSetting) (*storepb.InstanceSetting, error) {
 	stored := instancesetting.ToStore(setting)
 	switch stored.Key {
-	case storepb.InstanceSettingKey_AI:
-		instancesetting.Normalize(stored)
 	case storepb.InstanceSettingKey_USAGE_LIMITS:
 		standInIDs := map[string]int32{}
 		for _, limit := range setting.GetUsageLimitsSetting().GetLimits() {

@@ -6,7 +6,6 @@ swapped.
 
 | Package | Backend |
 | --- | --- |
-| `ai/` | AI provider configuration, connection testing, tag suggestions and audio transcription (OpenAI, Gemini) |
 | `idp/` | identity providers for SSO (OAuth2) |
 | `storage/` | attachment object storage (local disk, S3) |
 

@@ -20,7 +20,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file api/instance_service.proto.
  */
 export const file_api_instance_service: GenFile = /*@__PURE__*/
-  fileDesc("ChphcGkvaW5zdGFuY2Vfc2VydmljZS5wcm90bxIJbWVtb3MuYXBpIqMDCg9JbnN0YW5jZVByb2ZpbGUSDwoHdmVyc2lvbhgBIAEoCRIOCgZjb21taXQYAiABKAkSDAoEZGVtbxgDIAEoCBIUCgxpbnN0YW5jZV91cmwYBCABKAkSMgoLYWNjZXNzX21vZGUYBSABKA4yHS5tZW1vcy5hcGkuSW5zdGFuY2VBY2Nlc3NNb2RlEhMKC25lZWRzX3NldHVwGAYgASgIEh4KBWFkbWluGAcgASgLMg8ubWVtb3MuYXBpLlVzZXISNwoJY2hhbGxlbmdlGAggASgLMiQubWVtb3MuYXBpLkluc3RhbmNlUHJvZmlsZS5DaGFsbGVuZ2USOgoLYWlfZmVhdHVyZXMYCSABKAsyJS5tZW1vcy5hcGkuSW5zdGFuY2VQcm9maWxlLkFJRmVhdHVyZXMaLwoJQ2hhbGxlbmdlEhAKCHByb3ZpZGVyGAEgASgJEhAKCHNpdGVfa2V5GAIgASgJGjwKCkFJRmVhdHVyZXMSFQoNdHJhbnNjcmlwdGlvbhgBIAEoCBIXCg90YWdfc3VnZ2VzdGlvbnMYAiABKAgiGwoZR2V0SW5zdGFuY2VQcm9maWxlUmVxdWVzdCLLHgoPSW5zdGFuY2VTZXR0aW5nEhEKBG5hbWUYASABKAlCA+BBCBJECg9nZW5lcmFsX3NldHRpbmcYAiABKAsyKS5tZW1vcy5hcGkuSW5zdGFuY2VTZXR0aW5nLkdlbmVyYWxTZXR0aW5nSAASRAoPc3RvcmFnZV9zZXR0aW5nGAMgASgLMikubWVtb3MuYXBpLkluc3RhbmNlU2V0dGluZy5TdG9yYWdlU2V0dGluZ0gAEj4KDHRhZ3Nfc2V0dGluZxgFIAEoCzImLm1lbW9zLmFwaS5JbnN0YW5jZVNldHRpbmcuVGFnc1NldHRpbmdIABJOChRub3RpZmljYXRpb25fc2V0dGluZxgGIAEoCzIuLm1lbW9zLmFwaS5JbnN0YW5jZVNldHRpbmcuTm90aWZpY2F0aW9uU2V0dGluZ0gAEjoKCmFpX3NldHRpbmcYByABKAsyJC5tZW1vcy5hcGkuSW5zdGFuY2VTZXR0aW5nLkFJU2V0dGluZ0gAEkIKDmFjY2Vzc19zZXR0aW5nGAggASgLMigubWVtb3MuYXBpLkluc3RhbmNlU2V0dGluZy5BY2Nlc3NTZXR0aW5nSAASTQoUdXNhZ2VfbGltaXRzX3NldHRpbmcYCSABKAsyLS5tZW1vcy5hcGkuSW5zdGFuY2VTZXR0aW5nLlVzYWdlTGltaXRzU2V0dGluZ0gAGoQDCg5HZW5lcmFsU2V0dGluZxJPCg5jdXN0b21fcHJvZmlsZRgBIAEoCzI3Lm1lbW9zLmFwaS5JbnN0YW5jZVNldHRpbmcuR2VuZXJhbFNldHRpbmcuQ3VzdG9tUHJvZmlsZRIiChpkaXNhbGxvd191c2VyX3JlZ2lzdHJhdGlvbhgCIAEoCBIeChZkaXNhbGxvd19wYXNzd29yZF9hdXRoGAMgASgIEiAKGGRpc2FsbG93X2NoYW5nZV91c2VybmFtZRgEIAEoCBIgChhkaXNhbGxvd19jaGFuZ2Vfbmlja25hbWUYBSABKAgSHQoVd2Vla19zdGFydF9kYXlfb2Zmc2V0GAYgASgFEhgKEGFkZGl0aW9uYWxfc3R5bGUYByABKAkSGQoRYWRkaXRpb25hbF9zY3JpcHQYCCABKAkaRQoNQ3VzdG9tUHJvZmlsZRINCgV0aXRsZRgBIAEoCRITCgtkZXNjcmlwdGlvbhgCIAEoCRIQCghsb2dvX3VybBgDIAEoCRqPBAoOU3RvcmFnZVNldHRpbmcSNAoIc3RvcmFnZXMYASADKAsyIi5tZW1vcy5hcGkuSW5zdGFuY2VTZXR0aW5nLlN0b3JhZ2USGgoSZGVmYXVsdF9zdG9yYWdlX2lkGAIgASgJEhkKEWZpbGVwYXRoX3RlbXBsYXRlGAMgASgJEksKDHN0b3JhZ2VfdHlwZRgEIAEoDjI1Lm1lbW9zLmFwaS5JbnN0YW5jZVNldHRpbmcuU3RvcmFnZVNldHRpbmcuU3RvcmFnZVR5cGUSRQoJczNfY29uZmlnGAUgASgLMjIubWVtb3MuYXBpLkluc3RhbmNlU2V0dGluZy5TdG9yYWdlU2V0dGluZy5TM0NvbmZpZxqtAQoIUzNDb25maWcSEAoIZW5kcG9pbnQYASABKAkSDgoGcmVnaW9uGAIgASgJEg4KBmJ1Y2tldBgDIAEoCRIVCg1hY2Nlc3Nfa2V5X2lkGAQgASgJEh4KEWFjY2Vzc19rZXlfc2VjcmV0GAUgASgJQgPgQQQSFgoOdXNlX3BhdGhfc3R5bGUYBiABKAgSIAoYaW5zZWN1cmVfc2tpcF90bHNfdmVyaWZ5GAcgASgIIkwKC1N0b3JhZ2VUeXBlEhwKGFNUT1JBR0VfVFlQRV9VTlNQRUNJRklFRBAAEgwKCERBVEFCQVNFEAESCQoFTE9DQUwQAhIGCgJTMxADGtUCCgdTdG9yYWdlEgoKAmlkGAEgASgJEgwKBG5hbWUYAiABKAkSNAoEdHlwZRgDIAEoDjImLm1lbW9zLmFwaS5JbnN0YW5jZVNldHRpbmcuU3RvcmFnZVR5cGUSQAoJczNfY29uZmlnGAQgASgLMisubWVtb3MuYXBpLkluc3RhbmNlU2V0dGluZy5TdG9yYWdlLlMzQ29uZmlnSAAarQEKCFMzQ29uZmlnEhAKCGVuZHBvaW50GAEgASgJEg4KBnJlZ2lvbhgCIAEoCRIOCgZidWNrZXQYAyABKAkSFQoNYWNjZXNzX2tleV9pZBgEIAEoCRIeChFhY2Nlc3Nfa2V5X3NlY3JldBgFIAEoCUID4EEEEhYKDnVzZV9wYXRoX3N0eWxlGAYgASgIEiAKGGluc2VjdXJlX3NraXBfdGxzX3ZlcmlmeRgHIAEoCEIICgZjb25maWcaogEKC1RhZ3NTZXR0aW5nEj4KBHRhZ3MYASADKAsyMC5tZW1vcy5hcGkuSW5zdGFuY2VTZXR0aW5nLlRhZ3NTZXR0aW5nLlRhZ3NFbnRyeRpTCglUYWdzRW50cnkSCwoDa2V5GAEgASgJEjUKBXZhbHVlGAIgASgLMiYubWVtb3MuYXBpLkluc3RhbmNlU2V0dGluZy5UYWdNZXRhZGF0YToCOAEaUQoLVGFnTWV0YWRhdGESLAoQYmFja2dyb3VuZF9jb2xvchgBIAEoCzISLmdvb2dsZS50eXBlLkNvbG9yEhQKDGJsdXJfY29udGVudBgCIAEoCBq3AgoTTm90aWZpY2F0aW9uU2V0dGluZxJKCgVlbWFpbBgBIAEoCzI7Lm1lbW9zLmFwaS5JbnN0YW5jZVNldHRpbmcuTm90aWZpY2F0aW9uU2V0dGluZy5FbWFpbFNldHRpbmca0wEKDEVtYWlsU2V0dGluZxIPCgdlbmFibGVkGAEgASgIEhEKCXNtdHBfaG9zdBgCIAEoCRIRCglzbXRwX3BvcnQYAyABKAUSFQoNc210cF91c2VybmFtZRgEIAEoCRIaCg1zbXRwX3Bhc3N3b3JkGAUgASgJQgPgQQQSDwoHdXNlX3RscxgGIAEoCBIPCgd1c2Vfc3NsGAcgASgIEhIKCmZyb21fZW1haWwYCCABKAkSEQoJZnJvbV9uYW1lGAkgASgJEhAKCHJlcGx5X3RvGAogASgJGtwBCglBSVNldHRpbmcSPgoJcHJvdmlkZXJzGAEgAygLMisubWVtb3MuYXBpLkluc3RhbmNlU2V0dGluZy5BSVByb3ZpZGVyQ29uZmlnEkUKDXRyYW5zY3JpcHRpb24YAiABKAsyLi5tZW1vcy5hcGkuSW5zdGFuY2VTZXR0aW5nLlRyYW5zY3JpcHRpb25Db25maWcSSAoPdGV4dF9nZW5lcmF0aW9uGAMgASgLMi8ubWVtb3MuYXBpLkluc3RhbmNlU2V0dGluZy5UZXh0R2VuZXJhdGlvbkNvbmZpZxrNAQoQQUlQcm92aWRlckNvbmZpZxIKCgJpZBgBIAEoCRISCgV0aXRsZRgCIAEoCUID4EECEjwKBHR5cGUYAyABKA4yKS5tZW1vcy5hcGkuSW5zdGFuY2VTZXR0aW5nLkFJUHJvdmlkZXJUeXBlQgPgQQISEAoIZW5kcG9pbnQYBCABKAkSFAoHYXBpX2tleRgFIAEoCUID4EEEEhgKC2FwaV9rZXlfc2V0GAYgASgIQgPgQQMSGQoMYXBpX2tleV9oaW50GAcgASgJQgPgQQMaZQoTVHJhbnNjcmlwdGlvbkNvbmZpZxIYCgtwcm92aWRlcl9pZBgBIAEoCUID4EECEhIKBW1vZGVsGAIgASgJQgPgQQISEAoIbGFuZ3VhZ2UYAyABKAkSDgoGcHJvbXB0GAQgASgJGkQKFFRleHRHZW5lcmF0aW9uQ29uZmlnEhgKC3Byb3ZpZGVyX2lkGAEgASgJQgPgQQISEgoFbW9kZWwYAiABKAlCA+BBAhpDCg1BY2Nlc3NTZXR0aW5nEjIKC2FjY2Vzc19tb2RlGAEgASgOMh0ubWVtb3MuYXBpLkluc3RhbmNlQWNjZXNzTW9kZRreAgoSVXNhZ2VMaW1pdHNTZXR0aW5nEkgKBmxpbWl0cxgBIAMoCzI4Lm1lbW9zLmFwaS5JbnN0YW5jZVNldHRpbmcuVXNhZ2VMaW1pdHNTZXR0aW5nLlVzYWdlTGltaXQa/QEKClVzYWdlTGltaXQSIgoFdXNlcnMYASADKAlCE/pBEAoObWVtb3MuYXBpL1VzZXISEQoJYWxsX3VzZXJzGAMgASgIEhcKCm1lbW9fY291bnQYBCABKANIAIgBARIfChJtZW1vX2NvbnRlbnRfYnl0ZXMYBSABKANIAYgBARIaCg1zdG9yYWdlX2J5dGVzGAYgASgDSAKIAQESGQoMdXBsb2FkX2J5dGVzGAcgASgDSAOIAQFCDQoLX21lbW9fY291bnRCFQoTX21lbW9fY29udGVudF9ieXRlc0IQCg5fc3RvcmFnZV9ieXRlc0IPCg1fdXBsb2FkX2J5dGVzIooBCgNLZXkSEwoPS0VZX1VOU1BFQ0lGSUVEEAASCwoHR0VORVJBTBABEgsKB1NUT1JBR0UQAhIICgRUQUdTEAQSEAoMTk9USUZJQ0FUSU9OEAUSBgoCQUkQBhIKCgZBQ0NFU1MQBxIQCgxVU0FHRV9MSU1JVFMQCCIECAMQAyoMTUVNT19SRUxBVEVEIkwKC1N0b3JhZ2VUeXBlEhwKGFNUT1JBR0VfVFlQRV9VTlNQRUNJRklFRBAAEgwKCERBVEFCQVNFEAESCQoFTE9DQUwQAhIGCgJTMxADIrQBCg5BSVByb3ZpZGVyVHlwZRIgChxBSV9QUk9WSURFUl9UWVBFX1VOU1BFQ0lGSUVEEAASCgoGT1BFTkFJEAESCgoGR0VNSU5JEAISDQoJQU5USFJPUElDEAMSDAoIREVFUFNFRUsQBBIOCgpPUEVOUk9VVEVSEAUSCgoGT0xMQU1BEAYSFQoRT1BFTkFJX0NPTVBBVElCTEUQBxIYChRBTlRIUk9QSUNfQ09NUEFUSUJMRRAIOl7qQVsKGW1lbW9zLmFwaS9JbnN0YW5jZVNldHRpbmcSG2luc3RhbmNlL3NldHRpbmdzL3tzZXR0aW5nfSoQaW5zdGFuY2VTZXR0aW5nczIPaW5zdGFuY2VTZXR0aW5nQgcKBXZhbHVlSgQIBBAFUhRtZW1vX3JlbGF0ZWRfc2V0dGluZyJMChlHZXRJbnN0YW5jZVNldHRpbmdSZXF1ZXN0Ei8KBG5hbWUYASABKAlCIeBBAvpBGwoZbWVtb3MuYXBpL0luc3RhbmNlU2V0dGluZyJTCh9CYXRjaEdldEluc3RhbmNlU2V0dGluZ3NSZXF1ZXN0EjAKBW5hbWVzGAEgAygJQiHgQQL6QRsKGW1lbW9zLmFwaS9JbnN0YW5jZVNldHRpbmciWQogQmF0Y2hHZXRJbnN0YW5jZVNldHRpbmdzUmVzcG9uc2USNQoRaW5zdGFuY2Vfc2V0dGluZ3MYASADKAsyGi5tZW1vcy5hcGkuSW5zdGFuY2VTZXR0aW5nIo8BChxVcGRhdGVJbnN0YW5jZVNldHRpbmdSZXF1ZXN0EjkKEGluc3RhbmNlX3NldHRpbmcYASABKAsyGi5tZW1vcy5hcGkuSW5zdGFuY2VTZXR0aW5nQgPgQQISNAoLdXBkYXRlX21hc2sYAiABKAsyGi5nb29nbGUucHJvdG9idWYuRmllbGRNYXNrQgPgQQEikAEKH1Rlc3RJbnN0YW5jZUVtYWlsU2V0dGluZ1JlcXVlc3QSTwoFZW1haWwYASABKAsyOy5tZW1vcy5hcGkuSW5zdGFuY2VTZXR0aW5nLk5vdGlmaWNhdGlvblNldHRpbmcuRW1haWxTZXR0aW5nQgPgQQESHAoPcmVjaXBpZW50X2VtYWlsGAIgASgJQgPgQQEizwEKDUluc3RhbmNlU3RhdHMSOAoIZGF0YWJhc2UYASABKAsyJi5tZW1vcy5hcGkuSW5zdGFuY2VTdGF0cy5EYXRhYmFzZVN0YXRzEhsKE2xvY2FsX3N0b3JhZ2VfYnl0ZXMYAiABKAMSMgoOZ2VuZXJhdGVkX3RpbWUYAyABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wGjMKDURhdGFiYXNlU3RhdHMSDgoGZHJpdmVyGAEgASgJEhIKCnNpemVfYnl0ZXMYAiABKAMiGQoXR2V0SW5zdGFuY2VTdGF0c1JlcXVlc3QiHwodR2V0Q29uZmlndXJhdGlvblN0YXR1c1JlcXVlc3QiwQIKE0NvbmZpZ3VyYXRpb25TdGF0dXMSDgoGc2VyaWFsGAEgASgDEhUKDWNvbmZpZ19kaWdlc3QYAiABKAkSEgoKYXBwbGllZF9ieRgDIAEoCRIPCgd2ZXJzaW9uGAQgASgJEkkKEW1hbmFnZWRfcmVzb3VyY2VzGAUgAygLMi4ubWVtb3MuYXBpLkNvbmZpZ3VyYXRpb25TdGF0dXMuTWFuYWdlZFJlc291cmNlEi4KCmFwcGx5X3RpbWUYBiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wGmMKD01hbmFnZWRSZXNvdXJjZRIQCghyZXNvdXJjZRgBIAEoCRIOCgZzb3VyY2UYAiABKAkSFgoObWFuYWdlZF9maWVsZHMYAyADKAkSFgoOaWdub3JlZF9maWVsZHMYBCADKAkqfQoSSW5zdGFuY2VBY2Nlc3NNb2RlEiQKIElOU1RBTkNFX0FDQ0VTU19NT0RFX1VOU1BFQ0lGSUVEEAASIAocSU5TVEFOQ0VfQUNDRVNTX01PREVfUFJJVkFURRABEh8KG0lOU1RBTkNFX0FDQ0VTU19NT0RFX1BVQkxJQxACMpEICg9JbnN0YW5jZVNlcnZpY2USdQoSR2V0SW5zdGFuY2VQcm9maWxlEiQubWVtb3MuYXBpLkdldEluc3RhbmNlUHJvZmlsZVJlcXVlc3QaGi5tZW1vcy5hcGkuSW5zdGFuY2VQcm9maWxlIh2C0+STAhcSFS9hcGkvaW5zdGFuY2UvcHJvZmlsZRKGAQoSR2V0SW5zdGFuY2VTZXR0aW5nEiQubWVtb3MuYXBpLkdldEluc3RhbmNlU2V0dGluZ1JlcXVlc3QaGi5tZW1vcy5hcGkuSW5zdGFuY2VTZXR0aW5nIi7aQQRuYW1lgtPkkwIhEh8vYXBpL3tuYW1lPWluc3RhbmNlL3NldHRpbmdzLyp9Ep8BChhCYXRjaEdldEluc3RhbmNlU2V0dGluZ3MSKi5tZW1vcy5hcGkuQmF0Y2hHZXRJbnN0YW5jZVNldHRpbmdzUmVxdWVzdBorLm1lbW9zLmFwaS5CYXRjaEdldEluc3RhbmNlU2V0dGluZ3NSZXNwb25zZSIqgtPkkwIkOgEqIh8vYXBpL2luc3RhbmNlL3NldHRpbmdzOmJhdGNoR2V0EscBChVVcGRhdGVJbnN0YW5jZVNldHRpbmcSJy5tZW1vcy5hcGkuVXBkYXRlSW5zdGFuY2VTZXR0aW5nUmVxdWVzdBoaLm1lbW9zLmFwaS5JbnN0YW5jZVNldHRpbmciadpBHGluc3RhbmNlX3NldHRpbmcsdXBkYXRlX21hc2uC0+STAkQ6EGluc3RhbmNlX3NldHRpbmcyMC9hcGkve2luc3RhbmNlX3NldHRpbmcubmFtZT1pbnN0YW5jZS9zZXR0aW5ncy8qfRKYAQoYVGVzdEluc3RhbmNlRW1haWxTZXR0aW5nEioubWVtb3MuYXBpLlRlc3RJbnN0YW5jZUVtYWlsU2V0dGluZ1JlcXVlc3QaFi5nb29nbGUucHJvdG9idWYuRW1wdHkiOILT5JMCMjoBKiItL2FwaS9pbnN0YW5jZS9zZXR0aW5ncy9ub3RpZmljYXRpb246dGVzdEVtYWlsEm0KEEdldEluc3RhbmNlU3RhdHMSIi5tZW1vcy5hcGkuR2V0SW5zdGFuY2VTdGF0c1JlcXVlc3QaGC5tZW1vcy5hcGkuSW5zdGFuY2VTdGF0cyIbgtPkkwIVEhMvYXBpL2luc3RhbmNlL3N0YXRzEocBChZHZXRDb25maWd1cmF0aW9uU3RhdHVzEigubWVtb3MuYXBpLkdldENvbmZpZ3VyYXRpb25TdGF0dXNSZXF1ZXN0Gh4ubWVtb3MuYXBpLkNvbmZpZ3VyYXRpb25TdGF0dXMiI4LT5JMCHRIbL2FwaS9pbnN0YW5jZS9jb25maWd1cmF0aW9uQpMBCg1jb20ubWVtb3MuYXBpQhRJbnN0YW5jZVNlcnZpY2VQcm90b1ABWidnaXRodWIuY29tL3VzZW1lbW9zL21lbW9zL3Byb3RvL2dlbi9hcGmiAgNNQViqAglNZW1vcy5BcGnKAglNZW1vc1xBcGniAhVNZW1vc1xBcGlcR1BCTWV0YWRhdGHqAgpNZW1vczo6QXBpYgZwcm90bzM", [file_api_user_service, file_google_api_annotations, file_google_api_client, file_google_api_field_behavior, file_google_api_resource, file_google_protobuf_empty, file_google_protobuf_field_mask, file_google_protobuf_timestamp, file_google_type_color]);
+  fileDesc("ChphcGkvaW5zdGFuY2Vfc2VydmljZS5wcm90bxIJbWVtb3MuYXBpIrwCCg9JbnN0YW5jZVByb2ZpbGUSDwoHdmVyc2lvbhgBIAEoCRIOCgZjb21taXQYAiABKAkSDAoEZGVtbxgDIAEoCBIUCgxpbnN0YW5jZV91cmwYBCABKAkSMgoLYWNjZXNzX21vZGUYBSABKA4yHS5tZW1vcy5hcGkuSW5zdGFuY2VBY2Nlc3NNb2RlEhMKC25lZWRzX3NldHVwGAYgASgIEh4KBWFkbWluGAcgASgLMg8ubWVtb3MuYXBpLlVzZXISNwoJY2hhbGxlbmdlGAggASgLMiQubWVtb3MuYXBpLkluc3RhbmNlUHJvZmlsZS5DaGFsbGVuZ2UaLwoJQ2hhbGxlbmdlEhAKCHByb3ZpZGVyGAEgASgJEhAKCHNpdGVfa2V5GAIgASgJSgQICRAKUgthaV9mZWF0dXJlcyIbChlHZXRJbnN0YW5jZVByb2ZpbGVSZXF1ZXN0IpAYCg9JbnN0YW5jZVNldHRpbmcSEQoEbmFtZRgBIAEoCUID4EEIEkQKD2dlbmVyYWxfc2V0dGluZxgCIAEoCzIpLm1lbW9zLmFwaS5JbnN0YW5jZVNldHRpbmcuR2VuZXJhbFNldHRpbmdIABJECg9zdG9yYWdlX3NldHRpbmcYAyABKAsyKS5tZW1vcy5hcGkuSW5zdGFuY2VTZXR0aW5nLlN0b3JhZ2VTZXR0aW5nSAASPgoMdGFnc19zZXR0aW5nGAUgASgLMiYubWVtb3MuYXBpLkluc3RhbmNlU2V0dGluZy5UYWdzU2V0dGluZ0gAEk4KFG5vdGlmaWNhdGlvbl9zZXR0aW5nGAYgASgLMi4ubWVtb3MuYXBpLkluc3RhbmNlU2V0dGluZy5Ob3RpZmljYXRpb25TZXR0aW5nSAASQgoOYWNjZXNzX3NldHRpbmcYCCABKAsyKC5tZW1vcy5hcGkuSW5zdGFuY2VTZXR0aW5nLkFjY2Vzc1NldHRpbmdIABJNChR1c2FnZV9saW1pdHNfc2V0dGluZxgJIAEoCzItLm1lbW9zLmFwaS5JbnN0YW5jZVNldHRpbmcuVXNhZ2VMaW1pdHNTZXR0aW5nSAAahAMKDkdlbmVyYWxTZXR0aW5nEk8KDmN1c3RvbV9wcm9maWxlGAEgASgLMjcubWVtb3MuYXBpLkluc3RhbmNlU2V0dGluZy5HZW5lcmFsU2V0dGluZy5DdXN0b21Qcm9maWxlEiIKGmRpc2FsbG93X3VzZXJfcmVnaXN0cmF0aW9uGAIgASgIEh4KFmRpc2FsbG93X3Bhc3N3b3JkX2F1dGgYAyABKAgSIAoYZGlzYWxsb3dfY2hhbmdlX3VzZXJuYW1lGAQgASgIEiAKGGRpc2FsbG93X2NoYW5nZV9uaWNrbmFtZRgFIAEoCBIdChV3ZWVrX3N0YXJ0X2RheV9vZmZzZXQYBiABKAUSGAoQYWRkaXRpb25hbF9zdHlsZRgHIAEoCRIZChFhZGRpdGlvbmFsX3NjcmlwdBgIIAEoCRpFCg1DdXN0b21Qcm9maWxlEg0KBXRpdGxlGAEgASgJEhMKC2Rlc2NyaXB0aW9uGAIgASgJEhAKCGxvZ29fdXJsGAMgASgJGo8ECg5TdG9yYWdlU2V0dGluZxI0CghzdG9yYWdlcxgBIAMoCzIiLm1lbW9zLmFwaS5JbnN0YW5jZVNldHRpbmcuU3RvcmFnZRIaChJkZWZhdWx0X3N0b3JhZ2VfaWQYAiABKAkSGQoRZmlsZXBhdGhfdGVtcGxhdGUYAyABKAkSSwoMc3RvcmFnZV90eXBlGAQgASgOMjUubWVtb3MuYXBpLkluc3RhbmNlU2V0dGluZy5TdG9yYWdlU2V0dGluZy5TdG9yYWdlVHlwZRJFCglzM19jb25maWcYBSABKAsyMi5tZW1vcy5hcGkuSW5zdGFuY2VTZXR0aW5nLlN0b3JhZ2VTZXR0aW5nLlMzQ29uZmlnGq0BCghTM0NvbmZpZxIQCghlbmRwb2ludBgBIAEoCRIOCgZyZWdpb24YAiABKAkSDgoGYnVja2V0GAMgASgJEhUKDWFjY2Vzc19rZXlfaWQYBCABKAkSHgoRYWNjZXNzX2tleV9zZWNyZXQYBSABKAlCA+BBBBIWCg51c2VfcGF0aF9zdHlsZRgGIAEoCBIgChhpbnNlY3VyZV9za2lwX3Rsc192ZXJpZnkYByABKAgiTAoLU3RvcmFnZVR5cGUSHAoYU1RPUkFHRV9UWVBFX1VOU1BFQ0lGSUVEEAASDAoIREFUQUJBU0UQARIJCgVMT0NBTBACEgYKAlMzEAMa1QIKB1N0b3JhZ2USCgoCaWQYASABKAkSDAoEbmFtZRgCIAEoCRI0CgR0eXBlGAMgASgOMiYubWVtb3MuYXBpLkluc3RhbmNlU2V0dGluZy5TdG9yYWdlVHlwZRJACglzM19jb25maWcYBCABKAsyKy5tZW1vcy5hcGkuSW5zdGFuY2VTZXR0aW5nLlN0b3JhZ2UuUzNDb25maWdIABqtAQoIUzNDb25maWcSEAoIZW5kcG9pbnQYASABKAkSDgoGcmVnaW9uGAIgASgJEg4KBmJ1Y2tldBgDIAEoCRIVCg1hY2Nlc3Nfa2V5X2lkGAQgASgJEh4KEWFjY2Vzc19rZXlfc2VjcmV0GAUgASgJQgPgQQQSFgoOdXNlX3BhdGhfc3R5bGUYBiABKAgSIAoYaW5zZWN1cmVfc2tpcF90bHNfdmVyaWZ5GAcgASgIQggKBmNvbmZpZxqiAQoLVGFnc1NldHRpbmcSPgoEdGFncxgBIAMoCzIwLm1lbW9zLmFwaS5JbnN0YW5jZVNldHRpbmcuVGFnc1NldHRpbmcuVGFnc0VudHJ5GlMKCVRhZ3NFbnRyeRILCgNrZXkYASABKAkSNQoFdmFsdWUYAiABKAsyJi5tZW1vcy5hcGkuSW5zdGFuY2VTZXR0aW5nLlRhZ01ldGFkYXRhOgI4ARpRCgtUYWdNZXRhZGF0YRIsChBiYWNrZ3JvdW5kX2NvbG9yGAEgASgLMhIuZ29vZ2xlLnR5cGUuQ29sb3ISFAoMYmx1cl9jb250ZW50GAIgASgIGrcCChNOb3RpZmljYXRpb25TZXR0aW5nEkoKBWVtYWlsGAEgASgLMjsubWVtb3MuYXBpLkluc3RhbmNlU2V0dGluZy5Ob3RpZmljYXRpb25TZXR0aW5nLkVtYWlsU2V0dGluZxrTAQoMRW1haWxTZXR0aW5nEg8KB2VuYWJsZWQYASABKAgSEQoJc210cF9ob3N0GAIgASgJEhEKCXNtdHBfcG9ydBgDIAEoBRIVCg1zbXRwX3VzZXJuYW1lGAQgASgJEhoKDXNtdHBfcGFzc3dvcmQYBSABKAlCA+BBBBIPCgd1c2VfdGxzGAYgASgIEg8KB3VzZV9zc2wYByABKAgSEgoKZnJvbV9lbWFpbBgIIAEoCRIRCglmcm9tX25hbWUYCSABKAkSEAoIcmVwbHlfdG8YCiABKAkaQwoNQWNjZXNzU2V0dGluZxIyCgthY2Nlc3NfbW9kZRgBIAEoDjIdLm1lbW9zLmFwaS5JbnN0YW5jZUFjY2Vzc01vZGUa3gIKElVzYWdlTGltaXRzU2V0dGluZxJICgZsaW1pdHMYASADKAsyOC5tZW1vcy5hcGkuSW5zdGFuY2VTZXR0aW5nLlVzYWdlTGltaXRzU2V0dGluZy5Vc2FnZUxpbWl0Gv0BCgpVc2FnZUxpbWl0EiIKBXVzZXJzGAEgAygJQhP6QRAKDm1lbW9zLmFwaS9Vc2VyEhEKCWFsbF91c2VycxgDIAEoCBIXCgptZW1vX2NvdW50GAQgASgDSACIAQESHwoSbWVtb19jb250ZW50X2J5dGVzGAUgASgDSAGIAQESGgoNc3RvcmFnZV9ieXRlcxgGIAEoA0gCiAEBEhkKDHVwbG9hZF9ieXRlcxgHIAEoA0gDiAEBQg0KC19tZW1vX2NvdW50QhUKE19tZW1vX2NvbnRlbnRfYnl0ZXNCEAoOX3N0b3JhZ2VfYnl0ZXNCDwoNX3VwbG9hZF9ieXRlcyKMAQoDS2V5EhMKD0tFWV9VTlNQRUNJRklFRBAAEgsKB0dFTkVSQUwQARILCgdTVE9SQUdFEAISCAoEVEFHUxAEEhAKDE5PVElGSUNBVElPThAFEgoKBkFDQ0VTUxAHEhAKDFVTQUdFX0xJTUlUUxAIIgQIAxADIgQIBhAGKgxNRU1PX1JFTEFURUQqAkFJIkwKC1N0b3JhZ2VUeXBlEhwKGFNUT1JBR0VfVFlQRV9VTlNQRUNJRklFRBAAEgwKCERBVEFCQVNFEAESCQoFTE9DQUwQAhIGCgJTMxADOl7qQVsKGW1lbW9zLmFwaS9JbnN0YW5jZVNldHRpbmcSG2luc3RhbmNlL3NldHRpbmdzL3tzZXR0aW5nfSoQaW5zdGFuY2VTZXR0aW5nczIPaW5zdGFuY2VTZXR0aW5nQgcKBXZhbHVlSgQIBBAFSgQIBxAIUhRtZW1vX3JlbGF0ZWRfc2V0dGluZ1IKYWlfc2V0dGluZyJMChlHZXRJbnN0YW5jZVNldHRpbmdSZXF1ZXN0Ei8KBG5hbWUYASABKAlCIeBBAvpBGwoZbWVtb3MuYXBpL0luc3RhbmNlU2V0dGluZyJTCh9CYXRjaEdldEluc3RhbmNlU2V0dGluZ3NSZXF1ZXN0EjAKBW5hbWVzGAEgAygJQiHgQQL6QRsKGW1lbW9zLmFwaS9JbnN0YW5jZVNldHRpbmciWQogQmF0Y2hHZXRJbnN0YW5jZVNldHRpbmdzUmVzcG9uc2USNQoRaW5zdGFuY2Vfc2V0dGluZ3MYASADKAsyGi5tZW1vcy5hcGkuSW5zdGFuY2VTZXR0aW5nIo8BChxVcGRhdGVJbnN0YW5jZVNldHRpbmdSZXF1ZXN0EjkKEGluc3RhbmNlX3NldHRpbmcYASABKAsyGi5tZW1vcy5hcGkuSW5zdGFuY2VTZXR0aW5nQgPgQQISNAoLdXBkYXRlX21hc2sYAiABKAsyGi5nb29nbGUucHJvdG9idWYuRmllbGRNYXNrQgPgQQEikAEKH1Rlc3RJbnN0YW5jZUVtYWlsU2V0dGluZ1JlcXVlc3QSTwoFZW1haWwYASABKAsyOy5tZW1vcy5hcGkuSW5zdGFuY2VTZXR0aW5nLk5vdGlmaWNhdGlvblNldHRpbmcuRW1haWxTZXR0aW5nQgPgQQESHAoPcmVjaXBpZW50X2VtYWlsGAIgASgJQgPgQQEizwEKDUluc3RhbmNlU3RhdHMSOAoIZGF0YWJhc2UYASABKAsyJi5tZW1vcy5hcGkuSW5zdGFuY2VTdGF0cy5EYXRhYmFzZVN0YXRzEhsKE2xvY2FsX3N0b3JhZ2VfYnl0ZXMYAiABKAMSMgoOZ2VuZXJhdGVkX3RpbWUYAyABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wGjMKDURhdGFiYXNlU3RhdHMSDgoGZHJpdmVyGAEgASgJEhIKCnNpemVfYnl0ZXMYAiABKAMiGQoXR2V0SW5zdGFuY2VTdGF0c1JlcXVlc3QiHwodR2V0Q29uZmlndXJhdGlvblN0YXR1c1JlcXVlc3QiwQIKE0NvbmZpZ3VyYXRpb25TdGF0dXMSDgoGc2VyaWFsGAEgASgDEhUKDWNvbmZpZ19kaWdlc3QYAiABKAkSEgoKYXBwbGllZF9ieRgDIAEoCRIPCgd2ZXJzaW9uGAQgASgJEkkKEW1hbmFnZWRfcmVzb3VyY2VzGAUgAygLMi4ubWVtb3MuYXBpLkNvbmZpZ3VyYXRpb25TdGF0dXMuTWFuYWdlZFJlc291cmNlEi4KCmFwcGx5X3RpbWUYBiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wGmMKD01hbmFnZWRSZXNvdXJjZRIQCghyZXNvdXJjZRgBIAEoCRIOCgZzb3VyY2UYAiABKAkSFgoObWFuYWdlZF9maWVsZHMYAyADKAkSFgoOaWdub3JlZF9maWVsZHMYBCADKAkqfQoSSW5zdGFuY2VBY2Nlc3NNb2RlEiQKIElOU1RBTkNFX0FDQ0VTU19NT0RFX1VOU1BFQ0lGSUVEEAASIAocSU5TVEFOQ0VfQUNDRVNTX01PREVfUFJJVkFURRABEh8KG0lOU1RBTkNFX0FDQ0VTU19NT0RFX1BVQkxJQxACMpEICg9JbnN0YW5jZVNlcnZpY2USdQoSR2V0SW5zdGFuY2VQcm9maWxlEiQubWVtb3MuYXBpLkdldEluc3RhbmNlUHJvZmlsZVJlcXVlc3QaGi5tZW1vcy5hcGkuSW5zdGFuY2VQcm9maWxlIh2C0+STAhcSFS9hcGkvaW5zdGFuY2UvcHJvZmlsZRKGAQoSR2V0SW5zdGFuY2VTZXR0aW5nEiQubWVtb3MuYXBpLkdldEluc3RhbmNlU2V0dGluZ1JlcXVlc3QaGi5tZW1vcy5hcGkuSW5zdGFuY2VTZXR0aW5nIi7aQQRuYW1lgtPkkwIhEh8vYXBpL3tuYW1lPWluc3RhbmNlL3NldHRpbmdzLyp9Ep8BChhCYXRjaEdldEluc3RhbmNlU2V0dGluZ3MSKi5tZW1vcy5hcGkuQmF0Y2hHZXRJbnN0YW5jZVNldHRpbmdzUmVxdWVzdBorLm1lbW9zLmFwaS5CYXRjaEdldEluc3RhbmNlU2V0dGluZ3NSZXNwb25zZSIqgtPkkwIkOgEqIh8vYXBpL2luc3RhbmNlL3NldHRpbmdzOmJhdGNoR2V0EscBChVVcGRhdGVJbnN0YW5jZVNldHRpbmcSJy5tZW1vcy5hcGkuVXBkYXRlSW5zdGFuY2VTZXR0aW5nUmVxdWVzdBoaLm1lbW9zLmFwaS5JbnN0YW5jZVNldHRpbmciadpBHGluc3RhbmNlX3NldHRpbmcsdXBkYXRlX21hc2uC0+STAkQ6EGluc3RhbmNlX3NldHRpbmcyMC9hcGkve2luc3RhbmNlX3NldHRpbmcubmFtZT1pbnN0YW5jZS9zZXR0aW5ncy8qfRKYAQoYVGVzdEluc3RhbmNlRW1haWxTZXR0aW5nEioubWVtb3MuYXBpLlRlc3RJbnN0YW5jZUVtYWlsU2V0dGluZ1JlcXVlc3QaFi5nb29nbGUucHJvdG9idWYuRW1wdHkiOILT5JMCMjoBKiItL2FwaS9pbnN0YW5jZS9zZXR0aW5ncy9ub3RpZmljYXRpb246dGVzdEVtYWlsEm0KEEdldEluc3RhbmNlU3RhdHMSIi5tZW1vcy5hcGkuR2V0SW5zdGFuY2VTdGF0c1JlcXVlc3QaGC5tZW1vcy5hcGkuSW5zdGFuY2VTdGF0cyIbgtPkkwIVEhMvYXBpL2luc3RhbmNlL3N0YXRzEocBChZHZXRDb25maWd1cmF0aW9uU3RhdHVzEigubWVtb3MuYXBpLkdldENvbmZpZ3VyYXRpb25TdGF0dXNSZXF1ZXN0Gh4ubWVtb3MuYXBpLkNvbmZpZ3VyYXRpb25TdGF0dXMiI4LT5JMCHRIbL2FwaS9pbnN0YW5jZS9jb25maWd1cmF0aW9uQpMBCg1jb20ubWVtb3MuYXBpQhRJbnN0YW5jZVNlcnZpY2VQcm90b1ABWidnaXRodWIuY29tL3VzZW1lbW9zL21lbW9zL3Byb3RvL2dlbi9hcGmiAgNNQViqAglNZW1vcy5BcGnKAglNZW1vc1xBcGniAhVNZW1vc1xBcGlcR1BCTWV0YWRhdGHqAgpNZW1vczo6QXBpYgZwcm90bzM", [file_api_user_service, file_google_api_annotations, file_google_api_client, file_google_api_field_behavior, file_google_api_resource, file_google_protobuf_empty, file_google_protobuf_field_mask, file_google_protobuf_timestamp, file_google_type_color]);
 
 /**
  * InstanceProfile is the basic information about the instance.
@@ -89,14 +89,6 @@ export type InstanceProfile = Message<"memos.api.InstanceProfile"> & {
    * @generated from field: memos.api.InstanceProfile.Challenge challenge = 8;
    */
   challenge?: InstanceProfile_Challenge | undefined;
-
-  /**
-   * The AI features that are ready to use, derived from the AI setting.
-   * Only set for signed-in callers.
-   *
-   * @generated from field: memos.api.InstanceProfile.AIFeatures ai_features = 9;
-   */
-  aiFeatures?: InstanceProfile_AIFeatures | undefined;
 };
 
 /**
@@ -133,34 +125,6 @@ export type InstanceProfile_Challenge = Message<"memos.api.InstanceProfile.Chall
  */
 export const InstanceProfile_ChallengeSchema: GenMessage<InstanceProfile_Challenge> = /*@__PURE__*/
   messageDesc(file_api_instance_service, 0, 0);
-
-/**
- * AIFeatures says which AI features the instance can serve.
- *
- * @generated from message memos.api.InstanceProfile.AIFeatures
- */
-export type InstanceProfile_AIFeatures = Message<"memos.api.InstanceProfile.AIFeatures"> & {
-  /**
-   * Whether AIService.Transcribe is available.
-   *
-   * @generated from field: bool transcription = 1;
-   */
-  transcription: boolean;
-
-  /**
-   * Whether AIService.SuggestTags is available.
-   *
-   * @generated from field: bool tag_suggestions = 2;
-   */
-  tagSuggestions: boolean;
-};
-
-/**
- * Describes the message memos.api.InstanceProfile.AIFeatures.
- * Use `create(InstanceProfile_AIFeaturesSchema)` to create a new message.
- */
-export const InstanceProfile_AIFeaturesSchema: GenMessage<InstanceProfile_AIFeatures> = /*@__PURE__*/
-  messageDesc(file_api_instance_service, 0, 1);
 
 /**
  * Request message for InstanceService.GetInstanceProfile.
@@ -228,14 +192,6 @@ export type InstanceSetting = Message<"memos.api.InstanceSetting"> & {
      */
     value: InstanceSetting_NotificationSetting;
     case: "notificationSetting";
-  } | {
-    /**
-     * The value of the AI setting.
-     *
-     * @generated from field: memos.api.InstanceSetting.AISetting ai_setting = 7;
-     */
-    value: InstanceSetting_AISetting;
-    case: "aiSetting";
   } | {
     /**
      * The value of the ACCESS setting.
@@ -800,182 +756,6 @@ export const InstanceSetting_NotificationSetting_EmailSettingSchema: GenMessage<
   messageDesc(file_api_instance_service, 2, 5, 0);
 
 /**
- * AISetting is the instance's AI configuration: the provider connections, and the provider and model that
- * serve each capability. Admin only. The setting is read and replaced whole.
- *
- * @generated from message memos.api.InstanceSetting.AISetting
- */
-export type InstanceSetting_AISetting = Message<"memos.api.InstanceSetting.AISetting"> & {
-  /**
-   * The provider connections the capabilities below can use.
-   *
-   * @generated from field: repeated memos.api.InstanceSetting.AIProviderConfig providers = 1;
-   */
-  providers: InstanceSetting_AIProviderConfig[];
-
-  /**
-   * The speech-to-text capability, used by AIService.Transcribe. Unset turns it off.
-   *
-   * @generated from field: memos.api.InstanceSetting.TranscriptionConfig transcription = 2;
-   */
-  transcription?: InstanceSetting_TranscriptionConfig | undefined;
-
-  /**
-   * The text generation capability, used by AIService.SuggestTags. Unset turns it off.
-   *
-   * @generated from field: memos.api.InstanceSetting.TextGenerationConfig text_generation = 3;
-   */
-  textGeneration?: InstanceSetting_TextGenerationConfig | undefined;
-};
-
-/**
- * Describes the message memos.api.InstanceSetting.AISetting.
- * Use `create(InstanceSetting_AISettingSchema)` to create a new message.
- */
-export const InstanceSetting_AISettingSchema: GenMessage<InstanceSetting_AISetting> = /*@__PURE__*/
-  messageDesc(file_api_instance_service, 2, 6);
-
-/**
- * AIProviderConfig is one connection to an AI provider.
- *
- * @generated from message memos.api.InstanceSetting.AIProviderConfig
- */
-export type InstanceSetting_AIProviderConfig = Message<"memos.api.InstanceSetting.AIProviderConfig"> & {
-  /**
-   * The provider ID, unique within the setting. Generated when empty.
-   *
-   * @generated from field: string id = 1;
-   */
-  id: string;
-
-  /**
-   * Required. The display title.
-   *
-   * @generated from field: string title = 2;
-   */
-  title: string;
-
-  /**
-   * Required. The service the provider connects to.
-   *
-   * @generated from field: memos.api.InstanceSetting.AIProviderType type = 3;
-   */
-  type: InstanceSetting_AIProviderType;
-
-  /**
-   * The base URL of the provider API. Empty selects the type's default endpoint; a value equal to the default is
-   * stored as empty. Required for the *_COMPATIBLE types.
-   *
-   * An address without a path takes the path of the type's default endpoint, so http://host:11434 is stored as
-   * http://host:11434/v1 for OLLAMA. A trailing /v1 is dropped for the Anthropic types, whose API adds it.
-   * An endpoint with a query or fragment is refused.
-   *
-   * @generated from field: string endpoint = 4;
-   */
-  endpoint: string;
-
-  /**
-   * Input only. The API key. Never returned. Required unless the type marks it optional. An empty value keeps the
-   * stored key while type and endpoint are unchanged; changing either requires the key again, so that it is never
-   * sent to a different service.
-   *
-   * @generated from field: string api_key = 5;
-   */
-  apiKey: string;
-
-  /**
-   * Output only. Whether an API key is stored.
-   *
-   * @generated from field: bool api_key_set = 6;
-   */
-  apiKeySet: boolean;
-
-  /**
-   * Output only. A masked hint of the stored API key.
-   *
-   * @generated from field: string api_key_hint = 7;
-   */
-  apiKeyHint: string;
-};
-
-/**
- * Describes the message memos.api.InstanceSetting.AIProviderConfig.
- * Use `create(InstanceSetting_AIProviderConfigSchema)` to create a new message.
- */
-export const InstanceSetting_AIProviderConfigSchema: GenMessage<InstanceSetting_AIProviderConfig> = /*@__PURE__*/
-  messageDesc(file_api_instance_service, 2, 7);
-
-/**
- * TranscriptionConfig selects the provider and model for speech to text.
- *
- * @generated from message memos.api.InstanceSetting.TranscriptionConfig
- */
-export type InstanceSetting_TranscriptionConfig = Message<"memos.api.InstanceSetting.TranscriptionConfig"> & {
-  /**
-   * Required. The ID of an entry in AISetting.providers.
-   *
-   * @generated from field: string provider_id = 1;
-   */
-  providerId: string;
-
-  /**
-   * Required. The provider's model identifier.
-   *
-   * @generated from field: string model = 2;
-   */
-  model: string;
-
-  /**
-   * The ISO 639-1 language hint sent to the provider. Empty lets the provider detect the language.
-   *
-   * @generated from field: string language = 3;
-   */
-  language: string;
-
-  /**
-   * A spelling and vocabulary hint sent to the provider.
-   *
-   * @generated from field: string prompt = 4;
-   */
-  prompt: string;
-};
-
-/**
- * Describes the message memos.api.InstanceSetting.TranscriptionConfig.
- * Use `create(InstanceSetting_TranscriptionConfigSchema)` to create a new message.
- */
-export const InstanceSetting_TranscriptionConfigSchema: GenMessage<InstanceSetting_TranscriptionConfig> = /*@__PURE__*/
-  messageDesc(file_api_instance_service, 2, 8);
-
-/**
- * TextGenerationConfig selects the provider and model for text generation.
- *
- * @generated from message memos.api.InstanceSetting.TextGenerationConfig
- */
-export type InstanceSetting_TextGenerationConfig = Message<"memos.api.InstanceSetting.TextGenerationConfig"> & {
-  /**
-   * Required. The ID of an entry in AISetting.providers.
-   *
-   * @generated from field: string provider_id = 1;
-   */
-  providerId: string;
-
-  /**
-   * Required. The provider's model identifier.
-   *
-   * @generated from field: string model = 2;
-   */
-  model: string;
-};
-
-/**
- * Describes the message memos.api.InstanceSetting.TextGenerationConfig.
- * Use `create(InstanceSetting_TextGenerationConfigSchema)` to create a new message.
- */
-export const InstanceSetting_TextGenerationConfigSchema: GenMessage<InstanceSetting_TextGenerationConfig> = /*@__PURE__*/
-  messageDesc(file_api_instance_service, 2, 9);
-
-/**
  * AccessSetting is the instance access policy.
  *
  * @generated from message memos.api.InstanceSetting.AccessSetting
@@ -994,7 +774,7 @@ export type InstanceSetting_AccessSetting = Message<"memos.api.InstanceSetting.A
  * Use `create(InstanceSetting_AccessSettingSchema)` to create a new message.
  */
 export const InstanceSetting_AccessSettingSchema: GenMessage<InstanceSetting_AccessSetting> = /*@__PURE__*/
-  messageDesc(file_api_instance_service, 2, 10);
+  messageDesc(file_api_instance_service, 2, 6);
 
 /**
  * UsageLimitsSetting is an ordered list of limit sets. The first entry that
@@ -1019,7 +799,7 @@ export type InstanceSetting_UsageLimitsSetting = Message<"memos.api.InstanceSett
  * Use `create(InstanceSetting_UsageLimitsSettingSchema)` to create a new message.
  */
 export const InstanceSetting_UsageLimitsSettingSchema: GenMessage<InstanceSetting_UsageLimitsSetting> = /*@__PURE__*/
-  messageDesc(file_api_instance_service, 2, 11);
+  messageDesc(file_api_instance_service, 2, 7);
 
 /**
  * UsageLimit is one entry: who it applies to and the limit for each
@@ -1080,7 +860,7 @@ export type InstanceSetting_UsageLimitsSetting_UsageLimit = Message<"memos.api.I
  * Use `create(InstanceSetting_UsageLimitsSetting_UsageLimitSchema)` to create a new message.
  */
 export const InstanceSetting_UsageLimitsSetting_UsageLimitSchema: GenMessage<InstanceSetting_UsageLimitsSetting_UsageLimit> = /*@__PURE__*/
-  messageDesc(file_api_instance_service, 2, 11, 0);
+  messageDesc(file_api_instance_service, 2, 7, 0);
 
 /**
  * Key identifies an instance setting.
@@ -1120,13 +900,6 @@ export enum InstanceSetting_Key {
    * @generated from enum value: NOTIFICATION = 5;
    */
   NOTIFICATION = 5,
-
-  /**
-   * AI provider settings.
-   *
-   * @generated from enum value: AI = 6;
-   */
-  AI = 6,
 
   /**
    * Instance access policy settings.
@@ -1187,81 +960,6 @@ export enum InstanceSetting_StorageType {
  */
 export const InstanceSetting_StorageTypeSchema: GenEnum<InstanceSetting_StorageType> = /*@__PURE__*/
   enumDesc(file_api_instance_service, 2, 1);
-
-/**
- * AIProviderType is the service an AI provider connects to. AIService.ListAIProviderTypes describes each
- * type: its default endpoint, whether it needs an API key, and the capabilities it can serve.
- *
- * @generated from enum memos.api.InstanceSetting.AIProviderType
- */
-export enum InstanceSetting_AIProviderType {
-  /**
-   * @generated from enum value: AI_PROVIDER_TYPE_UNSPECIFIED = 0;
-   */
-  AI_PROVIDER_TYPE_UNSPECIFIED = 0,
-
-  /**
-   * OpenAI.
-   *
-   * @generated from enum value: OPENAI = 1;
-   */
-  OPENAI = 1,
-
-  /**
-   * Google Gemini.
-   *
-   * @generated from enum value: GEMINI = 2;
-   */
-  GEMINI = 2,
-
-  /**
-   * Anthropic.
-   *
-   * @generated from enum value: ANTHROPIC = 3;
-   */
-  ANTHROPIC = 3,
-
-  /**
-   * DeepSeek.
-   *
-   * @generated from enum value: DEEPSEEK = 4;
-   */
-  DEEPSEEK = 4,
-
-  /**
-   * OpenRouter.
-   *
-   * @generated from enum value: OPENROUTER = 5;
-   */
-  OPENROUTER = 5,
-
-  /**
-   * Ollama, usually running next to the server.
-   *
-   * @generated from enum value: OLLAMA = 6;
-   */
-  OLLAMA = 6,
-
-  /**
-   * Any service that speaks the OpenAI Chat Completions API. The endpoint is required.
-   *
-   * @generated from enum value: OPENAI_COMPATIBLE = 7;
-   */
-  OPENAI_COMPATIBLE = 7,
-
-  /**
-   * Any service that speaks the Anthropic Messages API. The endpoint is required.
-   *
-   * @generated from enum value: ANTHROPIC_COMPATIBLE = 8;
-   */
-  ANTHROPIC_COMPATIBLE = 8,
-}
-
-/**
- * Describes the enum memos.api.InstanceSetting.AIProviderType.
- */
-export const InstanceSetting_AIProviderTypeSchema: GenEnum<InstanceSetting_AIProviderType> = /*@__PURE__*/
-  enumDesc(file_api_instance_service, 2, 2);
 
 /**
  * Request message for InstanceService.GetInstanceSetting.
@@ -1627,8 +1325,8 @@ export const InstanceService: GenService<{
     output: typeof InstanceProfileSchema;
   },
   /**
-   * GetInstanceSetting gets an instance setting. Available without authentication, except STORAGE, NOTIFICATION,
-   * USAGE_LIMITS and AI, which are admin only.
+   * GetInstanceSetting gets an instance setting. Available without authentication, except STORAGE, NOTIFICATION
+   * and USAGE_LIMITS, which are admin only.
    *
    * @generated from rpc memos.api.InstanceService.GetInstanceSetting
    */
@@ -1651,13 +1349,6 @@ export const InstanceService: GenService<{
   /**
    * UpdateInstanceSetting replaces an instance setting. Admin only. Fields declarative configuration manages cannot be
    * changed. Empty write-only credentials keep the stored values.
-   *
-   * Saving the AI setting lists the models of each provider that is new or whose type, endpoint or key changed. A
-   * rejected key, an unreachable or redirecting endpoint, or no answer in time refuses the save with a
-   * google.rpc.ErrorInfo in the "memos.api" domain: AI_PROVIDER_AUTH_FAILED or AI_PROVIDER_REDIRECTED with
-   * FAILED_PRECONDITION, AI_PROVIDER_UNREACHABLE with UNAVAILABLE, AI_PROVIDER_TIMEOUT with DEADLINE_EXCEEDED.
-   * Metadata "upstream_status" carries the provider's HTTP status when there was one. Other provider answers do not
-   * refuse the save.
    *
    * @generated from rpc memos.api.InstanceService.UpdateInstanceSetting
    */

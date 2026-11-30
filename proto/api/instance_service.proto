@@ -21,8 +21,8 @@ service InstanceService {
     option (google.api.http) = {get: "/api/instance/profile"};
   }
 
-  // GetInstanceSetting gets an instance setting. Available without authentication, except STORAGE, NOTIFICATION,
-  // USAGE_LIMITS and AI, which are admin only.
+  // GetInstanceSetting gets an instance setting. Available without authentication, except STORAGE, NOTIFICATION
+  // and USAGE_LIMITS, which are admin only.
   rpc GetInstanceSetting(GetInstanceSettingRequest) returns (InstanceSetting) {
     option (google.api.http) = {get: "/api/{name=instance/settings/*}"};
     option (google.api.method_signature) = "name";
@@ -39,13 +39,6 @@ service InstanceService {
 
   // UpdateInstanceSetting replaces an instance setting. Admin only. Fields declarative configuration manages cannot be
   // changed. Empty write-only credentials keep the stored values.
-  //
-  // Saving the AI setting lists the models of each provider that is new or whose type, endpoint or key changed. A
-  // rejected key, an unreachable or redirecting endpoint, or no answer in time refuses the save with a
-  // google.rpc.ErrorInfo in the "memos.api" domain: AI_PROVIDER_AUTH_FAILED or AI_PROVIDER_REDIRECTED with
-  // FAILED_PRECONDITION, AI_PROVIDER_UNREACHABLE with UNAVAILABLE, AI_PROVIDER_TIMEOUT with DEADLINE_EXCEEDED.
-  // Metadata "upstream_status" carries the provider's HTTP status when there was one. Other provider answers do not
-  // refuse the save.
   rpc UpdateInstanceSetting(UpdateInstanceSettingRequest) returns (InstanceSetting) {
     option (google.api.http) = {
       patch: "/api/{instance_setting.name=instance/settings/*}"
@@ -116,9 +109,8 @@ message InstanceProfile {
   // Absent when none is configured, which is the case on every self-hosted instance.
   Challenge challenge = 8;
 
-  // The AI features that are ready to use, derived from the AI setting.
-  // Only set for signed-in callers.
-  AIFeatures ai_features = 9;
+  reserved 9;
+  reserved "ai_features";
 
   // Challenge describes a proof-of-humanity challenge widget.
   message Challenge {
@@ -127,15 +119,6 @@ message InstanceProfile {
 
     // The provider's public site key for the widget.
     string site_key = 2;
-  }
-
-  // AIFeatures says which AI features the instance can serve.
-  message AIFeatures {
-    // Whether AIService.Transcribe is available.
-    bool transcription = 1;
-
-    // Whether AIService.SuggestTags is available.
-    bool tag_suggestions = 2;
   }
 }
 
@@ -168,13 +151,14 @@ message InstanceSetting {
     TagsSetting tags_setting = 5;
     // The value of the NOTIFICATION setting.
     NotificationSetting notification_setting = 6;
-    // The value of the AI setting.
-    AISetting ai_setting = 7;
     // The value of the ACCESS setting.
     AccessSetting access_setting = 8;
     // The value of the USAGE_LIMITS setting.
     UsageLimitsSetting usage_limits_setting = 9;
   }
+
+  reserved 7;
+  reserved "ai_setting";
 
   // Key identifies an instance setting.
   enum Key {
@@ -189,8 +173,8 @@ message InstanceSetting {
     TAGS = 4;
     // Notification transport settings.
     NOTIFICATION = 5;
-    // AI provider settings.
-    AI = 6;
+    reserved 6;
+    reserved "AI";
     // Instance access policy settings.
     ACCESS = 7;
     // Usage limits.
@@ -206,28 +190,6 @@ message InstanceSetting {
     LOCAL = 2;
     // Stores attachment content in an S3-compatible object store.
     S3 = 3;
-  }
-
-  // AIProviderType is the service an AI provider connects to. AIService.ListAIProviderTypes describes each
-  // type: its default endpoint, whether it needs an API key, and the capabilities it can serve.
-  enum AIProviderType {
-    AI_PROVIDER_TYPE_UNSPECIFIED = 0;
-    // OpenAI.
-    OPENAI = 1;
-    // Google Gemini.
-    GEMINI = 2;
-    // Anthropic.
-    ANTHROPIC = 3;
-    // DeepSeek.
-    DEEPSEEK = 4;
-    // OpenRouter.
-    OPENROUTER = 5;
-    // Ollama, usually running next to the server.
-    OLLAMA = 6;
-    // Any service that speaks the OpenAI Chat Completions API. The endpoint is required.
-    OPENAI_COMPATIBLE = 7;
-    // Any service that speaks the Anthropic Messages API. The endpoint is required.
-    ANTHROPIC_COMPATIBLE = 8;
   }
 
   // GeneralSetting is the general instance configuration.
@@ -430,74 +392,6 @@ message InstanceSetting {
       // The Reply-To email address.
       string reply_to = 10;
     }
-  }
-
-  // AISetting is the instance's AI configuration: the provider connections, and the provider and model that
-  // serve each capability. Admin only. The setting is read and replaced whole.
-  message AISetting {
-    // The provider connections the capabilities below can use.
-    repeated AIProviderConfig providers = 1;
-
-    // The speech-to-text capability, used by AIService.Transcribe. Unset turns it off.
-    TranscriptionConfig transcription = 2;
-
-    // The text generation capability, used by AIService.SuggestTags. Unset turns it off.
-    TextGenerationConfig text_generation = 3;
-  }
-
-  // AIProviderConfig is one connection to an AI provider.
-  message AIProviderConfig {
-    // The provider ID, unique within the setting. Generated when empty.
-    string id = 1;
-
-    // Required. The display title.
-    string title = 2 [(google.api.field_behavior) = REQUIRED];
-
-    // Required. The service the provider connects to.
-    AIProviderType type = 3 [(google.api.field_behavior) = REQUIRED];
-
-    // The base URL of the provider API. Empty selects the type's default endpoint; a value equal to the default is
-    // stored as empty. Required for the *_COMPATIBLE types.
-    //
-    // An address without a path takes the path of the type's default endpoint, so http://host:11434 is stored as
-    // http://host:11434/v1 for OLLAMA. A trailing /v1 is dropped for the Anthropic types, whose API adds it.
-    // An endpoint with a query or fragment is refused.
-    string endpoint = 4;
-
-    // Input only. The API key. Never returned. Required unless the type marks it optional. An empty value keeps the
-    // stored key while type and endpoint are unchanged; changing either requires the key again, so that it is never
-    // sent to a different service.
-    string api_key = 5 [(google.api.field_behavior) = INPUT_ONLY];
-
-    // Output only. Whether an API key is stored.
-    bool api_key_set = 6 [(google.api.field_behavior) = OUTPUT_ONLY];
-
-    // Output only. A masked hint of the stored API key.
-    string api_key_hint = 7 [(google.api.field_behavior) = OUTPUT_ONLY];
-  }
-
-  // TranscriptionConfig selects the provider and model for speech to text.
-  message TranscriptionConfig {
-    // Required. The ID of an entry in AISetting.providers.
-    string provider_id = 1 [(google.api.field_behavior) = REQUIRED];
-
-    // Required. The provider's model identifier.
-    string model = 2 [(google.api.field_behavior) = REQUIRED];
-
-    // The ISO 639-1 language hint sent to the provider. Empty lets the provider detect the language.
-    string language = 3;
-
-    // A spelling and vocabulary hint sent to the provider.
-    string prompt = 4;
-  }
-
-  // TextGenerationConfig selects the provider and model for text generation.
-  message TextGenerationConfig {
-    // Required. The ID of an entry in AISetting.providers.
-    string provider_id = 1 [(google.api.field_behavior) = REQUIRED];
-
-    // Required. The provider's model identifier.
-    string model = 2 [(google.api.field_behavior) = REQUIRED];
   }
 
   // AccessSetting is the instance access policy.

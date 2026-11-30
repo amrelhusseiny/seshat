@@ -62,25 +62,7 @@ describe("where the tag popup opens", () => {
   });
 });
 
-it("offers the AI command alone only when the picker was asked for", async () => {
-  const config = buildEditorExtensions({
-    getTags: () => [],
-    getTagAction: () => ({ label: "Suggest tags with AI", request: vi.fn() }),
-    onFiles: vi.fn(),
-    emojiLabel: "Emoji",
-  })[0].suggestion!;
-  const editor = new Editor({ element: document.createElement("div"), content: "A note #" });
-  try {
-    const find = (explicit: boolean) =>
-      config.items({ editor, query: "", explicit, composing: false, signal: new AbortController().signal });
-    expect(await find(false)).toEqual([]);
-    expect((await find(true)).map((item) => item.label)).toEqual(["Suggest tags with AI"]);
-  } finally {
-    editor.destroy();
-  }
-});
-
-it("lists every matching tag when the AI command is not offered", async () => {
+it("lists every matching tag without a cap", async () => {
   const tags = Array.from({ length: 60 }, (_, i) => `tag${i}`);
   const config = buildEditorExtensions({ getTags: () => tags, onFiles: vi.fn(), emojiLabel: "Emoji" })[0].suggestion!;
   const editor = new Editor({ element: document.createElement("div"), content: "Before #ta" });
@@ -94,12 +76,10 @@ it("lists every matching tag when the AI command is not offered", async () => {
 });
 
 describe.each(["rich", "source"] as const)("%s tag picker", (mode) => {
-  it("keeps local completion and the AI command distinct and replaces only the active full-width token", async () => {
-    const request = vi.fn();
+  it("completes the tag and replaces only the active full-width token", async () => {
     const tags = Array.from({ length: 60 }, (_, i) => `tag${i}`);
     const extensions = buildEditorExtensions({
       getTags: () => tags,
-      getTagAction: () => ({ label: "Suggest tags with AI", request }),
       onFiles: vi.fn(),
       emojiLabel: "Emoji",
     });
@@ -110,19 +90,15 @@ describe.each(["rich", "source"] as const)("%s tag picker", (mode) => {
       const findItems = (query: string) =>
         config.items({ editor, query, explicit: false, composing: false, signal: new AbortController().signal });
       const items = await findItems(query);
-      expect(items.map((item) => item.label)).toEqual(["#tag0", "#tag1", "#tag2", "#tag3", "#tag4", "#tag5", "Suggest tags with AI"]);
+      expect(items.map((item) => item.label)).toEqual(tags.map((tag) => `#${tag}`));
       expect(await findItems("")).toEqual(items);
       expect((await findItems("tag59"))[0].label).toBe("#tag59");
       expect(await findItems("new-tag")).toEqual([]);
-      expect(request).not.toHaveBeenCalled();
       const blockId = editor.state.doc.blocks[0].id;
       const range = { from: { blockId, offset: 7 }, to: { blockId, offset: 10 } };
       config.command!({ editor, query, range, item: items[0] });
       expect(editor.getMarkdown()).toBe("Before #tag0, after");
-      expect(request).not.toHaveBeenCalled();
-      config.command!({ editor, query: "tag0", range: { ...range, to: { blockId, offset: 12 } }, item: items.at(-1)! });
-      expect(request).toHaveBeenCalledWith("Before , after");
-      expect(editor.getSelection().focus.offset).toBe(7);
+      expect(editor.getSelection().focus.offset).toBe(12);
     } finally {
       editor.destroy();
     }

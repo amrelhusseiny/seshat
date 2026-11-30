@@ -74,12 +74,6 @@ func (s *APIService) GetInstanceProfile(ctx context.Context, _ *apipb.GetInstanc
 		AccessMode:  instancesetting.AccessModeFromStore(accessSetting.AccessMode),
 		Challenge:   s.challengeProfile(),
 	}
-	if currentUser != nil {
-		instanceProfile.AiFeatures, err = s.aiFeatures(ctx)
-		if err != nil {
-			return nil, status.Errorf(codes.Internal, "failed to get AI setting: %v", err)
-		}
-	}
 	return instanceProfile, nil
 }
 
@@ -136,10 +130,6 @@ func (s *APIService) getInstanceSettingByName(ctx context.Context, name string, 
 		var setting *storepb.InstanceNotificationSetting
 		setting, err = s.Store.GetInstanceNotificationSetting(ctx)
 		instanceSetting = &storepb.InstanceSetting{Key: instanceSettingKey, Value: &storepb.InstanceSetting_NotificationSetting{NotificationSetting: setting}}
-	case storepb.InstanceSettingKey_AI:
-		var setting *storepb.InstanceAISetting
-		setting, err = s.Store.GetInstanceAISetting(ctx)
-		instanceSetting = &storepb.InstanceSetting{Key: instanceSettingKey, Value: &storepb.InstanceSetting_AiSetting{AiSetting: setting}}
 	case storepb.InstanceSettingKey_ACCESS:
 		var setting *storepb.InstanceAccessSetting
 		setting, err = s.Store.GetInstanceAccessSetting(ctx)
@@ -155,13 +145,11 @@ func (s *APIService) getInstanceSettingByName(ctx context.Context, name string, 
 		return nil, status.Errorf(codes.Internal, "failed to get instance setting: %v", err)
 	}
 
-	// Storage, notification and AI settings contain credentials and endpoints, and usage
-	// limits name users; restrict them to admins. What other users need from the AI
-	// setting, which features are ready, is on the instance profile.
+	// Storage and notification settings contain credentials and endpoints, and usage
+	// limits name users; restrict them to admins.
 	if instanceSetting.Key == storepb.InstanceSettingKey_STORAGE ||
 		instanceSetting.Key == storepb.InstanceSettingKey_NOTIFICATION ||
-		instanceSetting.Key == storepb.InstanceSettingKey_USAGE_LIMITS ||
-		instanceSetting.Key == storepb.InstanceSettingKey_AI {
+		instanceSetting.Key == storepb.InstanceSettingKey_USAGE_LIMITS {
 		user, err := caller.currentUser(ctx, s)
 		if err != nil {
 			return nil, status.Errorf(codes.Internal, "failed to get current user: %v", err)
@@ -238,10 +226,6 @@ func (s *APIService) UpdateInstanceSetting(ctx context.Context, request *apipb.U
 			Key:   storepb.InstanceSettingKey_STORAGE,
 			Value: &storepb.InstanceSetting_StorageSetting{StorageSetting: existing},
 		}
-	case storepb.InstanceSettingKey_AI:
-		if err := s.prepareInstanceAISettingForUpdate(ctx, updateSetting.GetAiSetting()); err != nil {
-			return nil, status.Errorf(codes.InvalidArgument, "invalid AI setting: %v", err)
-		}
 	default:
 		// No credential preservation needed for other setting types.
 	}
@@ -250,11 +234,6 @@ func (s *APIService) UpdateInstanceSetting(ctx context.Context, request *apipb.U
 	}
 	if err := s.checkManagedSettingChange(ctx, updateSetting); err != nil {
 		return nil, err
-	}
-	if updateSetting.Key == storepb.InstanceSettingKey_AI {
-		if err := s.checkAIProviderConnections(ctx, updateSetting.GetAiSetting()); err != nil {
-			return nil, err
-		}
 	}
 
 	var instanceSetting *storepb.InstanceSetting

@@ -476,51 +476,6 @@ func TestInstanceSettingNotificationSetting(t *testing.T) {
 	ts.Close()
 }
 
-func TestInstanceSettingAISetting(t *testing.T) {
-	t.Parallel()
-	ctx := context.Background()
-	ts := NewTestingStore(ctx, t)
-
-	aiSetting, err := ts.GetInstanceAISetting(ctx)
-	require.NoError(t, err)
-	require.NotNil(t, aiSetting)
-	require.Empty(t, aiSetting.Providers)
-
-	_, err = ts.UpsertInstanceSetting(ctx, &storepb.InstanceSetting{
-		Key: storepb.InstanceSettingKey_AI,
-		Value: &storepb.InstanceSetting_AiSetting{
-			AiSetting: &storepb.InstanceAISetting{
-				Providers: []*storepb.AIProviderConfig{
-					{
-						Id:       "openai-main",
-						Title:    "OpenAI",
-						Type:     storepb.AIProviderType_OPENAI,
-						Endpoint: "https://api.openai.com/v1",
-						ApiKey:   "sk-test",
-					},
-					{
-						Id:       "gemini-main",
-						Title:    "Gemini",
-						Type:     storepb.AIProviderType_GEMINI,
-						Endpoint: "https://generativelanguage.googleapis.com/v1beta",
-						ApiKey:   "gemini-test",
-					},
-				},
-			},
-		},
-	})
-	require.NoError(t, err)
-
-	aiSetting, err = ts.GetInstanceAISetting(ctx)
-	require.NoError(t, err)
-	require.Len(t, aiSetting.Providers, 2)
-	require.Equal(t, "openai-main", aiSetting.Providers[0].Id)
-	require.Equal(t, "sk-test", aiSetting.Providers[0].ApiKey)
-	require.Equal(t, "gemini-main", aiSetting.Providers[1].Id)
-
-	ts.Close()
-}
-
 func TestInstanceSettingListAll(t *testing.T) {
 	t.Parallel()
 	ctx := context.Background()

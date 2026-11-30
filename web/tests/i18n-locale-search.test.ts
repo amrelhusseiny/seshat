@@ -45,7 +45,6 @@ describe("locale search helpers", () => {
     const englishKeys = new Set(flattenTranslationKeys(enTranslation));
     const inEnglish = (key: string) => englishKeys.has(key) || englishKeys.has(key.replace(/_(zero|one|two|few|many|other)$/, "_other"));
     expect(flattenTranslationKeys(heTranslation).filter((key) => !inEnglish(key))).toEqual([]);
-    expect(heTranslation.setting).toHaveProperty("ai");
     expect(heTranslation.setting).toHaveProperty("notification");
     expect(heTranslation.auth).not.toHaveProperty("host-tip");
   });

@@ -4,13 +4,10 @@ import { instanceServiceClient } from "@/connect";
 import { useAccessSetting, useUpdateInstanceSetting } from "@/hooks/useInstanceQueries";
 import {
   InstanceProfile,
-  InstanceProfile_AIFeaturesSchema,
   InstanceProfileSchema,
   InstanceSetting,
   InstanceSetting_AccessSetting,
   InstanceSetting_AccessSettingSchema,
-  InstanceSetting_AISetting,
-  InstanceSetting_AISettingSchema,
   InstanceSetting_GeneralSetting,
   InstanceSetting_GeneralSettingSchema,
   InstanceSetting_Key,
@@ -46,7 +43,6 @@ interface InstanceContextValue extends InstanceState {
   generalSetting: InstanceSetting_GeneralSetting;
   storageSetting: InstanceSetting_StorageSetting;
   notificationSetting: InstanceSetting_NotificationSetting;
-  aiSetting: InstanceSetting_AISetting;
   initialize: () => Promise<void>;
   /** Loads the profile again, for a caller whose identity changed. */
   refreshProfile: () => Promise<void>;
@@ -103,15 +99,7 @@ export function InstanceProvider({ children }: { children: ReactNode }) {
     return create(InstanceSetting_NotificationSettingSchema, {});
   }, [state.settings]);
 
-  const aiSetting = useMemo((): InstanceSetting_AISetting => {
-    const setting = state.settings.find((s) => s.name === `${instanceSettingNamePrefix}AI`);
-    if (setting?.value.case === "aiSetting") {
-      return setting.value.value;
-    }
-    return create(InstanceSetting_AISettingSchema, {});
-  }, [state.settings]);
-
-  // The profile differs by caller: the admin and the AI features are only sent to a signed-in
+  // The profile differs by caller: the admin part is only sent to a signed-in
   // user, so it is loaded again when the identity changes.
   const refreshProfile = useCallback(
     () =>
@@ -230,16 +218,7 @@ export function InstanceProvider({ children }: { children: ReactNode }) {
                 ...prev.profile,
                 accessMode: updatedSetting.value.value.accessMode,
               }
-            : updatedSetting.value.case === "aiSetting"
-              ? {
-                  ...prev.profile,
-                  // The server only stores a capability with a provider and a model, so a set one is ready.
-                  aiFeatures: create(InstanceProfile_AIFeaturesSchema, {
-                    transcription: !!updatedSetting.value.value.transcription,
-                    tagSuggestions: !!updatedSetting.value.value.textGeneration,
-                  }),
-                }
-              : prev.profile,
+            : prev.profile,
         settings: isAccessSetting ? prev.settings : [...prev.settings.filter((s) => s.name !== updatedSetting.name), updatedSetting],
       }));
     },
@@ -254,7 +233,6 @@ export function InstanceProvider({ children }: { children: ReactNode }) {
       generalSetting,
       storageSetting,
       notificationSetting,
-      aiSetting,
       initialize,
       refreshProfile,
       fetchSetting,
@@ -267,7 +245,6 @@ export function InstanceProvider({ children }: { children: ReactNode }) {
       generalSetting,
       storageSetting,
       notificationSetting,
-      aiSetting,
       initialize,
       refreshProfile,
       fetchSetting,

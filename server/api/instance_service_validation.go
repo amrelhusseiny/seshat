@@ -1,79 +1,15 @@
 package api
 
 import (
-	"context"
 	"math"
 	"regexp"
 	"strings"
 
-	"github.com/lithammer/shortuuid/v4"
 	"github.com/pkg/errors"
 	colorpb "google.golang.org/genproto/googleapis/type/color"
 
 	apipb "github.com/usememos/memos/proto/gen/api"
-	storepb "github.com/usememos/memos/proto/gen/store"
-	"github.com/usememos/memos/provider/ai"
 )
-
-// prepareInstanceAISettingForUpdate applies the API's update conveniences to an
-// AI setting before it is validated: trimming and clearing default endpoints, generated
-// IDs for new providers, and an empty API key meaning "keep the stored key".
-// The setting is otherwise taken as sent: an unset capability is off.
-func (s *APIService) prepareInstanceAISettingForUpdate(ctx context.Context, setting *storepb.InstanceAISetting) error {
-	if setting == nil {
-		return errors.New("AI setting is required")
-	}
-
-	existing, err := s.Store.GetInstanceAISetting(ctx)
-	if err != nil {
-		return errors.Wrap(err, "failed to get existing AI setting")
-	}
-	existingProviders := map[string]*storepb.AIProviderConfig{}
-	if existing != nil {
-		for _, provider := range existing.Providers {
-			if provider != nil && provider.Id != "" {
-				existingProviders[provider.Id] = provider
-			}
-		}
-	}
-
-	ai.NormalizeSetting(setting)
-	for _, provider := range setting.Providers {
-		if provider == nil {
-			continue
-		}
-		if provider.Id == "" {
-			provider.Id = shortuuid.New()
-		}
-		if provider.ApiKey == "" {
-			if existingProvider := existingProviders[provider.Id]; sameAIConnection(provider, existingProvider) {
-				provider.ApiKey = existingProvider.ApiKey
-			}
-		}
-	}
-	return nil
-}
-
-// sameAIConnection reports whether a draft provider still talks to the stored
-// provider's service: same ID, type and resolved endpoint. Only then does an
-// empty key mean "keep the stored key".
-func sameAIConnection(draft, stored *storepb.AIProviderConfig) bool {
-	if stored == nil || stored.Type != draft.Type || stored.Id != draft.Id {
-		return false
-	}
-	return ai.ResolveEndpoint(stored) == ai.ResolveEndpoint(draft)
-}
-
-func maskAPIKey(apiKey string) string {
-	if apiKey == "" {
-		return ""
-	}
-	if len(apiKey) <= 8 {
-		return "..."
-	}
-	prefixLength := min(4, len(apiKey))
-	return apiKey[:prefixLength] + "..." + apiKey[len(apiKey)-4:]
-}
 
 func validateInstanceTagsSetting(setting *apipb.InstanceSetting_TagsSetting) error {
 	if setting == nil {

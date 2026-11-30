@@ -11,7 +11,6 @@ import {
   type LucideIcon,
   MailIcon,
   Settings2Icon,
-  SparklesIcon,
   SquarePenIcon,
   TagsIcon,
   UserIcon,
@@ -20,7 +19,6 @@ import {
 } from "lucide-react";
 import { type ComponentType } from "react";
 import AccessTokenSection from "@/components/Settings/AccessTokenSection";
-import AISection from "@/components/Settings/AISection";
 import ConfigurationSection from "@/components/Settings/ConfigurationSection";
 import EditorSection from "@/components/Settings/EditorSection";
 import InstanceSection from "@/components/Settings/InstanceSection";
@@ -53,7 +51,6 @@ export type SettingSectionKey =
   | "notification"
   | "sso"
   | "tags"
-  | "ai"
   | "resource-stats"
   | "configuration";
 
@@ -124,14 +121,6 @@ export const SETTINGS_SECTIONS: SettingSectionDefinition[] = [
     labelKey: "setting.system.label",
     icon: Settings2Icon,
     component: InstanceSection,
-  },
-  {
-    key: "ai",
-    scope: "admin",
-    labelKey: "setting.ai.label",
-    icon: SparklesIcon,
-    component: AISection,
-    preloadSettingKeys: [InstanceSetting_Key.AI],
   },
   {
     key: "tags",

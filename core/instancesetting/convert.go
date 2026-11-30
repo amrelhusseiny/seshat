@@ -43,10 +43,6 @@ func ToStore(setting *apipb.InstanceSetting) *storepb.InstanceSetting {
 		if value := setting.GetNotificationSetting(); value != nil {
 			result.Value = &storepb.InstanceSetting_NotificationSetting{NotificationSetting: NotificationSettingToStore(value)}
 		}
-	case storepb.InstanceSettingKey_AI:
-		if value := setting.GetAiSetting(); value != nil {
-			result.Value = &storepb.InstanceSetting_AiSetting{AiSetting: AISettingToStore(value)}
-		}
 	case storepb.InstanceSettingKey_ACCESS:
 		if value := setting.GetAccessSetting(); value != nil {
 			result.Value = &storepb.InstanceSetting_AccessSetting{AccessSetting: accessSettingToStore(value)}
@@ -74,8 +70,6 @@ func FromStore(setting *storepb.InstanceSetting) *apipb.InstanceSetting {
 		result.Value = &apipb.InstanceSetting_TagsSetting_{TagsSetting: tagsSettingFromStore(setting.GetTagsSetting())}
 	case *storepb.InstanceSetting_NotificationSetting:
 		result.Value = &apipb.InstanceSetting_NotificationSetting_{NotificationSetting: notificationSettingFromStore(setting.GetNotificationSetting())}
-	case *storepb.InstanceSetting_AiSetting:
-		result.Value = &apipb.InstanceSetting_AiSetting{AiSetting: aiSettingFromStore(setting.GetAiSetting())}
 	case *storepb.InstanceSetting_AccessSetting:
 		result.Value = &apipb.InstanceSetting_AccessSetting_{AccessSetting: accessSettingFromStore(setting.GetAccessSetting())}
 	default:
@@ -383,83 +377,4 @@ func NotificationSettingToStore(setting *apipb.InstanceSetting_NotificationSetti
 		}
 	}
 	return notificationSetting
-}
-
-func aiSettingFromStore(setting *storepb.InstanceAISetting) *apipb.InstanceSetting_AISetting {
-	if setting == nil {
-		return nil
-	}
-
-	aiSetting := &apipb.InstanceSetting_AISetting{
-		Providers:     make([]*apipb.InstanceSetting_AIProviderConfig, 0, len(setting.Providers)),
-		Transcription: transcriptionConfigFromStore(setting.GetTranscription()),
-	}
-	if cfg := setting.GetTextGeneration(); cfg != nil {
-		aiSetting.TextGeneration = &apipb.InstanceSetting_TextGenerationConfig{ProviderId: cfg.ProviderId, Model: cfg.Model}
-	}
-	for _, provider := range setting.Providers {
-		if provider == nil {
-			continue
-		}
-		aiSetting.Providers = append(aiSetting.Providers, &apipb.InstanceSetting_AIProviderConfig{
-			Id:       provider.GetId(),
-			Title:    provider.GetTitle(),
-			Type:     apipb.InstanceSetting_AIProviderType(provider.GetType()),
-			Endpoint: provider.GetEndpoint(),
-			ApiKey:   provider.GetApiKey(),
-		})
-	}
-	return aiSetting
-}
-
-// AISettingToStore converts AI settings, including any supplied provider credentials.
-func AISettingToStore(setting *apipb.InstanceSetting_AISetting) *storepb.InstanceAISetting {
-	if setting == nil {
-		return nil
-	}
-
-	aiSetting := &storepb.InstanceAISetting{
-		Providers:     make([]*storepb.AIProviderConfig, 0, len(setting.Providers)),
-		Transcription: transcriptionConfigToStore(setting.GetTranscription()),
-	}
-	if cfg := setting.GetTextGeneration(); cfg != nil {
-		aiSetting.TextGeneration = &storepb.TextGenerationConfig{ProviderId: cfg.ProviderId, Model: cfg.Model}
-	}
-	for _, provider := range setting.Providers {
-		if provider == nil {
-			continue
-		}
-		aiSetting.Providers = append(aiSetting.Providers, &storepb.AIProviderConfig{
-			Id:       provider.GetId(),
-			Title:    provider.GetTitle(),
-			Type:     storepb.AIProviderType(provider.GetType()),
-			Endpoint: provider.GetEndpoint(),
-			ApiKey:   provider.GetApiKey(),
-		})
-	}
-	return aiSetting
-}
-
-func transcriptionConfigFromStore(setting *storepb.TranscriptionConfig) *apipb.InstanceSetting_TranscriptionConfig {
-	if setting == nil {
-		return nil
-	}
-	return &apipb.InstanceSetting_TranscriptionConfig{
-		ProviderId: setting.GetProviderId(),
-		Model:      setting.GetModel(),
-		Language:   setting.GetLanguage(),
-		Prompt:     setting.GetPrompt(),
-	}
-}
-
-func transcriptionConfigToStore(setting *apipb.InstanceSetting_TranscriptionConfig) *storepb.TranscriptionConfig {
-	if setting == nil {
-		return nil
-	}
-	return &storepb.TranscriptionConfig{
-		ProviderId: setting.GetProviderId(),
-		Model:      setting.GetModel(),
-		Language:   setting.GetLanguage(),
-		Prompt:     setting.GetPrompt(),
-	}
 }

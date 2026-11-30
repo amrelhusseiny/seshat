@@ -1,7 +1,7 @@
-import { Button, Spinner, Tooltip } from "@usememos/ui";
-import { isEqual, uniqBy } from "lodash-es";
+import { Tooltip } from "@usememos/ui";
+import { isEqual } from "lodash-es";
 import { ListTodoIcon, ZapIcon } from "lucide-react";
-import { type ReactNode, type RefObject, useEffect, useId, useState } from "react";
+import { type RefObject, useEffect, useId, useState } from "react";
 import { useOverflowTitle } from "@/hooks/useOverflowTitle";
 import { MAX_MEMO_SUGGESTIONS, type MemoSuggestion, type SuggestionItem } from "@/lib/memo-suggestions";
 import { cn } from "@/lib/utils";
@@ -15,16 +15,14 @@ export function SuggestionsBar({
   suggestions,
   disabled,
   onAccept,
-  status,
 }: {
   suggestions: readonly SuggestionItem[];
   disabled: boolean;
-  status?: ReactNode;
   onAccept: (id: string) => void;
 }) {
   const t = useTranslate();
   const labelId = useId();
-  if (!suggestions.length && !status) return null;
+  if (!suggestions.length) return null;
   return (
     <div role="group" aria-labelledby={labelId} className="flex w-full items-start gap-2 mu-caption">
       <span id={labelId} className="inline-flex h-6 shrink-0 items-center gap-1.5 text-mu-text-secondary">
@@ -35,7 +33,6 @@ export function SuggestionsBar({
         {suggestions.map((suggestion) => (
           <SuggestionButton key={suggestion.id} suggestion={suggestion} disabled={disabled} onAccept={onAccept} />
         ))}
-        {status}
       </div>
     </div>
   );
@@ -87,12 +84,10 @@ function SuggestionButton({
 export function EditorSuggestions({
   suggestions,
   controllerRef,
-  onRetry,
   space,
 }: {
   suggestions: readonly MemoSuggestion[];
   controllerRef: RefObject<EditorController | null>;
-  onRetry?: (content: string) => void;
   space?: string;
 }) {
   const t = useTranslate();
@@ -103,17 +98,7 @@ export function EditorSuggestions({
   const visibility = useEditorSelector((state) => state.metadata.visibility);
   const [tags, setTags] = useState<string[]>([]);
   const [hasChecklist, setHasChecklist] = useState(false);
-  const requested = useEditorSelector((state) => state.tagSuggestions);
-  const aiTags: MemoSuggestion[] =
-    requested?.status === "ready"
-      ? requested.tags.map((tag) => ({
-          id: `tag:${tag}`,
-          kind: "tag",
-          source: "ai",
-          tag,
-        }))
-      : [];
-  const needsTags = [...suggestions, ...aiTags].some((suggestion) => suggestion.kind === "tag");
+  const needsTags = suggestions.some((suggestion) => suggestion.kind === "tag");
   const needsChecklist = suggestions.some((suggestion) => suggestion.kind === "checklist");
   // Read after the editor has applied restored/external content in its own effect.
   // The document scans only pay off when a tag or checklist suggestion exists.
@@ -141,11 +126,10 @@ export function EditorSuggestions({
         return suggestion.visibility !== visibility && visibilityOptions.some((option) => option.value === suggestion.visibility);
     }
   };
-  // Requested tags follow the pills already shown, so an answer that arrives later moves nothing
-  // the writer may be reaching for. They are asked for, so they do not compete for the three slots.
-  const requestedTags = aiTags.filter(isOpen);
-  const visible = uniqBy([...suggestions.filter(isOpen).slice(0, MAX_MEMO_SUGGESTIONS), ...requestedTags], "id").map(
-    (suggestion): MemoSuggestion & SuggestionItem => {
+  const visible = suggestions
+    .filter(isOpen)
+    .slice(0, MAX_MEMO_SUGGESTIONS)
+    .map((suggestion): MemoSuggestion & SuggestionItem => {
       switch (suggestion.kind) {
         case "tag": {
           const label = `#${suggestion.tag}`;
@@ -158,8 +142,7 @@ export function EditorSuggestions({
           return { ...suggestion, label: t("editor.set-visibility", { visibility: t(option.labelKey) }), icon: option.icon };
         }
       }
-    },
-  );
+    });
 
   const accept = (id: string) => {
     const suggestion = visible.find((item) => item.id === id);
@@ -186,38 +169,5 @@ export function EditorSuggestions({
     if (applied) dispatch(actions.acceptSuggestion(suggestion.id));
   };
 
-  const message =
-    requested?.status === "loading"
-      ? t("editor.blocks.loading")
-      : requested?.status === "error"
-        ? t("editor.tag-suggestions-error")
-        : requested?.status === "limited"
-          ? t("editor.tag-suggestions-limit")
-          : requested?.status === "ready" && !requested.tags.length
-            ? t("editor.no-suggested-tags")
-            : undefined;
-  // Asking again helps after a failure, or once the draft that got an empty answer has changed.
-  const canRetry = requested?.status === "error" || (requested?.status === "ready" && !requested.tags.length && requested.stale);
-  const status = message && (
-    <div className="inline-flex min-h-6 items-center gap-1.5 text-mu-text-secondary">
-      <span aria-hidden="true" className="inline-flex items-center gap-1">
-        {requested?.status === "loading" && <Spinner size="sm" aria-hidden />}
-        {message}
-      </span>
-      {canRetry && onRetry && (
-        <Button variant="ghost" size="sm" onClick={() => onRetry(content)}>
-          {t("common.retry")}
-        </Button>
-      )}
-    </div>
-  );
-  const suggestedTagCount = requestedTags.length;
-  return (
-    <>
-      <span className="mu-visually-hidden" role="status" aria-atomic="true">
-        {message ?? (suggestedTagCount > 0 ? `${t("editor.tag-suggestions-label")} (${suggestedTagCount})` : "")}
-      </span>
-      <SuggestionsBar suggestions={visible} disabled={isSaving} onAccept={accept} status={status} />
-    </>
-  );
+  return <SuggestionsBar suggestions={visible} disabled={isSaving} onAccept={accept} />;
 }

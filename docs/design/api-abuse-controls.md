@@ -17,7 +17,7 @@ This design adds a small in-process limiter driven by a declarative policy table
 ## Goals
 
 - Bound failed sign-in attempts per client address and per submitted account name, so password guessing is slow and the server does not spend bcrypt time on floods.
-- Bound account creation, link-metadata fetches, uploads, AI transcription, and content writes, each per the identity that best describes the caller.
+- Bound account creation, link-metadata fetches, uploads, and content writes, each per the identity that best describes the caller.
 - Give anonymous callers on a public instance one overall request budget, and authenticated callers another, so no endpoint needs its own rule to be protected at all.
 - Count batch requests by their item count, so batching cannot bypass a limit.
 - Reserve named limits for password reset so that flow plugs in without a new design.
@@ -227,3 +227,8 @@ Adaptive challenges shown only after failures, per-scope tuning in the admin UI,
 provider. Transcription has a separate budget. The AI settings page has no test calls of its own: its playgrounds call
 `Transcribe` and `SuggestTags` and charge those budgets, and the model listing that checks a changed provider on save is
 not charged.
+
+### 2026-11-30 (Unreleased) — the AI endpoints are removed
+
+`AIService` and the `AI` instance setting are removed, so the `suggest_tags_user` and `transcribe_user` scopes and their
+policy entries are removed with them. Agents use `/mcp` and the API instead.
