@@ -48,6 +48,9 @@ const (
 	// MemoryServiceListMemorySourcesProcedure is the fully-qualified name of the MemoryService's
 	// ListMemorySources RPC.
 	MemoryServiceListMemorySourcesProcedure = "/memos.api.MemoryService/ListMemorySources"
+	// MemoryServiceSearchMemoryProcedure is the fully-qualified name of the MemoryService's
+	// SearchMemory RPC.
+	MemoryServiceSearchMemoryProcedure = "/memos.api.MemoryService/SearchMemory"
 	// MemoryServiceGetMemorySourceProcedure is the fully-qualified name of the MemoryService's
 	// GetMemorySource RPC.
 	MemoryServiceGetMemorySourceProcedure = "/memos.api.MemoryService/GetMemorySource"
@@ -94,6 +97,11 @@ type MemoryServiceClient interface {
 	UpdateMemorySpace(context.Context, *connect.Request[api.UpdateMemorySpaceRequest]) (*connect.Response[api.MemorySpace], error)
 	// ListMemorySources lists projected sources.
 	ListMemorySources(context.Context, *connect.Request[api.ListMemorySourcesRequest]) (*connect.Response[api.ListMemorySourcesResponse], error)
+	// SearchMemory runs a hybrid search over the sanitized text of active
+	// sources: exact matches, full-text relevance and vector similarity, fused
+	// into one ranking. A missing embedding provider only removes the vector
+	// signal; search still answers.
+	SearchMemory(context.Context, *connect.Request[api.SearchMemoryRequest]) (*connect.Response[api.SearchMemoryResponse], error)
 	// GetMemorySource returns one projected source and what the AI subsystem
 	// currently stores for it.
 	GetMemorySource(context.Context, *connect.Request[api.GetMemorySourceRequest]) (*connect.Response[api.MemorySourceInspection], error)
@@ -166,6 +174,12 @@ func NewMemoryServiceClient(httpClient connect.HTTPClient, baseURL string, opts 
 			connect.WithSchema(memoryServiceMethods.ByName("ListMemorySources")),
 			connect.WithClientOptions(opts...),
 		),
+		searchMemory: connect.NewClient[api.SearchMemoryRequest, api.SearchMemoryResponse](
+			httpClient,
+			baseURL+MemoryServiceSearchMemoryProcedure,
+			connect.WithSchema(memoryServiceMethods.ByName("SearchMemory")),
+			connect.WithClientOptions(opts...),
+		),
 		getMemorySource: connect.NewClient[api.GetMemorySourceRequest, api.MemorySourceInspection](
 			httpClient,
 			baseURL+MemoryServiceGetMemorySourceProcedure,
@@ -236,6 +250,7 @@ type memoryServiceClient struct {
 	createMemorySpace          *connect.Client[api.CreateMemorySpaceRequest, api.MemorySpace]
 	updateMemorySpace          *connect.Client[api.UpdateMemorySpaceRequest, api.MemorySpace]
 	listMemorySources          *connect.Client[api.ListMemorySourcesRequest, api.ListMemorySourcesResponse]
+	searchMemory               *connect.Client[api.SearchMemoryRequest, api.SearchMemoryResponse]
 	getMemorySource            *connect.Client[api.GetMemorySourceRequest, api.MemorySourceInspection]
 	updateMemorySourceControls *connect.Client[api.UpdateMemorySourceControlsRequest, api.MemorySource]
 	listMemoryJobs             *connect.Client[api.ListMemoryJobsRequest, api.ListMemoryJobsResponse]
@@ -271,6 +286,11 @@ func (c *memoryServiceClient) UpdateMemorySpace(ctx context.Context, req *connec
 // ListMemorySources calls memos.api.MemoryService.ListMemorySources.
 func (c *memoryServiceClient) ListMemorySources(ctx context.Context, req *connect.Request[api.ListMemorySourcesRequest]) (*connect.Response[api.ListMemorySourcesResponse], error) {
 	return c.listMemorySources.CallUnary(ctx, req)
+}
+
+// SearchMemory calls memos.api.MemoryService.SearchMemory.
+func (c *memoryServiceClient) SearchMemory(ctx context.Context, req *connect.Request[api.SearchMemoryRequest]) (*connect.Response[api.SearchMemoryResponse], error) {
+	return c.searchMemory.CallUnary(ctx, req)
 }
 
 // GetMemorySource calls memos.api.MemoryService.GetMemorySource.
@@ -337,6 +357,11 @@ type MemoryServiceHandler interface {
 	UpdateMemorySpace(context.Context, *connect.Request[api.UpdateMemorySpaceRequest]) (*connect.Response[api.MemorySpace], error)
 	// ListMemorySources lists projected sources.
 	ListMemorySources(context.Context, *connect.Request[api.ListMemorySourcesRequest]) (*connect.Response[api.ListMemorySourcesResponse], error)
+	// SearchMemory runs a hybrid search over the sanitized text of active
+	// sources: exact matches, full-text relevance and vector similarity, fused
+	// into one ranking. A missing embedding provider only removes the vector
+	// signal; search still answers.
+	SearchMemory(context.Context, *connect.Request[api.SearchMemoryRequest]) (*connect.Response[api.SearchMemoryResponse], error)
 	// GetMemorySource returns one projected source and what the AI subsystem
 	// currently stores for it.
 	GetMemorySource(context.Context, *connect.Request[api.GetMemorySourceRequest]) (*connect.Response[api.MemorySourceInspection], error)
@@ -403,6 +428,12 @@ func NewMemoryServiceHandler(svc MemoryServiceHandler, opts ...connect.HandlerOp
 		MemoryServiceListMemorySourcesProcedure,
 		svc.ListMemorySources,
 		connect.WithSchema(memoryServiceMethods.ByName("ListMemorySources")),
+		connect.WithHandlerOptions(opts...),
+	)
+	memoryServiceSearchMemoryHandler := connect.NewUnaryHandler(
+		MemoryServiceSearchMemoryProcedure,
+		svc.SearchMemory,
+		connect.WithSchema(memoryServiceMethods.ByName("SearchMemory")),
 		connect.WithHandlerOptions(opts...),
 	)
 	memoryServiceGetMemorySourceHandler := connect.NewUnaryHandler(
@@ -477,6 +508,8 @@ func NewMemoryServiceHandler(svc MemoryServiceHandler, opts ...connect.HandlerOp
 			memoryServiceUpdateMemorySpaceHandler.ServeHTTP(w, r)
 		case MemoryServiceListMemorySourcesProcedure:
 			memoryServiceListMemorySourcesHandler.ServeHTTP(w, r)
+		case MemoryServiceSearchMemoryProcedure:
+			memoryServiceSearchMemoryHandler.ServeHTTP(w, r)
 		case MemoryServiceGetMemorySourceProcedure:
 			memoryServiceGetMemorySourceHandler.ServeHTTP(w, r)
 		case MemoryServiceUpdateMemorySourceControlsProcedure:
@@ -524,6 +557,10 @@ func (UnimplementedMemoryServiceHandler) UpdateMemorySpace(context.Context, *con
 
 func (UnimplementedMemoryServiceHandler) ListMemorySources(context.Context, *connect.Request[api.ListMemorySourcesRequest]) (*connect.Response[api.ListMemorySourcesResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("memos.api.MemoryService.ListMemorySources is not implemented"))
+}
+
+func (UnimplementedMemoryServiceHandler) SearchMemory(context.Context, *connect.Request[api.SearchMemoryRequest]) (*connect.Response[api.SearchMemoryResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("memos.api.MemoryService.SearchMemory is not implemented"))
 }
 
 func (UnimplementedMemoryServiceHandler) GetMemorySource(context.Context, *connect.Request[api.GetMemorySourceRequest]) (*connect.Response[api.MemorySourceInspection], error) {

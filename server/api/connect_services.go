@@ -960,3 +960,11 @@ func (s *ConnectServiceHandler) TestMemoryProvider(ctx context.Context, req *con
 	}
 	return connect.NewResponse(resp), nil
 }
+
+func (s *ConnectServiceHandler) SearchMemory(ctx context.Context, req *connect.Request[apipb.SearchMemoryRequest]) (*connect.Response[apipb.SearchMemoryResponse], error) {
+	resp, err := s.APIService.SearchMemory(ctx, req.Msg)
+	if err != nil {
+		return nil, convertGRPCError(err)
+	}
+	return connect.NewResponse(resp), nil
+}

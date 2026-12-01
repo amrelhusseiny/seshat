@@ -13,6 +13,7 @@ import (
 
 	"github.com/usememos/memos/core/memory"
 	"github.com/usememos/memos/core/memory/provider"
+	"github.com/usememos/memos/core/memory/retrieval"
 	apipb "github.com/usememos/memos/proto/gen/api"
 	"github.com/usememos/memos/store"
 )
@@ -1097,4 +1098,101 @@ func convertMemoryProviderStatusFromStore(status *memory.ProviderStatus) *apipb.
 		message.LastErrorTime = timestamppb.New(time.Unix(status.LastErrorTs, 0))
 	}
 	return message
+}
+
+// SearchMemory runs a hybrid search over sanitized chunks. A user only sees
+// their own sources; an administrator may search everything. The vector
+// ranking is optional: without an embedding provider the exact and full-text
+// rankings still answer.
+func (s *APIService) SearchMemory(ctx context.Context, req *apipb.SearchMemoryRequest) (*apipb.SearchMemoryResponse, error) {
+	db, err := s.memoryDatabase()
+	if err != nil {
+		return nil, err
+	}
+	user, err := s.requireAuthenticatedUser(ctx)
+	if err != nil {
+		return nil, err
+	}
+	query := strings.TrimSpace(req.Query)
+	if query == "" {
+		return nil, status.Error(codes.InvalidArgument, "query is required")
+	}
+	if len(query) > 2048 {
+		return nil, status.Error(codes.InvalidArgument, "query is too long")
+	}
+	limit := normalizePageSize(req.PageSize)
+	offset := 0
+	if req.PageToken != "" {
+		pageToken := &apipb.PageToken{}
+		if err := unmarshalPageToken(req.PageToken, pageToken); err != nil {
+			return nil, status.Errorf(codes.InvalidArgument, "invalid page token: %v", err)
+		}
+		offset = int(pageToken.Offset)
+	}
+	request := retrieval.Request{
+		Query:  query,
+		Limit:  limit,
+		Offset: offset,
+	}
+	for _, kind := range req.Kinds {
+		if kind == apipb.MemorySourceKind_MEMORY_SOURCE_KIND_UNSPECIFIED {
+			continue
+		}
+		request.Kinds = append(request.Kinds, convertMemorySourceKindToStore(kind))
+	}
+	if req.Space != "" {
+		space, err := db.GetSpace(ctx, req.Space)
+		if err != nil {
+			return nil, status.Errorf(codes.Internal, "failed to read memory space: %v", err)
+		}
+		if space == nil {
+			return nil, status.Error(codes.NotFound, "memory space not found")
+		}
+		request.SpaceUID = req.Space
+	}
+	if !s.canSeeAllMemory(user) {
+		creatorID := user.ID
+		request.CreatorID = &creatorID
+	}
+	gateway, err := db.BuildGateway(ctx, memory.ProviderKindEmbedding)
+	if err != nil {
+		// A broken provider must not break search; only the vector signal is
+		// lost, and the reason is reported.
+		slog.Warn("memory search could not build the embedding gateway", slog.String("error", err.Error()))
+		gateway = nil
+	}
+	searcher := retrieval.New(db, gateway)
+	result, err := searcher.Search(ctx, request)
+	if err != nil {
+		return nil, status.Errorf(codes.Internal, "failed to search memory: %v", err)
+	}
+	response := &apipb.SearchMemoryResponse{
+		Hits:               make([]*apipb.MemorySearchHit, 0, len(result.Hits)),
+		TotalSize:          int32(result.Total),
+		EmbeddingUsed:      result.EmbeddingUsed,
+		EmbeddingErrorCode: result.EmbeddingErrorCode,
+	}
+	for _, hit := range result.Hits {
+		message := &apipb.MemorySearchHit{
+			SourceKind: convertMemorySourceKindFromStore(hit.SourceKind),
+			SourceUid:  hit.SourceUID,
+			Space:      hit.SpaceUID,
+			Creator:    formatUserID(hit.CreatorID),
+			Snippet:    hit.Snippet,
+			Score:      hit.Score,
+			MatchedBy:  hit.MatchedBy,
+		}
+		if hit.UpdatedTs > 0 {
+			message.UpdatedTime = timestamppb.New(time.Unix(hit.UpdatedTs, 0))
+		}
+		response.Hits = append(response.Hits, message)
+	}
+	if offset+len(result.Hits) < result.Total {
+		token, err := getPageToken(limit, offset+len(result.Hits))
+		if err != nil {
+			return nil, status.Errorf(codes.Internal, "failed to build page token: %v", err)
+		}
+		response.NextPageToken = token
+	}
+	return response, nil
 }

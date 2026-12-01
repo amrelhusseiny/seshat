@@ -54,6 +54,15 @@ service MemoryService {
     option (google.api.method_signature) = "";
   }
 
+  // SearchMemory runs a hybrid search over the sanitized text of active
+  // sources: exact matches, full-text relevance and vector similarity, fused
+  // into one ranking. A missing embedding provider only removes the vector
+  // signal; search still answers.
+  rpc SearchMemory(SearchMemoryRequest) returns (SearchMemoryResponse) {
+    option (google.api.http) = {get: "/api/memory/search"};
+    option (google.api.method_signature) = "query";
+  }
+
   // GetMemorySource returns one projected source and what the AI subsystem
   // currently stores for it.
   rpc GetMemorySource(GetMemorySourceRequest) returns (MemorySourceInspection) {
@@ -450,6 +459,66 @@ message ListMemorySourcesRequest {
 message ListMemorySourcesResponse {
   repeated MemorySource memory_sources = 1;
   string next_page_token = 2;
+}
+
+message SearchMemoryRequest {
+  // Required. The user's text. It is never stored.
+  string query = 1 [(google.api.field_behavior) = REQUIRED];
+
+  // Optional. Restrict results to these source kinds. Empty means all.
+  repeated MemorySourceKind kinds = 2;
+
+  // Optional. Restrict results to one memory space uid.
+  string space = 3;
+
+  // Optional. Maximum number of hits to return. Defaults to 20.
+  int32 page_size = 4;
+
+  // Optional. Opaque page token from a previous response.
+  string page_token = 5;
+}
+
+// MemorySearchHit is one matching chunk with the rankings that found it.
+message MemorySearchHit {
+  // The kind of the authoritative object the chunk came from.
+  MemorySourceKind source_kind = 1;
+
+  // The uid of that object, so the result can open the original.
+  string source_uid = 2;
+
+  // The memory space of the source.
+  string space = 3;
+
+  // The Memos user that created the object.
+  string creator = 4;
+
+  // A short window of sanitized text around the match. Never the original
+  // unsanitized text.
+  string snippet = 5;
+
+  // The fused reciprocal-rank score.
+  double score = 6;
+
+  // Which rankings matched: exact, fts and/or vector.
+  repeated string matched_by = 7;
+
+  // Output only. When the source last changed.
+  google.protobuf.Timestamp updated_time = 8 [(google.api.field_behavior) = OUTPUT_ONLY];
+}
+
+message SearchMemoryResponse {
+  repeated MemorySearchHit hits = 1;
+
+  // How many hits exist before pagination.
+  int32 total_size = 2;
+
+  // Whether the vector ranking contributed to this result.
+  bool embedding_used = 3;
+
+  // The classified reason the vector ranking was skipped, if it was.
+  string embedding_error_code = 4;
+
+  string next_page_token = 5;
 }
 
 message GetMemorySourceRequest {

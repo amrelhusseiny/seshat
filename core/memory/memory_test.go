@@ -49,8 +49,8 @@ func TestOpenMigratesAndReopens(t *testing.T) {
 	if err != nil {
 		t.Fatalf("schema version: %v", err)
 	}
-	if version != "01" {
-		t.Fatalf("schema version = %q, want 01", version)
+	if version != "02" {
+		t.Fatalf("schema version = %q, want 02", version)
 	}
 	if err := db.Close(); err != nil {
 		t.Fatalf("close: %v", err)
@@ -61,7 +61,7 @@ func TestOpenMigratesAndReopens(t *testing.T) {
 	}
 	defer reopened.Close()
 	version, err = reopened.SchemaVersion(context.Background())
-	if err != nil || version != "01" {
+	if err != nil || version != "02" {
 		t.Fatalf("reopened schema version = %q, err = %v", version, err)
 	}
 }

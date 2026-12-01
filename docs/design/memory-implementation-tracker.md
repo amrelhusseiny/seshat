@@ -120,8 +120,25 @@ Legend: `[x]` done and tested, `[~]` partially done, `[ ]` not started,
 
 ## Phase 3 — retrieval
 
-- [ ] Exact + FTS5/BM25 + vector + filters, fused by reciprocal rank.
-- [ ] `MemoryService` search/read/CRUD; Explorer and Search UI.
+- [x] Exact + FTS5/BM25 + vector + filters, fused by reciprocal rank.
+- [x] `MemoryService.SearchMemory` with the same authorization as sources: a
+      user searches their own evidence, an administrator searches everything.
+- [x] FTS index over sanitized chunks is kept by triggers, so exclusion and
+      deletion remove searchable text in the same statement.
+- [x] Search does not require an embedding provider; a failing provider loses
+      only the vector ranking and its error class is reported.
+- [~] Explorer and Search UI are built in Phase 7 with the rest of the Memory
+      section, so the navigation is designed once rather than twice.
+
+### Phase 3 deviations, recorded
+
+- Memory CRUD moved to Phase 4, where derived memories first exist. Phase 3
+  therefore ships retrieval, the search API and its tests.
+- Search uses one shared gateway per provider role (`BuildGateway` caches by
+  configuration hash). A per-request gateway would have doubled the allowed
+  concurrency.
+- Reciprocal rank fusion weights exact matches 3 and identifiers 40, so an IP,
+  CVE, UUID or ticket number cannot lose to a semantically similar paragraph.
 
 ## Phase 4 — extraction, memories, provenance
 

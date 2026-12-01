@@ -2,8 +2,11 @@ package memory
 
 import (
 	"context"
+	"crypto/sha256"
 	"database/sql"
+	"encoding/hex"
 	"os"
+	"strconv"
 	"strings"
 	"time"
 
@@ -370,13 +373,45 @@ func (d *Database) ProviderSettings(ctx context.Context, kind ProviderKind) (*pr
 }
 
 // BuildGateway builds the gateway for an enabled provider, or returns nil when
-// the provider is disabled or not configured.
+// the provider is disabled or not configured. The gateway is cached per role
+// and configuration, so every caller shares one concurrency budget.
 func (d *Database) BuildGateway(ctx context.Context, kind ProviderKind) (*provider.Gateway, error) {
 	settings, err := d.ProviderSettings(ctx, kind)
 	if err != nil || settings == nil {
 		return nil, err
 	}
-	return provider.NewGateway(*settings, d, d)
+	signature := gatewaySignature(*settings)
+	d.gatewayMu.Lock()
+	defer d.gatewayMu.Unlock()
+	if cached, ok := d.gateways[kind]; ok && cached.signature == signature {
+		return cached.gateway, nil
+	}
+	gateway, err := provider.NewGateway(*settings, d, d)
+	if err != nil {
+		return nil, err
+	}
+	if d.gateways == nil {
+		d.gateways = map[ProviderKind]cachedGateway{}
+	}
+	d.gateways[kind] = cachedGateway{signature: signature, gateway: gateway}
+	return gateway, nil
+}
+
+// gatewaySignature identifies the settings a gateway was built from. It is a
+// hash so a credential is never kept in a comparable string.
+func gatewaySignature(settings provider.Settings) string {
+	hash := sha256.New()
+	for _, field := range []string{
+		settings.Kind, settings.Provider, settings.BaseURL, settings.Model, settings.APIKey,
+		strconv.Itoa(settings.Dimensions), strconv.Itoa(settings.MaxConcurrency),
+		strconv.Itoa(settings.RequestsPerMinute), strconv.Itoa(settings.BatchSize),
+		settings.Timeout.String(), strconv.Itoa(settings.MaxRetries),
+		strconv.FormatInt(settings.Generation, 10),
+	} {
+		_, _ = hash.Write([]byte(field))
+		_, _ = hash.Write([]byte{0})
+	}
+	return hex.EncodeToString(hash.Sum(nil))
 }
 
 // ListProviderStatuses returns the last known health of every provider role.

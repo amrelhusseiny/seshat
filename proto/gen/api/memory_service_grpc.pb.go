@@ -24,6 +24,7 @@ const (
 	MemoryService_CreateMemorySpace_FullMethodName          = "/memos.api.MemoryService/CreateMemorySpace"
 	MemoryService_UpdateMemorySpace_FullMethodName          = "/memos.api.MemoryService/UpdateMemorySpace"
 	MemoryService_ListMemorySources_FullMethodName          = "/memos.api.MemoryService/ListMemorySources"
+	MemoryService_SearchMemory_FullMethodName               = "/memos.api.MemoryService/SearchMemory"
 	MemoryService_GetMemorySource_FullMethodName            = "/memos.api.MemoryService/GetMemorySource"
 	MemoryService_UpdateMemorySourceControls_FullMethodName = "/memos.api.MemoryService/UpdateMemorySourceControls"
 	MemoryService_ListMemoryJobs_FullMethodName             = "/memos.api.MemoryService/ListMemoryJobs"
@@ -59,6 +60,11 @@ type MemoryServiceClient interface {
 	UpdateMemorySpace(ctx context.Context, in *UpdateMemorySpaceRequest, opts ...grpc.CallOption) (*MemorySpace, error)
 	// ListMemorySources lists projected sources.
 	ListMemorySources(ctx context.Context, in *ListMemorySourcesRequest, opts ...grpc.CallOption) (*ListMemorySourcesResponse, error)
+	// SearchMemory runs a hybrid search over the sanitized text of active
+	// sources: exact matches, full-text relevance and vector similarity, fused
+	// into one ranking. A missing embedding provider only removes the vector
+	// signal; search still answers.
+	SearchMemory(ctx context.Context, in *SearchMemoryRequest, opts ...grpc.CallOption) (*SearchMemoryResponse, error)
 	// GetMemorySource returns one projected source and what the AI subsystem
 	// currently stores for it.
 	GetMemorySource(ctx context.Context, in *GetMemorySourceRequest, opts ...grpc.CallOption) (*MemorySourceInspection, error)
@@ -142,6 +148,16 @@ func (c *memoryServiceClient) ListMemorySources(ctx context.Context, in *ListMem
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(ListMemorySourcesResponse)
 	err := c.cc.Invoke(ctx, MemoryService_ListMemorySources_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *memoryServiceClient) SearchMemory(ctx context.Context, in *SearchMemoryRequest, opts ...grpc.CallOption) (*SearchMemoryResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(SearchMemoryResponse)
+	err := c.cc.Invoke(ctx, MemoryService_SearchMemory_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -271,6 +287,11 @@ type MemoryServiceServer interface {
 	UpdateMemorySpace(context.Context, *UpdateMemorySpaceRequest) (*MemorySpace, error)
 	// ListMemorySources lists projected sources.
 	ListMemorySources(context.Context, *ListMemorySourcesRequest) (*ListMemorySourcesResponse, error)
+	// SearchMemory runs a hybrid search over the sanitized text of active
+	// sources: exact matches, full-text relevance and vector similarity, fused
+	// into one ranking. A missing embedding provider only removes the vector
+	// signal; search still answers.
+	SearchMemory(context.Context, *SearchMemoryRequest) (*SearchMemoryResponse, error)
 	// GetMemorySource returns one projected source and what the AI subsystem
 	// currently stores for it.
 	GetMemorySource(context.Context, *GetMemorySourceRequest) (*MemorySourceInspection, error)
@@ -324,6 +345,9 @@ func (UnimplementedMemoryServiceServer) UpdateMemorySpace(context.Context, *Upda
 }
 func (UnimplementedMemoryServiceServer) ListMemorySources(context.Context, *ListMemorySourcesRequest) (*ListMemorySourcesResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method ListMemorySources not implemented")
+}
+func (UnimplementedMemoryServiceServer) SearchMemory(context.Context, *SearchMemoryRequest) (*SearchMemoryResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method SearchMemory not implemented")
 }
 func (UnimplementedMemoryServiceServer) GetMemorySource(context.Context, *GetMemorySourceRequest) (*MemorySourceInspection, error) {
 	return nil, status.Error(codes.Unimplemented, "method GetMemorySource not implemented")
@@ -462,6 +486,24 @@ func _MemoryService_ListMemorySources_Handler(srv interface{}, ctx context.Conte
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(MemoryServiceServer).ListMemorySources(ctx, req.(*ListMemorySourcesRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _MemoryService_SearchMemory_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(SearchMemoryRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MemoryServiceServer).SearchMemory(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: MemoryService_SearchMemory_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MemoryServiceServer).SearchMemory(ctx, req.(*SearchMemoryRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -672,6 +714,10 @@ var MemoryService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "ListMemorySources",
 			Handler:    _MemoryService_ListMemorySources_Handler,
+		},
+		{
+			MethodName: "SearchMemory",
+			Handler:    _MemoryService_SearchMemory_Handler,
 		},
 		{
 			MethodName: "GetMemorySource",

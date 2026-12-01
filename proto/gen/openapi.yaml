@@ -1101,6 +1101,65 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/Status'
+    /api/memory/search:
+        get:
+            tags:
+                - MemoryService
+            description: |-
+                SearchMemory runs a hybrid search over the sanitized text of active
+                 sources: exact matches, full-text relevance and vector similarity, fused
+                 into one ranking. A missing embedding provider only removes the vector
+                 signal; search still answers.
+            operationId: MemoryService_SearchMemory
+            parameters:
+                - name: query
+                  in: query
+                  description: Required. The user's text. It is never stored.
+                  schema:
+                    type: string
+                - name: kinds
+                  in: query
+                  description: Optional. Restrict results to these source kinds. Empty means all.
+                  schema:
+                    type: array
+                    items:
+                        enum:
+                            - MEMORY_SOURCE_KIND_UNSPECIFIED
+                            - MEMORY_SOURCE_KIND_MEMO
+                            - MEMORY_SOURCE_KIND_TASK
+                            - MEMORY_SOURCE_KIND_CALENDAR
+                            - MEMORY_SOURCE_KIND_EXTERNAL
+                        type: string
+                        format: enum
+                - name: space
+                  in: query
+                  description: Optional. Restrict results to one memory space uid.
+                  schema:
+                    type: string
+                - name: pageSize
+                  in: query
+                  description: Optional. Maximum number of hits to return. Defaults to 20.
+                  schema:
+                    type: integer
+                    format: int32
+                - name: pageToken
+                  in: query
+                  description: Optional. Opaque page token from a previous response.
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/SearchMemoryResponse'
+                default:
+                    description: Default error response
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Status'
     /api/memory/sources:
         get:
             tags:
@@ -6009,6 +6068,48 @@ components:
                     type: integer
                     description: How many input units the provider reported.
                     format: int32
+        MemorySearchHit:
+            type: object
+            properties:
+                sourceKind:
+                    enum:
+                        - MEMORY_SOURCE_KIND_UNSPECIFIED
+                        - MEMORY_SOURCE_KIND_MEMO
+                        - MEMORY_SOURCE_KIND_TASK
+                        - MEMORY_SOURCE_KIND_CALENDAR
+                        - MEMORY_SOURCE_KIND_EXTERNAL
+                    type: string
+                    description: The kind of the authoritative object the chunk came from.
+                    format: enum
+                sourceUid:
+                    type: string
+                    description: The uid of that object, so the result can open the original.
+                space:
+                    type: string
+                    description: The memory space of the source.
+                creator:
+                    type: string
+                    description: The Memos user that created the object.
+                snippet:
+                    type: string
+                    description: |-
+                        A short window of sanitized text around the match. Never the original
+                         unsanitized text.
+                score:
+                    type: number
+                    description: The fused reciprocal-rank score.
+                    format: double
+                matchedBy:
+                    type: array
+                    items:
+                        type: string
+                    description: 'Which rankings matched: exact, fts and/or vector.'
+                updatedTime:
+                    readOnly: true
+                    type: string
+                    description: Output only. When the source last changed.
+                    format: date-time
+            description: MemorySearchHit is one matching chunk with the rankings that found it.
         MemorySource:
             type: object
             properties:
@@ -6427,6 +6528,25 @@ components:
                 uid:
                     type: string
                     description: Required. The uid of the job to retry.
+        SearchMemoryResponse:
+            type: object
+            properties:
+                hits:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/MemorySearchHit'
+                totalSize:
+                    type: integer
+                    description: How many hits exist before pagination.
+                    format: int32
+                embeddingUsed:
+                    type: boolean
+                    description: Whether the vector ranking contributed to this result.
+                embeddingErrorCode:
+                    type: string
+                    description: The classified reason the vector ranking was skipped, if it was.
+                nextPageToken:
+                    type: string
         SetMemoAttachmentsRequest:
             required:
                 - name

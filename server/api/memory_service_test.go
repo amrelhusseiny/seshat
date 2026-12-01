@@ -10,6 +10,7 @@ import (
 	"google.golang.org/grpc/status"
 
 	"github.com/usememos/memos/core/memory"
+	"github.com/usememos/memos/core/memory/chunk"
 	"github.com/usememos/memos/core/memory/provider"
 	apipb "github.com/usememos/memos/proto/gen/api"
 	"github.com/usememos/memos/store"
@@ -97,4 +98,75 @@ func TestMemoryProviderTestReportsDisabled(t *testing.T) {
 	admin := createSpaceTestUser(ctx, t, service, "memory-disabled-admin", store.RoleAdmin)
 	_, err := service.TestMemoryProvider(userCtx(ctx, admin.ID), &apipb.TestMemoryProviderRequest{Kind: "embedding"})
 	require.Equal(t, codes.FailedPrecondition, status.Code(err))
+}
+
+func TestSearchMemoryScopesHitstoTheCaller(t *testing.T) {
+	service := newMemoryTestService(t)
+	ctx := context.Background()
+	admin := createSpaceTestUser(ctx, t, service, "search-admin", store.RoleAdmin)
+	member := createTaskTestUser(ctx, t, service, "search-member")
+	other := createTaskTestUser(ctx, t, service, "search-other")
+
+	project := func(uid string, creatorID int32, text string) {
+		_, err := service.Memory.Project(ctx, memory.Projection{
+			Kind:             memory.SourceKindMemo,
+			SourceUID:        uid,
+			SpaceUID:         memory.DefaultSpaceUID,
+			CreatorID:        creatorID,
+			ObservedVersion:  "100",
+			OriginalHash:     "original-" + uid,
+			SanitizedHash:    "sanitized-" + uid,
+			SanitizerVersion: 1,
+			Chunks:           chunk.Split(text, chunk.Options{}),
+		})
+		require.NoError(t, err)
+	}
+	project("memo-member", member.ID, "Lighthouse maintenance notes for the member.")
+	project("memo-other", other.ID, "Lighthouse maintenance notes for another user.")
+
+	memberResult, err := service.SearchMemory(userCtx(ctx, member.ID), &apipb.SearchMemoryRequest{Query: "lighthouse"})
+	require.NoError(t, err)
+	require.Len(t, memberResult.Hits, 1)
+	require.Equal(t, "memo-member", memberResult.Hits[0].SourceUid)
+	require.False(t, memberResult.EmbeddingUsed)
+
+	adminResult, err := service.SearchMemory(userCtx(ctx, admin.ID), &apipb.SearchMemoryRequest{Query: "lighthouse"})
+	require.NoError(t, err)
+	require.Len(t, adminResult.Hits, 2)
+
+	_, err = service.SearchMemory(userCtx(ctx, member.ID), &apipb.SearchMemoryRequest{})
+	require.Equal(t, codes.InvalidArgument, status.Code(err))
+
+	_, err = service.SearchMemory(userCtx(ctx, member.ID), &apipb.SearchMemoryRequest{Query: "lighthouse", Space: "missing"})
+	require.Equal(t, codes.NotFound, status.Code(err))
+}
+
+func TestSearchMemoryHonoursPageSize(t *testing.T) {
+	service := newMemoryTestService(t)
+	ctx := context.Background()
+	member := createTaskTestUser(ctx, t, service, "search-pages")
+	for index := range 3 {
+		_, err := service.Memory.Project(ctx, memory.Projection{
+			Kind:             memory.SourceKindMemo,
+			SourceUID:        "memo-page-" + itoa(int32(index)),
+			SpaceUID:         memory.DefaultSpaceUID,
+			CreatorID:        member.ID,
+			ObservedVersion:  "100",
+			OriginalHash:     "original",
+			SanitizedHash:    "sanitized",
+			SanitizerVersion: 1,
+			Chunks:           chunk.Split("Beacon logs are rotated weekly.", chunk.Options{}),
+		})
+		require.NoError(t, err)
+	}
+	page, err := service.SearchMemory(userCtx(ctx, member.ID), &apipb.SearchMemoryRequest{Query: "beacon", PageSize: 2})
+	require.NoError(t, err)
+	require.Len(t, page.Hits, 2)
+	require.Equal(t, int32(3), page.TotalSize)
+	require.NotEmpty(t, page.NextPageToken)
+
+	next, err := service.SearchMemory(userCtx(ctx, member.ID), &apipb.SearchMemoryRequest{Query: "beacon", PageSize: 2, PageToken: page.NextPageToken})
+	require.NoError(t, err)
+	require.Len(t, next.Hits, 1)
+	require.Empty(t, next.NextPageToken)
 }

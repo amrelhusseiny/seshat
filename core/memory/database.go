@@ -10,9 +10,12 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/pkg/errors"
+
+	"github.com/usememos/memos/core/memory/provider"
 
 	// The memory database is SQLite, always, whatever driver the Memos
 	// database uses. modernc.org/sqlite is pure Go, so the binary stays
@@ -30,6 +33,18 @@ type Database struct {
 
 	// now is replaceable in tests so timestamps are deterministic.
 	now func() time.Time
+
+	// gatewayMu guards the per-role gateway cache. One gateway per role and
+	// configuration means every caller - workers, search - shares the same
+	// concurrency budget and rate limiter. Building a second gateway for the
+	// same provider would silently double the allowed concurrency.
+	gatewayMu sync.Mutex
+	gateways  map[ProviderKind]cachedGateway
+}
+
+type cachedGateway struct {
+	signature string
+	gateway   *provider.Gateway
 }
 
 // Open opens or creates the memory database at dsn and applies pending schema
@@ -44,7 +59,7 @@ func Open(dsn string) (*Database, error) {
 	if err != nil {
 		return nil, errors.Wrapf(err, "open memory database at %s", dsn)
 	}
-	database := &Database{db: db, now: time.Now}
+	database := &Database{db: db, now: time.Now, gateways: map[ProviderKind]cachedGateway{}}
 	if err := database.migrate(context.Background()); err != nil {
 		_ = db.Close()
 		return nil, err
