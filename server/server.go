@@ -122,7 +122,7 @@ func NewServer(ctx context.Context, profile *profile.Profile, store *store.Store
 		}
 		mux.ServeHTTP(w, routingRequest)
 	})
-	s.handler = httphandler.Recover(clientip.Middleware(clientIPResolver)(newCORSMiddleware(profile, mux)(router)))
+	s.handler = httphandler.Recover(clientip.Middleware(clientIPResolver)(newCORSMiddleware(profile, mux)(httphandler.Compress(router))))
 
 	mcpService, err := mcp.NewMCPService(profile, s.handler)
 	if err != nil {
