@@ -643,6 +643,17 @@ message UserStats {
   // own stats, independently of the request's memo filter.
   optional int64 attachment_storage_bytes = 8 [(google.api.field_behavior) = OUTPUT_ONLY];
 
+  // Output only. The counted memos per local day of the time zone the request
+  // asked for, keyed `YYYY-MM-DD`. An activity heatmap only needs a count per
+  // day, so these replace the per-memo timestamp lists when a time zone is
+  // given: a year of activity is a few hundred entries instead of one entry
+  // per memo.
+  map<string, int32> memo_created_daily_counts = 9 [(google.api.field_behavior) = OUTPUT_ONLY];
+
+  // Output only. The same counts by latest update day, mirroring
+  // memo_created_daily_counts.
+  map<string, int32> memo_updated_daily_counts = 10 [(google.api.field_behavior) = OUTPUT_ONLY];
+
   // MemoTypeStats counts memos by the kind of content they contain.
   message MemoTypeStats {
     // The number of memos that contain a link.
@@ -676,6 +687,16 @@ message ListUserStatsRequest {
   // Optional. The state of the memos to count. Defaults to NORMAL. ARCHIVED
   // counts only the caller's own memos.
   State state = 3 [(google.api.field_behavior) = OPTIONAL];
+
+  // Optional. An IANA time zone name, such as `Europe/Berlin`, that groups the
+  // counted memos' activity into local days. When set, each UserStats carries
+  // memo_created_daily_counts and memo_updated_daily_counts instead of the
+  // per-memo timestamp lists.
+  string time_zone = 4 [(google.api.field_behavior) = OPTIONAL];
+
+  // Optional. Minutes east of UTC, used to group activity by day when the
+  // server has no time zone database for time_zone. Defaults to UTC.
+  int32 utc_offset_minutes = 5 [(google.api.field_behavior) = OPTIONAL];
 }
 
 // Response message for UserService.ListUserStats.
@@ -696,6 +717,16 @@ message GetUserStatsRequest {
   // Optional. A CEL expression selecting the readable memos to count.
   // Supports the same fields as ListMemos, including `space` and `parent`.
   string filter = 2 [(google.api.field_behavior) = OPTIONAL];
+
+  // Optional. An IANA time zone name, such as `Europe/Berlin`, that groups the
+  // counted memos' activity into local days. When set, the response carries
+  // memo_created_daily_counts and memo_updated_daily_counts instead of the
+  // per-memo timestamp lists.
+  string time_zone = 3 [(google.api.field_behavior) = OPTIONAL];
+
+  // Optional. Minutes east of UTC, used to group activity by day when the
+  // server has no time zone database for time_zone. Defaults to UTC.
+  int32 utc_offset_minutes = 4 [(google.api.field_behavior) = OPTIONAL];
 }
 
 // UserUsage is a user's usage and the limit set in effect for the user.

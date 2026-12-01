@@ -5,6 +5,7 @@ import { userServiceClient } from "@/connect";
 import useCurrentUser from "@/hooks/useCurrentUser";
 import { buildUserSettingName, userNamePrefix } from "@/lib/resource-names";
 import { mergeTagCounts } from "@/lib/tag";
+import { browserTimeZone, browserUtcOffsetMinutes } from "@/lib/time-zone";
 import {
   type ListUserStatsRequest,
   ListUserStatsRequestSchema,
@@ -65,7 +66,14 @@ export function useUserStats(username?: string, options?: { enabled?: boolean; f
       if (!username) {
         throw new Error("Username is required");
       }
-      const stats = await userServiceClient.getUserStats({ name: username, filter: options?.filter });
+      // The zone asks for activity per local day instead of one timestamp per
+      // memo, which is what every caller counts anyway.
+      const stats = await userServiceClient.getUserStats({
+        name: username,
+        filter: options?.filter,
+        timeZone: browserTimeZone,
+        utcOffsetMinutes: browserUtcOffsetMinutes,
+      });
       return stats;
     },
     enabled: !!username && (options?.enabled ?? true),

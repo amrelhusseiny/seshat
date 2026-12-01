@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"testing"
+	"time"
 
 	"github.com/stretchr/testify/require"
 	"google.golang.org/grpc/codes"
@@ -198,6 +199,68 @@ func TestGetUserStats_MemoUpdatedTimestamps(t *testing.T) {
 		resp.MemoCreatedTimestamps[0].AsTime().Unix(),
 		"updated_ts should be after created_ts after an edit",
 	)
+}
+
+func TestGetUserStats_DailyCountsInTimeZone(t *testing.T) {
+	ctx := context.Background()
+
+	ts := NewTestService(t)
+	defer ts.Cleanup()
+
+	user, err := ts.CreateHostUser(ctx, "daily-stats-user")
+	require.NoError(t, err)
+	userCtx := ts.CreateUserContext(ctx, user.ID)
+
+	// 2026-11-30 22:30 UTC is already 2026-12-01 in Tokyo.
+	createdTs := time.Date(2026, time.November, 30, 22, 30, 0, 0, time.UTC).Unix()
+	for _, memo := range []*store.Memo{
+		{UID: "daily-memo-1", CreatorID: user.ID, Content: "late night", Visibility: store.Public, CreatedTs: createdTs, UpdatedTs: createdTs},
+		{UID: "daily-memo-2", CreatorID: user.ID, Content: "one hour later", Visibility: store.Public, CreatedTs: createdTs + 3600, UpdatedTs: createdTs + 3600},
+	} {
+		_, err := ts.Store.CreateMemo(ctx, memo)
+		require.NoError(t, err)
+	}
+
+	userName := fmt.Sprintf("users/%s", user.Username)
+	tokyo, err := ts.Service.GetUserStats(userCtx, &apipb.GetUserStatsRequest{Name: userName, TimeZone: "Asia/Tokyo"})
+	require.NoError(t, err)
+	require.Empty(t, tokyo.MemoCreatedTimestamps, "a time zone replaces the per-memo timestamps")
+	require.Empty(t, tokyo.MemoUpdatedTimestamps)
+	require.Equal(t, map[string]int32{"2026-12-01": 2}, tokyo.MemoCreatedDailyCounts)
+	require.Equal(t, map[string]int32{"2026-12-01": 2}, tokyo.MemoUpdatedDailyCounts)
+
+	utc, err := ts.Service.GetUserStats(userCtx, &apipb.GetUserStatsRequest{Name: userName, TimeZone: "UTC"})
+	require.NoError(t, err)
+	require.Equal(t, map[string]int32{"2026-11-30": 2}, utc.MemoCreatedDailyCounts)
+
+	// An unknown zone still groups by the offset the caller reported.
+	unknown, err := ts.Service.GetUserStats(userCtx, &apipb.GetUserStatsRequest{Name: userName, TimeZone: "Not/AZone", UtcOffsetMinutes: 540})
+	require.NoError(t, err)
+	require.Equal(t, map[string]int32{"2026-12-01": 2}, unknown.MemoCreatedDailyCounts)
+}
+
+func TestListUserStats_DailyCountsInTimeZone(t *testing.T) {
+	ctx := context.Background()
+
+	ts := NewTestService(t)
+	defer ts.Cleanup()
+
+	user, err := ts.CreateHostUser(ctx, "daily-list-user")
+	require.NoError(t, err)
+	createdTs := time.Date(2026, time.November, 30, 22, 30, 0, 0, time.UTC).Unix()
+	_, err = ts.Store.CreateMemo(ctx, &store.Memo{
+		UID: "daily-list-memo", CreatorID: user.ID, Content: "late night", Visibility: store.Public, CreatedTs: createdTs, UpdatedTs: createdTs,
+	})
+	require.NoError(t, err)
+
+	response, err := ts.Service.ListUserStats(ctx, &apipb.ListUserStatsRequest{
+		Parent:   "users/-",
+		TimeZone: "Asia/Tokyo",
+	})
+	require.NoError(t, err)
+	require.Len(t, response.UserStats, 1)
+	require.Empty(t, response.UserStats[0].MemoCreatedTimestamps)
+	require.Equal(t, map[string]int32{"2026-12-01": 1}, response.UserStats[0].MemoCreatedDailyCounts)
 }
 
 func TestGetUserStats_PinnedMemoUsesCanonicalResourceName(t *testing.T) {

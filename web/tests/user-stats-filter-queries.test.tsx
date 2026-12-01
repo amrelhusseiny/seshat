@@ -32,7 +32,9 @@ describe("User statistics filter queries", () => {
     const { result } = renderHook(() => useUserStats("users/test", { filter }), { wrapper: createWrapper() });
 
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
-    expect(clients.getUserStats).toHaveBeenCalledWith({ name: "users/test", filter });
+    expect(clients.getUserStats).toHaveBeenCalledWith(
+      expect.objectContaining({ name: "users/test", filter, timeZone: expect.any(String), utcOffsetMinutes: expect.any(Number) }),
+    );
   });
 
   it("sends an explicit unassigned filter with grouped statistics", async () => {

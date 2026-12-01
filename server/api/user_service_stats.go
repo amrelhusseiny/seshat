@@ -100,9 +100,10 @@ func (s *APIService) ListUserStats(ctx context.Context, request *apipb.ListUserS
 	if err != nil {
 		return nil, status.Errorf(codes.Internal, "failed to list memo stats: %v", err)
 	}
+	location := statsTimeZone(request.TimeZone, request.UtcOffsetMinutes)
 	userIDs := make([]int32, 0)
 	for _, stats := range statsAccumulator.List() {
-		userMemoStatMap[stats.CreatorID] = userStatsFromMemoStats(stats)
+		userMemoStatMap[stats.CreatorID] = userStatsFromMemoStats(stats, location)
 		userIDs = append(userIDs, stats.CreatorID)
 	}
 
@@ -168,7 +169,7 @@ func (s *APIService) GetUserStats(ctx context.Context, request *apipb.GetUserSta
 	} else {
 		memoStats = &store.MemoStats{TagCounts: map[string]int32{}}
 	}
-	userStats := userStatsFromMemoStats(memoStats)
+	userStats := userStatsFromMemoStats(memoStats, statsTimeZone(request.TimeZone, request.UtcOffsetMinutes))
 	userStats.Name = fmt.Sprintf("%s/stats", BuildUserName(user.Username))
 
 	if currentUser != nil && currentUser.ID == userID {
@@ -182,26 +183,60 @@ func (s *APIService) GetUserStats(ctx context.Context, request *apipb.GetUserSta
 	return userStats, nil
 }
 
+// statsTimeZone returns the location activity is grouped by, or nil when the
+// caller did not ask for one and wants the per-memo timestamps.
+func statsTimeZone(timeZone string, utcOffsetMinutes int32) *time.Location {
+	if timeZone == "" {
+		return nil
+	}
+	if location, err := time.LoadLocation(timeZone); err == nil {
+		return location
+	}
+	// Without a zone database the reported offset still groups activity by
+	// day, and only a daylight-saving boundary can move a memo across one.
+	offset := int(utcOffsetMinutes)
+	if offset < -14*60 {
+		offset = -14 * 60
+	}
+	if offset > 14*60 {
+		offset = 14 * 60
+	}
+	return time.FixedZone(timeZone, offset*60)
+}
+
+// activityDayLayout is the key of the daily activity counts: a calendar day.
+const activityDayLayout = "2006-01-02"
+
+// dailyCounts groups memos into the local days they were created or updated on.
+func dailyCounts(timestamps []int64, location *time.Location) map[string]int32 {
+	counts := make(map[string]int32, len(timestamps)/8+1)
+	for _, timestamp := range timestamps {
+		counts[time.Unix(timestamp, 0).In(location).Format(activityDayLayout)]++
+	}
+	return counts
+}
+
+func timestampsFromUnix(timestamps []int64) []*timestamppb.Timestamp {
+	converted := make([]*timestamppb.Timestamp, 0, len(timestamps))
+	for _, timestamp := range timestamps {
+		converted = append(converted, timestamppb.New(time.Unix(timestamp, 0)))
+	}
+	return converted
+}
+
 // userStatsFromMemoStats converts an aggregate into the public stats message.
-func userStatsFromMemoStats(stats *store.MemoStats) *apipb.UserStats {
-	createdTimestamps := make([]*timestamppb.Timestamp, 0, len(stats.CreatedTs))
-	updatedTimestamps := make([]*timestamppb.Timestamp, 0, len(stats.UpdatedTs))
-	for _, timestamp := range stats.CreatedTs {
-		createdTimestamps = append(createdTimestamps, timestamppb.New(time.Unix(timestamp, 0)))
-	}
-	for _, timestamp := range stats.UpdatedTs {
-		updatedTimestamps = append(updatedTimestamps, timestamppb.New(time.Unix(timestamp, 0)))
-	}
+// With a location it carries activity per local day; without one it carries
+// one timestamp per memo, which is what clients that never asked for a zone
+// still read.
+func userStatsFromMemoStats(stats *store.MemoStats, location *time.Location) *apipb.UserStats {
 	pinnedMemos := make([]string, 0, len(stats.PinnedUIDs))
 	for _, uid := range stats.PinnedUIDs {
 		pinnedMemos = append(pinnedMemos, MemoNamePrefix+uid)
 	}
-	return &apipb.UserStats{
-		MemoCreatedTimestamps: createdTimestamps,
-		MemoUpdatedTimestamps: updatedTimestamps,
-		TagCounts:             stats.TagCounts,
-		PinnedMemos:           pinnedMemos,
-		TotalMemoCount:        stats.MemoCount,
+	userStats := &apipb.UserStats{
+		TagCounts:      stats.TagCounts,
+		PinnedMemos:    pinnedMemos,
+		TotalMemoCount: stats.MemoCount,
 		MemoTypeStats: &apipb.UserStats_MemoTypeStats{
 			LinkCount: stats.LinkCount,
 			CodeCount: stats.CodeCount,
@@ -209,4 +244,12 @@ func userStatsFromMemoStats(stats *store.MemoStats) *apipb.UserStats {
 			UndoCount: stats.UndoCount,
 		},
 	}
+	if location != nil {
+		userStats.MemoCreatedDailyCounts = dailyCounts(stats.CreatedTs, location)
+		userStats.MemoUpdatedDailyCounts = dailyCounts(stats.UpdatedTs, location)
+	} else {
+		userStats.MemoCreatedTimestamps = timestampsFromUnix(stats.CreatedTs)
+		userStats.MemoUpdatedTimestamps = timestampsFromUnix(stats.UpdatedTs)
+	}
+	return userStats
 }

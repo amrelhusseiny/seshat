@@ -29,13 +29,6 @@ import { State } from "@/types/proto/api/common_pb";
 
 const wrapper = ({ children }: { children: ReactNode }) => children as never;
 
-// The hook buckets by the viewer's local calendar day, so build fixtures at
-// local noon: UTC midnight is the previous day in time zones west of UTC.
-const ts = (year: number, month: number, day: number) => ({
-  seconds: BigInt(Math.floor(new Date(year, month - 1, day, 12).getTime() / 1000)),
-  nanos: 0,
-});
-
 describe("useFilteredMemoStats", () => {
   beforeEach(() => {
     vi.mocked(useAllUserStats).mockReturnValue({
@@ -44,8 +37,8 @@ describe("useFilteredMemoStats", () => {
     } as unknown as ReturnType<typeof useAllUserStats>);
     vi.mocked(useUserStats).mockReturnValue({
       data: {
-        memoCreatedTimestamps: [ts(2026, 5, 1), ts(2026, 5, 1), ts(2026, 5, 2)],
-        memoUpdatedTimestamps: [ts(2026, 5, 3), ts(2026, 5, 3), ts(2026, 5, 3)],
+        memoCreatedDailyCounts: { "2026-05-01": 2, "2026-05-02": 1 },
+        memoUpdatedDailyCounts: { "2026-05-03": 3 },
         tagCounts: {},
       },
       isLoading: false,
@@ -56,7 +49,7 @@ describe("useFilteredMemoStats", () => {
     vi.clearAllMocks();
   });
 
-  it("aggregates by created timestamps when timeBasis is create_time", () => {
+  it("aggregates by created days when timeBasis is create_time", () => {
     mockUseView.mockReturnValue({
       timeBasis: "create_time",
       orderByTimeAsc: false,
@@ -70,7 +63,7 @@ describe("useFilteredMemoStats", () => {
     expect(result.current.statistics.timeBasis).toBe("create_time");
   });
 
-  it("aggregates by updated timestamps when timeBasis is update_time", () => {
+  it("aggregates by updated days when timeBasis is update_time", () => {
     mockUseView.mockReturnValue({
       timeBasis: "update_time",
       orderByTimeAsc: false,
@@ -84,30 +77,25 @@ describe("useFilteredMemoStats", () => {
     expect(result.current.statistics.timeBasis).toBe("update_time");
   });
 
-  it("falls back to created timestamps when updated array is empty (old server)", () => {
-    // Old servers that don't know about the new field deserialize it as [].
-    // Length divergence (created non-empty, updated empty) is the signal.
-    vi.mocked(useUserStats).mockReturnValue({
-      data: {
-        memoCreatedTimestamps: [ts(2026, 5, 1)],
-        memoUpdatedTimestamps: [],
-        tagCounts: {},
-      },
+  it("adds up each user's days in a collection", () => {
+    vi.mocked(useAllUserStats).mockReturnValue({
+      data: [
+        { memoCreatedDailyCounts: { "2026-05-01": 2, "2026-05-02": 1 }, tagCounts: { book: 2 } },
+        { memoCreatedDailyCounts: { "2026-05-02": 3 }, tagCounts: { book: 1, work: 1 } },
+      ],
       isLoading: false,
-    } as unknown as ReturnType<typeof useUserStats>);
+    } as unknown as ReturnType<typeof useAllUserStats>);
     mockUseView.mockReturnValue({
-      timeBasis: "update_time",
+      timeBasis: "create_time",
       orderByTimeAsc: false,
       setOrderByTimeAsc: vi.fn(),
       setTimeBasis: vi.fn(),
     });
 
-    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
-    const { result } = renderHook(() => useFilteredMemoStats({ userName: "users/test" }), { wrapper });
+    const { result } = renderHook(() => useFilteredMemoStats({ context: "collection" }), { wrapper });
 
-    expect(result.current.statistics.activityStats).toEqual({ "2026-05-01": 1 });
-    expect(warn).toHaveBeenCalled();
-    warn.mockRestore();
+    expect(result.current.statistics.activityStats).toEqual({ "2026-05-01": 2, "2026-05-02": 4 });
+    expect(result.current.tags).toEqual({ book: 3, work: 1 });
   });
 
   it("disables both statistics queries when deferred", () => {
@@ -150,10 +138,12 @@ describe("useFilteredMemoStats", () => {
     renderHook(() => useFilteredMemoStats({ context: "collection", filter }), { wrapper });
 
     expect(useAllUserStats).toHaveBeenCalledWith(
-      {
+      expect.objectContaining({
         state: State.NORMAL,
         filter,
-      },
+        timeZone: expect.any(String),
+        utcOffsetMinutes: expect.any(Number),
+      }),
       { enabled: true },
     );
   });
@@ -169,10 +159,10 @@ describe("useFilteredMemoStats", () => {
     renderHook(() => useFilteredMemoStats({ context: "collection" }), { wrapper });
 
     expect(useAllUserStats).toHaveBeenCalledWith(
-      {
+      expect.objectContaining({
         state: State.NORMAL,
         filter: undefined,
-      },
+      }),
       { enabled: true },
     );
   });
@@ -188,6 +178,9 @@ describe("useFilteredMemoStats", () => {
 
     renderHook(() => useFilteredMemoStats({ context: "archived", filter }), { wrapper });
 
-    expect(useAllUserStats).toHaveBeenCalledWith({ state: State.ARCHIVED, filter }, { enabled: true });
+    expect(useAllUserStats).toHaveBeenCalledWith(
+      expect.objectContaining({ state: State.ARCHIVED, filter, timeZone: expect.any(String) }),
+      { enabled: true },
+    );
   });
 });

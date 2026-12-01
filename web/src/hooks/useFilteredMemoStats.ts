@@ -1,11 +1,9 @@
-import { timestampDate } from "@bufbuild/protobuf/wkt";
-import dayjs from "dayjs";
-import { countBy } from "lodash-es";
 import { useMemo } from "react";
 import { type MemoTimeBasis, useView } from "@/contexts/ViewContext";
 import useCurrentUser from "@/hooks/useCurrentUser";
 import { useAllUserStats, useUserStats } from "@/hooks/useUserQueries";
 import { mergeTagCounts } from "@/lib/tag";
+import { browserTimeZone, browserUtcOffsetMinutes } from "@/lib/time-zone";
 import { State } from "@/types/proto/api/common_pb";
 import type { UserStats } from "@/types/proto/api/user_service_pb";
 import type { StatisticsData } from "@/types/statistics";
@@ -25,17 +23,20 @@ export interface UseFilteredMemoStatsOptions {
   filter?: string;
 }
 
-const toDateString = (date: Date) => dayjs(date).format("YYYY-MM-DD");
-
-const timestampsForBasis = (stats: UserStats, basis: MemoTimeBasis) => {
-  const createdArray = stats.memoCreatedTimestamps ?? [];
-  const updatedArray = stats.memoUpdatedTimestamps ?? [];
-  const wantUpdated = basis === "update_time";
-  const oldServerFallback = wantUpdated && updatedArray.length === 0 && createdArray.length > 0;
-  if (oldServerFallback) {
-    console.warn("UserStats.memo_updated_timestamps not present; falling back to memo_created_timestamps");
+/**
+ * The server groups activity into local days, so an activity calendar reads a
+ * few hundred counts instead of one timestamp per memo. Several users' counts
+ * add up day by day.
+ */
+const mergeDailyCounts = (statsList: readonly UserStats[], basis: MemoTimeBasis): Record<string, number> => {
+  const counts: Record<string, number> = {};
+  for (const stats of statsList) {
+    const daily = (basis === "update_time" ? stats.memoUpdatedDailyCounts : stats.memoCreatedDailyCounts) ?? {};
+    for (const [day, count] of Object.entries(daily)) {
+      counts[day] = (counts[day] ?? 0) + count;
+    }
   }
-  return wantUpdated && !oldServerFallback ? updatedArray : createdArray;
+  return counts;
 };
 
 export const useFilteredMemoStats = (options: UseFilteredMemoStatsOptions = {}): FilteredMemoStats => {
@@ -49,7 +50,11 @@ export const useFilteredMemoStats = (options: UseFilteredMemoStatsOptions = {}):
   // ListUserStats AND's the request filter with the server's auth filter, so
   // private memos are not included unless explicitly visible to the current user.
   const allUserStatsRequest =
-    context === "collection" ? { state: State.NORMAL, filter } : context === "archived" ? { state: State.ARCHIVED, filter } : {};
+    context === "collection"
+      ? { state: State.NORMAL, filter, timeZone: browserTimeZone, utcOffsetMinutes: browserUtcOffsetMinutes }
+      : context === "archived"
+        ? { state: State.ARCHIVED, filter, timeZone: browserTimeZone, utcOffsetMinutes: browserUtcOffsetMinutes }
+        : {};
   const shouldFetchAllUserStats = context === "collection" || (context === "archived" && !!currentUser?.name);
   const { data: allUserStats = [], isLoading: isLoadingAllUserStats } = useAllUserStats(allUserStatsRequest, {
     enabled: enabled && shouldFetchAllUserStats,
@@ -61,28 +66,11 @@ export const useFilteredMemoStats = (options: UseFilteredMemoStatsOptions = {}):
     let tagCount: Record<string, number> = mergeTagCounts();
 
     if (context === "collection" || context === "archived") {
-      const displayDates: string[] = [];
       tagCount = mergeTagCounts(...allUserStats.map((stats) => stats.tagCounts));
-      for (const stats of allUserStats) {
-        displayDates.push(
-          ...timestampsForBasis(stats, timeBasis)
-            .map((ts) => (ts ? timestampDate(ts) : undefined))
-            .filter((date): date is Date => date !== undefined)
-            .map(toDateString),
-        );
-      }
-      activityStats = countBy(displayDates);
+      activityStats = mergeDailyCounts(allUserStats, timeBasis);
     } else if (userName && userStats) {
       // Legacy personal collections use backend per-user stats.
-      const sourceArray = timestampsForBasis(userStats, timeBasis);
-      if (sourceArray.length > 0) {
-        activityStats = countBy(
-          sourceArray
-            .map((ts) => (ts ? timestampDate(ts) : undefined))
-            .filter((date): date is Date => date !== undefined)
-            .map(toDateString),
-        );
-      }
+      activityStats = mergeDailyCounts([userStats], timeBasis);
       if (userStats.tagCounts) {
         tagCount = mergeTagCounts(userStats.tagCounts);
       }
