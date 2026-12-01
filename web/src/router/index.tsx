@@ -1,7 +1,7 @@
 import { createBrowserRouter, Navigate, type RouteObject, useLocation } from "react-router-dom";
 import App from "@/App";
 import { ChunkLoadErrorFallback } from "@/components/ErrorBoundary";
-import { preloadMemoEditing } from "@/components/MemoEditor";
+import { preloadMemoEditing } from "@/components/MemoEditor/preload";
 import { useAuth } from "@/contexts/AuthContext";
 import useCurrentUser from "@/hooks/useCurrentUser";
 import MainLayout from "@/layouts/MainLayout";

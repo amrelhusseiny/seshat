@@ -1,8 +1,8 @@
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
-import { createContext, type ReactNode, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
+import { createContext, type ReactNode, Suspense, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { getSidebarRouteKind } from "@/components/AppSidebar/routes";
-import { MemoEditor, preloadMemoEditing } from "@/components/MemoEditor";
+import { preloadMemoEditing } from "@/components/MemoEditor/preload";
 import { useAppSidebar } from "@/contexts/AppSidebarContext";
 import { useAuth } from "@/contexts/AuthContext";
 import { useSpaceContext } from "@/contexts/SpaceContext";
@@ -10,6 +10,14 @@ import useCurrentUser from "@/hooks/useCurrentUser";
 import useMediaQuery from "@/hooks/useMediaQuery";
 import { useMemoSuggestions } from "@/hooks/useMemoSuggestions";
 import { useTranslate } from "@/utils/i18n";
+import { lazyWithReload } from "@/utils/lazy";
+
+/**
+ * The editor is the biggest thing the app can show, and this provider is part of
+ * the shell that every route loads. It arrives when the dialog first opens, by
+ * which time the editing session it hosts is already on its way.
+ */
+const LazyMemoEditor = lazyWithReload(() => import("@/components/MemoEditor").then((module) => ({ default: module.MemoEditor })));
 
 interface GlobalMemoEditorContextValue {
   /** Whether the signed-in user is ready to compose; gates every visible entry point. */
@@ -160,18 +168,20 @@ export function GlobalMemoEditorProvider({ children }: { children: ReactNode }) 
               aria-modal="true"
             >
               <DialogPrimitive.Title className="mu-visually-hidden">{t("editor.new-memo")}</DialogPrimitive.Title>
-              <MemoEditor
-                autoFocus
-                draft={{ scope: "global", space: opened?.space }}
-                suggestions={suggestions}
-                placeholder={t("editor.any-thoughts")}
-                onConfirm={closeEditor}
-                onCancel={closeEditor}
-                // Hosts the editor's focus-mode presentation: it mounts in focus
-                // mode and dismisses this dialog instead of collapsing inline.
-                onFocusModeExit={requestCloseEditor}
-                onSavingChange={reportSaving}
-              />
+              <Suspense fallback={null}>
+                <LazyMemoEditor
+                  autoFocus
+                  draft={{ scope: "global", space: opened?.space }}
+                  suggestions={suggestions}
+                  placeholder={t("editor.any-thoughts")}
+                  onConfirm={closeEditor}
+                  onCancel={closeEditor}
+                  // Hosts the editor's focus-mode presentation: it mounts in focus
+                  // mode and dismisses this dialog instead of collapsing inline.
+                  onFocusModeExit={requestCloseEditor}
+                  onSavingChange={reportSaving}
+                />
+              </Suspense>
               <DialogPrimitive.Close className="sr-only focus-visible:not-sr-only focus-visible:fixed focus-visible:end-3 focus-visible:top-3 focus-visible:z-(--mu-layer-popup) focus-visible:h-9 focus-visible:rounded-mu-md focus-visible:bg-mu-canvas focus-visible:px-3 mu-label border border-transparent mu-focus focus-visible:border-mu-focus">
                 {t("common.close")}
               </DialogPrimitive.Close>

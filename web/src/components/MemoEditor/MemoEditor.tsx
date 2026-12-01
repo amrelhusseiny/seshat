@@ -5,33 +5,19 @@ import { useMemoByName, useMemoRecord, useUpdateMemo } from "@/hooks/useMemoQuer
 import type { MemoSuggestion } from "@/lib/memo-suggestions";
 import { cn } from "@/lib/utils";
 import type { Location, Memo } from "@/types/proto/api/memo_service_pb";
-import { lazyWithReload } from "@/utils/lazy";
 import { convertVisibilityFromString } from "@/utils/memo";
 import { canManageMemo } from "@/utils/user";
 import { draftKeyFor, type MemoEditIdentity, migrateLegacyDraft } from "./edit/draftKey";
 import { canChooseSpaceFor, defaultVisibilityFor, initialEditorState } from "./edit/initialState";
 import { cacheService } from "./edit/services/cacheService";
 import { EditorProvider } from "./edit/state";
+import { editSessionComponent, LazyEditSession } from "./preload";
 import { MemoContentView } from "./view/MemoContentView";
 
 // The editing session is the composer's chrome, uploads, audio and menus: loaded when a
 // memo is first edited or composed, so a page of memos does not carry it. Once loaded it
 // renders at once, with no suspense, so a host that preloaded it opens without a gap.
-type EditSessionComponent = typeof import("./edit/EditSession").EditSession;
-let loadedEditSession: EditSessionComponent | undefined;
-const loadEditSession = () =>
-  import("./edit/EditSession").then((module) => {
-    loadedEditSession = module.EditSession;
-    return { default: module.EditSession };
-  });
-const LazyEditSession = lazyWithReload(loadEditSession);
-
-/** Loads the editing session's code ahead of time, for a host that is about to open an editor. */
-export const preloadMemoEditing = (): Promise<void> =>
-  loadEditSession().then(
-    () => undefined,
-    () => undefined,
-  );
+export { preloadMemoEditing } from "./preload";
 
 export interface MemoEditorViewProps {
   mode?: "view";
@@ -254,7 +240,7 @@ const EditingSession = ({
       canChooseSpace: canChooseSpaceFor({ memo, currentUser, parentMemoName, defaultSpace }),
     });
   });
-  const EditSession = loadedEditSession ?? LazyEditSession;
+  const EditSession = editSessionComponent() ?? LazyEditSession;
   return (
     <EditorProvider initialEditorState={initialState}>
       <EditSession

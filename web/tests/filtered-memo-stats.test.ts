@@ -178,9 +178,8 @@ describe("useFilteredMemoStats", () => {
 
     renderHook(() => useFilteredMemoStats({ context: "archived", filter }), { wrapper });
 
-    expect(useAllUserStats).toHaveBeenCalledWith(
-      expect.objectContaining({ state: State.ARCHIVED, filter, timeZone: expect.any(String) }),
-      { enabled: true },
-    );
+    expect(useAllUserStats).toHaveBeenCalledWith(expect.objectContaining({ state: State.ARCHIVED, filter, timeZone: expect.any(String) }), {
+      enabled: true,
+    });
   });
 });

@@ -29,8 +29,11 @@ vi.mock("react-router-dom", async (importOriginal) => ({
   useLocation: () => ({ pathname: mocks.pathname }),
 }));
 
-vi.mock("@/components/MemoEditor", () => ({
+vi.mock("@/components/MemoEditor/preload", () => ({
   preloadMemoEditing: mocks.preload,
+}));
+
+vi.mock("@/components/MemoEditor", () => ({
   // Looked up at render time, after the mock component below exists.
   MemoEditor: (props: MemoEditorDraftProps) => mocks.renderEditor(props),
 }));
@@ -122,6 +125,8 @@ const openViaTrigger = async () => {
   trigger.focus();
   fireEvent.click(trigger);
   await screen.findByRole("dialog", DIALOG);
+  // The dialog opens at once; its editor arrives with its own chunk.
+  await screen.findByTestId("global-editor");
   return trigger;
 };
 
