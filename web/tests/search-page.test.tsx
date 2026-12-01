@@ -170,4 +170,23 @@ describe("search page", () => {
     fireEvent.click(screen.getByRole("button", { name: "Regex" }));
     await waitFor(() => expect(screen.getByTestId("location")).toHaveTextContent("/search?q=week+view&mode=regex"));
   });
+
+  it("sorts memos by creation time by default and by last update when asked", async () => {
+    renderSearch();
+    expect(state.memoRequest).toMatchObject({ orderBy: "create_time desc" });
+    expect(screen.getByRole("button", { name: "Created at" })).toHaveAttribute("aria-pressed", "true");
+
+    fireEvent.click(screen.getByRole("button", { name: "Last updated at" }));
+
+    await waitFor(() => expect(screen.getByTestId("location")).toHaveTextContent("/search?q=calendar&mode=text&sort=updated"));
+    expect(state.memoRequest).toMatchObject({ orderBy: "update_time desc" });
+
+    // The choice sticks while the search terms change.
+    fireEvent.change(screen.getByRole("searchbox", { name: "Search memos, tasks and events" }), {
+      target: { value: "week view" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Search" }));
+    await waitFor(() => expect(screen.getByTestId("location")).toHaveTextContent("/search?q=week+view&mode=text&sort=updated"));
+    expect(state.memoRequest).toMatchObject({ orderBy: "update_time desc" });
+  });
 });

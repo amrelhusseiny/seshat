@@ -37,6 +37,11 @@ const EVENT_SEARCH_END = new Date(Date.UTC(2200, 0, 1));
 
 const MEMO_RESULT_PAGE_SIZE = 20;
 
+/** Memo results order by when they were written or by when they last changed. */
+type MemoSort = "created" | "updated";
+
+const isMemoSort = (value: string | null | undefined): value is MemoSort => value === "created" || value === "updated";
+
 const PRIORITY_LABEL = {
   [TaskPriority.UNSPECIFIED]: "tasks.priority-none",
   [TaskPriority.NONE]: "tasks.priority-none",
@@ -126,6 +131,8 @@ const Search = () => {
   const query = (searchParams.get("q") ?? "").trim();
   const modeParam = searchParams.get("mode");
   const mode: SearchMode = isSearchMode(modeParam) ? modeParam : DEFAULT_SEARCH_MODE;
+  const sortParam = searchParams.get("sort");
+  const sort: MemoSort = isMemoSort(sortParam) ? sortParam : "created";
   const [draft, setDraft] = useState(query);
   const commentScope = useCommentScopeFilter();
 
@@ -133,14 +140,15 @@ const Search = () => {
   useEffect(() => setDraft(query), [query]);
 
   const runSearch = useCallback(
-    (nextQuery: string, nextMode: SearchMode) => {
+    (nextQuery: string, nextMode: SearchMode, nextSort: MemoSort = sort) => {
       const trimmed = nextQuery.trim();
       const params = new URLSearchParams();
       if (trimmed) params.set("q", trimmed);
       params.set("mode", nextMode);
+      if (nextSort !== "created") params.set("sort", nextSort);
       setSearchParams(params);
     },
-    [setSearchParams],
+    [setSearchParams, sort],
   );
 
   const handleSubmit = (event: FormEvent) => {
@@ -154,7 +162,7 @@ const Search = () => {
   const matcher = matcherResult.matcher;
 
   const memos = useInfiniteMemos(
-    { pageSize: MEMO_RESULT_PAGE_SIZE, orderBy: "create_time desc", filter: memoFilter },
+    { pageSize: MEMO_RESULT_PAGE_SIZE, orderBy: sort === "updated" ? "update_time desc" : "create_time desc", filter: memoFilter },
     { enabled: Boolean(query) },
   );
   const memoList = useMemo(() => memos.data?.pages.flatMap((page) => page.memos) ?? [], [memos.data]);
@@ -227,9 +235,19 @@ const Search = () => {
           </div>
         </form>
         {query && (
-          <p className="mu-caption text-mu-text-secondary" aria-live="polite">
-            {t("search.results-for", { query })}
-          </p>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="mu-caption text-mu-text-secondary" aria-live="polite">
+              {t("search.results-for", { query })}
+            </p>
+            <ToggleGroup
+              aria-label={t("memo.order-by")}
+              value={[sort]}
+              onValueChange={([next]: string[]) => next && runSearch(draft, mode, next as MemoSort)}
+            >
+              <Toggle value="created">{t("common.created-at")}</Toggle>
+              <Toggle value="updated">{t("common.last-updated-at")}</Toggle>
+            </ToggleGroup>
+          </div>
         )}
       </div>
 
