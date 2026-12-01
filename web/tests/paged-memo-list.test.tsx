@@ -196,6 +196,19 @@ describe("<PagedMemoList>", () => {
     expect(screen.getByText("hello")).toBeInTheDocument();
   });
 
+  it("paints the first memos before the rest of the page", async () => {
+    feed.memos = Array.from({ length: 7 }, (_, index) => ({ ...memo, name: `memos/${index}`, content: `memo ${index}` }) as Memo);
+
+    renderList((m: Memo) => <div key={m.name}>{m.content}</div>);
+
+    // The first few arrive in the commit that paints; the rest follow a frame later.
+    expect(screen.getAllByText(/^memo \d$/)).toHaveLength(4);
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 200));
+    });
+    expect(screen.getAllByText(/^memo \d$/)).toHaveLength(7);
+  });
+
   it("does not auto-fetch more pages before privacy settings settle", async () => {
     vi.useFakeTimers();
     try {

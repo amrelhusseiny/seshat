@@ -32,6 +32,15 @@ export const getMemoKey = (memo: Memo) => memo.name;
 
 const MAX_COLUMN_WIDTH = 420;
 
+/**
+ * Memos committed before the first paint of the list. A card costs a few milliseconds to
+ * render, so committing a whole page at once holds the first one back for a fifth of a
+ * second; a handful is enough to show content while the rest follow.
+ */
+const FIRST_PAINT_MEMOS = 4;
+/** One frame, long enough for the browser to paint what was just committed. */
+const FRAME_MS = 16;
+
 /** Memos still loading: skeleton cards in the shape of the memos about to appear. */
 const Loader = ({ count = 3 }: { count?: number }) => {
   const t = useTranslate();
@@ -229,6 +238,24 @@ const PagedMemoList = (props: Props) => {
   // A freshly created memo is hoisted to the front; pin it to the top of column one so it
   // appears right under the composer instead of dropping into a random (shortest) column.
   const displayMemoList = isDisplayPending || isInitialError ? [] : sortedMemoList;
+
+  // The list appears in two commits: the first few memos are painted at once, the rest
+  // follow on the next frame while the page is already usable. A query change starts over.
+  const [renderedCount, setRenderedCount] = useState(FIRST_PAINT_MEMOS);
+  const renderedMemos = renderedCount >= displayMemoList.length ? displayMemoList : displayMemoList.slice(0, renderedCount);
+
+  useEffect(() => {
+    setRenderedCount(FIRST_PAINT_MEMOS);
+  }, [props.state, props.orderBy, props.filter, props.contextFilter]);
+
+  useEffect(() => {
+    if (renderedCount >= displayMemoList.length) return;
+    const timer = window.setTimeout(() => {
+      setRenderedCount(displayMemoList.length);
+    }, FRAME_MS);
+    return () => window.clearTimeout(timer);
+  }, [renderedCount, displayMemoList.length]);
+
   const firstMemo = displayMemoList[0];
   const priorityKey = newMemoName && firstMemo?.name === newMemoName ? getMemoKey(firstMemo) : undefined;
 
@@ -307,7 +334,7 @@ const PagedMemoList = (props: Props) => {
             <>
               <ColumnGridUntrappedProvider>
                 <ColumnGrid
-                  items={displayMemoList}
+                  items={renderedMemos}
                   getKey={getMemoKey}
                   renderItem={(memo) => props.renderer(memo, { compact: effectiveCompact })}
                   estimateHeight={estimateHeight}
@@ -327,7 +354,7 @@ const PagedMemoList = (props: Props) => {
               <MemoFilters className="mb-2" />
               {initialLoader}
               {initialError}
-              {displayMemoList.map((memo) => props.renderer(memo, { compact: effectiveCompact }))}
+              {renderedMemos.map((memo) => props.renderer(memo, { compact: effectiveCompact }))}
               {emptyPlaceholder}
               {!isDisplayPending && footer}
             </>
