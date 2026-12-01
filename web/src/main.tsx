@@ -1,4 +1,3 @@
-import "@github/relative-time-element";
 import { QueryClientProvider } from "@tanstack/react-query";
 import React, { useEffect, useRef } from "react";
 import { createRoot } from "react-dom/client";
