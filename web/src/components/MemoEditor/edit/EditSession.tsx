@@ -337,6 +337,7 @@ export const EditSession: React.FC<EditSessionProps> = ({
             sourceMode={sourceMode}
             onInsertImages={handleInsertImages}
             onDrawingClick={drawing.openNew}
+            onInsertMarkdown={(markdown) => editorRef.current?.insertMarkdown(markdown)}
             autoSave={memoName ? autoSave : undefined}
           />
         </div>

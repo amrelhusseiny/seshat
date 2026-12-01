@@ -53,9 +53,27 @@ interface Props {
   /** The query range whose cache the mutations refresh. */
   rangeStart: Date;
   rangeEnd: Date;
+  /** Seeds a new event from what the caller already holds, such as the memo being written. */
+  initialTitle?: string;
+  initialDescription?: string;
+  /** Reports the created event, so a caller outside the calendar can refer to it. */
+  onCreated?: (event: CalendarEvent) => void;
 }
 
-const EventEditorDialog = ({ open, onOpenChange, viewerName, event, defaultStart, defaultEnd, onDelete, rangeStart, rangeEnd }: Props) => {
+const EventEditorDialog = ({
+  open,
+  onOpenChange,
+  viewerName,
+  event,
+  defaultStart,
+  defaultEnd,
+  onDelete,
+  rangeStart,
+  rangeEnd,
+  initialTitle,
+  initialDescription,
+  onCreated,
+}: Props) => {
   const t = useTranslate();
   const fieldErrors = useFieldErrors<"title" | "end">();
   const createEvent = useCreateCalendarEvent(viewerName, rangeStart, rangeEnd);
@@ -88,8 +106,8 @@ const EventEditorDialog = ({ open, onOpenChange, viewerName, event, defaultStart
     // A new event starts on the hour that was clicked and lasts one hour by default.
     const firstStart = defaultStart ?? now;
     const firstEnd = defaultEnd ?? new Date(firstStart.getTime() + 60 * 60 * 1000);
-    setTitle("");
-    setDescription("");
+    setTitle(initialTitle ?? "");
+    setDescription(initialDescription ?? "");
     setLocation("");
     setAllDay(false);
     setStart(firstStart);
@@ -97,7 +115,7 @@ const EventEditorDialog = ({ open, onOpenChange, viewerName, event, defaultStart
     setColor("");
     // The field errors are reset with the same opening; re-running on them would clear typing.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, event, defaultStart, defaultEnd]);
+  }, [open, event, defaultStart, defaultEnd, initialTitle, initialDescription]);
 
   const handleAllDayChange = (checked: boolean) => {
     setAllDay(checked);
@@ -157,7 +175,8 @@ const EventEditorDialog = ({ open, onOpenChange, viewerName, event, defaultStart
         });
         toast.add({ title: t("calendar-events.updated"), type: "success" });
       } else {
-        await createEvent.mutateAsync({ ...payload, start, end });
+        const created = await createEvent.mutateAsync({ ...payload, start, end });
+        onCreated?.(created);
         toast.add({ title: t("calendar-events.created"), type: "success" });
       }
       onOpenChange(false);

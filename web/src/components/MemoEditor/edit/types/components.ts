@@ -97,6 +97,8 @@ export interface EditorToolbarProps {
   onInsertImages: (files: File[]) => void;
   /** Opens the drawing sheet for a new drawing. */
   onDrawingClick?: () => void;
+  /** Inserts Markdown at the caret, such as a link to a task created from the draft. */
+  onInsertMarkdown?: (markdown: string) => void;
   /** Present while editing an existing memo: its text auto-saves, and the toolbar reports and undoes it. */
   autoSave?: ServerAutoSave;
 }
@@ -142,6 +144,8 @@ export interface InsertMenuProps {
   sourceMode: EditorSourceModeToggle;
   onInsertImages: (files: File[]) => void;
   onDrawingClick?: () => void;
+  /** Inserts Markdown at the caret, such as a link to a task created from the draft. */
+  onInsertMarkdown?: (markdown: string) => void;
 }
 
 export interface AudienceMenuProps {

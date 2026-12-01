@@ -56,6 +56,8 @@ describe("InsertMenu", () => {
       "editor.audio-recorder.trigger",
       "editor.insert-menu.link-memo",
       "editor.insert-menu.add-location",
+      "tasks.new",
+      "calendar-events.new",
       "editor.focus-mode",
     ]);
   });

@@ -31,6 +31,7 @@ export const EditorToolbar: FC<EditorToolbarProps> = ({
   sourceMode,
   onInsertImages,
   onDrawingClick,
+  onInsertMarkdown,
   autoSave,
 }) => {
   const t = useTranslate();
@@ -126,6 +127,7 @@ export const EditorToolbar: FC<EditorToolbarProps> = ({
           sourceMode={sourceMode}
           onInsertImages={onInsertImages}
           onDrawingClick={onDrawingClick}
+          onInsertMarkdown={onInsertMarkdown}
         />
         <AudienceMenu
           value={visibility}

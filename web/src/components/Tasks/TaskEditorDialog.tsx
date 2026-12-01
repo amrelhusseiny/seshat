@@ -52,9 +52,25 @@ interface Props {
   task?: Task;
   /** Seeds the due field of a new task, such as the day whose cell was clicked. */
   defaultDueTime?: Date;
+  /** Seeds a new task from what the caller already holds, such as the memo being written. */
+  initialTitle?: string;
+  initialDescription?: string;
+  initialTags?: readonly string[];
+  /** Reports the created task, so a caller outside the Tasks page can refer to it. */
+  onCreated?: (task: Task) => void;
 }
 
-const TaskEditorDialog = ({ open, onOpenChange, viewerName, task, defaultDueTime }: Props) => {
+const TaskEditorDialog = ({
+  open,
+  onOpenChange,
+  viewerName,
+  task,
+  defaultDueTime,
+  initialTitle,
+  initialDescription,
+  initialTags,
+  onCreated,
+}: Props) => {
   const t = useTranslate();
   const fieldErrors = useFieldErrors<"title">();
   const createTask = useCreateTask(viewerName);
@@ -72,16 +88,16 @@ const TaskEditorDialog = ({ open, onOpenChange, viewerName, task, defaultDueTime
   useEffect(() => {
     if (!open) return;
     fieldErrors.clear("title");
-    setTitle(task?.title ?? "");
-    setDescription(task?.description ?? "");
+    setTitle(task?.title ?? initialTitle ?? "");
+    setDescription(task?.description ?? initialDescription ?? "");
     setStatus(task?.status ?? TaskStatus.TODO);
     setPriority(task?.priority ?? TaskPriority.NONE);
     const dueDate = task?.dueTime ? timestampDate(task.dueTime) : defaultDueTime;
     setDue(dueDate ? toDateTimeInputValue(dueDate) : "");
-    setTags((task?.tags ?? []).join(", "));
+    setTags((task?.tags ?? initialTags ?? []).join(", "));
     // fieldErrors is stable per dialog; re-running on it would reset typing.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, task, defaultDueTime]);
+  }, [open, task, defaultDueTime, initialTitle, initialDescription, initialTags]);
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -111,7 +127,8 @@ const TaskEditorDialog = ({ open, onOpenChange, viewerName, task, defaultDueTime
         });
         toast.add({ title: t("tasks.updated"), type: "success" });
       } else {
-        await createTask.mutateAsync({ title: trimmed, description, status, priority, dueTime, tags: tagList });
+        const created = await createTask.mutateAsync({ title: trimmed, description, status, priority, dueTime, tags: tagList });
+        onCreated?.(created);
         toast.add({ title: t("tasks.created"), type: "success" });
       }
       onOpenChange(false);
