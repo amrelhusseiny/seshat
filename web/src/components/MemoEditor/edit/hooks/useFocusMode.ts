@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useRef } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { FOCUS_MODE_STYLES } from "../constants";
 
@@ -10,7 +10,10 @@ import { FOCUS_MODE_STYLES } from "../constants";
  */
 export function useFocusMode(isFocusMode: boolean) {
   const containerRef = useRef<HTMLDivElement>(null);
-  const normalModeHeightRef = useRef(0);
+  // Only read while the frame is out of the page, and only known when it leaves:
+  // measuring on mount would force a layout of the whole page on every inline
+  // editor, to remember a height that most sessions never use.
+  const [placeholderHeight, setPlaceholderHeight] = useState(0);
 
   useEffect(() => {
     if (!isFocusMode) return;
@@ -22,20 +25,6 @@ export function useFocusMode(isFocusMode: boolean) {
     };
   }, [isFocusMode]);
 
-  useLayoutEffect(() => {
-    const container = containerRef.current;
-    if (!container || isFocusMode) return;
-
-    const updateHeight = () => {
-      normalModeHeightRef.current = container.getBoundingClientRect().height;
-    };
-    updateHeight();
-
-    const resizeObserver = new ResizeObserver(updateHeight);
-    resizeObserver.observe(container);
-    return () => resizeObserver.disconnect();
-  }, [isFocusMode]);
-
   const transitionRef = useRef<ViewTransition | null>(null);
   /**
    * Runs `toggle` as a view transition: the frame alone carries a transition name,
@@ -44,13 +33,18 @@ export function useFocusMode(isFocusMode: boolean) {
    */
   const animateFocusMode = useCallback((toggle: () => void) => {
     const container = containerRef.current;
+    // The frame is still in its place here, so this is the height to hold.
+    const height = container?.getBoundingClientRect().height ?? 0;
+    const apply = () => {
+      if (height > 0) setPlaceholderHeight(height);
+      flushSync(toggle);
+    };
     if (!container || !document.startViewTransition) {
-      toggle();
+      apply();
       return;
     }
-    // Named only while it runs: several sessions can be on a page, and a name must be unique.
     container.style.viewTransitionName = FOCUS_MODE_STYLES.transitionName;
-    const transition = document.startViewTransition(() => flushSync(toggle));
+    const transition = document.startViewTransition(apply);
     transitionRef.current = transition;
     // A second toggle mid-flight skips this transition and rejects `ready`.
     transition.ready.catch(() => {});
@@ -64,7 +58,7 @@ export function useFocusMode(isFocusMode: boolean) {
 
   return {
     containerRef,
-    placeholderHeight: normalModeHeightRef.current,
+    placeholderHeight,
     animateFocusMode,
   };
 }
