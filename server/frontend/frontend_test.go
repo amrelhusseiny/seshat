@@ -1,10 +1,16 @@
 package frontend
 
 import (
+	"bytes"
+	"compress/gzip"
 	"context"
+	"io"
 	"net/http"
 	"net/http/httptest"
+	"strconv"
+	"strings"
 	"testing"
+	"testing/fstest"
 
 	"github.com/stretchr/testify/require"
 
@@ -328,6 +334,137 @@ func TestFrontendService_SitemapRoutesRequirePublicAccess(t *testing.T) {
 
 		require.Equal(t, http.StatusNotFound, rec.Code)
 	}
+}
+
+func TestAcceptsGzip(t *testing.T) {
+	tests := []struct {
+		header string
+		want   bool
+	}{
+		{header: "", want: false},
+		{header: "gzip", want: true},
+		{header: "deflate, gzip", want: true},
+		{header: "GZIP;q=0.5", want: true},
+		{header: "gzip;q=0", want: false},
+		{header: "br, gzip ; q=0", want: false},
+		{header: "br, deflate", want: false},
+		{header: "*", want: false},
+		{header: "xgzip", want: false},
+	}
+	for _, tt := range tests {
+		t.Run(tt.header, func(t *testing.T) {
+			require.Equal(t, tt.want, acceptsGzip(tt.header))
+		})
+	}
+}
+
+func TestFrontendService_CompressedAssets(t *testing.T) {
+	ctx := context.Background()
+	testStore := teststore.NewTestingStore(ctx, t)
+
+	script := strings.Repeat("console.log('seshat');\n", 100)
+	html := strings.Repeat("<div>memo</div>\n", 100)
+	png := strings.Repeat("\x89PNG", 300)
+	smallScript := "console.log(1);"
+	files := fstest.MapFS{
+		"index.html":     {Data: []byte(html)},
+		"assets/app.js":  {Data: []byte(script)},
+		"logo.png":       {Data: []byte(png)},
+		"assets/tiny.js": {Data: []byte(smallScript)},
+	}
+
+	service := NewFrontendService(&profile.Profile{}, testStore)
+	service.files = files
+	e := http.NewServeMux()
+	service.Serve(ctx, e, http.HandlerFunc(httphandler.NotFound))
+
+	get := func(t *testing.T, requestPath string, headers map[string]string) *httptest.ResponseRecorder {
+		t.Helper()
+		req := httptest.NewRequest(http.MethodGet, requestPath, nil)
+		for name, value := range headers {
+			req.Header.Set(name, value)
+		}
+		rec := httptest.NewRecorder()
+		e.ServeHTTP(rec, req)
+		return rec
+	}
+	decompress := func(t *testing.T, body []byte) string {
+		t.Helper()
+		reader, err := gzip.NewReader(bytes.NewReader(body))
+		require.NoError(t, err)
+		defer reader.Close()
+		plain, err := io.ReadAll(reader)
+		require.NoError(t, err)
+		return string(plain)
+	}
+
+	t.Run("script is gzipped", func(t *testing.T) {
+		rec := get(t, "/assets/app.js", map[string]string{"Accept-Encoding": "gzip, deflate"})
+
+		require.Equal(t, http.StatusOK, rec.Code)
+		require.Equal(t, "gzip", rec.Header().Get("Content-Encoding"))
+		require.Contains(t, rec.Header().Values("Vary"), "Accept-Encoding")
+		require.Equal(t, "text/javascript; charset=utf-8", rec.Header().Get("Content-Type"))
+		require.Equal(t, script, decompress(t, rec.Body.Bytes()))
+		require.Equal(t, strconv.Itoa(rec.Body.Len()), rec.Header().Get("Content-Length"))
+	})
+
+	t.Run("spa fallback html is gzipped", func(t *testing.T) {
+		rec := get(t, "/memos/abc", map[string]string{"Accept-Encoding": "gzip"})
+
+		require.Equal(t, http.StatusOK, rec.Code)
+		require.Equal(t, "gzip", rec.Header().Get("Content-Encoding"))
+		require.Equal(t, "text/html; charset=utf-8", rec.Header().Get("Content-Type"))
+		require.Equal(t, html, decompress(t, rec.Body.Bytes()))
+	})
+
+	t.Run("client without gzip gets the plain file", func(t *testing.T) {
+		rec := get(t, "/assets/app.js", nil)
+
+		require.Equal(t, http.StatusOK, rec.Code)
+		require.Empty(t, rec.Header().Get("Content-Encoding"))
+		require.Contains(t, rec.Header().Values("Vary"), "Accept-Encoding")
+		require.Equal(t, script, rec.Body.String())
+	})
+
+	t.Run("gzip is declined when forbidden", func(t *testing.T) {
+		rec := get(t, "/assets/app.js", map[string]string{"Accept-Encoding": "gzip;q=0"})
+
+		require.Empty(t, rec.Header().Get("Content-Encoding"))
+		require.Equal(t, script, rec.Body.String())
+	})
+
+	t.Run("range requests stay uncompressed", func(t *testing.T) {
+		rec := get(t, "/assets/app.js", map[string]string{"Accept-Encoding": "gzip", "Range": "bytes=0-9"})
+
+		require.Equal(t, http.StatusPartialContent, rec.Code)
+		require.Empty(t, rec.Header().Get("Content-Encoding"))
+		require.Equal(t, script[:10], rec.Body.String())
+	})
+
+	t.Run("binary assets stay uncompressed", func(t *testing.T) {
+		rec := get(t, "/logo.png", map[string]string{"Accept-Encoding": "gzip"})
+
+		require.Empty(t, rec.Header().Get("Content-Encoding"))
+		require.Equal(t, png, rec.Body.String())
+	})
+
+	t.Run("small files stay uncompressed", func(t *testing.T) {
+		rec := get(t, "/assets/tiny.js", map[string]string{"Accept-Encoding": "gzip"})
+
+		require.Empty(t, rec.Header().Get("Content-Encoding"))
+		require.Equal(t, smallScript, rec.Body.String())
+	})
+
+	t.Run("compressed body is cached", func(t *testing.T) {
+		first := get(t, "/assets/app.js", map[string]string{"Accept-Encoding": "gzip"})
+		second := get(t, "/assets/app.js", map[string]string{"Accept-Encoding": "gzip"})
+
+		require.Equal(t, first.Body.Bytes(), second.Body.Bytes())
+		cached, ok := service.compressed.Load("assets/app.js")
+		require.True(t, ok)
+		require.Equal(t, first.Body.Bytes(), cached.([]byte))
+	})
 }
 
 func setFrontendAccessMode(ctx context.Context, t *testing.T, stores *store.Store, mode storepb.InstanceAccessMode) {

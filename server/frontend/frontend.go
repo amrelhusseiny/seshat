@@ -1,6 +1,8 @@
 package frontend
 
 import (
+	"bytes"
+	"compress/gzip"
 	"context"
 	"embed"
 	"encoding/xml"
@@ -8,7 +10,9 @@ import (
 	"io/fs"
 	"net/http"
 	"path"
+	"strconv"
 	"strings"
+	"sync"
 
 	"github.com/pkg/errors"
 
@@ -24,11 +28,38 @@ const (
 	frontendHTMLCacheControl        = "no-cache, no-store, must-revalidate"
 	frontendStaticAssetCacheControl = "public, max-age=3600"
 	frontendHashedAssetCacheControl = "public, max-age=2592000, immutable"
+
+	// Compressing small bodies costs more than it saves.
+	frontendCompressionMinSize = 1024
 )
+
+// frontendCompressibleTypes maps the extensions worth compressing to the
+// content type their compressed representation is served with. ServeContent
+// would sniff gzip bytes as application/x-gzip, so the type is set explicitly.
+var frontendCompressibleTypes = map[string]string{
+	".css":         "text/css; charset=utf-8",
+	".htm":         "text/html; charset=utf-8",
+	".html":        "text/html; charset=utf-8",
+	".js":          "text/javascript; charset=utf-8",
+	".json":        "application/json",
+	".map":         "application/json",
+	".mjs":         "text/javascript; charset=utf-8",
+	".svg":         "image/svg+xml",
+	".txt":         "text/plain; charset=utf-8",
+	".webmanifest": "application/manifest+json",
+	".xml":         "application/xml; charset=utf-8",
+}
 
 type FrontendService struct {
 	Profile *profile.Profile
 	Store   *store.Store
+
+	// files is the SPA's static tree. It is set only by tests; production uses
+	// the embedded build.
+	files fs.FS
+	// compressed caches the gzip representation of each served asset, so a
+	// file is compressed once no matter how many visitors ask for it.
+	compressed sync.Map
 }
 
 func NewFrontendService(profile *profile.Profile, store *store.Store) *FrontendService {
@@ -45,8 +76,11 @@ func (s *FrontendService) Serve(_ context.Context, mux *http.ServeMux, fallback 
 }
 
 // Handler serves static files and SPA routes, passing API namespaces to fallback.
-func (*FrontendService) Handler(fallback http.Handler) http.Handler {
-	frontendFS := getFileSystem("dist")
+func (s *FrontendService) Handler(fallback http.Handler) http.Handler {
+	frontendFS := s.files
+	if frontendFS == nil {
+		frontendFS = getFileSystem("dist")
+	}
 	return httphandler.Func(func(w http.ResponseWriter, r *http.Request) error {
 		requestPath := r.URL.Path
 		if shouldSkipFrontendStatic(requestPath) {
@@ -80,6 +114,14 @@ func (*FrontendService) Handler(fallback http.Handler) http.Handler {
 		if err != nil {
 			return err
 		}
+		// Any response whose body may vary with Accept-Encoding must say so, even
+		// when this request is answered with the plain file.
+		if _, ok := frontendCompressibleTypes[strings.ToLower(path.Ext(filename))]; ok {
+			w.Header().Add("Vary", "Accept-Encoding")
+		}
+		if s.serveCompressed(w, r, frontendFS, filename, info) {
+			return nil
+		}
 		content, ok := file.(io.ReadSeeker)
 		if !ok {
 			return errors.New("frontend file does not support seeking")
@@ -87,6 +129,90 @@ func (*FrontendService) Handler(fallback http.Handler) http.Handler {
 		http.ServeContent(w, r, info.Name(), info.ModTime(), content)
 		return nil
 	})
+}
+
+// serveCompressed answers with the gzip representation of an asset when the
+// client accepts one. The SPA's JavaScript, CSS and HTML arrive uncompressed
+// otherwise, so the first visit downloads several times the bytes it needs.
+// Range requests keep the plain file: the byte offsets of a compressed body
+// are not the offsets the client asked for.
+func (s *FrontendService) serveCompressed(w http.ResponseWriter, r *http.Request, files fs.FS, filename string, info fs.FileInfo) bool {
+	if !compressibleFrontendFile(r, filename, info) {
+		return false
+	}
+	compressed, err := s.compressedFile(files, filename)
+	if err != nil {
+		// A cache miss that cannot be compressed is still a servable asset.
+		return false
+	}
+	header := w.Header()
+	header.Set("Content-Encoding", "gzip")
+	header.Set("Content-Type", frontendCompressibleTypes[strings.ToLower(path.Ext(filename))])
+	header.Set("Content-Length", strconv.Itoa(len(compressed)))
+	http.ServeContent(w, r, info.Name(), info.ModTime(), bytes.NewReader(compressed))
+	return true
+}
+
+func compressibleFrontendFile(r *http.Request, filename string, info fs.FileInfo) bool {
+	if r.Header.Get("Range") != "" {
+		return false
+	}
+	if !acceptsGzip(r.Header.Get("Accept-Encoding")) {
+		return false
+	}
+	if _, ok := frontendCompressibleTypes[strings.ToLower(path.Ext(filename))]; !ok {
+		return false
+	}
+	return info.Size() >= frontendCompressionMinSize
+}
+
+// compressedFile returns the cached gzip body for filename, compressing it on
+// first use. Concurrent first requests may each compress the same file; the
+// result is identical and the cache settles on one copy.
+func (s *FrontendService) compressedFile(files fs.FS, filename string) ([]byte, error) {
+	if cached, ok := s.compressed.Load(filename); ok {
+		return cached.([]byte), nil
+	}
+	data, err := fs.ReadFile(files, filename)
+	if err != nil {
+		return nil, err
+	}
+	var buffer bytes.Buffer
+	// Default compression gets within a few percent of the best ratio at a
+	// fraction of the CPU, which matters because the first visitor to an asset
+	// waits for it. The result is cached, so this runs once per file.
+	writer, err := gzip.NewWriterLevel(&buffer, gzip.DefaultCompression)
+	if err != nil {
+		return nil, err
+	}
+	if _, err := writer.Write(data); err != nil {
+		return nil, err
+	}
+	if err := writer.Close(); err != nil {
+		return nil, err
+	}
+	compressed := buffer.Bytes()
+	s.compressed.Store(filename, compressed)
+	return compressed, nil
+}
+
+// acceptsGzip reports whether an Accept-Encoding header allows gzip. A gzip
+// entry with q=0 explicitly forbids it, even alongside other encodings.
+func acceptsGzip(acceptEncoding string) bool {
+	for _, entry := range strings.Split(acceptEncoding, ",") {
+		parts := strings.Split(strings.TrimSpace(entry), ";")
+		if !strings.EqualFold(strings.TrimSpace(parts[0]), "gzip") {
+			continue
+		}
+		for _, parameter := range parts[1:] {
+			name, value, ok := strings.Cut(strings.TrimSpace(parameter), "=")
+			if ok && strings.EqualFold(strings.TrimSpace(name), "q") && strings.TrimSpace(value) == "0" {
+				return false
+			}
+		}
+		return true
+	}
+	return false
 }
 
 func shouldSkipFrontendStatic(requestPath string) bool {
