@@ -96,80 +96,17 @@ func (s *APIService) ListUserStats(ctx context.Context, request *apipb.ListUserS
 	memoFind.Access = accessScope
 
 	userMemoStatMap := make(map[int32]*apipb.UserStats)
-	pinnedMemoUIDsByUserID := make(map[int32][]string)
-	limit := 1000
-	offset := 0
-	memoFind.Limit = &limit
-	memoFind.Offset = &offset
-
-	for {
-		memos, err := s.Store.ListMemos(ctx, memoFind)
-		if err != nil {
-			return nil, status.Errorf(codes.Internal, "failed to list memos: %v", err)
-		}
-		if len(memos) == 0 {
-			break
-		}
-
-		for _, memo := range memos {
-			// Initialize user stats if not exists
-			if _, exists := userMemoStatMap[memo.CreatorID]; !exists {
-				userMemoStatMap[memo.CreatorID] = &apipb.UserStats{
-					Name:                  "",
-					TagCounts:             make(map[string]int32),
-					MemoCreatedTimestamps: []*timestamppb.Timestamp{},
-					MemoUpdatedTimestamps: []*timestamppb.Timestamp{},
-					PinnedMemos:           []string{},
-					MemoTypeStats: &apipb.UserStats_MemoTypeStats{
-						LinkCount: 0,
-						CodeCount: 0,
-						TodoCount: 0,
-						UndoCount: 0,
-					},
-				}
-			}
-
-			stats := userMemoStatMap[memo.CreatorID]
-
-			stats.MemoCreatedTimestamps = append(stats.MemoCreatedTimestamps, timestamppb.New(time.Unix(memo.CreatedTs, 0)))
-			stats.MemoUpdatedTimestamps = append(stats.MemoUpdatedTimestamps, timestamppb.New(time.Unix(memo.UpdatedTs, 0)))
-
-			// Count memo stats
-			stats.TotalMemoCount++
-
-			// Count tags and other properties
-			if memo.Payload != nil {
-				incrementTagCounts(stats.TagCounts, memo.Payload.Tags)
-				if memo.Payload.Property != nil {
-					if memo.Payload.Property.HasLink {
-						stats.MemoTypeStats.LinkCount++
-					}
-					if memo.Payload.Property.HasCode {
-						stats.MemoTypeStats.CodeCount++
-					}
-					if memo.Payload.Property.HasTaskList {
-						stats.MemoTypeStats.TodoCount++
-					}
-					if memo.Payload.Property.HasIncompleteTasks {
-						stats.MemoTypeStats.UndoCount++
-					}
-				}
-			}
-
-			// Track pinned memos
-			if memo.Pinned {
-				pinnedMemoUIDsByUserID[memo.CreatorID] = append(pinnedMemoUIDsByUserID[memo.CreatorID], memo.UID)
-			}
-		}
-
-		offset += limit
+	statsAccumulator, err := s.Store.ListMemoStats(ctx, memoFind)
+	if err != nil {
+		return nil, status.Errorf(codes.Internal, "failed to list memo stats: %v", err)
+	}
+	userIDs := make([]int32, 0)
+	for _, stats := range statsAccumulator.List() {
+		userMemoStatMap[stats.CreatorID] = userStatsFromMemoStats(stats)
+		userIDs = append(userIDs, stats.CreatorID)
 	}
 
 	userMemoStats := []*apipb.UserStats{}
-	userIDs := make([]int32, 0, len(userMemoStatMap))
-	for userID := range userMemoStatMap {
-		userIDs = append(userIDs, userID)
-	}
 	usernamesByID, err := s.listUsernamesByID(ctx, userIDs)
 	if err != nil {
 		return nil, status.Errorf(codes.Internal, "failed to list users: %v", err)
@@ -180,9 +117,6 @@ func (s *APIService) ListUserStats(ctx context.Context, request *apipb.ListUserS
 			return nil, status.Errorf(codes.Internal, "failed to resolve user stats name")
 		}
 		userMemoStat.Name = fmt.Sprintf("%s/stats", BuildUserName(username))
-		for _, memoUID := range pinnedMemoUIDsByUserID[userID] {
-			userMemoStat.PinnedMemos = append(userMemoStat.PinnedMemos, MemoNamePrefix+memoUID)
-		}
 		userMemoStats = append(userMemoStats, userMemoStat)
 	}
 
@@ -223,75 +157,19 @@ func (s *APIService) GetUserStats(ctx context.Context, request *apipb.GetUserSta
 
 	memoFind.Access = accessScope
 
-	createdTimestamps := []*timestamppb.Timestamp{}
-	updatedTimestamps := []*timestamppb.Timestamp{}
-	tagCount := make(map[string]int32)
-	linkCount := int32(0)
-	codeCount := int32(0)
-	todoCount := int32(0)
-	undoCount := int32(0)
-	pinnedMemos := []string{}
-	totalMemoCount := int32(0)
-
-	limit := 1000
-	offset := 0
-	memoFind.Limit = &limit
-	memoFind.Offset = &offset
-
-	for {
-		memos, err := s.Store.ListMemos(ctx, memoFind)
-		if err != nil {
-			return nil, status.Errorf(codes.Internal, "failed to list memos: %v", err)
-		}
-		if len(memos) == 0 {
-			break
-		}
-
-		totalMemoCount += int32(len(memos))
-
-		for _, memo := range memos {
-			createdTimestamps = append(createdTimestamps, timestamppb.New(time.Unix(memo.CreatedTs, 0)))
-			updatedTimestamps = append(updatedTimestamps, timestamppb.New(time.Unix(memo.UpdatedTs, 0)))
-			// Count different memo types based on content.
-			if memo.Payload != nil {
-				incrementTagCounts(tagCount, memo.Payload.Tags)
-				if memo.Payload.Property != nil {
-					if memo.Payload.Property.HasLink {
-						linkCount++
-					}
-					if memo.Payload.Property.HasCode {
-						codeCount++
-					}
-					if memo.Payload.Property.HasTaskList {
-						todoCount++
-					}
-					if memo.Payload.Property.HasIncompleteTasks {
-						undoCount++
-					}
-				}
-			}
-			if memo.Pinned {
-				pinnedMemos = append(pinnedMemos, MemoNamePrefix+memo.UID)
-			}
-		}
-
-		offset += limit
+	statsAccumulator, err := s.Store.ListMemoStats(ctx, memoFind)
+	if err != nil {
+		return nil, status.Errorf(codes.Internal, "failed to list memo stats: %v", err)
 	}
-
-	userStats := &apipb.UserStats{
-		Name:                  fmt.Sprintf("%s/stats", BuildUserName(user.Username)),
-		MemoCreatedTimestamps: createdTimestamps,
-		MemoUpdatedTimestamps: updatedTimestamps,
-		TagCounts:             tagCount,
-		PinnedMemos:           pinnedMemos,
-		TotalMemoCount:        totalMemoCount,
-		MemoTypeStats: &apipb.UserStats_MemoTypeStats{
-			LinkCount: linkCount,
-			CodeCount: codeCount,
-			TodoCount: todoCount,
-			UndoCount: undoCount,
-		},
+	stats := statsAccumulator.List()
+	var memoStats *store.MemoStats
+	if len(stats) > 0 {
+		memoStats = stats[0]
+	} else {
+		memoStats = &store.MemoStats{TagCounts: map[string]int32{}}
 	}
+	userStats := userStatsFromMemoStats(memoStats)
+	userStats.Name = fmt.Sprintf("%s/stats", BuildUserName(user.Username))
 
 	if currentUser != nil && currentUser.ID == userID {
 		size, err := s.Store.GetAttachmentStorageUsage(ctx, userID)
@@ -304,14 +182,31 @@ func (s *APIService) GetUserStats(ctx context.Context, request *apipb.GetUserSta
 	return userStats, nil
 }
 
-// incrementTagCounts counts each distinct tag at most once for one memo payload.
-func incrementTagCounts(counts map[string]int32, tags []string) {
-	seen := make(map[string]struct{}, len(tags))
-	for _, tag := range tags {
-		if _, ok := seen[tag]; ok {
-			continue
-		}
-		seen[tag] = struct{}{}
-		counts[tag]++
+// userStatsFromMemoStats converts an aggregate into the public stats message.
+func userStatsFromMemoStats(stats *store.MemoStats) *apipb.UserStats {
+	createdTimestamps := make([]*timestamppb.Timestamp, 0, len(stats.CreatedTs))
+	updatedTimestamps := make([]*timestamppb.Timestamp, 0, len(stats.UpdatedTs))
+	for _, timestamp := range stats.CreatedTs {
+		createdTimestamps = append(createdTimestamps, timestamppb.New(time.Unix(timestamp, 0)))
+	}
+	for _, timestamp := range stats.UpdatedTs {
+		updatedTimestamps = append(updatedTimestamps, timestamppb.New(time.Unix(timestamp, 0)))
+	}
+	pinnedMemos := make([]string, 0, len(stats.PinnedUIDs))
+	for _, uid := range stats.PinnedUIDs {
+		pinnedMemos = append(pinnedMemos, MemoNamePrefix+uid)
+	}
+	return &apipb.UserStats{
+		MemoCreatedTimestamps: createdTimestamps,
+		MemoUpdatedTimestamps: updatedTimestamps,
+		TagCounts:             stats.TagCounts,
+		PinnedMemos:           pinnedMemos,
+		TotalMemoCount:        stats.MemoCount,
+		MemoTypeStats: &apipb.UserStats_MemoTypeStats{
+			LinkCount: stats.LinkCount,
+			CodeCount: stats.CodeCount,
+			TodoCount: stats.TodoCount,
+			UndoCount: stats.UndoCount,
+		},
 	}
 }

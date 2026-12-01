@@ -112,15 +112,17 @@ func validatePostgresMemoSpaceMember(ctx context.Context, tx *sql.Tx, spaceID, u
 	return nil
 }
 
-func (d *DB) ListMemos(ctx context.Context, find *store.FindMemo) ([]*store.Memo, error) {
+// postgresMemoFindWhere turns a FindMemo into the WHERE conditions shared by
+// listing and aggregate queries.
+func postgresMemoFindWhere(ctx context.Context, find *store.FindMemo) ([]string, []any, error) {
 	where, args := []string{"1 = 1"}, []any{}
 
 	engine, err := filter.DefaultEngine()
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 	if err := filter.AppendConditions(ctx, engine, find.Filters, filter.DialectPostgres, &where, &args); err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 	if v := find.ID; v != nil {
 		where, args = append(where, "memo.id = "+placeholder(len(args)+1)), append(args, *v)
@@ -176,6 +178,51 @@ func (d *DB) ListMemos(ctx context.Context, find *store.FindMemo) ([]*store.Memo
 			SELECT 1 FROM memo_relation AS comment_relation
 			WHERE comment_relation.memo_id = memo.id AND comment_relation.type = 'COMMENT'
 		)`)
+	}
+	return where, args, nil
+}
+
+// ListMemoStats aggregates the memos a FindMemo selects without loading full
+// memos: no joins, no content, no comment parent lookup. It is the scan behind
+// the stats endpoint, which otherwise had to page through every memo.
+func (d *DB) ListMemoStats(ctx context.Context, find *store.FindMemo) (*store.MemoStatsAccumulator, error) {
+	where, args, err := postgresMemoFindWhere(ctx, find)
+	if err != nil {
+		return nil, err
+	}
+	query := "SELECT memo.creator_id, memo.created_ts, memo.updated_ts, memo.pinned, memo.uid, memo.payload " +
+		"FROM memo " +
+		"LEFT JOIN \"user\" AS memo_creator ON memo.creator_id = memo_creator.id " +
+		"LEFT JOIN space AS memo_space ON memo.space_id = memo_space.id " +
+		"WHERE " + strings.Join(where, " AND ")
+	rows, err := d.db.QueryContext(ctx, query, args...)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	stats := store.NewMemoStatsAccumulator()
+	for rows.Next() {
+		var creatorID int32
+		var createdTs, updatedTs int64
+		var pinned bool
+		var uid string
+		var payload []byte
+		if err := rows.Scan(&creatorID, &createdTs, &updatedTs, &pinned, &uid, &payload); err != nil {
+			return nil, err
+		}
+		stats.Add(creatorID, createdTs, updatedTs, pinned, uid, payload)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return stats, nil
+}
+
+func (d *DB) ListMemos(ctx context.Context, find *store.FindMemo) ([]*store.Memo, error) {
+	where, args, err := postgresMemoFindWhere(ctx, find)
+	if err != nil {
+		return nil, err
 	}
 
 	order := "DESC"

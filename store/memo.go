@@ -263,6 +263,11 @@ func (s *Store) ListMemos(ctx context.Context, find *FindMemo) ([]*Memo, error) 
 	return s.driver.ListMemos(ctx, find)
 }
 
+// ListMemoStats aggregates the memos a FindMemo selects without loading them.
+func (s *Store) ListMemoStats(ctx context.Context, find *FindMemo) (*MemoStatsAccumulator, error) {
+	return s.driver.ListMemoStats(ctx, find)
+}
+
 // CountUserMemos counts the memos a user created, comments included, in every
 // row status and Space.
 func (s *Store) CountUserMemos(ctx context.Context, creatorID int32) (int64, error) {
