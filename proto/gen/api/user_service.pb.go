@@ -3514,7 +3514,13 @@ type PersonalAccessToken struct {
 	// Optional. The expiration time. Unset means the token never expires.
 	ExpireTime *timestamppb.Timestamp `protobuf:"bytes,4,opt,name=expire_time,json=expireTime,proto3" json:"expire_time,omitempty"`
 	// Output only. The time the token was last used.
-	LastUseTime   *timestamppb.Timestamp `protobuf:"bytes,5,opt,name=last_use_time,json=lastUseTime,proto3" json:"last_use_time,omitempty"`
+	LastUseTime *timestamppb.Timestamp `protobuf:"bytes,5,opt,name=last_use_time,json=lastUseTime,proto3" json:"last_use_time,omitempty"`
+	// Capability scopes the token grants for the memory subsystem. A token with
+	// no scopes can use every ordinary endpoint and no memory endpoint.
+	Scopes []string `protobuf:"bytes,6,rep,name=scopes,proto3" json:"scopes,omitempty"`
+	// Memory spaces the token is limited to. Empty means every space its owner
+	// can see.
+	MemorySpaces  []string `protobuf:"bytes,7,rep,name=memory_spaces,json=memorySpaces,proto3" json:"memory_spaces,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -3580,6 +3586,20 @@ func (x *PersonalAccessToken) GetExpireTime() *timestamppb.Timestamp {
 func (x *PersonalAccessToken) GetLastUseTime() *timestamppb.Timestamp {
 	if x != nil {
 		return x.LastUseTime
+	}
+	return nil
+}
+
+func (x *PersonalAccessToken) GetScopes() []string {
+	if x != nil {
+		return x.Scopes
+	}
+	return nil
+}
+
+func (x *PersonalAccessToken) GetMemorySpaces() []string {
+	if x != nil {
+		return x.MemorySpaces
 	}
 	return nil
 }
@@ -3717,6 +3737,14 @@ type CreatePersonalAccessTokenRequest struct {
 	// Optional. The lifetime of the token in days. 0 means the token never
 	// expires.
 	ExpiresInDays int32 `protobuf:"varint,3,opt,name=expires_in_days,json=expiresInDays,proto3" json:"expires_in_days,omitempty"`
+	// Optional. Capability scopes for the memory subsystem: memory:read,
+	// memory:write, memory:reflect, dream:read, dream:execute, dream:approve.
+	// Empty grants no memory access. Scopes cannot be widened later: revoke the
+	// token and create a new one.
+	Scopes []string `protobuf:"bytes,4,rep,name=scopes,proto3" json:"scopes,omitempty"`
+	// Optional. Memory spaces the token may touch. Empty means every space the
+	// owner can see.
+	MemorySpaces  []string `protobuf:"bytes,5,rep,name=memory_spaces,json=memorySpaces,proto3" json:"memory_spaces,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -3770,6 +3798,20 @@ func (x *CreatePersonalAccessTokenRequest) GetExpiresInDays() int32 {
 		return x.ExpiresInDays
 	}
 	return 0
+}
+
+func (x *CreatePersonalAccessTokenRequest) GetScopes() []string {
+	if x != nil {
+		return x.Scopes
+	}
+	return nil
+}
+
+func (x *CreatePersonalAccessTokenRequest) GetMemorySpaces() []string {
+	if x != nil {
+		return x.MemorySpaces
+	}
+	return nil
 }
 
 // Response message for UserService.CreatePersonalAccessToken.
@@ -4839,7 +4881,7 @@ type UserStats_MemoTypeStats struct {
 
 func (x *UserStats_MemoTypeStats) Reset() {
 	*x = UserStats_MemoTypeStats{}
-	mi := &file_api_user_service_proto_msgTypes[66]
+	mi := &file_api_user_service_proto_msgTypes[69]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4851,7 +4893,7 @@ func (x *UserStats_MemoTypeStats) String() string {
 func (*UserStats_MemoTypeStats) ProtoMessage() {}
 
 func (x *UserStats_MemoTypeStats) ProtoReflect() protoreflect.Message {
-	mi := &file_api_user_service_proto_msgTypes[66]
+	mi := &file_api_user_service_proto_msgTypes[69]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4864,7 +4906,7 @@ func (x *UserStats_MemoTypeStats) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UserStats_MemoTypeStats.ProtoReflect.Descriptor instead.
 func (*UserStats_MemoTypeStats) Descriptor() ([]byte, []int) {
-	return file_api_user_service_proto_rawDescGZIP(), []int{14, 0}
+	return file_api_user_service_proto_rawDescGZIP(), []int{14, 3}
 }
 
 func (x *UserStats_MemoTypeStats) GetLinkCount() int32 {
@@ -5401,16 +5443,7 @@ const file_api_user_service_proto_rawDesc = "" +
 	"\x18attachment_storage_bytes\x18\b \x01(\x03B\x03\xe0A\x03H\x00R\x16attachmentStorageBytes\x88\x01\x01\x12p\n" +
 	"\x19memo_created_daily_counts\x18\t \x03(\v20.memos.api.UserStats.MemoCreatedDailyCountsEntryB\x03\xe0A\x03R\x16memoCreatedDailyCounts\x12p\n" +
 	"\x19memo_updated_daily_counts\x18\n" +
-	" \x03(\v20.memos.api.UserStats.MemoUpdatedDailyCountsEntryB\x03\xe0A\x03R\x16memoUpdatedDailyCounts\x1a\x8b\x01\n" +
-	"\rMemoTypeStats\x12\x1d\n" +
-	"\n" +
-	"link_count\x18\x01 \x01(\x05R\tlinkCount\x12\x1d\n" +
-	"\n" +
-	"code_count\x18\x02 \x01(\x05R\tcodeCount\x12\x1d\n" +
-	"\n" +
-	"todo_count\x18\x03 \x01(\x05R\ttodoCount\x12\x1d\n" +
-	"\n" +
-	"undo_count\x18\x04 \x01(\x05R\tundoCount\x1a<\n" +
+	" \x03(\v20.memos.api.UserStats.MemoUpdatedDailyCountsEntryB\x03\xe0A\x03R\x16memoUpdatedDailyCounts\x1a<\n" +
 	"\x0eTagCountsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\x05R\x05value:\x028\x01\x1aI\n" +
@@ -5419,7 +5452,16 @@ const file_api_user_service_proto_rawDesc = "" +
 	"\x05value\x18\x02 \x01(\x05R\x05value:\x028\x01\x1aI\n" +
 	"\x1bMemoUpdatedDailyCountsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\x05R\x05value:\x028\x01:B\xeaA?\n" +
+	"\x05value\x18\x02 \x01(\x05R\x05value:\x028\x01\x1a\x8b\x01\n" +
+	"\rMemoTypeStats\x12\x1d\n" +
+	"\n" +
+	"link_count\x18\x01 \x01(\x05R\tlinkCount\x12\x1d\n" +
+	"\n" +
+	"code_count\x18\x02 \x01(\x05R\tcodeCount\x12\x1d\n" +
+	"\n" +
+	"todo_count\x18\x03 \x01(\x05R\ttodoCount\x12\x1d\n" +
+	"\n" +
+	"undo_count\x18\x04 \x01(\x05R\tundoCount:B\xeaA?\n" +
 	"\x13memos.api/UserStats\x12\x12users/{user}/stats*\tuserStats2\tuserStatsB\x1b\n" +
 	"\x19_attachment_storage_bytes\"\xea\x01\n" +
 	"\x14ListUserStatsRequest\x123\n" +
@@ -5612,7 +5654,7 @@ const file_api_user_service_proto_rawDesc = "" +
 	"\rcode_verifier\x18\x05 \x01(\tB\x03\xe0A\x01R\fcodeVerifier\"S\n" +
 	"\x1bDeleteLinkedIdentityRequest\x124\n" +
 	"\x04name\x18\x01 \x01(\tB \xe0A\x02\xfaA\x1a\n" +
-	"\x18memos.api/LinkedIdentityR\x04name\"\xaa\x03\n" +
+	"\x18memos.api/LinkedIdentityR\x04name\"\xf1\x03\n" +
 	"\x13PersonalAccessToken\x12\x17\n" +
 	"\x04name\x18\x01 \x01(\tB\x03\xe0A\bR\x04name\x12%\n" +
 	"\vdescription\x18\x02 \x01(\tB\x03\xe0A\x01R\vdescription\x12@\n" +
@@ -5620,7 +5662,9 @@ const file_api_user_service_proto_rawDesc = "" +
 	"createTime\x12@\n" +
 	"\vexpire_time\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x01R\n" +
 	"expireTime\x12C\n" +
-	"\rlast_use_time\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\vlastUseTime:\x89\x01\xeaA\x85\x01\n" +
+	"\rlast_use_time\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\vlastUseTime\x12\x1b\n" +
+	"\x06scopes\x18\x06 \x03(\tB\x03\xe0A\x03R\x06scopes\x12(\n" +
+	"\rmemory_spaces\x18\a \x03(\tB\x03\xe0A\x03R\fmemorySpaces:\x89\x01\xeaA\x85\x01\n" +
 	"\x1dmemos.api/PersonalAccessToken\x129users/{user}/personalAccessTokens/{personal_access_token}*\x14personalAccessTokens2\x13personalAccessToken\"\x97\x01\n" +
 	"\x1fListPersonalAccessTokensRequest\x12.\n" +
 	"\x06parent\x18\x01 \x01(\tB\x16\xe0A\x02\xfaA\x10\n" +
@@ -5630,12 +5674,14 @@ const file_api_user_service_proto_rawDesc = "" +
 	"page_token\x18\x03 \x01(\tB\x03\xe0A\x01R\tpageToken\"\xa0\x01\n" +
 	" ListPersonalAccessTokensResponse\x12T\n" +
 	"\x16personal_access_tokens\x18\x01 \x03(\v2\x1e.memos.api.PersonalAccessTokenR\x14personalAccessTokens\x12&\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\xa6\x01\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\xed\x01\n" +
 	" CreatePersonalAccessTokenRequest\x12.\n" +
 	"\x06parent\x18\x01 \x01(\tB\x16\xe0A\x02\xfaA\x10\n" +
 	"\x0ememos.api/UserR\x06parent\x12%\n" +
 	"\vdescription\x18\x02 \x01(\tB\x03\xe0A\x01R\vdescription\x12+\n" +
-	"\x0fexpires_in_days\x18\x03 \x01(\x05B\x03\xe0A\x01R\rexpiresInDays\"\x8d\x01\n" +
+	"\x0fexpires_in_days\x18\x03 \x01(\x05B\x03\xe0A\x01R\rexpiresInDays\x12\x1b\n" +
+	"\x06scopes\x18\x04 \x03(\tB\x03\xe0A\x01R\x06scopes\x12(\n" +
+	"\rmemory_spaces\x18\x05 \x03(\tB\x03\xe0A\x01R\fmemorySpaces\"\x8d\x01\n" +
 	"!CreatePersonalAccessTokenResponse\x12R\n" +
 	"\x15personal_access_token\x18\x01 \x01(\v2\x1e.memos.api.PersonalAccessTokenR\x13personalAccessToken\x12\x14\n" +
 	"\x05token\x18\x02 \x01(\tR\x05token\"]\n" +
@@ -5834,10 +5880,10 @@ var file_api_user_service_proto_goTypes = []any{
 	(*UserSetting_TagMetadata)(nil),                              // 69: memos.api.UserSetting.TagMetadata
 	(*UserSetting_EditorSetting)(nil),                            // 70: memos.api.UserSetting.EditorSetting
 	nil,                                                          // 71: memos.api.UserSetting.TagsSetting.TagsEntry
-	(*UserStats_MemoTypeStats)(nil),                              // 72: memos.api.UserStats.MemoTypeStats
-	nil,                                                          // 73: memos.api.UserStats.TagCountsEntry
-	nil,                                                          // 74: memos.api.UserStats.MemoCreatedDailyCountsEntry
-	nil,                                                          // 75: memos.api.UserStats.MemoUpdatedDailyCountsEntry
+	nil,                                                          // 72: memos.api.UserStats.TagCountsEntry
+	nil,                                                          // 73: memos.api.UserStats.MemoCreatedDailyCountsEntry
+	nil,                                                          // 74: memos.api.UserStats.MemoUpdatedDailyCountsEntry
+	(*UserStats_MemoTypeStats)(nil),                              // 75: memos.api.UserStats.MemoTypeStats
 	(*UserUsage_Limits)(nil),                                     // 76: memos.api.UserUsage.Limits
 	(*MemoView_Icon)(nil),                                        // 77: memos.api.MemoView.Icon
 	(*UserNotification_MemoCommentPayload)(nil),                  // 78: memos.api.UserNotification.MemoCommentPayload
@@ -5869,12 +5915,12 @@ var file_api_user_service_proto_depIdxs = []int32{
 	15,  // 14: memos.api.ListUserSettingsResponse.user_settings:type_name -> memos.api.UserSetting
 	15,  // 15: memos.api.UpdateUserSettingRequest.user_setting:type_name -> memos.api.UserSetting
 	83,  // 16: memos.api.UpdateUserSettingRequest.update_mask:type_name -> google.protobuf.FieldMask
-	72,  // 17: memos.api.UserStats.memo_type_stats:type_name -> memos.api.UserStats.MemoTypeStats
-	73,  // 18: memos.api.UserStats.tag_counts:type_name -> memos.api.UserStats.TagCountsEntry
+	75,  // 17: memos.api.UserStats.memo_type_stats:type_name -> memos.api.UserStats.MemoTypeStats
+	72,  // 18: memos.api.UserStats.tag_counts:type_name -> memos.api.UserStats.TagCountsEntry
 	82,  // 19: memos.api.UserStats.memo_created_timestamps:type_name -> google.protobuf.Timestamp
 	82,  // 20: memos.api.UserStats.memo_updated_timestamps:type_name -> google.protobuf.Timestamp
-	74,  // 21: memos.api.UserStats.memo_created_daily_counts:type_name -> memos.api.UserStats.MemoCreatedDailyCountsEntry
-	75,  // 22: memos.api.UserStats.memo_updated_daily_counts:type_name -> memos.api.UserStats.MemoUpdatedDailyCountsEntry
+	73,  // 21: memos.api.UserStats.memo_created_daily_counts:type_name -> memos.api.UserStats.MemoCreatedDailyCountsEntry
+	74,  // 22: memos.api.UserStats.memo_updated_daily_counts:type_name -> memos.api.UserStats.MemoUpdatedDailyCountsEntry
 	81,  // 23: memos.api.ListUserStatsRequest.state:type_name -> memos.api.State
 	20,  // 24: memos.api.ListUserStatsResponse.user_stats:type_name -> memos.api.UserStats
 	76,  // 25: memos.api.UserUsage.limits:type_name -> memos.api.UserUsage.Limits

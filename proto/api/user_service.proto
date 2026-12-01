@@ -1303,6 +1303,14 @@ message PersonalAccessToken {
 
   // Output only. The time the token was last used.
   google.protobuf.Timestamp last_use_time = 5 [(google.api.field_behavior) = OUTPUT_ONLY];
+
+  // Capability scopes the token grants for the memory subsystem. A token with
+  // no scopes can use every ordinary endpoint and no memory endpoint.
+  repeated string scopes = 6 [(google.api.field_behavior) = OUTPUT_ONLY];
+
+  // Memory spaces the token is limited to. Empty means every space its owner
+  // can see.
+  repeated string memory_spaces = 7 [(google.api.field_behavior) = OUTPUT_ONLY];
 }
 
 // Request message for UserService.ListPersonalAccessTokens.
@@ -1347,6 +1355,16 @@ message CreatePersonalAccessTokenRequest {
   // Optional. The lifetime of the token in days. 0 means the token never
   // expires.
   int32 expires_in_days = 3 [(google.api.field_behavior) = OPTIONAL];
+
+  // Optional. Capability scopes for the memory subsystem: memory:read,
+  // memory:write, memory:reflect, dream:read, dream:execute, dream:approve.
+  // Empty grants no memory access. Scopes cannot be widened later: revoke the
+  // token and create a new one.
+  repeated string scopes = 4 [(google.api.field_behavior) = OPTIONAL];
+
+  // Optional. Memory spaces the token may touch. Empty means every space the
+  // owner can see.
+  repeated string memory_spaces = 5 [(google.api.field_behavior) = OPTIONAL];
 }
 
 // Response message for UserService.CreatePersonalAccessToken.

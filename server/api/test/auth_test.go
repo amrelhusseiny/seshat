@@ -303,6 +303,49 @@ func TestAuthenticatorPAT(t *testing.T) {
 		assert.Equal(t, tokenID, pat.TokenId)
 	})
 
+	t.Run("carries memory scopes and spaces into the request context", func(t *testing.T) {
+		ts := NewTestService(t)
+		defer ts.Cleanup()
+
+		user, err := ts.CreateRegularUser(ctx, "pat-scoped")
+		require.NoError(t, err)
+
+		token := auth.GeneratePersonalAccessToken()
+		err = ts.Store.AddUserPersonalAccessToken(ctx, user.ID, &storepb.PersonalAccessTokensUserSetting_PersonalAccessToken{
+			TokenId:      random.UUID(),
+			TokenHash:    auth.HashPersonalAccessToken(token),
+			CreatedAt:    timestamppb.Now(),
+			Scopes:       []string{auth.MemoryScopeRead, auth.DreamScopeRead},
+			MemorySpaces: []string{"finance"},
+		})
+		require.NoError(t, err)
+
+		authenticator := auth.NewAuthenticator(ts.Store, ts.Secret)
+		result := authenticator.Authenticate(ctx, "Bearer "+token)
+		require.NotNil(t, result)
+
+		tokenCtx := auth.ApplyToContext(ctx, result)
+		scopes, isToken := auth.GetPATScopes(tokenCtx)
+		require.True(t, isToken)
+		require.ElementsMatch(t, []string{auth.MemoryScopeRead, auth.DreamScopeRead}, scopes)
+		spaces, isToken := auth.GetPATSpaces(tokenCtx)
+		require.True(t, isToken)
+		require.Equal(t, []string{"finance"}, spaces)
+	})
+
+	t.Run("a session has no token scopes", func(t *testing.T) {
+		ts := NewTestService(t)
+		defer ts.Cleanup()
+
+		user, err := ts.CreateRegularUser(ctx, "session-user")
+		require.NoError(t, err)
+		sessionCtx := auth.ApplyToContext(ctx, &auth.AuthResult{User: user})
+		_, isToken := auth.GetPATScopes(sessionCtx)
+		require.False(t, isToken)
+		_, isToken = auth.GetPATSpaces(sessionCtx)
+		require.False(t, isToken)
+	})
+
 	t.Run("records last used time for user authentication", func(t *testing.T) {
 		ts := NewTestService(t)
 		defer ts.Cleanup()

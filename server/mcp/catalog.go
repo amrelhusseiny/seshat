@@ -61,6 +61,38 @@ var curatedOperationIDs = []string{
 	"CalendarService_CreateCalendarEvent",
 	"CalendarService_UpdateCalendarEvent",
 	"CalendarService_DeleteCalendarEvent",
+	// Memory: the same service the GUI and REST API use, so an agent searches,
+	// reads, writes and reviews memories with identical authorization. A token
+	// still needs the matching memory scope; the catalog listing does not grant
+	// it.
+	"MemoryService_GetMemoryOverview",
+	"MemoryService_ListMemorySpaces",
+	"MemoryService_ListMemorySources",
+	"MemoryService_GetMemorySource",
+	"MemoryService_UpdateMemorySourceControls",
+	"MemoryService_SearchMemory",
+	"MemoryService_ListMemories",
+	"MemoryService_GetMemory",
+	"MemoryService_CreateMemory",
+	"MemoryService_UpdateMemory",
+	"MemoryService_DeleteMemory",
+	"MemoryService_ReviewMemory",
+	"MemoryService_ListMemoryJobs",
+	"MemoryService_RetryMemoryJob",
+	"MemoryService_ListMemoryAuditEvents",
+	"MemoryService_ListMemoryObservations",
+	"MemoryService_ListMemoryMentalModels",
+	"MemoryService_ListMemoryConflicts",
+	"MemoryService_ResolveMemoryConflict",
+	// Dreaming: an agent may propose consolidation, but applying a proposal is a
+	// separate scope because it changes what the person remembers.
+	"MemoryService_RunDream",
+	"MemoryService_ListDreams",
+	"MemoryService_GetDream",
+	"MemoryService_ListDreamProposals",
+	"MemoryService_ReviewDreamProposal",
+	"MemoryService_GetDreamConfig",
+	"MemoryService_UpdateDreamConfig",
 }
 
 type registeredOperation struct {
@@ -150,6 +182,46 @@ var requestBodySchemaOverrides = map[string]requestBodySchemaOverride{
 		clearRequired:     true,
 		omittedProperties: []string{"name"},
 		bodyOptional:      true,
+	},
+	// A new memory must say what it states. Space, kind and confidence have
+	// defaults, and identity is assigned by the server.
+	"MemoryService_CreateMemory": {
+		required: []string{"title", "content"},
+	},
+	// The memory uid is bound from the path, and a partial update must change at
+	// least one field.
+	"MemoryService_UpdateMemory": {
+		clearRequired:     true,
+		omittedProperties: []string{"uid"},
+		minProperties:     1,
+	},
+	// Review and retry take their subject from the path.
+	"MemoryService_ReviewMemory": {
+		clearRequired:     true,
+		omittedProperties: []string{"uid"},
+		bodyOptional:      true,
+	},
+	"MemoryService_RetryMemoryJob": {
+		clearRequired:     true,
+		omittedProperties: []string{"uid"},
+		bodyOptional:      true,
+	},
+	"MemoryService_ReviewDreamProposal": {
+		clearRequired:     true,
+		omittedProperties: []string{"uid"},
+		bodyOptional:      true,
+	},
+	"MemoryService_ResolveMemoryConflict": {
+		clearRequired:     true,
+		omittedProperties: []string{"uid"},
+		bodyOptional:      true,
+	},
+	// Source controls are a partial update: the source is bound by the path and
+	// at least one control must be present.
+	"MemoryService_UpdateMemorySourceControls": {
+		clearRequired:     true,
+		omittedProperties: []string{"kind", "uid"},
+		minProperties:     1,
 	},
 }
 

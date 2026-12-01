@@ -25,7 +25,30 @@ const (
 
 	// RefreshTokenIDContextKey stores the refresh token ID.
 	RefreshTokenIDContextKey
+
+	// PATScopesContextKey stores the scopes of the personal access token that
+	// authenticated the request, when it was a token rather than a session.
+	PATScopesContextKey
+
+	// PATSpacesContextKey stores the memory spaces a personal access token is
+	// limited to. Empty means every space its owner can see.
+	PATSpacesContextKey
 )
+
+// GetPATScopes returns the scopes of the personal access token behind the
+// request. The second value is false for a session, which is not limited by
+// token scopes at all.
+func GetPATScopes(ctx context.Context) ([]string, bool) {
+	scopes, ok := ctx.Value(PATScopesContextKey).([]string)
+	return scopes, ok
+}
+
+// GetPATSpaces returns the memory spaces a personal access token is limited to.
+// The second value is false for a session.
+func GetPATSpaces(ctx context.Context) ([]string, bool) {
+	spaces, ok := ctx.Value(PATSpacesContextKey).([]string)
+	return spaces, ok
+}
 
 // GetUserID retrieves the authenticated user's ID from the context.
 // Returns 0 if no user ID is set (unauthenticated request).
@@ -94,6 +117,13 @@ func ApplyToContext(ctx context.Context, result *AuthResult) context.Context {
 		ctx = context.WithValue(ctx, UserIDContextKey, result.Claims.UserID)
 	} else if result.User != nil {
 		ctx = SetUserInContext(ctx, result.User, result.AccessToken)
+		// A personal access token carries capabilities. Recording them even when
+		// empty is what distinguishes "a token with no memory scopes" from "a
+		// signed-in person", who is not narrowed at all.
+		if result.IsPAT {
+			ctx = context.WithValue(ctx, PATScopesContextKey, result.PATScopes)
+			ctx = context.WithValue(ctx, PATSpacesContextKey, result.PATSpaces)
+		}
 	}
 	return ctx
 }

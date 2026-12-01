@@ -4,6 +4,7 @@ import (
 	"context"
 	"log/slog"
 	"os"
+	"slices"
 	"strings"
 	"time"
 
@@ -15,6 +16,7 @@ import (
 	"github.com/usememos/memos/core/memory/provider"
 	"github.com/usememos/memos/core/memory/retrieval"
 	apipb "github.com/usememos/memos/proto/gen/api"
+	"github.com/usememos/memos/server/auth"
 	"github.com/usememos/memos/store"
 )
 
@@ -33,6 +35,9 @@ func (s *APIService) canSeeAllMemory(user *store.User) bool {
 }
 
 func (s *APIService) GetMemoryOverview(ctx context.Context, _ *apipb.GetMemoryOverviewRequest) (*apipb.MemoryOverview, error) {
+	if err := s.requireMemoryScope(ctx, auth.MemoryScopeRead); err != nil {
+		return nil, err
+	}
 	db, err := s.memoryDatabase()
 	if err != nil {
 		return nil, err
@@ -63,6 +68,9 @@ func (s *APIService) GetMemoryOverview(ctx context.Context, _ *apipb.GetMemoryOv
 }
 
 func (s *APIService) ListMemorySpaces(ctx context.Context, req *apipb.ListMemorySpacesRequest) (*apipb.ListMemorySpacesResponse, error) {
+	if err := s.requireMemoryScope(ctx, auth.MemoryScopeRead); err != nil {
+		return nil, err
+	}
 	db, err := s.memoryDatabase()
 	if err != nil {
 		return nil, err
@@ -74,20 +82,30 @@ func (s *APIService) ListMemorySpaces(ctx context.Context, req *apipb.ListMemory
 	if err != nil {
 		return nil, status.Errorf(codes.Internal, "failed to list memory spaces: %v", err)
 	}
+	allowed, limited := s.tokenMemorySpaces(ctx)
 	response := &apipb.ListMemorySpacesResponse{MemorySpaces: make([]*apipb.MemorySpace, 0, len(spaces))}
 	for _, space := range spaces {
+		if limited && len(allowed) > 0 && !slices.Contains(allowed, space.UID) {
+			continue
+		}
 		response.MemorySpaces = append(response.MemorySpaces, convertMemorySpaceFromStore(space))
 	}
 	return response, nil
 }
 
 func (s *APIService) CreateMemorySpace(ctx context.Context, req *apipb.CreateMemorySpaceRequest) (*apipb.MemorySpace, error) {
+	if err := s.requireMemoryScope(ctx, auth.MemoryScopeWrite); err != nil {
+		return nil, err
+	}
 	db, err := s.memoryDatabase()
 	if err != nil {
 		return nil, err
 	}
 	user, err := s.requireAuthenticatedUser(ctx)
 	if err != nil {
+		return nil, err
+	}
+	if err := s.requireNoTokenSpaceLimit(ctx, "create a memory space"); err != nil {
 		return nil, err
 	}
 	if req.MemorySpace == nil {
@@ -108,7 +126,7 @@ func (s *APIService) CreateMemorySpace(ctx context.Context, req *apipb.CreateMem
 	if err := s.auditMemory(ctx, memory.AuditEntry{
 		ActorKind:  memory.ActorUser,
 		ActorID:    userIDString(user),
-		Interface:  memory.InterfaceAPI,
+		Interface:  s.memoryInterface(ctx),
 		Action:     "space.created",
 		TargetKind: "space",
 		TargetID:   space.UID,
@@ -121,6 +139,9 @@ func (s *APIService) CreateMemorySpace(ctx context.Context, req *apipb.CreateMem
 }
 
 func (s *APIService) UpdateMemorySpace(ctx context.Context, req *apipb.UpdateMemorySpaceRequest) (*apipb.MemorySpace, error) {
+	if err := s.requireMemoryScope(ctx, auth.MemoryScopeWrite); err != nil {
+		return nil, err
+	}
 	db, err := s.memoryDatabase()
 	if err != nil {
 		return nil, err
@@ -131,6 +152,9 @@ func (s *APIService) UpdateMemorySpace(ctx context.Context, req *apipb.UpdateMem
 	}
 	if req.MemorySpace == nil || req.MemorySpace.Uid == "" {
 		return nil, status.Error(codes.InvalidArgument, "memory_space.uid is required")
+	}
+	if err := s.requireTokenSpace(ctx, req.MemorySpace.Uid); err != nil {
+		return nil, err
 	}
 	space, err := db.GetSpace(ctx, req.MemorySpace.Uid)
 	if err != nil {
@@ -164,7 +188,7 @@ func (s *APIService) UpdateMemorySpace(ctx context.Context, req *apipb.UpdateMem
 	if err := s.auditMemory(ctx, memory.AuditEntry{
 		ActorKind:  memory.ActorUser,
 		ActorID:    userIDString(user),
-		Interface:  memory.InterfaceAPI,
+		Interface:  s.memoryInterface(ctx),
 		Action:     "space.updated",
 		TargetKind: "space",
 		TargetID:   space.UID,
@@ -178,6 +202,9 @@ func (s *APIService) UpdateMemorySpace(ctx context.Context, req *apipb.UpdateMem
 }
 
 func (s *APIService) ListMemorySources(ctx context.Context, req *apipb.ListMemorySourcesRequest) (*apipb.ListMemorySourcesResponse, error) {
+	if err := s.requireMemoryScope(ctx, auth.MemoryScopeRead); err != nil {
+		return nil, err
+	}
 	db, err := s.memoryDatabase()
 	if err != nil {
 		return nil, err
@@ -203,8 +230,12 @@ func (s *APIService) ListMemorySources(ctx context.Context, req *apipb.ListMemor
 		sourceStatus := convertMemorySourceStatusToStore(req.Status)
 		find.Status = &sourceStatus
 	}
-	if req.Space != "" {
-		find.SpaceUID = &req.Space
+	spaceUID, err := s.resolveTokenSpace(ctx, req.Space)
+	if err != nil {
+		return nil, err
+	}
+	if spaceUID != "" {
+		find.SpaceUID = &spaceUID
 	}
 	if !s.canSeeAllMemory(user) {
 		find.CreatorID = &user.ID
@@ -228,6 +259,9 @@ func (s *APIService) ListMemorySources(ctx context.Context, req *apipb.ListMemor
 }
 
 func (s *APIService) GetMemorySource(ctx context.Context, req *apipb.GetMemorySourceRequest) (*apipb.MemorySourceInspection, error) {
+	if err := s.requireMemoryScope(ctx, auth.MemoryScopeRead); err != nil {
+		return nil, err
+	}
 	db, err := s.memoryDatabase()
 	if err != nil {
 		return nil, err
@@ -249,6 +283,9 @@ func (s *APIService) GetMemorySource(ctx context.Context, req *apipb.GetMemorySo
 	}
 	if !s.canSeeAllMemory(user) && source.CreatorID != user.ID {
 		return nil, status.Error(codes.PermissionDenied, "permission denied")
+	}
+	if err := s.requireTokenSpace(ctx, source.SpaceUID); err != nil {
+		return nil, err
 	}
 	chunks, err := db.CountSourceChunks(ctx, source.ID)
 	if err != nil {
@@ -296,6 +333,9 @@ func (s *APIService) GetMemorySource(ctx context.Context, req *apipb.GetMemorySo
 }
 
 func (s *APIService) UpdateMemorySourceControls(ctx context.Context, req *apipb.UpdateMemorySourceControlsRequest) (*apipb.MemorySource, error) {
+	if err := s.requireMemoryScope(ctx, auth.MemoryScopeWrite); err != nil {
+		return nil, err
+	}
 	db, err := s.memoryDatabase()
 	if err != nil {
 		return nil, err
@@ -308,15 +348,33 @@ func (s *APIService) UpdateMemorySourceControls(ctx context.Context, req *apipb.
 	if kind == "" || req.Uid == "" {
 		return nil, status.Error(codes.InvalidArgument, "kind and uid are required")
 	}
+	existing, err := db.GetSource(ctx, kind, req.Uid)
+	if err != nil {
+		return nil, status.Errorf(codes.Internal, "failed to read memory source: %v", err)
+	}
+	if existing == nil {
+		return nil, status.Error(codes.NotFound, "memory source not found")
+	}
+	if err := s.requireTokenSpace(ctx, existing.SpaceUID); err != nil {
+		return nil, err
+	}
+	var targetSpace *string
+	if req.Space != nil {
+		resolved, resolveErr := s.resolveTokenSpace(ctx, *req.Space)
+		if resolveErr != nil {
+			return nil, resolveErr
+		}
+		targetSpace = &resolved
+	}
 	controls := memory.SourceControls{
 		IncludeInMemory: req.IncludeInMemory,
 		AllowDreaming:   req.AllowDreaming,
-		SpaceUID:        req.Space,
+		SpaceUID:        targetSpace,
 	}
 	source, err := db.UpdateSourceControls(ctx, kind, req.Uid, controls, memory.AuditEntry{
 		ActorKind: memory.ActorUser,
 		ActorID:   userIDString(user),
-		Interface: memory.InterfaceAPI,
+		Interface: s.memoryInterface(ctx),
 	})
 	if err != nil {
 		return nil, status.Errorf(codes.Internal, "failed to update source controls: %v", err)
@@ -325,6 +383,9 @@ func (s *APIService) UpdateMemorySourceControls(ctx context.Context, req *apipb.
 }
 
 func (s *APIService) ListMemoryJobs(ctx context.Context, req *apipb.ListMemoryJobsRequest) (*apipb.ListMemoryJobsResponse, error) {
+	if err := s.requireMemoryScope(ctx, auth.MemoryScopeRead); err != nil {
+		return nil, err
+	}
 	db, err := s.memoryDatabase()
 	if err != nil {
 		return nil, err
@@ -359,6 +420,9 @@ func (s *APIService) ListMemoryJobs(ctx context.Context, req *apipb.ListMemoryJo
 		if !s.canSeeAllMemory(user) && !s.ownsJobSource(ctx, db, job, user.ID) {
 			continue
 		}
+		if !s.jobInTokenSpace(ctx, db, job) {
+			continue
+		}
 		response.MemoryJobs = append(response.MemoryJobs, convertMemoryJobFromStore(ctx, db, job))
 	}
 	if len(jobs) == limit {
@@ -372,6 +436,9 @@ func (s *APIService) ListMemoryJobs(ctx context.Context, req *apipb.ListMemoryJo
 }
 
 func (s *APIService) RetryMemoryJob(ctx context.Context, req *apipb.RetryMemoryJobRequest) (*apipb.MemoryJob, error) {
+	if err := s.requireMemoryScope(ctx, auth.MemoryScopeWrite); err != nil {
+		return nil, err
+	}
 	db, err := s.memoryDatabase()
 	if err != nil {
 		return nil, err
@@ -400,7 +467,7 @@ func (s *APIService) RetryMemoryJob(ctx context.Context, req *apipb.RetryMemoryJ
 	if err := s.auditMemory(ctx, memory.AuditEntry{
 		ActorKind:  memory.ActorUser,
 		ActorID:    userIDString(user),
-		Interface:  memory.InterfaceAPI,
+		Interface:  s.memoryInterface(ctx),
 		Action:     "job.retried",
 		TargetKind: "job",
 		TargetID:   job.UID,
@@ -412,6 +479,9 @@ func (s *APIService) RetryMemoryJob(ctx context.Context, req *apipb.RetryMemoryJ
 }
 
 func (s *APIService) ListMemoryAuditEvents(ctx context.Context, req *apipb.ListMemoryAuditEventsRequest) (*apipb.ListMemoryAuditEventsResponse, error) {
+	if err := s.requireMemoryScope(ctx, auth.MemoryScopeRead); err != nil {
+		return nil, err
+	}
 	db, err := s.memoryDatabase()
 	if err != nil {
 		return nil, err
@@ -460,6 +530,9 @@ func (s *APIService) ListMemoryAuditEvents(ctx context.Context, req *apipb.ListM
 }
 
 func (s *APIService) ReconcileMemorySources(ctx context.Context, _ *apipb.ReconcileMemorySourcesRequest) (*apipb.ReconcileMemorySourcesResponse, error) {
+	if err := s.requireMemoryScope(ctx, auth.MemoryScopeWrite); err != nil {
+		return nil, err
+	}
 	if _, err := s.memoryDatabase(); err != nil {
 		return nil, err
 	}
@@ -480,7 +553,7 @@ func (s *APIService) ReconcileMemorySources(ctx context.Context, _ *apipb.Reconc
 	if err := s.auditMemory(ctx, memory.AuditEntry{
 		ActorKind:  memory.ActorUser,
 		ActorID:    userIDString(user),
-		Interface:  memory.InterfaceAPI,
+		Interface:  s.memoryInterface(ctx),
 		Action:     "sources.reconciled",
 		TargetKind: "memory",
 		TargetID:   "all",
@@ -511,6 +584,24 @@ func (s *APIService) auditMemory(ctx context.Context, entry memory.AuditEntry) e
 		return status.Errorf(codes.Internal, "failed to record memory audit event: %v", err)
 	}
 	return nil
+}
+
+// jobInTokenSpace hides processing rows whose source lives in a space the
+// token was not granted. A space-limited token must not learn about work in
+// other spaces even when the same person owns it.
+func (s *APIService) jobInTokenSpace(ctx context.Context, db *memory.Database, job *memory.Job) bool {
+	allowed, isToken := s.tokenMemorySpaces(ctx)
+	if !isToken || len(allowed) == 0 {
+		return true
+	}
+	if job.SourceID == nil {
+		return false
+	}
+	source, err := db.GetSourceByID(ctx, *job.SourceID)
+	if err != nil || source == nil {
+		return false
+	}
+	return slices.Contains(allowed, source.SpaceUID)
 }
 
 func (s *APIService) ownsJobSource(ctx context.Context, db *memory.Database, job *memory.Job, userID int32) bool {
@@ -821,6 +912,9 @@ func convertMemoryAuditEventFromStore(event *memory.AuditEvent) *apipb.MemoryAud
 
 // ListMemoryProviderConfigs lists the independently configurable AI roles.
 func (s *APIService) ListMemoryProviderConfigs(ctx context.Context, _ *apipb.ListMemoryProviderConfigsRequest) (*apipb.ListMemoryProviderConfigsResponse, error) {
+	if err := s.requireMemoryScope(ctx, auth.MemoryScopeRead); err != nil {
+		return nil, err
+	}
 	db, err := s.memoryDatabase()
 	if err != nil {
 		return nil, err
@@ -851,6 +945,9 @@ func (s *APIService) ListMemoryProviderConfigs(ctx context.Context, _ *apipb.Lis
 
 // GetMemoryProviderConfig returns one provider role.
 func (s *APIService) GetMemoryProviderConfig(ctx context.Context, req *apipb.GetMemoryProviderConfigRequest) (*apipb.MemoryProviderConfig, error) {
+	if err := s.requireMemoryScope(ctx, auth.MemoryScopeRead); err != nil {
+		return nil, err
+	}
 	db, err := s.memoryDatabase()
 	if err != nil {
 		return nil, err
@@ -884,6 +981,9 @@ func (s *APIService) GetMemoryProviderConfig(ctx context.Context, req *apipb.Get
 
 // UpdateMemoryProviderConfig saves one role's non-secret settings.
 func (s *APIService) UpdateMemoryProviderConfig(ctx context.Context, req *apipb.UpdateMemoryProviderConfigRequest) (*apipb.MemoryProviderConfig, error) {
+	if err := s.requireMemoryScope(ctx, auth.MemoryScopeWrite); err != nil {
+		return nil, err
+	}
 	db, err := s.memoryDatabase()
 	if err != nil {
 		return nil, err
@@ -914,7 +1014,7 @@ func (s *APIService) UpdateMemoryProviderConfig(ctx context.Context, req *apipb.
 	if _, err := db.UpdateProviderConfig(ctx, updated, memory.AuditEntry{
 		ActorKind: memory.ActorUser,
 		ActorID:   userIDString(user),
-		Interface: memory.InterfaceAPI,
+		Interface: s.memoryInterface(ctx),
 	}); err != nil {
 		return nil, status.Errorf(codes.InvalidArgument, "failed to update provider config: %v", err)
 	}
@@ -937,6 +1037,9 @@ func (s *APIService) UpdateMemoryProviderConfig(ctx context.Context, req *apipb.
 
 // TestMemoryProvider proves a configuration with one small request.
 func (s *APIService) TestMemoryProvider(ctx context.Context, req *apipb.TestMemoryProviderRequest) (*apipb.MemoryProviderTestResult, error) {
+	if err := s.requireMemoryScope(ctx, auth.MemoryScopeWrite); err != nil {
+		return nil, err
+	}
 	db, err := s.memoryDatabase()
 	if err != nil {
 		return nil, err
@@ -991,7 +1094,7 @@ func (s *APIService) TestMemoryProvider(ctx context.Context, req *apipb.TestMemo
 	if err := s.auditMemory(ctx, memory.AuditEntry{
 		ActorKind:  memory.ActorUser,
 		ActorID:    userIDString(user),
-		Interface:  memory.InterfaceAPI,
+		Interface:  s.memoryInterface(ctx),
 		Action:     "provider.tested",
 		TargetKind: "provider",
 		TargetID:   string(kind),
@@ -1013,7 +1116,7 @@ func (s *APIService) providerTestFailure(ctx context.Context, db *memory.Databas
 	_ = s.auditMemory(ctx, memory.AuditEntry{
 		ActorKind:  memory.ActorUser,
 		ActorID:    userIDString(user),
-		Interface:  memory.InterfaceAPI,
+		Interface:  s.memoryInterface(ctx),
 		Action:     "provider.tested",
 		TargetKind: "provider",
 		TargetID:   string(kind),
@@ -1117,6 +1220,9 @@ func convertMemoryProviderStatusFromStore(status *memory.ProviderStatus) *apipb.
 // ranking is optional: without an embedding provider the exact and full-text
 // rankings still answer.
 func (s *APIService) SearchMemory(ctx context.Context, req *apipb.SearchMemoryRequest) (*apipb.SearchMemoryResponse, error) {
+	if err := s.requireMemoryScope(ctx, auth.MemoryScopeRead); err != nil {
+		return nil, err
+	}
 	db, err := s.memoryDatabase()
 	if err != nil {
 		return nil, err
@@ -1152,15 +1258,19 @@ func (s *APIService) SearchMemory(ctx context.Context, req *apipb.SearchMemoryRe
 		}
 		request.Kinds = append(request.Kinds, convertMemorySourceKindToStore(kind))
 	}
-	if req.Space != "" {
-		space, err := db.GetSpace(ctx, req.Space)
+	requestedSpace, err := s.resolveTokenSpace(ctx, req.Space)
+	if err != nil {
+		return nil, err
+	}
+	if requestedSpace != "" {
+		space, err := db.GetSpace(ctx, requestedSpace)
 		if err != nil {
 			return nil, status.Errorf(codes.Internal, "failed to read memory space: %v", err)
 		}
 		if space == nil {
 			return nil, status.Error(codes.NotFound, "memory space not found")
 		}
-		request.SpaceUID = req.Space
+		request.SpaceUID = requestedSpace
 	}
 	if !s.canSeeAllMemory(user) {
 		creatorID := user.ID
@@ -1212,6 +1322,9 @@ func (s *APIService) SearchMemory(ctx context.Context, req *apipb.SearchMemoryRe
 // ListMemories lists derived memories. A user sees their own; an administrator
 // may see everything.
 func (s *APIService) ListMemories(ctx context.Context, req *apipb.ListMemoriesRequest) (*apipb.ListMemoriesResponse, error) {
+	if err := s.requireMemoryScope(ctx, auth.MemoryScopeRead); err != nil {
+		return nil, err
+	}
 	db, err := s.memoryDatabase()
 	if err != nil {
 		return nil, err
@@ -1220,8 +1333,12 @@ func (s *APIService) ListMemories(ctx context.Context, req *apipb.ListMemoriesRe
 	if err != nil {
 		return nil, err
 	}
-	if req.Space != "" {
-		space, err := db.GetSpace(ctx, req.Space)
+	requestedSpace, err := s.resolveTokenSpace(ctx, req.Space)
+	if err != nil {
+		return nil, err
+	}
+	if requestedSpace != "" {
+		space, err := db.GetSpace(ctx, requestedSpace)
 		if err != nil {
 			return nil, status.Errorf(codes.Internal, "failed to read memory space: %v", err)
 		}
@@ -1238,8 +1355,12 @@ func (s *APIService) ListMemories(ctx context.Context, req *apipb.ListMemoriesRe
 		}
 		offset = int(pageToken.Offset)
 	}
+	memorySpace, err := s.resolveTokenSpace(ctx, req.Space)
+	if err != nil {
+		return nil, err
+	}
 	find := memory.FindMemories{
-		SpaceUID: req.Space,
+		SpaceUID: memorySpace,
 		Origin:   convertMemoryOriginToStore(req.Origin),
 		Query:    req.Query,
 		Limit:    limit,
@@ -1287,6 +1408,9 @@ func (s *APIService) ListMemories(ctx context.Context, req *apipb.ListMemoriesRe
 
 // GetMemory returns one memory with its versions and evidence.
 func (s *APIService) GetMemory(ctx context.Context, req *apipb.GetMemoryRequest) (*apipb.MemoryDetail, error) {
+	if err := s.requireMemoryScope(ctx, auth.MemoryScopeRead); err != nil {
+		return nil, err
+	}
 	user, detail, err := s.authorizedMemory(ctx, req.Uid)
 	if err != nil {
 		return nil, err
@@ -1297,6 +1421,9 @@ func (s *APIService) GetMemory(ctx context.Context, req *apipb.GetMemoryRequest)
 
 // CreateMemory stores a memory a person wrote. It is active immediately.
 func (s *APIService) CreateMemory(ctx context.Context, req *apipb.CreateMemoryRequest) (*apipb.MemoryDetail, error) {
+	if err := s.requireMemoryScope(ctx, auth.MemoryScopeWrite); err != nil {
+		return nil, err
+	}
 	db, err := s.memoryDatabase()
 	if err != nil {
 		return nil, err
@@ -1312,8 +1439,12 @@ func (s *APIService) CreateMemory(ctx context.Context, req *apipb.CreateMemoryRe
 	if req.Memory.Origin != apipb.MemoryOrigin_MEMORY_ORIGIN_UNSPECIFIED {
 		origin = convertMemoryOriginToStore(req.Memory.Origin)
 	}
+	memorySpace, err := s.resolveTokenSpace(ctx, req.Memory.Space)
+	if err != nil {
+		return nil, err
+	}
 	detail, err := db.CreateMemory(ctx, memory.CreateMemoryInput{
-		SpaceUID:   req.Memory.Space,
+		SpaceUID:   memorySpace,
 		CreatorID:  user.ID,
 		Kind:       convertMemoryKindToStore(req.Memory.Kind),
 		Title:      req.Memory.Title,
@@ -1323,7 +1454,7 @@ func (s *APIService) CreateMemory(ctx context.Context, req *apipb.CreateMemoryRe
 		Actor: memory.AuditEntry{
 			ActorKind: memory.ActorUser,
 			ActorID:   userIDString(user),
-			Interface: memory.InterfaceAPI,
+			Interface: s.memoryInterface(ctx),
 		},
 		Evidence: convertMemoryEvidenceRefsToStore(req.Evidence),
 	})
@@ -1335,6 +1466,9 @@ func (s *APIService) CreateMemory(ctx context.Context, req *apipb.CreateMemoryRe
 
 // UpdateMemory writes a new version, never an overwrite.
 func (s *APIService) UpdateMemory(ctx context.Context, req *apipb.UpdateMemoryRequest) (*apipb.MemoryDetail, error) {
+	if err := s.requireMemoryScope(ctx, auth.MemoryScopeWrite); err != nil {
+		return nil, err
+	}
 	db, err := s.memoryDatabase()
 	if err != nil {
 		return nil, err
@@ -1359,7 +1493,7 @@ func (s *APIService) UpdateMemory(ctx context.Context, req *apipb.UpdateMemoryRe
 		Actor: memory.AuditEntry{
 			ActorKind: memory.ActorUser,
 			ActorID:   userIDString(user),
-			Interface: memory.InterfaceAPI,
+			Interface: s.memoryInterface(ctx),
 		},
 		Evidence: convertMemoryEvidenceRefsToStore(req.Evidence),
 	}
@@ -1397,6 +1531,9 @@ func (s *APIService) UpdateMemory(ctx context.Context, req *apipb.UpdateMemoryRe
 
 // DeleteMemory forgets a memory while keeping its audit trail.
 func (s *APIService) DeleteMemory(ctx context.Context, req *apipb.DeleteMemoryRequest) (*apipb.MemoryDetail, error) {
+	if err := s.requireMemoryScope(ctx, auth.MemoryScopeWrite); err != nil {
+		return nil, err
+	}
 	db, err := s.memoryDatabase()
 	if err != nil {
 		return nil, err
@@ -1409,7 +1546,7 @@ func (s *APIService) DeleteMemory(ctx context.Context, req *apipb.DeleteMemoryRe
 	updated, err := db.DeleteMemory(ctx, req.Uid, memory.AuditEntry{
 		ActorKind: memory.ActorUser,
 		ActorID:   userIDString(user),
-		Interface: memory.InterfaceAPI,
+		Interface: s.memoryInterface(ctx),
 	}, req.Reason)
 	if err != nil {
 		return nil, status.Errorf(codes.Internal, "failed to delete memory: %v", err)
@@ -1419,6 +1556,9 @@ func (s *APIService) DeleteMemory(ctx context.Context, req *apipb.DeleteMemoryRe
 
 // ReviewMemory approves or rejects a proposal.
 func (s *APIService) ReviewMemory(ctx context.Context, req *apipb.ReviewMemoryRequest) (*apipb.MemoryDetail, error) {
+	if err := s.requireMemoryScope(ctx, auth.MemoryScopeWrite); err != nil {
+		return nil, err
+	}
 	db, err := s.memoryDatabase()
 	if err != nil {
 		return nil, err
@@ -1430,7 +1570,7 @@ func (s *APIService) ReviewMemory(ctx context.Context, req *apipb.ReviewMemoryRe
 	updated, err := db.ReviewMemory(ctx, req.Uid, req.Approve, memory.AuditEntry{
 		ActorKind: memory.ActorUser,
 		ActorID:   userIDString(user),
-		Interface: memory.InterfaceAPI,
+		Interface: s.memoryInterface(ctx),
 	}, req.Note)
 	if err != nil {
 		return nil, status.Errorf(codes.FailedPrecondition, "failed to review memory: %v", err)
@@ -1464,6 +1604,9 @@ func (s *APIService) authorizedMemoryWithDatabase(ctx context.Context, db *memor
 	}
 	if !s.canSeeAllMemory(user) && detail.Memory.CreatorID != user.ID {
 		return nil, nil, status.Error(codes.PermissionDenied, "permission denied")
+	}
+	if err := s.requireTokenSpace(ctx, detail.Memory.SpaceUID); err != nil {
+		return nil, nil, err
 	}
 	return user, detail, nil
 }

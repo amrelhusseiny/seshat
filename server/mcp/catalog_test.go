@@ -12,7 +12,7 @@ import (
 )
 
 func TestCuratedOperationIDsStayProductFocused(t *testing.T) {
-	require.Len(t, curatedOperationIDs, 44)
+	require.Len(t, curatedOperationIDs, 70)
 
 	for _, operationID := range curatedOperationIDs {
 		require.NotContains(t, operationID, "Admin")

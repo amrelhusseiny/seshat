@@ -11,12 +11,16 @@ import (
 
 	"github.com/usememos/memos/core/memory"
 	apipb "github.com/usememos/memos/proto/gen/api"
+	"github.com/usememos/memos/server/auth"
 	"github.com/usememos/memos/store"
 )
 
 // RunDream queues a consolidation run for the caller. It never waits for a
 // provider and never applies a change.
 func (s *APIService) RunDream(ctx context.Context, req *apipb.RunDreamRequest) (*apipb.Dream, error) {
+	if err := s.requireMemoryScope(ctx, auth.DreamScopeExecute); err != nil {
+		return nil, err
+	}
 	db, err := s.memoryDatabase()
 	if err != nil {
 		return nil, err
@@ -25,9 +29,13 @@ func (s *APIService) RunDream(ctx context.Context, req *apipb.RunDreamRequest) (
 	if err != nil {
 		return nil, err
 	}
-	spaceUID := strings.TrimSpace(req.Space)
-	if spaceUID == "" {
-		spaceUID = memory.DefaultSpaceUID
+	requestedSpace := strings.TrimSpace(req.Space)
+	if requestedSpace == "" {
+		requestedSpace = memory.DefaultSpaceUID
+	}
+	spaceUID, err := s.resolveTokenSpace(ctx, requestedSpace)
+	if err != nil {
+		return nil, err
 	}
 	space, err := db.GetSpace(ctx, spaceUID)
 	if err != nil {
@@ -48,7 +56,7 @@ func (s *APIService) RunDream(ctx context.Context, req *apipb.RunDreamRequest) (
 		Actor: memory.AuditEntry{
 			ActorKind: memory.ActorUser,
 			ActorID:   userIDString(user),
-			Interface: memory.InterfaceAPI,
+			Interface: s.memoryInterface(ctx),
 		},
 	})
 	if err != nil {
@@ -59,6 +67,9 @@ func (s *APIService) RunDream(ctx context.Context, req *apipb.RunDreamRequest) (
 
 // ListDreams lists runs the caller may see.
 func (s *APIService) ListDreams(ctx context.Context, req *apipb.ListDreamsRequest) (*apipb.ListDreamsResponse, error) {
+	if err := s.requireMemoryScope(ctx, auth.DreamScopeRead); err != nil {
+		return nil, err
+	}
 	db, err := s.memoryDatabase()
 	if err != nil {
 		return nil, err
@@ -76,8 +87,12 @@ func (s *APIService) ListDreams(ctx context.Context, req *apipb.ListDreamsReques
 		}
 		offset = int(pageToken.Offset)
 	}
+	dreamSpace, err := s.resolveTokenSpace(ctx, req.Space)
+	if err != nil {
+		return nil, err
+	}
 	find := memory.FindDreams{
-		SpaceUID: req.Space,
+		SpaceUID: dreamSpace,
 		State:    convertDreamStateToStore(req.State),
 		Limit:    limit,
 		Offset:   offset,
@@ -106,6 +121,9 @@ func (s *APIService) ListDreams(ctx context.Context, req *apipb.ListDreamsReques
 
 // GetDream returns one run with its proposals.
 func (s *APIService) GetDream(ctx context.Context, req *apipb.GetDreamRequest) (*apipb.DreamDetail, error) {
+	if err := s.requireMemoryScope(ctx, auth.DreamScopeRead); err != nil {
+		return nil, err
+	}
 	detail, _, err := s.authorizedDream(ctx, req.Uid)
 	if err != nil {
 		return nil, err
@@ -115,6 +133,9 @@ func (s *APIService) GetDream(ctx context.Context, req *apipb.GetDreamRequest) (
 
 // ListDreamProposals lists proposals, newest first.
 func (s *APIService) ListDreamProposals(ctx context.Context, req *apipb.ListDreamProposalsRequest) (*apipb.ListDreamProposalsResponse, error) {
+	if err := s.requireMemoryScope(ctx, auth.DreamScopeRead); err != nil {
+		return nil, err
+	}
 	db, err := s.memoryDatabase()
 	if err != nil {
 		return nil, err
@@ -132,9 +153,13 @@ func (s *APIService) ListDreamProposals(ctx context.Context, req *apipb.ListDrea
 		}
 		offset = int(pageToken.Offset)
 	}
+	proposalSpace, err := s.resolveTokenSpace(ctx, req.Space)
+	if err != nil {
+		return nil, err
+	}
 	find := memory.FindDreamProposals{
 		DreamUID: req.Dream,
-		SpaceUID: req.Space,
+		SpaceUID: proposalSpace,
 		State:    convertDreamProposalStateToStore(req.State),
 		Limit:    limit,
 		Offset:   offset,
@@ -165,6 +190,9 @@ func (s *APIService) ListDreamProposals(ctx context.Context, req *apipb.ListDrea
 
 // ReviewDreamProposal applies or rejects one suggestion.
 func (s *APIService) ReviewDreamProposal(ctx context.Context, req *apipb.ReviewDreamProposalRequest) (*apipb.DreamProposal, error) {
+	if err := s.requireMemoryScope(ctx, auth.DreamScopeApprove); err != nil {
+		return nil, err
+	}
 	db, err := s.memoryDatabase()
 	if err != nil {
 		return nil, err
@@ -186,10 +214,13 @@ func (s *APIService) ReviewDreamProposal(ctx context.Context, req *apipb.ReviewD
 	if !s.canSeeAllMemory(user) && proposal.CreatorID != user.ID {
 		return nil, status.Error(codes.PermissionDenied, "permission denied")
 	}
+	if err := s.requireTokenSpace(ctx, proposal.SpaceUID); err != nil {
+		return nil, err
+	}
 	reviewed, err := db.ReviewDreamProposal(ctx, req.Uid, req.Approve, memory.AuditEntry{
 		ActorKind: memory.ActorUser,
 		ActorID:   userIDString(user),
-		Interface: memory.InterfaceAPI,
+		Interface: s.memoryInterface(ctx),
 	}, req.Note)
 	if err != nil {
 		return nil, status.Errorf(codes.FailedPrecondition, "failed to review dream proposal: %v", err)
@@ -199,6 +230,9 @@ func (s *APIService) ReviewDreamProposal(ctx context.Context, req *apipb.ReviewD
 
 // ListMemoryConflicts lists recorded contradictions.
 func (s *APIService) ListMemoryConflicts(ctx context.Context, req *apipb.ListMemoryConflictsRequest) (*apipb.ListMemoryConflictsResponse, error) {
+	if err := s.requireMemoryScope(ctx, auth.MemoryScopeRead, auth.MemoryScopeReflect); err != nil {
+		return nil, err
+	}
 	db, err := s.memoryDatabase()
 	if err != nil {
 		return nil, err
@@ -216,8 +250,12 @@ func (s *APIService) ListMemoryConflicts(ctx context.Context, req *apipb.ListMem
 		}
 		offset = int(pageToken.Offset)
 	}
+	conflictSpace, err := s.resolveTokenSpace(ctx, req.Space)
+	if err != nil {
+		return nil, err
+	}
 	find := memory.FindConflicts{
-		SpaceUID: req.Space,
+		SpaceUID: conflictSpace,
 		State:    req.State,
 		Limit:    limit,
 		Offset:   offset,
@@ -248,6 +286,9 @@ func (s *APIService) ListMemoryConflicts(ctx context.Context, req *apipb.ListMem
 
 // ResolveMemoryConflict records how a contradiction ended.
 func (s *APIService) ResolveMemoryConflict(ctx context.Context, req *apipb.ResolveMemoryConflictRequest) (*apipb.MemoryConflict, error) {
+	if err := s.requireMemoryScope(ctx, auth.MemoryScopeReflect, auth.DreamScopeApprove); err != nil {
+		return nil, err
+	}
 	db, err := s.memoryDatabase()
 	if err != nil {
 		return nil, err
@@ -273,10 +314,13 @@ func (s *APIService) ResolveMemoryConflict(ctx context.Context, req *apipb.Resol
 	if !s.canSeeAllMemory(user) && existing.CreatorID != user.ID {
 		return nil, status.Error(codes.PermissionDenied, "permission denied")
 	}
+	if err := s.requireTokenSpace(ctx, existing.SpaceUID); err != nil {
+		return nil, err
+	}
 	resolved, err := db.ResolveConflict(ctx, req.Uid, req.Resolution, req.Dismiss, memory.AuditEntry{
 		ActorKind: memory.ActorUser,
 		ActorID:   userIDString(user),
-		Interface: memory.InterfaceAPI,
+		Interface: s.memoryInterface(ctx),
 	})
 	if err != nil {
 		return nil, status.Errorf(codes.FailedPrecondition, "failed to resolve memory conflict: %v", err)
@@ -286,6 +330,9 @@ func (s *APIService) ResolveMemoryConflict(ctx context.Context, req *apipb.Resol
 
 // ListMemoryObservations lists patterns the caller may see.
 func (s *APIService) ListMemoryObservations(ctx context.Context, req *apipb.ListMemoryObservationsRequest) (*apipb.ListMemoryObservationsResponse, error) {
+	if err := s.requireMemoryScope(ctx, auth.MemoryScopeRead, auth.MemoryScopeReflect); err != nil {
+		return nil, err
+	}
 	db, err := s.memoryDatabase()
 	if err != nil {
 		return nil, err
@@ -303,8 +350,12 @@ func (s *APIService) ListMemoryObservations(ctx context.Context, req *apipb.List
 		}
 		offset = int(pageToken.Offset)
 	}
+	observationSpace, err := s.resolveTokenSpace(ctx, req.Space)
+	if err != nil {
+		return nil, err
+	}
 	find := memory.FindCognition{
-		SpaceUID: req.Space,
+		SpaceUID: observationSpace,
 		Status:   memory.CognitionStatus(req.Status),
 		Limit:    limit,
 		Offset:   offset,
@@ -335,6 +386,9 @@ func (s *APIService) ListMemoryObservations(ctx context.Context, req *apipb.List
 
 // ListMemoryMentalModels lists hypotheses, reflections and summaries.
 func (s *APIService) ListMemoryMentalModels(ctx context.Context, req *apipb.ListMemoryMentalModelsRequest) (*apipb.ListMemoryMentalModelsResponse, error) {
+	if err := s.requireMemoryScope(ctx, auth.MemoryScopeRead, auth.MemoryScopeReflect); err != nil {
+		return nil, err
+	}
 	db, err := s.memoryDatabase()
 	if err != nil {
 		return nil, err
@@ -352,8 +406,12 @@ func (s *APIService) ListMemoryMentalModels(ctx context.Context, req *apipb.List
 		}
 		offset = int(pageToken.Offset)
 	}
+	modelSpace, err := s.resolveTokenSpace(ctx, req.Space)
+	if err != nil {
+		return nil, err
+	}
 	find := memory.FindCognition{
-		SpaceUID: req.Space,
+		SpaceUID: modelSpace,
 		Status:   memory.CognitionStatus(req.Status),
 		Limit:    limit,
 		Offset:   offset,
@@ -384,6 +442,9 @@ func (s *APIService) ListMemoryMentalModels(ctx context.Context, req *apipb.List
 
 // GetDreamConfig returns the nightly schedule.
 func (s *APIService) GetDreamConfig(ctx context.Context, _ *apipb.GetDreamConfigRequest) (*apipb.DreamConfig, error) {
+	if err := s.requireMemoryScope(ctx, auth.DreamScopeRead); err != nil {
+		return nil, err
+	}
 	db, err := s.memoryDatabase()
 	if err != nil {
 		return nil, err
@@ -401,6 +462,9 @@ func (s *APIService) GetDreamConfig(ctx context.Context, _ *apipb.GetDreamConfig
 // UpdateDreamConfig saves the nightly schedule. Scheduling stays a decision a
 // person makes; turning it on never runs a dream immediately.
 func (s *APIService) UpdateDreamConfig(ctx context.Context, req *apipb.UpdateDreamConfigRequest) (*apipb.DreamConfig, error) {
+	if err := s.requireMemoryScope(ctx, auth.DreamScopeExecute); err != nil {
+		return nil, err
+	}
 	db, err := s.memoryDatabase()
 	if err != nil {
 		return nil, err
@@ -445,7 +509,7 @@ func (s *APIService) UpdateDreamConfig(ctx context.Context, req *apipb.UpdateDre
 	saved, err := db.UpdateDreamConfig(ctx, updated, memory.AuditEntry{
 		ActorKind: memory.ActorUser,
 		ActorID:   userIDString(user),
-		Interface: memory.InterfaceAPI,
+		Interface: s.memoryInterface(ctx),
 	})
 	if err != nil {
 		return nil, status.Errorf(codes.InvalidArgument, "failed to update dream config: %v", err)
@@ -474,6 +538,9 @@ func (s *APIService) authorizedDream(ctx context.Context, uid string) (*memory.D
 	}
 	if !s.canSeeAllMemory(user) && detail.Dream.CreatorID != user.ID {
 		return nil, nil, status.Error(codes.PermissionDenied, "permission denied")
+	}
+	if err := s.requireTokenSpace(ctx, detail.Dream.SpaceUID); err != nil {
+		return nil, nil, err
 	}
 	return detail, user, nil
 }

@@ -3,6 +3,7 @@ package api
 import (
 	"context"
 	"fmt"
+	"slices"
 	"strings"
 	"time"
 
@@ -37,11 +38,13 @@ func (s *APIService) ListPersonalAccessTokens(ctx context.Context, request *apip
 	personalAccessTokens := make([]*apipb.PersonalAccessToken, len(tokens))
 	for i, token := range tokens {
 		personalAccessTokens[i] = &apipb.PersonalAccessToken{
-			Name:        fmt.Sprintf("%s/personalAccessTokens/%s", BuildUserName(user.Username), token.TokenId),
-			Description: token.Description,
-			ExpireTime:  token.ExpiresAt,
-			CreateTime:  token.CreatedAt,
-			LastUseTime: token.LastUsedAt,
+			Name:         fmt.Sprintf("%s/personalAccessTokens/%s", BuildUserName(user.Username), token.TokenId),
+			Description:  token.Description,
+			ExpireTime:   token.ExpiresAt,
+			CreateTime:   token.CreatedAt,
+			LastUseTime:  token.LastUsedAt,
+			Scopes:       token.Scopes,
+			MemorySpaces: token.MemorySpaces,
 		}
 	}
 
@@ -79,6 +82,22 @@ func (s *APIService) CreatePersonalAccessToken(ctx context.Context, request *api
 	if _, err := s.authorizeUserResourceAccess(ctx, userID, false); err != nil {
 		return nil, err
 	}
+	// A token cannot mint another token: that would let a narrow token widen
+	// itself past the scopes the person granted.
+	if _, viaToken := auth.GetPATScopes(ctx); viaToken {
+		return nil, status.Error(codes.PermissionDenied, "a personal access token cannot create another token")
+	}
+	scopes, err := auth.ValidateMemoryScopes(request.Scopes)
+	if err != nil {
+		return nil, status.Errorf(codes.InvalidArgument, "invalid scopes: %v", err)
+	}
+	memorySpaces := make([]string, 0, len(request.MemorySpaces))
+	for _, space := range request.MemorySpaces {
+		space = strings.TrimSpace(space)
+		if space != "" && !slices.Contains(memorySpaces, space) {
+			memorySpaces = append(memorySpaces, space)
+		}
+	}
 
 	// Generate PAT
 	tokenID := random.UUID()
@@ -91,23 +110,30 @@ func (s *APIService) CreatePersonalAccessToken(ctx context.Context, request *api
 	}
 
 	patRecord := &storepb.PersonalAccessTokensUserSetting_PersonalAccessToken{
-		TokenId:     tokenID,
-		TokenHash:   tokenHash,
-		Description: request.Description,
-		ExpiresAt:   expiresAt,
-		CreatedAt:   timestamppb.Now(),
+		TokenId:      tokenID,
+		TokenHash:    tokenHash,
+		Description:  request.Description,
+		ExpiresAt:    expiresAt,
+		CreatedAt:    timestamppb.Now(),
+		Scopes:       scopes,
+		MemorySpaces: memorySpaces,
 	}
 
 	if err := s.Store.AddUserPersonalAccessToken(ctx, userID, patRecord); err != nil {
 		return nil, status.Errorf(codes.Internal, "failed to create access token: %v", err)
 	}
+	if len(scopes) > 0 {
+		s.recordTokenAudit(ctx, userIDString(user), "token.created", tokenID, tokenAuditDetail(scopes, memorySpaces, expiresAt))
+	}
 
 	return &apipb.CreatePersonalAccessTokenResponse{
 		PersonalAccessToken: &apipb.PersonalAccessToken{
-			Name:        fmt.Sprintf("%s/personalAccessTokens/%s", BuildUserName(user.Username), tokenID),
-			Description: request.Description,
-			ExpireTime:  expiresAt,
-			CreateTime:  patRecord.CreatedAt,
+			Name:         fmt.Sprintf("%s/personalAccessTokens/%s", BuildUserName(user.Username), tokenID),
+			Description:  request.Description,
+			ExpireTime:   expiresAt,
+			CreateTime:   patRecord.CreatedAt,
+			Scopes:       scopes,
+			MemorySpaces: memorySpaces,
 		},
 		Token: token, // Only returned on creation
 	}, nil
@@ -144,8 +170,20 @@ func (s *APIService) DeletePersonalAccessToken(ctx context.Context, request *api
 		return nil, err
 	}
 
+	var revokedScopes, revokedSpaces []string
+	if tokens, err := s.Store.GetUserPersonalAccessTokens(ctx, userID); err == nil {
+		for _, token := range tokens {
+			if token.TokenId == tokenID {
+				revokedScopes, revokedSpaces = token.Scopes, token.MemorySpaces
+				break
+			}
+		}
+	}
 	if err := s.Store.RemoveUserPersonalAccessToken(ctx, userID, tokenID); err != nil {
 		return nil, status.Errorf(codes.Internal, "failed to delete access token: %v", err)
+	}
+	if len(revokedScopes) > 0 {
+		s.recordTokenAudit(ctx, userIDString(user), "token.revoked", tokenID, tokenAuditDetail(revokedScopes, revokedSpaces, nil))
 	}
 
 	return &emptypb.Empty{}, nil

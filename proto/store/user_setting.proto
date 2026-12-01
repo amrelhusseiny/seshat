@@ -117,6 +117,14 @@ message PersonalAccessTokensUserSetting {
     google.protobuf.Timestamp created_at = 5;
     // When the token was last used
     google.protobuf.Timestamp last_used_at = 6;
+    // Capability scopes this token grants for the memory subsystem, such as
+    // "memory:read" or "dream:approve". Empty means the token may use every
+    // non-memory endpoint and no memory endpoint: a personal access token never
+    // inherits full-life memory access.
+    repeated string scopes = 7;
+    // Memory spaces this token may touch. Empty means every space its owner can
+    // see; a non-empty list narrows the token to those spaces.
+    repeated string memory_spaces = 8;
   }
   repeated PersonalAccessToken tokens = 1;
 }

@@ -168,6 +168,13 @@ type AuthResult struct {
 	User        *store.User // Set for PAT authentication
 	Claims      *UserClaims // Set for Access Token V2
 	AccessToken string      // Non-empty if authenticated via JWT
+	// IsPAT marks a request authenticated by a personal access token rather than
+	// a signed-in session. PATScopes and PATSpaces are only meaningful when it
+	// is true; both may be empty, which means the token grants no memory access
+	// and no space narrowing.
+	IsPAT     bool
+	PATScopes []string
+	PATSpaces []string
 }
 
 // bearerAuth is the outcome of successfully validating a Bearer token: the resolved
@@ -259,7 +266,13 @@ func (a *Authenticator) Authenticate(ctx context.Context, authHeader string) *Au
 		return nil
 	}
 	if bearer.pat != nil {
-		return &AuthResult{User: bearer.user, AccessToken: token}
+		return &AuthResult{
+			User:        bearer.user,
+			AccessToken: token,
+			IsPAT:       true,
+			PATScopes:   bearer.pat.Scopes,
+			PATSpaces:   bearer.pat.MemorySpaces,
+		}
 	}
 	return &AuthResult{Claims: bearer.claims, AccessToken: token}
 }

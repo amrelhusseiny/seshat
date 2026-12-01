@@ -14,6 +14,7 @@ import (
 
 	"github.com/usememos/memos/internal/clientip"
 	"github.com/usememos/memos/internal/httphandler"
+	"github.com/usememos/memos/internal/requestctx"
 )
 
 func TestNormalizeStructuredContentKeepsObjects(t *testing.T) {
@@ -114,6 +115,8 @@ func TestBuildAPIRequestMapsPathQueryAndBody(t *testing.T) {
 	require.Equal(t, "/api/memos/abc123", req.URL.Path)
 	require.Equal(t, "content", req.URL.Query().Get("updateMask"))
 	require.Equal(t, "Bearer pat", req.Header.Get("Authorization"))
+	// The API handler must be able to audit the call as an MCP action.
+	require.True(t, requestctx.IsMCP(req.Context()))
 
 	body, err := io.ReadAll(req.Body)
 	require.NoError(t, err)

@@ -5191,6 +5191,22 @@ components:
                         Optional. The lifetime of the token in days. 0 means the token never
                          expires.
                     format: int32
+                scopes:
+                    type: array
+                    items:
+                        type: string
+                    description: |-
+                        Optional. Capability scopes for the memory subsystem: memory:read,
+                         memory:write, memory:reflect, dream:read, dream:execute, dream:approve.
+                         Empty grants no memory access. Scopes cannot be widened later: revoke the
+                         token and create a new one.
+                memorySpaces:
+                    type: array
+                    items:
+                        type: string
+                    description: |-
+                        Optional. Memory spaces the token may touch. Empty means every space the
+                         owner can see.
             description: Request message for UserService.CreatePersonalAccessToken.
         CreatePersonalAccessTokenResponse:
             type: object
@@ -7538,6 +7554,22 @@ components:
                     type: string
                     description: Output only. The time the token was last used.
                     format: date-time
+                scopes:
+                    readOnly: true
+                    type: array
+                    items:
+                        type: string
+                    description: |-
+                        Capability scopes the token grants for the memory subsystem. A token with
+                         no scopes can use every ordinary endpoint and no memory endpoint.
+                memorySpaces:
+                    readOnly: true
+                    type: array
+                    items:
+                        type: string
+                    description: |-
+                        Memory spaces the token is limited to. Empty means every space its owner
+                         can see.
             description: |-
                 PersonalAccessToken is a long-lived token for API and script access.
                  PATs are distinct from short-lived JWT access tokens used for session

@@ -844,7 +844,15 @@ type PersonalAccessTokensUserSetting_PersonalAccessToken struct {
 	// When the token was created
 	CreatedAt *timestamppb.Timestamp `protobuf:"bytes,5,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
 	// When the token was last used
-	LastUsedAt    *timestamppb.Timestamp `protobuf:"bytes,6,opt,name=last_used_at,json=lastUsedAt,proto3" json:"last_used_at,omitempty"`
+	LastUsedAt *timestamppb.Timestamp `protobuf:"bytes,6,opt,name=last_used_at,json=lastUsedAt,proto3" json:"last_used_at,omitempty"`
+	// Capability scopes this token grants for the memory subsystem, such as
+	// "memory:read" or "dream:approve". Empty means the token may use every
+	// non-memory endpoint and no memory endpoint: a personal access token never
+	// inherits full-life memory access.
+	Scopes []string `protobuf:"bytes,7,rep,name=scopes,proto3" json:"scopes,omitempty"`
+	// Memory spaces this token may touch. Empty means every space its owner can
+	// see; a non-empty list narrows the token to those spaces.
+	MemorySpaces  []string `protobuf:"bytes,8,rep,name=memory_spaces,json=memorySpaces,proto3" json:"memory_spaces,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -917,6 +925,20 @@ func (x *PersonalAccessTokensUserSetting_PersonalAccessToken) GetCreatedAt() *ti
 func (x *PersonalAccessTokensUserSetting_PersonalAccessToken) GetLastUsedAt() *timestamppb.Timestamp {
 	if x != nil {
 		return x.LastUsedAt
+	}
+	return nil
+}
+
+func (x *PersonalAccessTokensUserSetting_PersonalAccessToken) GetScopes() []string {
+	if x != nil {
+		return x.Scopes
+	}
+	return nil
+}
+
+func (x *PersonalAccessTokensUserSetting_PersonalAccessToken) GetMemorySpaces() []string {
+	if x != nil {
+		return x.MemorySpaces
 	}
 	return nil
 }
@@ -1209,9 +1231,9 @@ const file_store_user_setting_proto_rawDesc = "" +
 	"\vdevice_type\x18\x03 \x01(\tR\n" +
 	"deviceType\x12\x0e\n" +
 	"\x02os\x18\x04 \x01(\tR\x02os\x12\x18\n" +
-	"\abrowser\x18\x05 \x01(\tR\abrowser\"\xa3\x03\n" +
+	"\abrowser\x18\x05 \x01(\tR\abrowser\"\xe0\x03\n" +
 	"\x1fPersonalAccessTokensUserSetting\x12X\n" +
-	"\x06tokens\x18\x01 \x03(\v2@.memos.store.PersonalAccessTokensUserSetting.PersonalAccessTokenR\x06tokens\x1a\xa5\x02\n" +
+	"\x06tokens\x18\x01 \x03(\v2@.memos.store.PersonalAccessTokensUserSetting.PersonalAccessTokenR\x06tokens\x1a\xe2\x02\n" +
 	"\x13PersonalAccessToken\x12\x19\n" +
 	"\btoken_id\x18\x01 \x01(\tR\atokenId\x12\x1d\n" +
 	"\n" +
@@ -1222,7 +1244,9 @@ const file_store_user_setting_proto_rawDesc = "" +
 	"\n" +
 	"created_at\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\x12<\n" +
 	"\flast_used_at\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampR\n" +
-	"lastUsedAt\"\xb4\x02\n" +
+	"lastUsedAt\x12\x16\n" +
+	"\x06scopes\x18\a \x03(\tR\x06scopes\x12#\n" +
+	"\rmemory_spaces\x18\b \x03(\tR\fmemorySpaces\"\xb4\x02\n" +
 	"\x14MemoViewsUserSetting\x12I\n" +
 	"\n" +
 	"memo_views\x18\x01 \x03(\v2*.memos.store.MemoViewsUserSetting.MemoViewR\tmemoViews\x1a\xd0\x01\n" +

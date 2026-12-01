@@ -16,6 +16,7 @@ import (
 	"github.com/pkg/errors"
 
 	"github.com/usememos/memos/internal/clientip"
+	"github.com/usememos/memos/internal/requestctx"
 )
 
 type apiAdapter struct {
@@ -83,7 +84,9 @@ func buildAPIRequest(ctx context.Context, operation *openAPIOperation, arguments
 		body = bytes.NewReader(data)
 	}
 
-	req := httptest.NewRequest(operation.Method, path, body).WithContext(ctx)
+	// Mark the context so a handler can audit the call as an MCP action rather
+	// than an ordinary API request.
+	req := httptest.NewRequest(operation.Method, path, body).WithContext(requestctx.WithMCP(ctx))
 	// httptest.NewRequest stamps a fixed peer address (192.0.2.1) on every
 	// request. The client-address middleware runs again on this in-process
 	// request and would otherwise key every MCP caller's anonymous rate limit

@@ -221,9 +221,32 @@ Legend: `[x]` done and tested, `[~]` partially done, `[ ]` not started,
 
 ## Phase 6 — scoped MCP
 
-- [ ] PAT scopes and space allowlists, revocable and expiring.
-- [ ] Memory/dream tools in the curated MCP catalog; MCP audit.
-- [ ] Identical authorization for GUI, API and MCP.
+- [x] Personal access tokens carry additive memory capabilities:
+      `memory:read`, `memory:write`, `memory:reflect`, `dream:read`,
+      `dream:execute` and `dream:approve`. A token with no scopes can use every
+      ordinary endpoint and no memory endpoint; a signed-in session is not a
+      token and keeps the account's access.
+- [x] Tokens carry a memory-space allowlist. One allowed space is implied when a
+      request omits the space; several must be named explicitly, so a request
+      can never silently mix spaces. A space-limited token cannot create a new
+      space or read another space's memories, sources, jobs or dreams.
+- [x] Tokens stay revocable and expiring through the existing store. Memory
+      capability changes are audited as `token.created` and `token.revoked`
+      with scopes and expiry, never the secret or its hash.
+- [x] Curated MCP catalog includes the memory and dream operations the API
+      exposes: overview, spaces, sources and controls, search, memories and
+      review, jobs and retry, audit, conflicts, observations, mental models,
+      dreams, proposals and the dream schedule. The catalog listing does not
+      grant a scope; the same handler check refuses without it.
+- [x] MCP calls are marked at the adapter and audited with interface `mcp`, so
+      the audit answers which door a change came through.
+- [x] One authorization path: GUI, REST/Connect and MCP reach the same
+      `MemoryService` handlers and the same scope/space checks.
+- [x] Tests: scope gating per capability, write not implying read, dream
+      execution not implying approval, token minting refused for tokens,
+      single/multi-space behavior, foreign-space reads rejected, MCP audit
+      interface, PAT scopes and spaces surviving authentication, and token
+      lifecycle audit.
 
 ## Phase 7 — portable export/import
 
@@ -246,4 +269,5 @@ Legend: `[x]` done and tested, `[~]` partially done, `[ ]` not started,
 | 2 | `65194e96e` | Provider gateway, structured errors, retries, fake provider, generations, content-addressed cache, durable embed worker and supervisor, provider API, credentials by environment only. |
 | 3 | `6623f27ba` | Hybrid retrieval: exact, FTS5/BM25 and vector ranking fused by reciprocal rank, identifiers weighted, search never blocked by an embedding failure. |
 | 4 | `38b2236ef` | Extraction, memories, versions, provenance, review, evidence reconciliation, partial success and the memory API. |
-| 5 | pending | Dreaming: durable runs, deterministic candidates, verified proposals, review and version guards, conflicts, observations and mental models, nightly schedule, dream API. |
+| 5 | `fa9b63192` | Dreaming: durable runs, deterministic candidates, verified proposals, review and version guards, conflicts, observations and mental models, nightly schedule, dream API. |
+| 6 | `cedc4dbd6` | Scoped MCP: capability PATs with memory-space allowlists, one authorization path for GUI/REST/MCP, curated memory and dream tools, MCP audit, token lifecycle audit. |
