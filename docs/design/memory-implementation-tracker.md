@@ -178,9 +178,46 @@ Legend: `[x]` done and tested, `[~]` partially done, `[ ]` not started,
 
 ## Phase 5 — dreaming
 
-- [ ] Experience → consolidation → verification → proposal.
-- [ ] Review workflow, approval policy per space and memory type.
-- [ ] Dream schedule (manual, nightly, scoped) and budget controls.
+- [x] Experience → consolidation → verification → proposal: deterministic
+      selection, one bounded model pass, and a verifier that rejects an answer
+      citing a memory or excerpt the batch did not contain.
+- [x] Proposals cover add, update, obsolete, merge, conflict, observation and
+      mental model. Nothing is applied until a person approves it.
+- [x] Review re-verifies evidence usability and the target memory version, so a
+      dream can never overwrite an edit made after it ran.
+- [x] A dream is confined to one space and one creator. A proposal cannot name a
+      memory or cite evidence outside that scope.
+- [x] Observations and mental models are separate layers with their own
+      history, evidence and stale/restore rules. Source loss reaches them in the
+      same transaction as the memory reconciliation.
+- [x] Conflicts are recorded, never auto-resolved: both memories stay visible
+      until a person resolves or dismisses the contradiction.
+- [x] Dream schedule: manual, nightly and scoped runs, with an hourly window, a
+      minimum interval and memory/batch budgets. Scheduling requires an enabled
+      dream provider, so a disabled AI never fills the queue.
+- [x] Dream worker through the provider gateway: one durable job per run,
+      retry with backoff on transient errors, `COMPLETED_WITH_ERRORS` when a
+      later batch fails after proposals were stored.
+- [x] API and Connect surface: run, list, get, proposal review, conflicts,
+      observations, mental models and the schedule. Callers see their own
+      dreams; an administrator sees all.
+- [x] Tests: candidate rotation and scope, proposal verification against the
+      batch, approval of every kind, version guard, conflict recording,
+      cognition reconciliation, stale and restored evidence, scheduler
+      idempotency, provider failure handling and batch budgets.
+
+### Phase 5 deviations, recorded
+
+- There is no per-space approval policy yet. Every dream action becomes a
+  proposal, which is the strictest policy; a space-level auto-approval setting
+  needs a product decision about which operations are safe to apply unattended.
+- Merging marks absorbed memories obsolete instead of deleting them, and the
+  merged memory keeps every citation. History stays readable end to end.
+- A conflict approval records an open conflict and changes neither memory. The
+  resolution is a separate, audited decision.
+- The scheduler checks the server-local hour and the minimum interval, and
+  enumerates (space, creator) pairs from approved memories. It never mixes two
+  people's evidence in one prompt.
 
 ## Phase 6 — scoped MCP
 
@@ -207,3 +244,6 @@ Legend: `[x]` done and tested, `[~]` partially done, `[ ]` not started,
 | --- | --- | --- |
 | 0–1 | `06c098df1` | Schema v1, projection, sanitizer, chunker, audit, jobs, reconciler, MemoryService, startup and five-minute reconcile. Phase 1 review gate: proceed to Phase 2 only after approval. |
 | 2 | `65194e96e` | Provider gateway, structured errors, retries, fake provider, generations, content-addressed cache, durable embed worker and supervisor, provider API, credentials by environment only. |
+| 3 | `6623f27ba` | Hybrid retrieval: exact, FTS5/BM25 and vector ranking fused by reciprocal rank, identifiers weighted, search never blocked by an embedding failure. |
+| 4 | `38b2236ef` | Extraction, memories, versions, provenance, review, evidence reconciliation, partial success and the memory API. |
+| 5 | pending | Dreaming: durable runs, deterministic candidates, verified proposals, review and version guards, conflicts, observations and mental models, nightly schedule, dream API. |

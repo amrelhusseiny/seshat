@@ -51,12 +51,16 @@ WHERE source_id = ? AND kind = ? AND state IN ('QUEUED', 'RETRY_WAIT')`,
 		}
 	}
 	uid := newJobUID()
+	payload := request.Payload
+	if payload == "" {
+		payload = "{}"
+	}
 	result, err := tx.ExecContext(ctx, `
 INSERT INTO job (uid, kind, source_id, source_version, state, attempts, next_run_ts,
-  error_code, error_message, correlation_id, created_ts, updated_ts)
-VALUES (?, ?, ?, ?, 'QUEUED', 0, ?, '', '', ?, ?, ?)`,
+  error_code, error_message, correlation_id, payload, created_ts, updated_ts)
+VALUES (?, ?, ?, ?, 'QUEUED', 0, ?, '', '', ?, ?, ?, ?)`,
 		uid, request.Kind, nullableInt64(request.SourceID), request.SourceVersion, now,
-		request.CorrelationID, now, now)
+		request.CorrelationID, payload, now, now)
 	if err != nil {
 		return nil, errors.Wrap(err, "insert job")
 	}
@@ -106,7 +110,7 @@ func (d *Database) getJobTx(ctx context.Context, tx *sql.Tx, id int64) (*Job, er
 
 const jobSelect = `
 SELECT id, uid, kind, source_id, source_version, state, attempts, next_run_ts,
-  error_code, error_message, correlation_id, created_ts, updated_ts
+  error_code, error_message, correlation_id, payload, created_ts, updated_ts
 FROM job`
 
 // GetJob returns one job by id.
@@ -143,7 +147,7 @@ WHERE id = (
   ORDER BY next_run_ts, id LIMIT 1
 )
 RETURNING id, uid, kind, source_id, source_version, state, attempts, next_run_ts,
-  error_code, error_message, correlation_id, created_ts, updated_ts`,
+  error_code, error_message, correlation_id, payload, created_ts, updated_ts`,
 		append([]any{now.Unix()}, args...)...)
 	job, err := scanJob(row)
 	if errors.Is(err, sql.ErrNoRows) {
@@ -292,7 +296,7 @@ func scanJob(row rowScanner) (*Job, error) {
 	var sourceID sql.NullInt64
 	if err := row.Scan(&job.ID, &job.UID, &kind, &sourceID, &job.SourceVersion, &state,
 		&job.Attempts, &job.NextRunTs, &job.ErrorCode, &job.ErrorMessage,
-		&job.CorrelationID, &job.CreatedTs, &job.UpdatedTs); err != nil {
+		&job.CorrelationID, &job.Payload, &job.CreatedTs, &job.UpdatedTs); err != nil {
 		return nil, err
 	}
 	job.Kind = JobKind(kind)

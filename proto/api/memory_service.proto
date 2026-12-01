@@ -194,6 +194,89 @@ service MemoryService {
     };
     option (google.api.method_signature) = "";
   }
+
+  // RunDream queues a consolidation run over one space. It answers immediately:
+  // the dream worker reads memories and evidence, and every conclusion becomes a
+  // proposal that waits for a person.
+  rpc RunDream(RunDreamRequest) returns (Dream) {
+    option (google.api.http) = {
+      post: "/api/memory/dreams"
+      body: "*"
+    };
+    option (google.api.method_signature) = "";
+  }
+
+  // ListDreams lists consolidation runs newest first.
+  rpc ListDreams(ListDreamsRequest) returns (ListDreamsResponse) {
+    option (google.api.http) = {get: "/api/memory/dreams"};
+    option (google.api.method_signature) = "";
+  }
+
+  // GetDream returns one run with its proposals.
+  rpc GetDream(GetDreamRequest) returns (DreamDetail) {
+    option (google.api.http) = {get: "/api/memory/dreams/{uid}"};
+    option (google.api.method_signature) = "uid";
+  }
+
+  // ListDreamProposals lists proposals, newest first.
+  rpc ListDreamProposals(ListDreamProposalsRequest) returns (ListDreamProposalsResponse) {
+    option (google.api.http) = {get: "/api/memory/dream-proposals"};
+    option (google.api.method_signature) = "";
+  }
+
+  // ReviewDreamProposal approves or rejects one proposal. Approving is the only
+  // way a dream changes a memory, and it re-verifies the evidence and the target
+  // version first.
+  rpc ReviewDreamProposal(ReviewDreamProposalRequest) returns (DreamProposal) {
+    option (google.api.http) = {
+      post: "/api/memory/dream-proposals/{uid}:review"
+      body: "*"
+    };
+    option (google.api.method_signature) = "uid";
+  }
+
+  // ListMemoryConflicts lists contradictions a dream recorded.
+  rpc ListMemoryConflicts(ListMemoryConflictsRequest) returns (ListMemoryConflictsResponse) {
+    option (google.api.http) = {get: "/api/memory/conflicts"};
+    option (google.api.method_signature) = "";
+  }
+
+  // ResolveMemoryConflict records how a contradiction ended. It never deletes a
+  // memory on its own.
+  rpc ResolveMemoryConflict(ResolveMemoryConflictRequest) returns (MemoryConflict) {
+    option (google.api.http) = {
+      post: "/api/memory/conflicts/{uid}:resolve"
+      body: "*"
+    };
+    option (google.api.method_signature) = "uid";
+  }
+
+  // ListMemoryObservations lists patterns noticed across evidence.
+  rpc ListMemoryObservations(ListMemoryObservationsRequest) returns (ListMemoryObservationsResponse) {
+    option (google.api.http) = {get: "/api/memory/observations"};
+    option (google.api.method_signature) = "";
+  }
+
+  // ListMemoryMentalModels lists hypotheses, reflections and summaries.
+  rpc ListMemoryMentalModels(ListMemoryMentalModelsRequest) returns (ListMemoryMentalModelsResponse) {
+    option (google.api.http) = {get: "/api/memory/mental-models"};
+    option (google.api.method_signature) = "";
+  }
+
+  // GetDreamConfig returns the nightly schedule.
+  rpc GetDreamConfig(GetDreamConfigRequest) returns (DreamConfig) {
+    option (google.api.http) = {get: "/api/memory/dream-config"};
+    option (google.api.method_signature) = "";
+  }
+
+  // UpdateDreamConfig changes the nightly schedule. It never starts a dream.
+  rpc UpdateDreamConfig(UpdateDreamConfigRequest) returns (DreamConfig) {
+    option (google.api.http) = {
+      patch: "/api/memory/dream-config"
+      body: "*"
+    };
+    option (google.api.method_signature) = "";
+  }
 }
 
 // MemorySourceKind names the authoritative object a source projects.
@@ -992,4 +1075,271 @@ message ReviewMemoryRequest {
   string uid = 1 [(google.api.field_behavior) = REQUIRED];
   bool approve = 2;
   string note = 3;
+}
+
+// DreamState is the durable lifecycle of a consolidation run.
+enum DreamState {
+  DREAM_STATE_UNSPECIFIED = 0;
+  DREAM_STATE_QUEUED = 1;
+  DREAM_STATE_RUNNING = 2;
+  DREAM_STATE_COMPLETED = 3;
+  // Some batches produced proposals and a later one failed. Never success.
+  DREAM_STATE_COMPLETED_WITH_ERRORS = 4;
+  DREAM_STATE_FAILED = 5;
+  DREAM_STATE_CANCELLED = 6;
+  DREAM_STATE_SUPERSEDED = 7;
+}
+
+// DreamInitiation says why a dream ran.
+enum DreamInitiation {
+  DREAM_INITIATION_UNSPECIFIED = 0;
+  DREAM_INITIATION_MANUAL = 1;
+  DREAM_INITIATION_SCHEDULED = 2;
+  DREAM_INITIATION_SCOPED = 3;
+}
+
+// DreamProposalKind is the operation a dream suggests.
+enum DreamProposalKind {
+  DREAM_PROPOSAL_KIND_UNSPECIFIED = 0;
+  DREAM_PROPOSAL_KIND_ADD = 1;
+  DREAM_PROPOSAL_KIND_UPDATE = 2;
+  DREAM_PROPOSAL_KIND_OBSOLETE = 3;
+  DREAM_PROPOSAL_KIND_MERGE = 4;
+  DREAM_PROPOSAL_KIND_CONFLICT = 5;
+  DREAM_PROPOSAL_KIND_OBSERVATION = 6;
+  DREAM_PROPOSAL_KIND_MENTAL_MODEL = 7;
+}
+
+// DreamProposalState is the outcome of a proposal.
+enum DreamProposalState {
+  DREAM_PROPOSAL_STATE_UNSPECIFIED = 0;
+  // Waiting for a person.
+  DREAM_PROPOSAL_STATE_PROPOSED = 1;
+  // Every cited source stopped being usable. It returns to proposed if the
+  // evidence returns.
+  DREAM_PROPOSAL_STATE_STALE = 2;
+  DREAM_PROPOSAL_STATE_APPLIED = 3;
+  DREAM_PROPOSAL_STATE_REJECTED = 4;
+  // It could not be applied: the target vanished or changed.
+  DREAM_PROPOSAL_STATE_FAILED = 5;
+}
+
+// Dream is one consolidation run. It is confined to one space and one person.
+message Dream {
+  string uid = 1 [(google.api.field_behavior) = IDENTIFIER];
+  string space = 2;
+  DreamInitiation initiated_by = 3;
+  DreamState state = 4;
+  // Output only. The model that ran it.
+  string model = 5 [(google.api.field_behavior) = OUTPUT_ONLY];
+  // Output only. How many memories the run considered.
+  int32 memory_count = 6 [(google.api.field_behavior) = OUTPUT_ONLY];
+  int32 batch_count = 7 [(google.api.field_behavior) = OUTPUT_ONLY];
+  int32 proposal_count = 8 [(google.api.field_behavior) = OUTPUT_ONLY];
+  // Output only. A safe reason when it did not complete.
+  string error_code = 9 [(google.api.field_behavior) = OUTPUT_ONLY];
+  string error_message = 10 [(google.api.field_behavior) = OUTPUT_ONLY];
+  google.protobuf.Timestamp create_time = 11 [(google.api.field_behavior) = OUTPUT_ONLY];
+  google.protobuf.Timestamp start_time = 12 [(google.api.field_behavior) = OUTPUT_ONLY];
+  google.protobuf.Timestamp finish_time = 13 [(google.api.field_behavior) = OUTPUT_ONLY];
+}
+
+// DreamProposal is one verified suggestion. It cites only evidence that was in
+// the dream's batch.
+message DreamProposal {
+  string uid = 1 [(google.api.field_behavior) = IDENTIFIER];
+  string dream = 2;
+  string space = 3;
+  DreamProposalKind kind = 4;
+  // Empty for add, observation and mental_model.
+  string target_memory = 5;
+  // Output only. The version the dream saw. An approval against a newer version
+  // fails instead of overwriting the person's edit.
+  int64 target_memory_version = 6 [(google.api.field_behavior) = OUTPUT_ONLY];
+  string title = 7;
+  string content = 8;
+  MemoryKind memory_kind = 9;
+  // Output only. pattern, hypothesis, reflection or summary.
+  string model_kind = 10 [(google.api.field_behavior) = OUTPUT_ONLY];
+  double confidence = 11;
+  string rationale = 12;
+  // Output only. For a merge, the memories to absorb.
+  repeated string merge_memories = 13 [(google.api.field_behavior) = OUTPUT_ONLY];
+  // Output only. For a conflict, the contradicting memory.
+  string conflict_memory = 14 [(google.api.field_behavior) = OUTPUT_ONLY];
+  repeated MemoryEvidence evidence = 15 [(google.api.field_behavior) = OUTPUT_ONLY];
+  DreamProposalState state = 16 [(google.api.field_behavior) = OUTPUT_ONLY];
+  // Output only. The memory, observation, mental model or conflict it produced.
+  string result_uid = 17 [(google.api.field_behavior) = OUTPUT_ONLY];
+  string review_note = 18 [(google.api.field_behavior) = OUTPUT_ONLY];
+  google.protobuf.Timestamp review_time = 19 [(google.api.field_behavior) = OUTPUT_ONLY];
+  string error_code = 20 [(google.api.field_behavior) = OUTPUT_ONLY];
+  string error_message = 21 [(google.api.field_behavior) = OUTPUT_ONLY];
+  google.protobuf.Timestamp create_time = 22 [(google.api.field_behavior) = OUTPUT_ONLY];
+}
+
+// DreamDetail is one run with its proposals.
+message DreamDetail {
+  Dream dream = 1;
+  repeated DreamProposal proposals = 2;
+}
+
+message RunDreamRequest {
+  // Optional. Defaults to the personal space.
+  string space = 1;
+  // Optional. Restrict the run to these memory uids.
+  repeated string memory_uids = 2;
+}
+
+message ListDreamsRequest {
+  string space = 1;
+  DreamState state = 2;
+  int32 page_size = 3;
+  string page_token = 4;
+}
+
+message ListDreamsResponse {
+  repeated Dream dreams = 1;
+  string next_page_token = 2;
+}
+
+message GetDreamRequest {
+  string uid = 1 [(google.api.field_behavior) = REQUIRED];
+}
+
+message ListDreamProposalsRequest {
+  string dream = 1;
+  string space = 2;
+  DreamProposalState state = 3;
+  int32 page_size = 4;
+  string page_token = 5;
+}
+
+message ListDreamProposalsResponse {
+  repeated DreamProposal dream_proposals = 1;
+  string next_page_token = 2;
+}
+
+message ReviewDreamProposalRequest {
+  string uid = 1 [(google.api.field_behavior) = REQUIRED];
+  bool approve = 2;
+  string note = 3;
+}
+
+// MemoryConflict is a contradiction a dream recorded between two memories. Both
+// stay visible until a person says how it ended.
+message MemoryConflict {
+  string uid = 1 [(google.api.field_behavior) = IDENTIFIER];
+  string space = 2;
+  string memory_a = 3;
+  string memory_b = 4;
+  string description = 5;
+  // open, resolved or dismissed.
+  string state = 6;
+  string resolution = 7;
+  google.protobuf.Timestamp create_time = 8 [(google.api.field_behavior) = OUTPUT_ONLY];
+  google.protobuf.Timestamp update_time = 9 [(google.api.field_behavior) = OUTPUT_ONLY];
+}
+
+message ListMemoryConflictsRequest {
+  string space = 1;
+  string state = 2;
+  int32 page_size = 3;
+  string page_token = 4;
+}
+
+message ListMemoryConflictsResponse {
+  repeated MemoryConflict memory_conflicts = 1;
+  string next_page_token = 2;
+}
+
+message ResolveMemoryConflictRequest {
+  string uid = 1 [(google.api.field_behavior) = REQUIRED];
+  string resolution = 2;
+  bool dismiss = 3;
+}
+
+// MemoryObservation is a recurring pattern. It is weaker than a memory and is
+// never presented as a fact.
+message MemoryObservation {
+  string uid = 1 [(google.api.field_behavior) = IDENTIFIER];
+  string space = 2;
+  string title = 3;
+  string content = 4;
+  double confidence = 5;
+  string status = 6;
+  string review_state = 7;
+  string evidence_state = 8;
+  int64 version = 9;
+  string dream = 10;
+  repeated MemoryEvidence evidence = 11 [(google.api.field_behavior) = OUTPUT_ONLY];
+  google.protobuf.Timestamp create_time = 12 [(google.api.field_behavior) = OUTPUT_ONLY];
+  google.protobuf.Timestamp update_time = 13 [(google.api.field_behavior) = OUTPUT_ONLY];
+}
+
+// MemoryMentalModel is a hypothesis, reflection or summary built from several
+// memories. It is explicitly a model, not an assertion about the world.
+message MemoryMentalModel {
+  string uid = 1 [(google.api.field_behavior) = IDENTIFIER];
+  string space = 2;
+  string title = 3;
+  string content = 4;
+  // pattern, hypothesis, reflection or summary.
+  string model_kind = 5;
+  double confidence = 6;
+  string status = 7;
+  string review_state = 8;
+  string evidence_state = 9;
+  int64 version = 10;
+  string dream = 11;
+  repeated MemoryEvidence evidence = 12 [(google.api.field_behavior) = OUTPUT_ONLY];
+  google.protobuf.Timestamp create_time = 13 [(google.api.field_behavior) = OUTPUT_ONLY];
+  google.protobuf.Timestamp update_time = 14 [(google.api.field_behavior) = OUTPUT_ONLY];
+}
+
+message ListMemoryObservationsRequest {
+  string space = 1;
+  string status = 2;
+  int32 page_size = 3;
+  string page_token = 4;
+}
+
+message ListMemoryObservationsResponse {
+  repeated MemoryObservation observations = 1;
+  string next_page_token = 2;
+}
+
+message ListMemoryMentalModelsRequest {
+  string space = 1;
+  string status = 2;
+  int32 page_size = 3;
+  string page_token = 4;
+}
+
+message ListMemoryMentalModelsResponse {
+  repeated MemoryMentalModel mental_models = 1;
+  string next_page_token = 2;
+}
+
+// DreamConfig is the nightly schedule. It is off until a person turns it on.
+message DreamConfig {
+  bool enabled = 1;
+  // Server-local hour, 0..23.
+  int32 hour = 2;
+  int32 max_memories = 3;
+  int32 max_batches = 4;
+  int32 min_interval_hours = 5;
+  // Optional. Restrict the schedule to these spaces. Empty means every space
+  // that has memories.
+  repeated string spaces = 6;
+  google.protobuf.Timestamp last_run_time = 7 [(google.api.field_behavior) = OUTPUT_ONLY];
+}
+
+message GetDreamConfigRequest {}
+
+message UpdateDreamConfigRequest {
+  DreamConfig dream_config = 1 [(google.api.field_behavior) = REQUIRED];
+
+  // Optional. Fields to change. Empty means every field is applied.
+  string update_mask = 2;
 }

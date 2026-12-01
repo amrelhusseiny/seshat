@@ -148,6 +148,8 @@ type Job struct {
 	SourceID      *int64
 	SourceVersion string
 	State         JobState
+	// Payload carries work-specific identifiers, never text.
+	Payload       string
 	Attempts      int
 	NextRunTs     int64
 	ErrorCode     string
@@ -163,6 +165,9 @@ type EnqueueJob struct {
 	SourceID      *int64
 	SourceVersion string
 	CorrelationID string
+	// Payload is a small JSON object naming what the job works on. It never
+	// contains source text.
+	Payload string
 }
 
 // AuditEvent is one append-only record of a memory mutation or decision.

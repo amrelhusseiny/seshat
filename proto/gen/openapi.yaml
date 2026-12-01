@@ -872,6 +872,301 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/Status'
+    /api/memory/conflicts:
+        get:
+            tags:
+                - MemoryService
+            description: ListMemoryConflicts lists contradictions a dream recorded.
+            operationId: MemoryService_ListMemoryConflicts
+            parameters:
+                - name: space
+                  in: query
+                  schema:
+                    type: string
+                - name: state
+                  in: query
+                  schema:
+                    type: string
+                - name: pageSize
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+                - name: pageToken
+                  in: query
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ListMemoryConflictsResponse'
+                default:
+                    description: Default error response
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Status'
+    /api/memory/conflicts/{uid}:resolve:
+        post:
+            tags:
+                - MemoryService
+            description: |-
+                ResolveMemoryConflict records how a contradiction ended. It never deletes a
+                 memory on its own.
+            operationId: MemoryService_ResolveMemoryConflict
+            parameters:
+                - name: uid
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/ResolveMemoryConflictRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/MemoryConflict'
+                default:
+                    description: Default error response
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Status'
+    /api/memory/dream-config:
+        get:
+            tags:
+                - MemoryService
+            description: GetDreamConfig returns the nightly schedule.
+            operationId: MemoryService_GetDreamConfig
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/DreamConfig'
+                default:
+                    description: Default error response
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Status'
+        patch:
+            tags:
+                - MemoryService
+            description: UpdateDreamConfig changes the nightly schedule. It never starts a dream.
+            operationId: MemoryService_UpdateDreamConfig
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/UpdateDreamConfigRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/DreamConfig'
+                default:
+                    description: Default error response
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Status'
+    /api/memory/dream-proposals:
+        get:
+            tags:
+                - MemoryService
+            description: ListDreamProposals lists proposals, newest first.
+            operationId: MemoryService_ListDreamProposals
+            parameters:
+                - name: dream
+                  in: query
+                  schema:
+                    type: string
+                - name: space
+                  in: query
+                  schema:
+                    type: string
+                - name: state
+                  in: query
+                  schema:
+                    enum:
+                        - DREAM_PROPOSAL_STATE_UNSPECIFIED
+                        - DREAM_PROPOSAL_STATE_PROPOSED
+                        - DREAM_PROPOSAL_STATE_STALE
+                        - DREAM_PROPOSAL_STATE_APPLIED
+                        - DREAM_PROPOSAL_STATE_REJECTED
+                        - DREAM_PROPOSAL_STATE_FAILED
+                    type: string
+                    format: enum
+                - name: pageSize
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+                - name: pageToken
+                  in: query
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ListDreamProposalsResponse'
+                default:
+                    description: Default error response
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Status'
+    /api/memory/dream-proposals/{uid}:review:
+        post:
+            tags:
+                - MemoryService
+            description: |-
+                ReviewDreamProposal approves or rejects one proposal. Approving is the only
+                 way a dream changes a memory, and it re-verifies the evidence and the target
+                 version first.
+            operationId: MemoryService_ReviewDreamProposal
+            parameters:
+                - name: uid
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/ReviewDreamProposalRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/DreamProposal'
+                default:
+                    description: Default error response
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Status'
+    /api/memory/dreams:
+        get:
+            tags:
+                - MemoryService
+            description: ListDreams lists consolidation runs newest first.
+            operationId: MemoryService_ListDreams
+            parameters:
+                - name: space
+                  in: query
+                  schema:
+                    type: string
+                - name: state
+                  in: query
+                  schema:
+                    enum:
+                        - DREAM_STATE_UNSPECIFIED
+                        - DREAM_STATE_QUEUED
+                        - DREAM_STATE_RUNNING
+                        - DREAM_STATE_COMPLETED
+                        - DREAM_STATE_COMPLETED_WITH_ERRORS
+                        - DREAM_STATE_FAILED
+                        - DREAM_STATE_CANCELLED
+                        - DREAM_STATE_SUPERSEDED
+                    type: string
+                    format: enum
+                - name: pageSize
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+                - name: pageToken
+                  in: query
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ListDreamsResponse'
+                default:
+                    description: Default error response
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Status'
+        post:
+            tags:
+                - MemoryService
+            description: |-
+                RunDream queues a consolidation run over one space. It answers immediately:
+                 the dream worker reads memories and evidence, and every conclusion becomes a
+                 proposal that waits for a person.
+            operationId: MemoryService_RunDream
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/RunDreamRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Dream'
+                default:
+                    description: Default error response
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Status'
+    /api/memory/dreams/{uid}:
+        get:
+            tags:
+                - MemoryService
+            description: GetDream returns one run with its proposals.
+            operationId: MemoryService_GetDream
+            parameters:
+                - name: uid
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/DreamDetail'
+                default:
+                    description: Default error response
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Status'
     /api/memory/jobs:
         get:
             tags:
@@ -1212,6 +1507,80 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/MemoryDetail'
+                default:
+                    description: Default error response
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Status'
+    /api/memory/mental-models:
+        get:
+            tags:
+                - MemoryService
+            description: ListMemoryMentalModels lists hypotheses, reflections and summaries.
+            operationId: MemoryService_ListMemoryMentalModels
+            parameters:
+                - name: space
+                  in: query
+                  schema:
+                    type: string
+                - name: status
+                  in: query
+                  schema:
+                    type: string
+                - name: pageSize
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+                - name: pageToken
+                  in: query
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ListMemoryMentalModelsResponse'
+                default:
+                    description: Default error response
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Status'
+    /api/memory/observations:
+        get:
+            tags:
+                - MemoryService
+            description: ListMemoryObservations lists patterns noticed across evidence.
+            operationId: MemoryService_ListMemoryObservations
+            parameters:
+                - name: space
+                  in: query
+                  schema:
+                    type: string
+                - name: status
+                  in: query
+                  schema:
+                    type: string
+                - name: pageSize
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+                - name: pageToken
+                  in: query
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ListMemoryObservationsResponse'
                 default:
                     description: Default error response
                     content:
@@ -4845,6 +5214,214 @@ components:
                         Required. The resource name of the invitation.
                          Format: spaces/{space}/invitations/{invitation}
             description: Request message for SpaceService.DeclineSpaceInvitation.
+        Dream:
+            type: object
+            properties:
+                uid:
+                    type: string
+                space:
+                    type: string
+                initiatedBy:
+                    enum:
+                        - DREAM_INITIATION_UNSPECIFIED
+                        - DREAM_INITIATION_MANUAL
+                        - DREAM_INITIATION_SCHEDULED
+                        - DREAM_INITIATION_SCOPED
+                    type: string
+                    format: enum
+                state:
+                    enum:
+                        - DREAM_STATE_UNSPECIFIED
+                        - DREAM_STATE_QUEUED
+                        - DREAM_STATE_RUNNING
+                        - DREAM_STATE_COMPLETED
+                        - DREAM_STATE_COMPLETED_WITH_ERRORS
+                        - DREAM_STATE_FAILED
+                        - DREAM_STATE_CANCELLED
+                        - DREAM_STATE_SUPERSEDED
+                    type: string
+                    format: enum
+                model:
+                    readOnly: true
+                    type: string
+                    description: Output only. The model that ran it.
+                memoryCount:
+                    readOnly: true
+                    type: integer
+                    description: Output only. How many memories the run considered.
+                    format: int32
+                batchCount:
+                    readOnly: true
+                    type: integer
+                    format: int32
+                proposalCount:
+                    readOnly: true
+                    type: integer
+                    format: int32
+                errorCode:
+                    readOnly: true
+                    type: string
+                    description: Output only. A safe reason when it did not complete.
+                errorMessage:
+                    readOnly: true
+                    type: string
+                createTime:
+                    readOnly: true
+                    type: string
+                    format: date-time
+                startTime:
+                    readOnly: true
+                    type: string
+                    format: date-time
+                finishTime:
+                    readOnly: true
+                    type: string
+                    format: date-time
+            description: Dream is one consolidation run. It is confined to one space and one person.
+        DreamConfig:
+            type: object
+            properties:
+                enabled:
+                    type: boolean
+                hour:
+                    type: integer
+                    description: Server-local hour, 0..23.
+                    format: int32
+                maxMemories:
+                    type: integer
+                    format: int32
+                maxBatches:
+                    type: integer
+                    format: int32
+                minIntervalHours:
+                    type: integer
+                    format: int32
+                spaces:
+                    type: array
+                    items:
+                        type: string
+                    description: |-
+                        Optional. Restrict the schedule to these spaces. Empty means every space
+                         that has memories.
+                lastRunTime:
+                    readOnly: true
+                    type: string
+                    format: date-time
+            description: DreamConfig is the nightly schedule. It is off until a person turns it on.
+        DreamDetail:
+            type: object
+            properties:
+                dream:
+                    $ref: '#/components/schemas/Dream'
+                proposals:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/DreamProposal'
+            description: DreamDetail is one run with its proposals.
+        DreamProposal:
+            type: object
+            properties:
+                uid:
+                    type: string
+                dream:
+                    type: string
+                space:
+                    type: string
+                kind:
+                    enum:
+                        - DREAM_PROPOSAL_KIND_UNSPECIFIED
+                        - DREAM_PROPOSAL_KIND_ADD
+                        - DREAM_PROPOSAL_KIND_UPDATE
+                        - DREAM_PROPOSAL_KIND_OBSOLETE
+                        - DREAM_PROPOSAL_KIND_MERGE
+                        - DREAM_PROPOSAL_KIND_CONFLICT
+                        - DREAM_PROPOSAL_KIND_OBSERVATION
+                        - DREAM_PROPOSAL_KIND_MENTAL_MODEL
+                    type: string
+                    format: enum
+                targetMemory:
+                    type: string
+                    description: Empty for add, observation and mental_model.
+                targetMemoryVersion:
+                    readOnly: true
+                    type: string
+                    description: |-
+                        Output only. The version the dream saw. An approval against a newer version
+                         fails instead of overwriting the person's edit.
+                title:
+                    type: string
+                content:
+                    type: string
+                memoryKind:
+                    enum:
+                        - MEMORY_KIND_UNSPECIFIED
+                        - MEMORY_KIND_FACT
+                        - MEMORY_KIND_PREFERENCE
+                        - MEMORY_KIND_EVENT
+                        - MEMORY_KIND_RELATIONSHIP
+                        - MEMORY_KIND_PROFILE
+                        - MEMORY_KIND_NOTE
+                    type: string
+                    format: enum
+                modelKind:
+                    readOnly: true
+                    type: string
+                    description: Output only. pattern, hypothesis, reflection or summary.
+                confidence:
+                    type: number
+                    format: double
+                rationale:
+                    type: string
+                mergeMemories:
+                    readOnly: true
+                    type: array
+                    items:
+                        type: string
+                    description: Output only. For a merge, the memories to absorb.
+                conflictMemory:
+                    readOnly: true
+                    type: string
+                    description: Output only. For a conflict, the contradicting memory.
+                evidence:
+                    readOnly: true
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/MemoryEvidence'
+                state:
+                    readOnly: true
+                    enum:
+                        - DREAM_PROPOSAL_STATE_UNSPECIFIED
+                        - DREAM_PROPOSAL_STATE_PROPOSED
+                        - DREAM_PROPOSAL_STATE_STALE
+                        - DREAM_PROPOSAL_STATE_APPLIED
+                        - DREAM_PROPOSAL_STATE_REJECTED
+                        - DREAM_PROPOSAL_STATE_FAILED
+                    type: string
+                    format: enum
+                resultUid:
+                    readOnly: true
+                    type: string
+                    description: Output only. The memory, observation, mental model or conflict it produced.
+                reviewNote:
+                    readOnly: true
+                    type: string
+                reviewTime:
+                    readOnly: true
+                    type: string
+                    format: date-time
+                errorCode:
+                    readOnly: true
+                    type: string
+                errorMessage:
+                    readOnly: true
+                    type: string
+                createTime:
+                    readOnly: true
+                    type: string
+                    format: date-time
+            description: |-
+                DreamProposal is one verified suggestion. It cites only evidence that was in
+                 the dream's batch.
         FieldMapping:
             type: object
             properties:
@@ -5465,6 +6042,24 @@ components:
                     type: string
                     description: The opaque token for the next page, empty on the last page.
             description: Response message for CalendarService.ListCalendarEvents.
+        ListDreamProposalsResponse:
+            type: object
+            properties:
+                dreamProposals:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/DreamProposal'
+                nextPageToken:
+                    type: string
+        ListDreamsResponse:
+            type: object
+            properties:
+                dreams:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/Dream'
+                nextPageToken:
+                    type: string
         ListIdentityProvidersResponse:
             type: object
             properties:
@@ -5555,6 +6150,15 @@ components:
                         $ref: '#/components/schemas/MemoryAuditEvent'
                 nextPageToken:
                     type: string
+        ListMemoryConflictsResponse:
+            type: object
+            properties:
+                memoryConflicts:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/MemoryConflict'
+                nextPageToken:
+                    type: string
         ListMemoryJobsResponse:
             type: object
             properties:
@@ -5562,6 +6166,24 @@ components:
                     type: array
                     items:
                         $ref: '#/components/schemas/MemoryJob'
+                nextPageToken:
+                    type: string
+        ListMemoryMentalModelsResponse:
+            type: object
+            properties:
+                mentalModels:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/MemoryMentalModel'
+                nextPageToken:
+                    type: string
+        ListMemoryObservationsResponse:
+            type: object
+            properties:
+                observations:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/MemoryObservation'
                 nextPageToken:
                     type: string
         ListMemoryProviderConfigsResponse:
@@ -6161,6 +6783,35 @@ components:
                     type: string
                     description: Correlates several events from one operation.
             description: MemoryAuditEvent is one append-only record.
+        MemoryConflict:
+            type: object
+            properties:
+                uid:
+                    type: string
+                space:
+                    type: string
+                memoryA:
+                    type: string
+                memoryB:
+                    type: string
+                description:
+                    type: string
+                state:
+                    type: string
+                    description: open, resolved or dismissed.
+                resolution:
+                    type: string
+                createTime:
+                    readOnly: true
+                    type: string
+                    format: date-time
+                updateTime:
+                    readOnly: true
+                    type: string
+                    format: date-time
+            description: |-
+                MemoryConflict is a contradiction a dream recorded between two memories. Both
+                 stay visible until a person says how it ended.
         MemoryDetail:
             type: object
             properties:
@@ -6283,6 +6934,89 @@ components:
                     description: Output only. When the job was last changed.
                     format: date-time
             description: MemoryJob is one durable processing queue entry.
+        MemoryMentalModel:
+            type: object
+            properties:
+                uid:
+                    type: string
+                space:
+                    type: string
+                title:
+                    type: string
+                content:
+                    type: string
+                modelKind:
+                    type: string
+                    description: pattern, hypothesis, reflection or summary.
+                confidence:
+                    type: number
+                    format: double
+                status:
+                    type: string
+                reviewState:
+                    type: string
+                evidenceState:
+                    type: string
+                version:
+                    type: string
+                dream:
+                    type: string
+                evidence:
+                    readOnly: true
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/MemoryEvidence'
+                createTime:
+                    readOnly: true
+                    type: string
+                    format: date-time
+                updateTime:
+                    readOnly: true
+                    type: string
+                    format: date-time
+            description: |-
+                MemoryMentalModel is a hypothesis, reflection or summary built from several
+                 memories. It is explicitly a model, not an assertion about the world.
+        MemoryObservation:
+            type: object
+            properties:
+                uid:
+                    type: string
+                space:
+                    type: string
+                title:
+                    type: string
+                content:
+                    type: string
+                confidence:
+                    type: number
+                    format: double
+                status:
+                    type: string
+                reviewState:
+                    type: string
+                evidenceState:
+                    type: string
+                version:
+                    type: string
+                dream:
+                    type: string
+                evidence:
+                    readOnly: true
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/MemoryEvidence'
+                createTime:
+                    readOnly: true
+                    type: string
+                    format: date-time
+                updateTime:
+                    readOnly: true
+                    type: string
+                    format: date-time
+            description: |-
+                MemoryObservation is a recurring pattern. It is weaker than a memory and is
+                 never presented as a fact.
         MemoryOverview:
             type: object
             properties:
@@ -6950,6 +7684,17 @@ components:
                         $ref: '#/components/schemas/MemoView'
                     description: The memo views in their new order.
             description: Response message for UserService.ReorderMemoViews.
+        ResolveMemoryConflictRequest:
+            required:
+                - uid
+            type: object
+            properties:
+                uid:
+                    type: string
+                resolution:
+                    type: string
+                dismiss:
+                    type: boolean
         RetryMemoryJobRequest:
             required:
                 - uid
@@ -6958,6 +7703,17 @@ components:
                 uid:
                     type: string
                     description: Required. The uid of the job to retry.
+        ReviewDreamProposalRequest:
+            required:
+                - uid
+            type: object
+            properties:
+                uid:
+                    type: string
+                approve:
+                    type: boolean
+                note:
+                    type: string
         ReviewMemoryRequest:
             required:
                 - uid
@@ -6969,6 +7725,17 @@ components:
                     type: boolean
                 note:
                     type: string
+        RunDreamRequest:
+            type: object
+            properties:
+                space:
+                    type: string
+                    description: Optional. Defaults to the personal space.
+                memoryUids:
+                    type: array
+                    items:
+                        type: string
+                    description: Optional. Restrict the run to these memory uids.
         SearchMemoryResponse:
             type: object
             properties:
@@ -7374,6 +8141,16 @@ components:
                 kind:
                     type: string
                     description: Required. The role to test.
+        UpdateDreamConfigRequest:
+            required:
+                - dreamConfig
+            type: object
+            properties:
+                dreamConfig:
+                    $ref: '#/components/schemas/DreamConfig'
+                updateMask:
+                    type: string
+                    description: Optional. Fields to change. Empty means every field is applied.
         UpdateMemorySourceControlsRequest:
             required:
                 - kind

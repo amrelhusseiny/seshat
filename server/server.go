@@ -17,6 +17,7 @@ import (
 
 	"github.com/usememos/memos/core/memopayload"
 	"github.com/usememos/memos/core/memory"
+	"github.com/usememos/memos/core/memory/dreaming"
 	"github.com/usememos/memos/core/memory/embedding"
 	"github.com/usememos/memos/core/memory/extraction"
 	"github.com/usememos/memos/core/memory/provider"
@@ -229,6 +230,11 @@ func (s *Server) startBackgroundJobs() {
 			return extraction.New(s.Memory, gateway)
 		})
 		s.backgroundJobs.Go(func() { extractionSupervisor.Run(ctx) })
+		dreamSupervisor := workers.New(s.Memory, memory.ProviderKindDream, func(gateway *provider.Gateway) workers.Runner {
+			return dreaming.New(s.Memory, gateway)
+		})
+		s.backgroundJobs.Go(func() { dreamSupervisor.Run(ctx) })
+		s.backgroundJobs.Go(func() { dreaming.NewScheduler(s.Memory).Run(ctx) })
 	}
 }
 

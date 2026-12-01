@@ -198,27 +198,47 @@ FROM memory m JOIN memory_space sp ON sp.id = m.space_id`
 
 // CreateMemory stores a derived memory with version 1 and its evidence.
 func (d *Database) CreateMemory(ctx context.Context, input CreateMemoryInput) (*MemoryDetail, error) {
+	now := d.now().Unix()
+	tx, err := d.db.BeginTx(ctx, nil)
+	if err != nil {
+		return nil, errors.Wrap(err, "begin memory creation")
+	}
+	defer func() { _ = tx.Rollback() }()
+	uid, err := d.createMemoryTx(ctx, tx, now, input)
+	if err != nil {
+		return nil, err
+	}
+	if err := tx.Commit(); err != nil {
+		return nil, errors.Wrap(err, "commit memory creation")
+	}
+	return d.GetMemory(ctx, uid)
+}
+
+// createMemoryTx inserts one memory, its first version, its evidence and its
+// audit event inside an existing transaction. Reviewing a dream proposal uses
+// the same code, so an approved memory is created exactly like a manual one.
+func (d *Database) createMemoryTx(ctx context.Context, tx *sql.Tx, now int64, input CreateMemoryInput) (string, error) {
 	if input.Origin == "" {
 		input.Origin = MemoryOriginManual
 	}
 	switch input.Origin {
 	case MemoryOriginManual, MemoryOriginExtraction, MemoryOriginDream, MemoryOriginImport:
 	default:
-		return nil, errors.Errorf("unknown memory origin %q", input.Origin)
+		return "", errors.Errorf("unknown memory origin %q", input.Origin)
 	}
 	if !input.Kind.Valid() {
-		return nil, errors.Errorf("unknown memory kind %q", input.Kind)
+		return "", errors.Errorf("unknown memory kind %q", input.Kind)
 	}
 	title := strings.TrimSpace(input.Title)
 	content := strings.TrimSpace(input.Content)
 	if title == "" || content == "" {
-		return nil, errors.New("a memory needs a title and content")
+		return "", errors.New("a memory needs a title and content")
 	}
 	if len(title) > 300 || len(content) > 8000 {
-		return nil, errors.New("memory title or content is too long")
+		return "", errors.New("memory title or content is too long")
 	}
-	// Sanitize the material again: extraction output is derived from sanitized
-	// text, but a model can repeat a value that detection removed.
+	// Sanitize the material again: extraction and dream output is derived from
+	// sanitized text, but a model can repeat a value that detection removed.
 	clean := sanitize.New().Sanitize(title + "\n" + content)
 	title, content = splitSanitizedTitle(clean.Text)
 
@@ -226,15 +246,9 @@ func (d *Database) CreateMemory(ctx context.Context, input CreateMemoryInput) (*
 	if spaceUID == "" {
 		spaceUID = DefaultSpaceUID
 	}
-	now := d.now().Unix()
-	tx, err := d.db.BeginTx(ctx, nil)
-	if err != nil {
-		return nil, errors.Wrap(err, "begin memory creation")
-	}
-	defer func() { _ = tx.Rollback() }()
 	space, err := ensureSpaceTx(ctx, tx, now, spaceUID)
 	if err != nil {
-		return nil, err
+		return "", err
 	}
 	status, review, lastConfirmed := MemoryStatusProposed, MemoryReviewUnreviewed, int64(0)
 	switch input.Origin {
@@ -250,18 +264,18 @@ VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'supported', 1, ?, ?, ?)`,
 		uid, space.ID, input.CreatorID, input.Kind, title, content, status, review, clampConfidence(input.Confidence),
 		input.Origin, now, now, lastConfirmed)
 	if err != nil {
-		return nil, errors.Wrap(err, "insert memory")
+		return "", errors.Wrap(err, "insert memory")
 	}
 	memoryID, err := result.LastInsertId()
 	if err != nil {
-		return nil, errors.Wrap(err, "read memory id")
+		return "", errors.Wrap(err, "read memory id")
 	}
 	if err := insertMemoryVersionTx(ctx, tx, now, memoryID, 1, title, content, string(status),
 		clampConfidence(input.Confidence), "create", input.Actor, input.Model, ""); err != nil {
-		return nil, err
+		return "", err
 	}
 	if err := linkEvidenceTx(ctx, tx, now, memoryID, 1, space.ID, input.Evidence); err != nil {
-		return nil, err
+		return "", err
 	}
 	audit := input.Actor
 	audit.Action = "memory.created"
@@ -276,12 +290,9 @@ VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'supported', 1, ?, ?, ?)`,
 	audit.Detail["space"] = spaceUID
 	audit.Detail["evidence"] = len(input.Evidence)
 	if _, err := d.appendAuditTx(ctx, tx, now, audit); err != nil {
-		return nil, err
+		return "", err
 	}
-	if err := tx.Commit(); err != nil {
-		return nil, errors.Wrap(err, "commit memory creation")
-	}
-	return d.GetMemory(ctx, uid)
+	return uid, nil
 }
 
 // GetMemory returns one memory with its versions and evidence.
@@ -433,15 +444,26 @@ func (d *Database) UpdateMemory(ctx context.Context, uid string, input UpdateMem
 		return nil, errors.Wrap(err, "begin memory update")
 	}
 	defer func() { _ = tx.Rollback() }()
-	memory, err := getMemoryTx(ctx, tx, uid)
-	if err != nil {
+	if _, err := d.updateMemoryTx(ctx, tx, now, uid, input); err != nil {
 		return nil, err
 	}
+	if err := tx.Commit(); err != nil {
+		return nil, errors.Wrap(err, "commit memory update")
+	}
+	return d.GetMemory(ctx, uid)
+}
+
+// updateMemoryTx writes one version inside an existing transaction.
+func (d *Database) updateMemoryTx(ctx context.Context, tx *sql.Tx, now int64, uid string, input UpdateMemoryInput) (string, error) {
+	memory, err := getMemoryTx(ctx, tx, uid)
+	if err != nil {
+		return "", err
+	}
 	if memory == nil {
-		return nil, errors.Errorf("memory %s does not exist", uid)
+		return "", errors.Errorf("memory %s does not exist", uid)
 	}
 	if memory.Status == MemoryStatusRemoved {
-		return nil, errors.New("a removed memory cannot be edited")
+		return "", errors.New("a removed memory cannot be edited")
 	}
 	title, content, kind, confidence := memory.Title, memory.Content, memory.Kind, memory.Confidence
 	if input.Title != nil {
@@ -452,7 +474,7 @@ func (d *Database) UpdateMemory(ctx context.Context, uid string, input UpdateMem
 	}
 	if input.Kind != nil {
 		if !input.Kind.Valid() {
-			return nil, errors.Errorf("unknown memory kind %q", *input.Kind)
+			return "", errors.Errorf("unknown memory kind %q", *input.Kind)
 		}
 		kind = *input.Kind
 	}
@@ -460,10 +482,10 @@ func (d *Database) UpdateMemory(ctx context.Context, uid string, input UpdateMem
 		confidence = clampConfidence(*input.Confidence)
 	}
 	if title == "" || content == "" {
-		return nil, errors.New("a memory needs a title and content")
+		return "", errors.New("a memory needs a title and content")
 	}
 	if len(title) > 300 || len(content) > 8000 {
-		return nil, errors.New("memory title or content is too long")
+		return "", errors.New("memory title or content is too long")
 	}
 	clean := sanitize.New().Sanitize(title + "\n" + content)
 	title, content = splitSanitizedTitle(clean.Text)
@@ -475,33 +497,33 @@ func (d *Database) UpdateMemory(ctx context.Context, uid string, input UpdateMem
 	switch changeKind {
 	case "update", "correct", "merge":
 	default:
-		return nil, errors.Errorf("unsupported memory change kind %q", changeKind)
+		return "", errors.Errorf("unsupported memory change kind %q", changeKind)
 	}
 	version := memory.Version + 1
 	if _, err := tx.ExecContext(ctx, `
 UPDATE memory SET title = ?, content = ?, kind = ?, confidence = ?, version = ?,
   updated_ts = ?, last_confirmed_ts = ?
 WHERE id = ?`, title, content, kind, confidence, version, now, now, memory.ID); err != nil {
-		return nil, errors.Wrapf(err, "update memory %s", uid)
+		return "", errors.Wrapf(err, "update memory %s", uid)
 	}
 	if err := insertMemoryVersionTx(ctx, tx, now, memory.ID, version, title, content,
 		string(memory.Status), confidence, changeKind, input.Actor, input.Model, input.Note); err != nil {
-		return nil, err
+		return "", err
 	}
 	if input.ReplaceEvidence {
 		if _, err := tx.ExecContext(ctx, `DELETE FROM memory_provenance WHERE memory_id = ? AND memory_version = ?`,
 			memory.ID, version); err != nil {
-			return nil, errors.Wrap(err, "replace memory evidence")
+			return "", errors.Wrap(err, "replace memory evidence")
 		}
 		spaceID, err := spaceIDForMemoryTx(ctx, tx, memory.ID)
 		if err != nil {
-			return nil, err
+			return "", err
 		}
 		if err := linkEvidenceTx(ctx, tx, now, memory.ID, version, spaceID, input.Evidence); err != nil {
-			return nil, err
+			return "", err
 		}
 	} else if err := copyEvidenceTx(ctx, tx, now, memory.ID, memory.Version, version); err != nil {
-		return nil, err
+		return "", err
 	}
 	audit := input.Actor
 	audit.Action = "memory.updated"
@@ -515,12 +537,9 @@ WHERE id = ?`, title, content, kind, confidence, version, now, now, memory.ID); 
 	audit.Detail["change_kind"] = changeKind
 	audit.Detail["version"] = version
 	if _, err := d.appendAuditTx(ctx, tx, now, audit); err != nil {
-		return nil, err
+		return "", err
 	}
-	if err := tx.Commit(); err != nil {
-		return nil, errors.Wrap(err, "commit memory update")
-	}
-	return d.GetMemory(ctx, uid)
+	return uid, nil
 }
 
 // ReviewMemory records a human decision about a proposed memory. It never
@@ -653,7 +672,9 @@ WHERE p.source_id = ? AND p.memory_version = m.version`, sourceID)
 			return err
 		}
 	}
-	return nil
+	// Observations, mental models and unreviewed proposals cite the same
+	// sources. Losing evidence must reach them in the same transaction.
+	return reconcileCognitionForSourceTx(ctx, tx, sourceID, now, entry)
 }
 
 func reevaluateMemoryEvidenceTx(ctx context.Context, tx *sql.Tx, memoryID, now int64, entry AuditEntry) error {

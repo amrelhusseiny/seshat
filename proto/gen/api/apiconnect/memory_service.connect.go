@@ -98,6 +98,37 @@ const (
 	// MemoryServiceReconcileMemorySourcesProcedure is the fully-qualified name of the MemoryService's
 	// ReconcileMemorySources RPC.
 	MemoryServiceReconcileMemorySourcesProcedure = "/memos.api.MemoryService/ReconcileMemorySources"
+	// MemoryServiceRunDreamProcedure is the fully-qualified name of the MemoryService's RunDream RPC.
+	MemoryServiceRunDreamProcedure = "/memos.api.MemoryService/RunDream"
+	// MemoryServiceListDreamsProcedure is the fully-qualified name of the MemoryService's ListDreams
+	// RPC.
+	MemoryServiceListDreamsProcedure = "/memos.api.MemoryService/ListDreams"
+	// MemoryServiceGetDreamProcedure is the fully-qualified name of the MemoryService's GetDream RPC.
+	MemoryServiceGetDreamProcedure = "/memos.api.MemoryService/GetDream"
+	// MemoryServiceListDreamProposalsProcedure is the fully-qualified name of the MemoryService's
+	// ListDreamProposals RPC.
+	MemoryServiceListDreamProposalsProcedure = "/memos.api.MemoryService/ListDreamProposals"
+	// MemoryServiceReviewDreamProposalProcedure is the fully-qualified name of the MemoryService's
+	// ReviewDreamProposal RPC.
+	MemoryServiceReviewDreamProposalProcedure = "/memos.api.MemoryService/ReviewDreamProposal"
+	// MemoryServiceListMemoryConflictsProcedure is the fully-qualified name of the MemoryService's
+	// ListMemoryConflicts RPC.
+	MemoryServiceListMemoryConflictsProcedure = "/memos.api.MemoryService/ListMemoryConflicts"
+	// MemoryServiceResolveMemoryConflictProcedure is the fully-qualified name of the MemoryService's
+	// ResolveMemoryConflict RPC.
+	MemoryServiceResolveMemoryConflictProcedure = "/memos.api.MemoryService/ResolveMemoryConflict"
+	// MemoryServiceListMemoryObservationsProcedure is the fully-qualified name of the MemoryService's
+	// ListMemoryObservations RPC.
+	MemoryServiceListMemoryObservationsProcedure = "/memos.api.MemoryService/ListMemoryObservations"
+	// MemoryServiceListMemoryMentalModelsProcedure is the fully-qualified name of the MemoryService's
+	// ListMemoryMentalModels RPC.
+	MemoryServiceListMemoryMentalModelsProcedure = "/memos.api.MemoryService/ListMemoryMentalModels"
+	// MemoryServiceGetDreamConfigProcedure is the fully-qualified name of the MemoryService's
+	// GetDreamConfig RPC.
+	MemoryServiceGetDreamConfigProcedure = "/memos.api.MemoryService/GetDreamConfig"
+	// MemoryServiceUpdateDreamConfigProcedure is the fully-qualified name of the MemoryService's
+	// UpdateDreamConfig RPC.
+	MemoryServiceUpdateDreamConfigProcedure = "/memos.api.MemoryService/UpdateDreamConfig"
 )
 
 // MemoryServiceClient is a client for the memos.api.MemoryService service.
@@ -163,6 +194,33 @@ type MemoryServiceClient interface {
 	// task and calendar event is re-read, projected and re-hashed. It never
 	// contacts a provider.
 	ReconcileMemorySources(context.Context, *connect.Request[api.ReconcileMemorySourcesRequest]) (*connect.Response[api.ReconcileMemorySourcesResponse], error)
+	// RunDream queues a consolidation run over one space. It answers immediately:
+	// the dream worker reads memories and evidence, and every conclusion becomes a
+	// proposal that waits for a person.
+	RunDream(context.Context, *connect.Request[api.RunDreamRequest]) (*connect.Response[api.Dream], error)
+	// ListDreams lists consolidation runs newest first.
+	ListDreams(context.Context, *connect.Request[api.ListDreamsRequest]) (*connect.Response[api.ListDreamsResponse], error)
+	// GetDream returns one run with its proposals.
+	GetDream(context.Context, *connect.Request[api.GetDreamRequest]) (*connect.Response[api.DreamDetail], error)
+	// ListDreamProposals lists proposals, newest first.
+	ListDreamProposals(context.Context, *connect.Request[api.ListDreamProposalsRequest]) (*connect.Response[api.ListDreamProposalsResponse], error)
+	// ReviewDreamProposal approves or rejects one proposal. Approving is the only
+	// way a dream changes a memory, and it re-verifies the evidence and the target
+	// version first.
+	ReviewDreamProposal(context.Context, *connect.Request[api.ReviewDreamProposalRequest]) (*connect.Response[api.DreamProposal], error)
+	// ListMemoryConflicts lists contradictions a dream recorded.
+	ListMemoryConflicts(context.Context, *connect.Request[api.ListMemoryConflictsRequest]) (*connect.Response[api.ListMemoryConflictsResponse], error)
+	// ResolveMemoryConflict records how a contradiction ended. It never deletes a
+	// memory on its own.
+	ResolveMemoryConflict(context.Context, *connect.Request[api.ResolveMemoryConflictRequest]) (*connect.Response[api.MemoryConflict], error)
+	// ListMemoryObservations lists patterns noticed across evidence.
+	ListMemoryObservations(context.Context, *connect.Request[api.ListMemoryObservationsRequest]) (*connect.Response[api.ListMemoryObservationsResponse], error)
+	// ListMemoryMentalModels lists hypotheses, reflections and summaries.
+	ListMemoryMentalModels(context.Context, *connect.Request[api.ListMemoryMentalModelsRequest]) (*connect.Response[api.ListMemoryMentalModelsResponse], error)
+	// GetDreamConfig returns the nightly schedule.
+	GetDreamConfig(context.Context, *connect.Request[api.GetDreamConfigRequest]) (*connect.Response[api.DreamConfig], error)
+	// UpdateDreamConfig changes the nightly schedule. It never starts a dream.
+	UpdateDreamConfig(context.Context, *connect.Request[api.UpdateDreamConfigRequest]) (*connect.Response[api.DreamConfig], error)
 }
 
 // NewMemoryServiceClient constructs a client for the memos.api.MemoryService service. By default,
@@ -308,6 +366,72 @@ func NewMemoryServiceClient(httpClient connect.HTTPClient, baseURL string, opts 
 			connect.WithSchema(memoryServiceMethods.ByName("ReconcileMemorySources")),
 			connect.WithClientOptions(opts...),
 		),
+		runDream: connect.NewClient[api.RunDreamRequest, api.Dream](
+			httpClient,
+			baseURL+MemoryServiceRunDreamProcedure,
+			connect.WithSchema(memoryServiceMethods.ByName("RunDream")),
+			connect.WithClientOptions(opts...),
+		),
+		listDreams: connect.NewClient[api.ListDreamsRequest, api.ListDreamsResponse](
+			httpClient,
+			baseURL+MemoryServiceListDreamsProcedure,
+			connect.WithSchema(memoryServiceMethods.ByName("ListDreams")),
+			connect.WithClientOptions(opts...),
+		),
+		getDream: connect.NewClient[api.GetDreamRequest, api.DreamDetail](
+			httpClient,
+			baseURL+MemoryServiceGetDreamProcedure,
+			connect.WithSchema(memoryServiceMethods.ByName("GetDream")),
+			connect.WithClientOptions(opts...),
+		),
+		listDreamProposals: connect.NewClient[api.ListDreamProposalsRequest, api.ListDreamProposalsResponse](
+			httpClient,
+			baseURL+MemoryServiceListDreamProposalsProcedure,
+			connect.WithSchema(memoryServiceMethods.ByName("ListDreamProposals")),
+			connect.WithClientOptions(opts...),
+		),
+		reviewDreamProposal: connect.NewClient[api.ReviewDreamProposalRequest, api.DreamProposal](
+			httpClient,
+			baseURL+MemoryServiceReviewDreamProposalProcedure,
+			connect.WithSchema(memoryServiceMethods.ByName("ReviewDreamProposal")),
+			connect.WithClientOptions(opts...),
+		),
+		listMemoryConflicts: connect.NewClient[api.ListMemoryConflictsRequest, api.ListMemoryConflictsResponse](
+			httpClient,
+			baseURL+MemoryServiceListMemoryConflictsProcedure,
+			connect.WithSchema(memoryServiceMethods.ByName("ListMemoryConflicts")),
+			connect.WithClientOptions(opts...),
+		),
+		resolveMemoryConflict: connect.NewClient[api.ResolveMemoryConflictRequest, api.MemoryConflict](
+			httpClient,
+			baseURL+MemoryServiceResolveMemoryConflictProcedure,
+			connect.WithSchema(memoryServiceMethods.ByName("ResolveMemoryConflict")),
+			connect.WithClientOptions(opts...),
+		),
+		listMemoryObservations: connect.NewClient[api.ListMemoryObservationsRequest, api.ListMemoryObservationsResponse](
+			httpClient,
+			baseURL+MemoryServiceListMemoryObservationsProcedure,
+			connect.WithSchema(memoryServiceMethods.ByName("ListMemoryObservations")),
+			connect.WithClientOptions(opts...),
+		),
+		listMemoryMentalModels: connect.NewClient[api.ListMemoryMentalModelsRequest, api.ListMemoryMentalModelsResponse](
+			httpClient,
+			baseURL+MemoryServiceListMemoryMentalModelsProcedure,
+			connect.WithSchema(memoryServiceMethods.ByName("ListMemoryMentalModels")),
+			connect.WithClientOptions(opts...),
+		),
+		getDreamConfig: connect.NewClient[api.GetDreamConfigRequest, api.DreamConfig](
+			httpClient,
+			baseURL+MemoryServiceGetDreamConfigProcedure,
+			connect.WithSchema(memoryServiceMethods.ByName("GetDreamConfig")),
+			connect.WithClientOptions(opts...),
+		),
+		updateDreamConfig: connect.NewClient[api.UpdateDreamConfigRequest, api.DreamConfig](
+			httpClient,
+			baseURL+MemoryServiceUpdateDreamConfigProcedure,
+			connect.WithSchema(memoryServiceMethods.ByName("UpdateDreamConfig")),
+			connect.WithClientOptions(opts...),
+		),
 	}
 }
 
@@ -335,6 +459,17 @@ type memoryServiceClient struct {
 	updateMemoryProviderConfig *connect.Client[api.UpdateMemoryProviderConfigRequest, api.MemoryProviderConfig]
 	testMemoryProvider         *connect.Client[api.TestMemoryProviderRequest, api.MemoryProviderTestResult]
 	reconcileMemorySources     *connect.Client[api.ReconcileMemorySourcesRequest, api.ReconcileMemorySourcesResponse]
+	runDream                   *connect.Client[api.RunDreamRequest, api.Dream]
+	listDreams                 *connect.Client[api.ListDreamsRequest, api.ListDreamsResponse]
+	getDream                   *connect.Client[api.GetDreamRequest, api.DreamDetail]
+	listDreamProposals         *connect.Client[api.ListDreamProposalsRequest, api.ListDreamProposalsResponse]
+	reviewDreamProposal        *connect.Client[api.ReviewDreamProposalRequest, api.DreamProposal]
+	listMemoryConflicts        *connect.Client[api.ListMemoryConflictsRequest, api.ListMemoryConflictsResponse]
+	resolveMemoryConflict      *connect.Client[api.ResolveMemoryConflictRequest, api.MemoryConflict]
+	listMemoryObservations     *connect.Client[api.ListMemoryObservationsRequest, api.ListMemoryObservationsResponse]
+	listMemoryMentalModels     *connect.Client[api.ListMemoryMentalModelsRequest, api.ListMemoryMentalModelsResponse]
+	getDreamConfig             *connect.Client[api.GetDreamConfigRequest, api.DreamConfig]
+	updateDreamConfig          *connect.Client[api.UpdateDreamConfigRequest, api.DreamConfig]
 }
 
 // GetMemoryOverview calls memos.api.MemoryService.GetMemoryOverview.
@@ -447,6 +582,61 @@ func (c *memoryServiceClient) ReconcileMemorySources(ctx context.Context, req *c
 	return c.reconcileMemorySources.CallUnary(ctx, req)
 }
 
+// RunDream calls memos.api.MemoryService.RunDream.
+func (c *memoryServiceClient) RunDream(ctx context.Context, req *connect.Request[api.RunDreamRequest]) (*connect.Response[api.Dream], error) {
+	return c.runDream.CallUnary(ctx, req)
+}
+
+// ListDreams calls memos.api.MemoryService.ListDreams.
+func (c *memoryServiceClient) ListDreams(ctx context.Context, req *connect.Request[api.ListDreamsRequest]) (*connect.Response[api.ListDreamsResponse], error) {
+	return c.listDreams.CallUnary(ctx, req)
+}
+
+// GetDream calls memos.api.MemoryService.GetDream.
+func (c *memoryServiceClient) GetDream(ctx context.Context, req *connect.Request[api.GetDreamRequest]) (*connect.Response[api.DreamDetail], error) {
+	return c.getDream.CallUnary(ctx, req)
+}
+
+// ListDreamProposals calls memos.api.MemoryService.ListDreamProposals.
+func (c *memoryServiceClient) ListDreamProposals(ctx context.Context, req *connect.Request[api.ListDreamProposalsRequest]) (*connect.Response[api.ListDreamProposalsResponse], error) {
+	return c.listDreamProposals.CallUnary(ctx, req)
+}
+
+// ReviewDreamProposal calls memos.api.MemoryService.ReviewDreamProposal.
+func (c *memoryServiceClient) ReviewDreamProposal(ctx context.Context, req *connect.Request[api.ReviewDreamProposalRequest]) (*connect.Response[api.DreamProposal], error) {
+	return c.reviewDreamProposal.CallUnary(ctx, req)
+}
+
+// ListMemoryConflicts calls memos.api.MemoryService.ListMemoryConflicts.
+func (c *memoryServiceClient) ListMemoryConflicts(ctx context.Context, req *connect.Request[api.ListMemoryConflictsRequest]) (*connect.Response[api.ListMemoryConflictsResponse], error) {
+	return c.listMemoryConflicts.CallUnary(ctx, req)
+}
+
+// ResolveMemoryConflict calls memos.api.MemoryService.ResolveMemoryConflict.
+func (c *memoryServiceClient) ResolveMemoryConflict(ctx context.Context, req *connect.Request[api.ResolveMemoryConflictRequest]) (*connect.Response[api.MemoryConflict], error) {
+	return c.resolveMemoryConflict.CallUnary(ctx, req)
+}
+
+// ListMemoryObservations calls memos.api.MemoryService.ListMemoryObservations.
+func (c *memoryServiceClient) ListMemoryObservations(ctx context.Context, req *connect.Request[api.ListMemoryObservationsRequest]) (*connect.Response[api.ListMemoryObservationsResponse], error) {
+	return c.listMemoryObservations.CallUnary(ctx, req)
+}
+
+// ListMemoryMentalModels calls memos.api.MemoryService.ListMemoryMentalModels.
+func (c *memoryServiceClient) ListMemoryMentalModels(ctx context.Context, req *connect.Request[api.ListMemoryMentalModelsRequest]) (*connect.Response[api.ListMemoryMentalModelsResponse], error) {
+	return c.listMemoryMentalModels.CallUnary(ctx, req)
+}
+
+// GetDreamConfig calls memos.api.MemoryService.GetDreamConfig.
+func (c *memoryServiceClient) GetDreamConfig(ctx context.Context, req *connect.Request[api.GetDreamConfigRequest]) (*connect.Response[api.DreamConfig], error) {
+	return c.getDreamConfig.CallUnary(ctx, req)
+}
+
+// UpdateDreamConfig calls memos.api.MemoryService.UpdateDreamConfig.
+func (c *memoryServiceClient) UpdateDreamConfig(ctx context.Context, req *connect.Request[api.UpdateDreamConfigRequest]) (*connect.Response[api.DreamConfig], error) {
+	return c.updateDreamConfig.CallUnary(ctx, req)
+}
+
 // MemoryServiceHandler is an implementation of the memos.api.MemoryService service.
 type MemoryServiceHandler interface {
 	// GetMemoryOverview returns counts and queue health for the overview screen.
@@ -510,6 +700,33 @@ type MemoryServiceHandler interface {
 	// task and calendar event is re-read, projected and re-hashed. It never
 	// contacts a provider.
 	ReconcileMemorySources(context.Context, *connect.Request[api.ReconcileMemorySourcesRequest]) (*connect.Response[api.ReconcileMemorySourcesResponse], error)
+	// RunDream queues a consolidation run over one space. It answers immediately:
+	// the dream worker reads memories and evidence, and every conclusion becomes a
+	// proposal that waits for a person.
+	RunDream(context.Context, *connect.Request[api.RunDreamRequest]) (*connect.Response[api.Dream], error)
+	// ListDreams lists consolidation runs newest first.
+	ListDreams(context.Context, *connect.Request[api.ListDreamsRequest]) (*connect.Response[api.ListDreamsResponse], error)
+	// GetDream returns one run with its proposals.
+	GetDream(context.Context, *connect.Request[api.GetDreamRequest]) (*connect.Response[api.DreamDetail], error)
+	// ListDreamProposals lists proposals, newest first.
+	ListDreamProposals(context.Context, *connect.Request[api.ListDreamProposalsRequest]) (*connect.Response[api.ListDreamProposalsResponse], error)
+	// ReviewDreamProposal approves or rejects one proposal. Approving is the only
+	// way a dream changes a memory, and it re-verifies the evidence and the target
+	// version first.
+	ReviewDreamProposal(context.Context, *connect.Request[api.ReviewDreamProposalRequest]) (*connect.Response[api.DreamProposal], error)
+	// ListMemoryConflicts lists contradictions a dream recorded.
+	ListMemoryConflicts(context.Context, *connect.Request[api.ListMemoryConflictsRequest]) (*connect.Response[api.ListMemoryConflictsResponse], error)
+	// ResolveMemoryConflict records how a contradiction ended. It never deletes a
+	// memory on its own.
+	ResolveMemoryConflict(context.Context, *connect.Request[api.ResolveMemoryConflictRequest]) (*connect.Response[api.MemoryConflict], error)
+	// ListMemoryObservations lists patterns noticed across evidence.
+	ListMemoryObservations(context.Context, *connect.Request[api.ListMemoryObservationsRequest]) (*connect.Response[api.ListMemoryObservationsResponse], error)
+	// ListMemoryMentalModels lists hypotheses, reflections and summaries.
+	ListMemoryMentalModels(context.Context, *connect.Request[api.ListMemoryMentalModelsRequest]) (*connect.Response[api.ListMemoryMentalModelsResponse], error)
+	// GetDreamConfig returns the nightly schedule.
+	GetDreamConfig(context.Context, *connect.Request[api.GetDreamConfigRequest]) (*connect.Response[api.DreamConfig], error)
+	// UpdateDreamConfig changes the nightly schedule. It never starts a dream.
+	UpdateDreamConfig(context.Context, *connect.Request[api.UpdateDreamConfigRequest]) (*connect.Response[api.DreamConfig], error)
 }
 
 // NewMemoryServiceHandler builds an HTTP handler from the service implementation. It returns the
@@ -651,6 +868,72 @@ func NewMemoryServiceHandler(svc MemoryServiceHandler, opts ...connect.HandlerOp
 		connect.WithSchema(memoryServiceMethods.ByName("ReconcileMemorySources")),
 		connect.WithHandlerOptions(opts...),
 	)
+	memoryServiceRunDreamHandler := connect.NewUnaryHandler(
+		MemoryServiceRunDreamProcedure,
+		svc.RunDream,
+		connect.WithSchema(memoryServiceMethods.ByName("RunDream")),
+		connect.WithHandlerOptions(opts...),
+	)
+	memoryServiceListDreamsHandler := connect.NewUnaryHandler(
+		MemoryServiceListDreamsProcedure,
+		svc.ListDreams,
+		connect.WithSchema(memoryServiceMethods.ByName("ListDreams")),
+		connect.WithHandlerOptions(opts...),
+	)
+	memoryServiceGetDreamHandler := connect.NewUnaryHandler(
+		MemoryServiceGetDreamProcedure,
+		svc.GetDream,
+		connect.WithSchema(memoryServiceMethods.ByName("GetDream")),
+		connect.WithHandlerOptions(opts...),
+	)
+	memoryServiceListDreamProposalsHandler := connect.NewUnaryHandler(
+		MemoryServiceListDreamProposalsProcedure,
+		svc.ListDreamProposals,
+		connect.WithSchema(memoryServiceMethods.ByName("ListDreamProposals")),
+		connect.WithHandlerOptions(opts...),
+	)
+	memoryServiceReviewDreamProposalHandler := connect.NewUnaryHandler(
+		MemoryServiceReviewDreamProposalProcedure,
+		svc.ReviewDreamProposal,
+		connect.WithSchema(memoryServiceMethods.ByName("ReviewDreamProposal")),
+		connect.WithHandlerOptions(opts...),
+	)
+	memoryServiceListMemoryConflictsHandler := connect.NewUnaryHandler(
+		MemoryServiceListMemoryConflictsProcedure,
+		svc.ListMemoryConflicts,
+		connect.WithSchema(memoryServiceMethods.ByName("ListMemoryConflicts")),
+		connect.WithHandlerOptions(opts...),
+	)
+	memoryServiceResolveMemoryConflictHandler := connect.NewUnaryHandler(
+		MemoryServiceResolveMemoryConflictProcedure,
+		svc.ResolveMemoryConflict,
+		connect.WithSchema(memoryServiceMethods.ByName("ResolveMemoryConflict")),
+		connect.WithHandlerOptions(opts...),
+	)
+	memoryServiceListMemoryObservationsHandler := connect.NewUnaryHandler(
+		MemoryServiceListMemoryObservationsProcedure,
+		svc.ListMemoryObservations,
+		connect.WithSchema(memoryServiceMethods.ByName("ListMemoryObservations")),
+		connect.WithHandlerOptions(opts...),
+	)
+	memoryServiceListMemoryMentalModelsHandler := connect.NewUnaryHandler(
+		MemoryServiceListMemoryMentalModelsProcedure,
+		svc.ListMemoryMentalModels,
+		connect.WithSchema(memoryServiceMethods.ByName("ListMemoryMentalModels")),
+		connect.WithHandlerOptions(opts...),
+	)
+	memoryServiceGetDreamConfigHandler := connect.NewUnaryHandler(
+		MemoryServiceGetDreamConfigProcedure,
+		svc.GetDreamConfig,
+		connect.WithSchema(memoryServiceMethods.ByName("GetDreamConfig")),
+		connect.WithHandlerOptions(opts...),
+	)
+	memoryServiceUpdateDreamConfigHandler := connect.NewUnaryHandler(
+		MemoryServiceUpdateDreamConfigProcedure,
+		svc.UpdateDreamConfig,
+		connect.WithSchema(memoryServiceMethods.ByName("UpdateDreamConfig")),
+		connect.WithHandlerOptions(opts...),
+	)
 	return "/memos.api.MemoryService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case MemoryServiceGetMemoryOverviewProcedure:
@@ -697,6 +980,28 @@ func NewMemoryServiceHandler(svc MemoryServiceHandler, opts ...connect.HandlerOp
 			memoryServiceTestMemoryProviderHandler.ServeHTTP(w, r)
 		case MemoryServiceReconcileMemorySourcesProcedure:
 			memoryServiceReconcileMemorySourcesHandler.ServeHTTP(w, r)
+		case MemoryServiceRunDreamProcedure:
+			memoryServiceRunDreamHandler.ServeHTTP(w, r)
+		case MemoryServiceListDreamsProcedure:
+			memoryServiceListDreamsHandler.ServeHTTP(w, r)
+		case MemoryServiceGetDreamProcedure:
+			memoryServiceGetDreamHandler.ServeHTTP(w, r)
+		case MemoryServiceListDreamProposalsProcedure:
+			memoryServiceListDreamProposalsHandler.ServeHTTP(w, r)
+		case MemoryServiceReviewDreamProposalProcedure:
+			memoryServiceReviewDreamProposalHandler.ServeHTTP(w, r)
+		case MemoryServiceListMemoryConflictsProcedure:
+			memoryServiceListMemoryConflictsHandler.ServeHTTP(w, r)
+		case MemoryServiceResolveMemoryConflictProcedure:
+			memoryServiceResolveMemoryConflictHandler.ServeHTTP(w, r)
+		case MemoryServiceListMemoryObservationsProcedure:
+			memoryServiceListMemoryObservationsHandler.ServeHTTP(w, r)
+		case MemoryServiceListMemoryMentalModelsProcedure:
+			memoryServiceListMemoryMentalModelsHandler.ServeHTTP(w, r)
+		case MemoryServiceGetDreamConfigProcedure:
+			memoryServiceGetDreamConfigHandler.ServeHTTP(w, r)
+		case MemoryServiceUpdateDreamConfigProcedure:
+			memoryServiceUpdateDreamConfigHandler.ServeHTTP(w, r)
 		default:
 			http.NotFound(w, r)
 		}
@@ -792,4 +1097,48 @@ func (UnimplementedMemoryServiceHandler) TestMemoryProvider(context.Context, *co
 
 func (UnimplementedMemoryServiceHandler) ReconcileMemorySources(context.Context, *connect.Request[api.ReconcileMemorySourcesRequest]) (*connect.Response[api.ReconcileMemorySourcesResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("memos.api.MemoryService.ReconcileMemorySources is not implemented"))
+}
+
+func (UnimplementedMemoryServiceHandler) RunDream(context.Context, *connect.Request[api.RunDreamRequest]) (*connect.Response[api.Dream], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("memos.api.MemoryService.RunDream is not implemented"))
+}
+
+func (UnimplementedMemoryServiceHandler) ListDreams(context.Context, *connect.Request[api.ListDreamsRequest]) (*connect.Response[api.ListDreamsResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("memos.api.MemoryService.ListDreams is not implemented"))
+}
+
+func (UnimplementedMemoryServiceHandler) GetDream(context.Context, *connect.Request[api.GetDreamRequest]) (*connect.Response[api.DreamDetail], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("memos.api.MemoryService.GetDream is not implemented"))
+}
+
+func (UnimplementedMemoryServiceHandler) ListDreamProposals(context.Context, *connect.Request[api.ListDreamProposalsRequest]) (*connect.Response[api.ListDreamProposalsResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("memos.api.MemoryService.ListDreamProposals is not implemented"))
+}
+
+func (UnimplementedMemoryServiceHandler) ReviewDreamProposal(context.Context, *connect.Request[api.ReviewDreamProposalRequest]) (*connect.Response[api.DreamProposal], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("memos.api.MemoryService.ReviewDreamProposal is not implemented"))
+}
+
+func (UnimplementedMemoryServiceHandler) ListMemoryConflicts(context.Context, *connect.Request[api.ListMemoryConflictsRequest]) (*connect.Response[api.ListMemoryConflictsResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("memos.api.MemoryService.ListMemoryConflicts is not implemented"))
+}
+
+func (UnimplementedMemoryServiceHandler) ResolveMemoryConflict(context.Context, *connect.Request[api.ResolveMemoryConflictRequest]) (*connect.Response[api.MemoryConflict], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("memos.api.MemoryService.ResolveMemoryConflict is not implemented"))
+}
+
+func (UnimplementedMemoryServiceHandler) ListMemoryObservations(context.Context, *connect.Request[api.ListMemoryObservationsRequest]) (*connect.Response[api.ListMemoryObservationsResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("memos.api.MemoryService.ListMemoryObservations is not implemented"))
+}
+
+func (UnimplementedMemoryServiceHandler) ListMemoryMentalModels(context.Context, *connect.Request[api.ListMemoryMentalModelsRequest]) (*connect.Response[api.ListMemoryMentalModelsResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("memos.api.MemoryService.ListMemoryMentalModels is not implemented"))
+}
+
+func (UnimplementedMemoryServiceHandler) GetDreamConfig(context.Context, *connect.Request[api.GetDreamConfigRequest]) (*connect.Response[api.DreamConfig], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("memos.api.MemoryService.GetDreamConfig is not implemented"))
+}
+
+func (UnimplementedMemoryServiceHandler) UpdateDreamConfig(context.Context, *connect.Request[api.UpdateDreamConfigRequest]) (*connect.Response[api.DreamConfig], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("memos.api.MemoryService.UpdateDreamConfig is not implemented"))
 }

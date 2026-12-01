@@ -1016,3 +1016,91 @@ func (s *ConnectServiceHandler) ReviewMemory(ctx context.Context, req *connect.R
 	}
 	return connect.NewResponse(resp), nil
 }
+
+func (s *ConnectServiceHandler) RunDream(ctx context.Context, req *connect.Request[apipb.RunDreamRequest]) (*connect.Response[apipb.Dream], error) {
+	resp, err := s.APIService.RunDream(ctx, req.Msg)
+	if err != nil {
+		return nil, convertGRPCError(err)
+	}
+	return connect.NewResponse(resp), nil
+}
+
+func (s *ConnectServiceHandler) ListDreams(ctx context.Context, req *connect.Request[apipb.ListDreamsRequest]) (*connect.Response[apipb.ListDreamsResponse], error) {
+	resp, err := s.APIService.ListDreams(ctx, req.Msg)
+	if err != nil {
+		return nil, convertGRPCError(err)
+	}
+	return connect.NewResponse(resp), nil
+}
+
+func (s *ConnectServiceHandler) GetDream(ctx context.Context, req *connect.Request[apipb.GetDreamRequest]) (*connect.Response[apipb.DreamDetail], error) {
+	resp, err := s.APIService.GetDream(ctx, req.Msg)
+	if err != nil {
+		return nil, convertGRPCError(err)
+	}
+	return connect.NewResponse(resp), nil
+}
+
+func (s *ConnectServiceHandler) ListDreamProposals(ctx context.Context, req *connect.Request[apipb.ListDreamProposalsRequest]) (*connect.Response[apipb.ListDreamProposalsResponse], error) {
+	resp, err := s.APIService.ListDreamProposals(ctx, req.Msg)
+	if err != nil {
+		return nil, convertGRPCError(err)
+	}
+	return connect.NewResponse(resp), nil
+}
+
+func (s *ConnectServiceHandler) ReviewDreamProposal(ctx context.Context, req *connect.Request[apipb.ReviewDreamProposalRequest]) (*connect.Response[apipb.DreamProposal], error) {
+	resp, err := s.APIService.ReviewDreamProposal(ctx, req.Msg)
+	if err != nil {
+		return nil, convertGRPCError(err)
+	}
+	return connect.NewResponse(resp), nil
+}
+
+func (s *ConnectServiceHandler) ListMemoryConflicts(ctx context.Context, req *connect.Request[apipb.ListMemoryConflictsRequest]) (*connect.Response[apipb.ListMemoryConflictsResponse], error) {
+	resp, err := s.APIService.ListMemoryConflicts(ctx, req.Msg)
+	if err != nil {
+		return nil, convertGRPCError(err)
+	}
+	return connect.NewResponse(resp), nil
+}
+
+func (s *ConnectServiceHandler) ResolveMemoryConflict(ctx context.Context, req *connect.Request[apipb.ResolveMemoryConflictRequest]) (*connect.Response[apipb.MemoryConflict], error) {
+	resp, err := s.APIService.ResolveMemoryConflict(ctx, req.Msg)
+	if err != nil {
+		return nil, convertGRPCError(err)
+	}
+	return connect.NewResponse(resp), nil
+}
+
+func (s *ConnectServiceHandler) ListMemoryObservations(ctx context.Context, req *connect.Request[apipb.ListMemoryObservationsRequest]) (*connect.Response[apipb.ListMemoryObservationsResponse], error) {
+	resp, err := s.APIService.ListMemoryObservations(ctx, req.Msg)
+	if err != nil {
+		return nil, convertGRPCError(err)
+	}
+	return connect.NewResponse(resp), nil
+}
+
+func (s *ConnectServiceHandler) ListMemoryMentalModels(ctx context.Context, req *connect.Request[apipb.ListMemoryMentalModelsRequest]) (*connect.Response[apipb.ListMemoryMentalModelsResponse], error) {
+	resp, err := s.APIService.ListMemoryMentalModels(ctx, req.Msg)
+	if err != nil {
+		return nil, convertGRPCError(err)
+	}
+	return connect.NewResponse(resp), nil
+}
+
+func (s *ConnectServiceHandler) GetDreamConfig(ctx context.Context, req *connect.Request[apipb.GetDreamConfigRequest]) (*connect.Response[apipb.DreamConfig], error) {
+	resp, err := s.APIService.GetDreamConfig(ctx, req.Msg)
+	if err != nil {
+		return nil, convertGRPCError(err)
+	}
+	return connect.NewResponse(resp), nil
+}
+
+func (s *ConnectServiceHandler) UpdateDreamConfig(ctx context.Context, req *connect.Request[apipb.UpdateDreamConfigRequest]) (*connect.Response[apipb.DreamConfig], error) {
+	resp, err := s.APIService.UpdateDreamConfig(ctx, req.Msg)
+	if err != nil {
+		return nil, convertGRPCError(err)
+	}
+	return connect.NewResponse(resp), nil
+}

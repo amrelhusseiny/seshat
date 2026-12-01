@@ -41,6 +41,17 @@ const (
 	MemoryService_UpdateMemoryProviderConfig_FullMethodName = "/memos.api.MemoryService/UpdateMemoryProviderConfig"
 	MemoryService_TestMemoryProvider_FullMethodName         = "/memos.api.MemoryService/TestMemoryProvider"
 	MemoryService_ReconcileMemorySources_FullMethodName     = "/memos.api.MemoryService/ReconcileMemorySources"
+	MemoryService_RunDream_FullMethodName                   = "/memos.api.MemoryService/RunDream"
+	MemoryService_ListDreams_FullMethodName                 = "/memos.api.MemoryService/ListDreams"
+	MemoryService_GetDream_FullMethodName                   = "/memos.api.MemoryService/GetDream"
+	MemoryService_ListDreamProposals_FullMethodName         = "/memos.api.MemoryService/ListDreamProposals"
+	MemoryService_ReviewDreamProposal_FullMethodName        = "/memos.api.MemoryService/ReviewDreamProposal"
+	MemoryService_ListMemoryConflicts_FullMethodName        = "/memos.api.MemoryService/ListMemoryConflicts"
+	MemoryService_ResolveMemoryConflict_FullMethodName      = "/memos.api.MemoryService/ResolveMemoryConflict"
+	MemoryService_ListMemoryObservations_FullMethodName     = "/memos.api.MemoryService/ListMemoryObservations"
+	MemoryService_ListMemoryMentalModels_FullMethodName     = "/memos.api.MemoryService/ListMemoryMentalModels"
+	MemoryService_GetDreamConfig_FullMethodName             = "/memos.api.MemoryService/GetDreamConfig"
+	MemoryService_UpdateDreamConfig_FullMethodName          = "/memos.api.MemoryService/UpdateDreamConfig"
 )
 
 // MemoryServiceClient is the client API for MemoryService service.
@@ -115,6 +126,33 @@ type MemoryServiceClient interface {
 	// task and calendar event is re-read, projected and re-hashed. It never
 	// contacts a provider.
 	ReconcileMemorySources(ctx context.Context, in *ReconcileMemorySourcesRequest, opts ...grpc.CallOption) (*ReconcileMemorySourcesResponse, error)
+	// RunDream queues a consolidation run over one space. It answers immediately:
+	// the dream worker reads memories and evidence, and every conclusion becomes a
+	// proposal that waits for a person.
+	RunDream(ctx context.Context, in *RunDreamRequest, opts ...grpc.CallOption) (*Dream, error)
+	// ListDreams lists consolidation runs newest first.
+	ListDreams(ctx context.Context, in *ListDreamsRequest, opts ...grpc.CallOption) (*ListDreamsResponse, error)
+	// GetDream returns one run with its proposals.
+	GetDream(ctx context.Context, in *GetDreamRequest, opts ...grpc.CallOption) (*DreamDetail, error)
+	// ListDreamProposals lists proposals, newest first.
+	ListDreamProposals(ctx context.Context, in *ListDreamProposalsRequest, opts ...grpc.CallOption) (*ListDreamProposalsResponse, error)
+	// ReviewDreamProposal approves or rejects one proposal. Approving is the only
+	// way a dream changes a memory, and it re-verifies the evidence and the target
+	// version first.
+	ReviewDreamProposal(ctx context.Context, in *ReviewDreamProposalRequest, opts ...grpc.CallOption) (*DreamProposal, error)
+	// ListMemoryConflicts lists contradictions a dream recorded.
+	ListMemoryConflicts(ctx context.Context, in *ListMemoryConflictsRequest, opts ...grpc.CallOption) (*ListMemoryConflictsResponse, error)
+	// ResolveMemoryConflict records how a contradiction ended. It never deletes a
+	// memory on its own.
+	ResolveMemoryConflict(ctx context.Context, in *ResolveMemoryConflictRequest, opts ...grpc.CallOption) (*MemoryConflict, error)
+	// ListMemoryObservations lists patterns noticed across evidence.
+	ListMemoryObservations(ctx context.Context, in *ListMemoryObservationsRequest, opts ...grpc.CallOption) (*ListMemoryObservationsResponse, error)
+	// ListMemoryMentalModels lists hypotheses, reflections and summaries.
+	ListMemoryMentalModels(ctx context.Context, in *ListMemoryMentalModelsRequest, opts ...grpc.CallOption) (*ListMemoryMentalModelsResponse, error)
+	// GetDreamConfig returns the nightly schedule.
+	GetDreamConfig(ctx context.Context, in *GetDreamConfigRequest, opts ...grpc.CallOption) (*DreamConfig, error)
+	// UpdateDreamConfig changes the nightly schedule. It never starts a dream.
+	UpdateDreamConfig(ctx context.Context, in *UpdateDreamConfigRequest, opts ...grpc.CallOption) (*DreamConfig, error)
 }
 
 type memoryServiceClient struct {
@@ -345,6 +383,116 @@ func (c *memoryServiceClient) ReconcileMemorySources(ctx context.Context, in *Re
 	return out, nil
 }
 
+func (c *memoryServiceClient) RunDream(ctx context.Context, in *RunDreamRequest, opts ...grpc.CallOption) (*Dream, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(Dream)
+	err := c.cc.Invoke(ctx, MemoryService_RunDream_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *memoryServiceClient) ListDreams(ctx context.Context, in *ListDreamsRequest, opts ...grpc.CallOption) (*ListDreamsResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ListDreamsResponse)
+	err := c.cc.Invoke(ctx, MemoryService_ListDreams_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *memoryServiceClient) GetDream(ctx context.Context, in *GetDreamRequest, opts ...grpc.CallOption) (*DreamDetail, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(DreamDetail)
+	err := c.cc.Invoke(ctx, MemoryService_GetDream_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *memoryServiceClient) ListDreamProposals(ctx context.Context, in *ListDreamProposalsRequest, opts ...grpc.CallOption) (*ListDreamProposalsResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ListDreamProposalsResponse)
+	err := c.cc.Invoke(ctx, MemoryService_ListDreamProposals_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *memoryServiceClient) ReviewDreamProposal(ctx context.Context, in *ReviewDreamProposalRequest, opts ...grpc.CallOption) (*DreamProposal, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(DreamProposal)
+	err := c.cc.Invoke(ctx, MemoryService_ReviewDreamProposal_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *memoryServiceClient) ListMemoryConflicts(ctx context.Context, in *ListMemoryConflictsRequest, opts ...grpc.CallOption) (*ListMemoryConflictsResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ListMemoryConflictsResponse)
+	err := c.cc.Invoke(ctx, MemoryService_ListMemoryConflicts_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *memoryServiceClient) ResolveMemoryConflict(ctx context.Context, in *ResolveMemoryConflictRequest, opts ...grpc.CallOption) (*MemoryConflict, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(MemoryConflict)
+	err := c.cc.Invoke(ctx, MemoryService_ResolveMemoryConflict_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *memoryServiceClient) ListMemoryObservations(ctx context.Context, in *ListMemoryObservationsRequest, opts ...grpc.CallOption) (*ListMemoryObservationsResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ListMemoryObservationsResponse)
+	err := c.cc.Invoke(ctx, MemoryService_ListMemoryObservations_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *memoryServiceClient) ListMemoryMentalModels(ctx context.Context, in *ListMemoryMentalModelsRequest, opts ...grpc.CallOption) (*ListMemoryMentalModelsResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ListMemoryMentalModelsResponse)
+	err := c.cc.Invoke(ctx, MemoryService_ListMemoryMentalModels_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *memoryServiceClient) GetDreamConfig(ctx context.Context, in *GetDreamConfigRequest, opts ...grpc.CallOption) (*DreamConfig, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(DreamConfig)
+	err := c.cc.Invoke(ctx, MemoryService_GetDreamConfig_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *memoryServiceClient) UpdateDreamConfig(ctx context.Context, in *UpdateDreamConfigRequest, opts ...grpc.CallOption) (*DreamConfig, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(DreamConfig)
+	err := c.cc.Invoke(ctx, MemoryService_UpdateDreamConfig_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // MemoryServiceServer is the server API for MemoryService service.
 // All implementations must embed UnimplementedMemoryServiceServer
 // for forward compatibility.
@@ -417,6 +565,33 @@ type MemoryServiceServer interface {
 	// task and calendar event is re-read, projected and re-hashed. It never
 	// contacts a provider.
 	ReconcileMemorySources(context.Context, *ReconcileMemorySourcesRequest) (*ReconcileMemorySourcesResponse, error)
+	// RunDream queues a consolidation run over one space. It answers immediately:
+	// the dream worker reads memories and evidence, and every conclusion becomes a
+	// proposal that waits for a person.
+	RunDream(context.Context, *RunDreamRequest) (*Dream, error)
+	// ListDreams lists consolidation runs newest first.
+	ListDreams(context.Context, *ListDreamsRequest) (*ListDreamsResponse, error)
+	// GetDream returns one run with its proposals.
+	GetDream(context.Context, *GetDreamRequest) (*DreamDetail, error)
+	// ListDreamProposals lists proposals, newest first.
+	ListDreamProposals(context.Context, *ListDreamProposalsRequest) (*ListDreamProposalsResponse, error)
+	// ReviewDreamProposal approves or rejects one proposal. Approving is the only
+	// way a dream changes a memory, and it re-verifies the evidence and the target
+	// version first.
+	ReviewDreamProposal(context.Context, *ReviewDreamProposalRequest) (*DreamProposal, error)
+	// ListMemoryConflicts lists contradictions a dream recorded.
+	ListMemoryConflicts(context.Context, *ListMemoryConflictsRequest) (*ListMemoryConflictsResponse, error)
+	// ResolveMemoryConflict records how a contradiction ended. It never deletes a
+	// memory on its own.
+	ResolveMemoryConflict(context.Context, *ResolveMemoryConflictRequest) (*MemoryConflict, error)
+	// ListMemoryObservations lists patterns noticed across evidence.
+	ListMemoryObservations(context.Context, *ListMemoryObservationsRequest) (*ListMemoryObservationsResponse, error)
+	// ListMemoryMentalModels lists hypotheses, reflections and summaries.
+	ListMemoryMentalModels(context.Context, *ListMemoryMentalModelsRequest) (*ListMemoryMentalModelsResponse, error)
+	// GetDreamConfig returns the nightly schedule.
+	GetDreamConfig(context.Context, *GetDreamConfigRequest) (*DreamConfig, error)
+	// UpdateDreamConfig changes the nightly schedule. It never starts a dream.
+	UpdateDreamConfig(context.Context, *UpdateDreamConfigRequest) (*DreamConfig, error)
 	mustEmbedUnimplementedMemoryServiceServer()
 }
 
@@ -492,6 +667,39 @@ func (UnimplementedMemoryServiceServer) TestMemoryProvider(context.Context, *Tes
 }
 func (UnimplementedMemoryServiceServer) ReconcileMemorySources(context.Context, *ReconcileMemorySourcesRequest) (*ReconcileMemorySourcesResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method ReconcileMemorySources not implemented")
+}
+func (UnimplementedMemoryServiceServer) RunDream(context.Context, *RunDreamRequest) (*Dream, error) {
+	return nil, status.Error(codes.Unimplemented, "method RunDream not implemented")
+}
+func (UnimplementedMemoryServiceServer) ListDreams(context.Context, *ListDreamsRequest) (*ListDreamsResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ListDreams not implemented")
+}
+func (UnimplementedMemoryServiceServer) GetDream(context.Context, *GetDreamRequest) (*DreamDetail, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetDream not implemented")
+}
+func (UnimplementedMemoryServiceServer) ListDreamProposals(context.Context, *ListDreamProposalsRequest) (*ListDreamProposalsResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ListDreamProposals not implemented")
+}
+func (UnimplementedMemoryServiceServer) ReviewDreamProposal(context.Context, *ReviewDreamProposalRequest) (*DreamProposal, error) {
+	return nil, status.Error(codes.Unimplemented, "method ReviewDreamProposal not implemented")
+}
+func (UnimplementedMemoryServiceServer) ListMemoryConflicts(context.Context, *ListMemoryConflictsRequest) (*ListMemoryConflictsResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ListMemoryConflicts not implemented")
+}
+func (UnimplementedMemoryServiceServer) ResolveMemoryConflict(context.Context, *ResolveMemoryConflictRequest) (*MemoryConflict, error) {
+	return nil, status.Error(codes.Unimplemented, "method ResolveMemoryConflict not implemented")
+}
+func (UnimplementedMemoryServiceServer) ListMemoryObservations(context.Context, *ListMemoryObservationsRequest) (*ListMemoryObservationsResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ListMemoryObservations not implemented")
+}
+func (UnimplementedMemoryServiceServer) ListMemoryMentalModels(context.Context, *ListMemoryMentalModelsRequest) (*ListMemoryMentalModelsResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ListMemoryMentalModels not implemented")
+}
+func (UnimplementedMemoryServiceServer) GetDreamConfig(context.Context, *GetDreamConfigRequest) (*DreamConfig, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetDreamConfig not implemented")
+}
+func (UnimplementedMemoryServiceServer) UpdateDreamConfig(context.Context, *UpdateDreamConfigRequest) (*DreamConfig, error) {
+	return nil, status.Error(codes.Unimplemented, "method UpdateDreamConfig not implemented")
 }
 func (UnimplementedMemoryServiceServer) mustEmbedUnimplementedMemoryServiceServer() {}
 func (UnimplementedMemoryServiceServer) testEmbeddedByValue()                       {}
@@ -910,6 +1118,204 @@ func _MemoryService_ReconcileMemorySources_Handler(srv interface{}, ctx context.
 	return interceptor(ctx, in, info, handler)
 }
 
+func _MemoryService_RunDream_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(RunDreamRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MemoryServiceServer).RunDream(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: MemoryService_RunDream_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MemoryServiceServer).RunDream(ctx, req.(*RunDreamRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _MemoryService_ListDreams_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListDreamsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MemoryServiceServer).ListDreams(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: MemoryService_ListDreams_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MemoryServiceServer).ListDreams(ctx, req.(*ListDreamsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _MemoryService_GetDream_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetDreamRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MemoryServiceServer).GetDream(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: MemoryService_GetDream_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MemoryServiceServer).GetDream(ctx, req.(*GetDreamRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _MemoryService_ListDreamProposals_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListDreamProposalsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MemoryServiceServer).ListDreamProposals(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: MemoryService_ListDreamProposals_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MemoryServiceServer).ListDreamProposals(ctx, req.(*ListDreamProposalsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _MemoryService_ReviewDreamProposal_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ReviewDreamProposalRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MemoryServiceServer).ReviewDreamProposal(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: MemoryService_ReviewDreamProposal_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MemoryServiceServer).ReviewDreamProposal(ctx, req.(*ReviewDreamProposalRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _MemoryService_ListMemoryConflicts_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListMemoryConflictsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MemoryServiceServer).ListMemoryConflicts(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: MemoryService_ListMemoryConflicts_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MemoryServiceServer).ListMemoryConflicts(ctx, req.(*ListMemoryConflictsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _MemoryService_ResolveMemoryConflict_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ResolveMemoryConflictRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MemoryServiceServer).ResolveMemoryConflict(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: MemoryService_ResolveMemoryConflict_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MemoryServiceServer).ResolveMemoryConflict(ctx, req.(*ResolveMemoryConflictRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _MemoryService_ListMemoryObservations_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListMemoryObservationsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MemoryServiceServer).ListMemoryObservations(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: MemoryService_ListMemoryObservations_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MemoryServiceServer).ListMemoryObservations(ctx, req.(*ListMemoryObservationsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _MemoryService_ListMemoryMentalModels_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListMemoryMentalModelsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MemoryServiceServer).ListMemoryMentalModels(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: MemoryService_ListMemoryMentalModels_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MemoryServiceServer).ListMemoryMentalModels(ctx, req.(*ListMemoryMentalModelsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _MemoryService_GetDreamConfig_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetDreamConfigRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MemoryServiceServer).GetDreamConfig(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: MemoryService_GetDreamConfig_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MemoryServiceServer).GetDreamConfig(ctx, req.(*GetDreamConfigRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _MemoryService_UpdateDreamConfig_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(UpdateDreamConfigRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MemoryServiceServer).UpdateDreamConfig(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: MemoryService_UpdateDreamConfig_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MemoryServiceServer).UpdateDreamConfig(ctx, req.(*UpdateDreamConfigRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // MemoryService_ServiceDesc is the grpc.ServiceDesc for MemoryService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -1004,6 +1410,50 @@ var MemoryService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "ReconcileMemorySources",
 			Handler:    _MemoryService_ReconcileMemorySources_Handler,
+		},
+		{
+			MethodName: "RunDream",
+			Handler:    _MemoryService_RunDream_Handler,
+		},
+		{
+			MethodName: "ListDreams",
+			Handler:    _MemoryService_ListDreams_Handler,
+		},
+		{
+			MethodName: "GetDream",
+			Handler:    _MemoryService_GetDream_Handler,
+		},
+		{
+			MethodName: "ListDreamProposals",
+			Handler:    _MemoryService_ListDreamProposals_Handler,
+		},
+		{
+			MethodName: "ReviewDreamProposal",
+			Handler:    _MemoryService_ReviewDreamProposal_Handler,
+		},
+		{
+			MethodName: "ListMemoryConflicts",
+			Handler:    _MemoryService_ListMemoryConflicts_Handler,
+		},
+		{
+			MethodName: "ResolveMemoryConflict",
+			Handler:    _MemoryService_ResolveMemoryConflict_Handler,
+		},
+		{
+			MethodName: "ListMemoryObservations",
+			Handler:    _MemoryService_ListMemoryObservations_Handler,
+		},
+		{
+			MethodName: "ListMemoryMentalModels",
+			Handler:    _MemoryService_ListMemoryMentalModels_Handler,
+		},
+		{
+			MethodName: "GetDreamConfig",
+			Handler:    _MemoryService_GetDreamConfig_Handler,
+		},
+		{
+			MethodName: "UpdateDreamConfig",
+			Handler:    _MemoryService_UpdateDreamConfig_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},
