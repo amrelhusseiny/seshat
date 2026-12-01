@@ -7,9 +7,8 @@ import { CUSTOM_SYMBOLS, customIconsEqual } from "@/lib/custom-icons";
 import { SPACE_EMOJI } from "@/lib/space-emoji";
 import { cn } from "@/lib/utils";
 import { useTranslate } from "@/utils/i18n";
-import { FULLY_QUALIFIED_EMOJI } from "@/utils/tag-unicode-data";
+import { isFullyQualifiedEmoji } from "@/utils/tag-grammar";
 
-const emojiSet = new Set(FULLY_QUALIFIED_EMOJI);
 const symbolLabels: Record<string, string> = {
   astroid: "Space",
   "book-open": "Book",
@@ -55,7 +54,7 @@ function CustomIconPicker({ value, onChange, disabled, label, fallback = Astroid
     (option) => option.label.toLowerCase().includes(search) || option.icon.value.value?.includes(search),
   );
   const customEmoji = query.trim() || (value?.value.case === "emoji" ? value.value.value : "");
-  if (tab === "emoji" && emojiSet.has(customEmoji) && !options.some((option) => option.icon.value.value === customEmoji)) {
+  if (tab === "emoji" && isFullyQualifiedEmoji(customEmoji) && !options.some((option) => option.icon.value.value === customEmoji)) {
     options.unshift({
       label: t("space.icon.use-emoji", { emoji: customEmoji }),
       icon: { value: { case: "emoji", value: customEmoji } },

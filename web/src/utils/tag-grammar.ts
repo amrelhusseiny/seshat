@@ -1,4 +1,4 @@
-import { COMBINING_MARK_RANGES, DEFAULT_IGNORABLE_RANGES, FULLY_QUALIFIED_EMOJI, XID_CONTINUE_RANGES } from "@/utils/tag-unicode-data";
+import { COMBINING_MARK_RANGES, DEFAULT_IGNORABLE_RANGES, RECENT_EMOJI, XID_CONTINUE_RANGES } from "@/utils/tag-unicode-data";
 
 /** A recognized `#tag` source span and the identifier emitted from it. */
 export interface TagMatch {
@@ -11,16 +11,33 @@ export interface TagMatch {
   value: string;
 }
 
+/**
+ * Every recommended emoji sequence, matched as one unit. The pattern replaces a
+ * generated trie of the same repertoire: `RGI_Emoji` is Unicode's own list, so
+ * the bundle no longer carries several thousand emoji strings.
+ */
+const EMOJI_SEQUENCE = (() => {
+  try {
+    return new RegExp("\\p{RGI_Emoji}", "yv");
+  } catch {
+    return undefined;
+  }
+})();
+
 interface EmojiTrieNode {
   children: Map<number, EmojiTrieNode>;
   terminal: boolean;
 }
 
-const emojiTrie: EmojiTrieNode = { children: new Map(), terminal: false };
-for (const emoji of FULLY_QUALIFIED_EMOJI) {
-  let node = emojiTrie;
-  for (const codePoint of emoji) {
-    const value = codePoint.codePointAt(0) ?? 0;
+/**
+ * Emoji newer than the browser's own repertoire. A browser that supports the
+ * pattern may still predate the newest emoji, so they are checked explicitly.
+ */
+const recentEmojiTrie: EmojiTrieNode = { children: new Map(), terminal: false };
+for (const emoji of RECENT_EMOJI) {
+  let node = recentEmojiTrie;
+  for (const character of emoji) {
+    const value = character.codePointAt(0) ?? 0;
     let child = node.children.get(value);
     if (!child) {
       child = { children: new Map(), terminal: false };
@@ -29,6 +46,46 @@ for (const emoji of FULLY_QUALIFIED_EMOJI) {
     node = child;
   }
   node.terminal = true;
+}
+
+function recentEmojiAt(source: string, index: number, limit: number): string | undefined {
+  let node = recentEmojiTrie;
+  let cursor = index;
+  let longestEnd = -1;
+  while (cursor < limit) {
+    const codePoint = source.codePointAt(cursor);
+    if (codePoint === undefined) break;
+    const child = node.children.get(codePoint);
+    if (!child) break;
+    cursor += codePoint > 0xffff ? 2 : 1;
+    if (cursor > limit) break;
+    node = child;
+    if (node.terminal) longestEnd = cursor;
+  }
+  return longestEnd < 0 ? undefined : source.slice(index, longestEnd);
+}
+
+/** Skin tones and hair pieces are parts of other emoji, never a tag character of their own. */
+function isEmojiComponent(value: string): boolean {
+  if (value.length !== 2) return false;
+  const codePoint = value.codePointAt(0) ?? 0;
+  return (codePoint >= 0x1f3fb && codePoint <= 0x1f3ff) || (codePoint >= 0x1f9b0 && codePoint <= 0x1f9b3);
+}
+
+/** Match the longest fully-qualified Emoji sequence at a UTF-16 offset. */
+function emojiAt(source: string, index: number, limit: number): string | undefined {
+  if (index >= limit) return undefined;
+  let match: string | undefined;
+  if (EMOJI_SEQUENCE) {
+    EMOJI_SEQUENCE.lastIndex = index;
+    const result = EMOJI_SEQUENCE.exec(source);
+    if (result && result.index === index && index + result[0].length <= limit) {
+      match = result[0];
+    }
+  }
+  const recent = recentEmojiAt(source, index, limit);
+  if (recent && (!match || recent.length > match.length)) match = recent;
+  return match && !isEmojiComponent(match) ? match : undefined;
 }
 
 function codePointAt(source: string, index: number): string {
@@ -50,22 +107,11 @@ function isInRanges(codePoint: number, ranges: readonly number[]): boolean {
   return false;
 }
 
-/** Match the longest fully-qualified Emoji 17 sequence at a UTF-16 offset. */
-function emojiAt(source: string, index: number, limit: number): string | undefined {
-  let node = emojiTrie;
-  let cursor = index;
-  let longestEnd = -1;
-  while (cursor < limit) {
-    const codePoint = source.codePointAt(cursor);
-    if (codePoint === undefined) break;
-    const child = node.children.get(codePoint);
-    if (!child) break;
-    cursor += codePoint > 0xffff ? 2 : 1;
-    if (cursor > limit) break;
-    node = child;
-    if (node.terminal) longestEnd = cursor;
-  }
-  return longestEnd < 0 ? undefined : source.slice(index, longestEnd);
+/** Whether a whole string is one recommended emoji sequence. */
+export function isFullyQualifiedEmoji(value: string): boolean {
+  if (!value) return false;
+  const emoji = emojiAt(value, 0, value.length);
+  return emoji !== undefined && emoji.length === value.length;
 }
 
 /** Whether the `#` at a UTF-16 offset is an introducer rather than emoji. */
