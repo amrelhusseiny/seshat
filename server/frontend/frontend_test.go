@@ -456,6 +456,44 @@ func TestFrontendService_CompressedAssets(t *testing.T) {
 		require.Equal(t, smallScript, rec.Body.String())
 	})
 
+	t.Run("brotli wins when the build left a sibling", func(t *testing.T) {
+		brotliFiles := fstest.MapFS{
+			"assets/app.js":    {Data: []byte(script)},
+			"assets/app.js.br": {Data: []byte("compressed-with-brotli")},
+		}
+		brService := NewFrontendService(&profile.Profile{}, testStore)
+		brService.files = brotliFiles
+		brMux := http.NewServeMux()
+		brService.Serve(ctx, brMux, http.HandlerFunc(httphandler.NotFound))
+		req := httptest.NewRequest(http.MethodGet, "/assets/app.js", nil)
+		req.Header.Set("Accept-Encoding", "gzip, deflate, br")
+		rec := httptest.NewRecorder()
+		brMux.ServeHTTP(rec, req)
+
+		require.Equal(t, http.StatusOK, rec.Code)
+		require.Equal(t, "br", rec.Header().Get("Content-Encoding"))
+		require.Equal(t, "text/javascript; charset=utf-8", rec.Header().Get("Content-Type"))
+		require.Equal(t, "compressed-with-brotli", rec.Body.String())
+	})
+
+	t.Run("brotli that is forbidden falls back to gzip", func(t *testing.T) {
+		brotliFiles := fstest.MapFS{
+			"assets/app.js":    {Data: []byte(script)},
+			"assets/app.js.br": {Data: []byte("compressed-with-brotli")},
+		}
+		brService := NewFrontendService(&profile.Profile{}, testStore)
+		brService.files = brotliFiles
+		brMux := http.NewServeMux()
+		brService.Serve(ctx, brMux, http.HandlerFunc(httphandler.NotFound))
+		req := httptest.NewRequest(http.MethodGet, "/assets/app.js", nil)
+		req.Header.Set("Accept-Encoding", "br;q=0, gzip")
+		rec := httptest.NewRecorder()
+		brMux.ServeHTTP(rec, req)
+
+		require.Equal(t, "gzip", rec.Header().Get("Content-Encoding"))
+		require.Equal(t, script, decompress(t, rec.Body.Bytes()))
+	})
+
 	t.Run("compressed body is cached", func(t *testing.T) {
 		first := get(t, "/assets/app.js", map[string]string{"Accept-Encoding": "gzip"})
 		second := get(t, "/assets/app.js", map[string]string{"Accept-Encoding": "gzip"})

@@ -131,14 +131,18 @@ func (s *FrontendService) Handler(fallback http.Handler) http.Handler {
 	})
 }
 
-// serveCompressed answers with the gzip representation of an asset when the
-// client accepts one. The SPA's JavaScript, CSS and HTML arrive uncompressed
-// otherwise, so the first visit downloads several times the bytes it needs.
-// Range requests keep the plain file: the byte offsets of a compressed body
-// are not the offsets the client asked for.
+// serveCompressed answers with the best representation the client accepts: a
+// precompressed Brotli sibling when the build produced one, otherwise gzip.
+// The SPA's JavaScript, CSS and HTML arrive uncompressed otherwise, so the
+// first visit downloads several times the bytes it needs. Range requests keep
+// the plain file: the byte offsets of a compressed body are not the offsets the
+// client asked for.
 func (s *FrontendService) serveCompressed(w http.ResponseWriter, r *http.Request, files fs.FS, filename string, info fs.FileInfo) bool {
 	if !compressibleFrontendFile(r, filename, info) {
 		return false
+	}
+	if acceptsEncoding(r.Header.Get("Accept-Encoding"), "br") && serveBrotli(w, r, files, filename) {
+		return true
 	}
 	compressed, err := s.compressedFile(files, filename)
 	if err != nil {
@@ -150,6 +154,31 @@ func (s *FrontendService) serveCompressed(w http.ResponseWriter, r *http.Request
 	header.Set("Content-Type", frontendCompressibleTypes[strings.ToLower(path.Ext(filename))])
 	header.Set("Content-Length", strconv.Itoa(len(compressed)))
 	http.ServeContent(w, r, info.Name(), info.ModTime(), bytes.NewReader(compressed))
+	return true
+}
+
+// serveBrotli answers with the asset's precompressed sibling when the build
+// left one next to it.
+func serveBrotli(w http.ResponseWriter, r *http.Request, files fs.FS, filename string) bool {
+	compressedName := filename + ".br"
+	compressedInfo, err := fs.Stat(files, compressedName)
+	if err != nil || compressedInfo.IsDir() {
+		return false
+	}
+	file, err := files.Open(compressedName)
+	if err != nil {
+		return false
+	}
+	defer file.Close()
+	content, ok := file.(io.ReadSeeker)
+	if !ok {
+		return false
+	}
+	header := w.Header()
+	header.Set("Content-Encoding", "br")
+	header.Set("Content-Type", frontendCompressibleTypes[strings.ToLower(path.Ext(filename))])
+	header.Set("Content-Length", strconv.FormatInt(compressedInfo.Size(), 10))
+	http.ServeContent(w, r, compressedInfo.Name(), compressedInfo.ModTime(), content)
 	return true
 }
 
@@ -196,12 +225,17 @@ func (s *FrontendService) compressedFile(files fs.FS, filename string) ([]byte, 
 	return compressed, nil
 }
 
-// acceptsGzip reports whether an Accept-Encoding header allows gzip. A gzip
-// entry with q=0 explicitly forbids it, even alongside other encodings.
+// acceptsGzip reports whether an Accept-Encoding header allows gzip.
 func acceptsGzip(acceptEncoding string) bool {
+	return acceptsEncoding(acceptEncoding, "gzip")
+}
+
+// acceptsEncoding reports whether an Accept-Encoding header allows an encoding.
+// An entry with q=0 explicitly forbids it, even alongside other encodings.
+func acceptsEncoding(acceptEncoding, encoding string) bool {
 	for _, entry := range strings.Split(acceptEncoding, ",") {
 		parts := strings.Split(strings.TrimSpace(entry), ";")
-		if !strings.EqualFold(strings.TrimSpace(parts[0]), "gzip") {
+		if !strings.EqualFold(strings.TrimSpace(parts[0]), encoding) {
 			continue
 		}
 		for _, parameter := range parts[1:] {
