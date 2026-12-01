@@ -71,7 +71,10 @@ const setup = (memo = reactionMemo(), trigger?: ReactElement) => {
 };
 const openPicker = async () => {
   fireEvent.click(screen.getByRole("button", { name: "memo.add-reaction" }));
-  return within(await screen.findByRole("dialog", { name: "memo.add-reaction" }));
+  const picker = within(await screen.findByRole("dialog", { name: "memo.add-reaction" }));
+  // The catalog is a separate chunk, so cells appear shortly after the dialog.
+  await waitFor(() => expect(picker.getAllByRole("gridcell").length).toBeGreaterThan(0));
+  return picker;
 };
 
 describe("ReactionSelector", () => {

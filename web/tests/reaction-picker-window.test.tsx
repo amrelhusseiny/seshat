@@ -3,7 +3,7 @@ import { fireEvent, render, screen, waitFor, within } from "@testing-library/rea
 import { Tooltip } from "@usememos/ui";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import ReactionSelector from "@/components/MemoReactionListView/ReactionSelector";
-import { findEmoji } from "@/lib/emoji";
+import { findEmoji, loadEmojiOptions } from "@/lib/emoji";
 import { MemoSchema } from "@/types/proto/api/memo_service_pb";
 
 const actions = vi.hoisted(() => ({ handleReactionClick: vi.fn(), hasReacted: () => false, isPending: false, canReact: true }));
@@ -18,7 +18,10 @@ const setup = async () => {
   );
   fireEvent.click(screen.getByRole("button", { name: "memo.add-reaction" }));
   const picker = within(await screen.findByRole("dialog"));
-  return { picker, search: picker.getByRole("combobox"), grid: picker.getByRole("grid") };
+  // The catalog arrives as its own chunk, so the grid fills after the dialog opens.
+  const options = await loadEmojiOptions();
+  await waitFor(() => expect(picker.getAllByRole("gridcell").length).toBeGreaterThan(0));
+  return { picker, options, search: picker.getByRole("combobox"), grid: picker.getByRole("grid") };
 };
 
 const activeCell = (search: HTMLElement) => document.getElementById(search.getAttribute("aria-activedescendant") ?? "");
@@ -29,8 +32,8 @@ describe("ReactionSelector with the full emoji catalog", () => {
   });
 
   it("renders a bounded window, reaches the last emoji by scrolling, and resets after search", async () => {
-    const { picker, search, grid } = await setup();
-    const options = findEmoji("");
+    const { picker, search, grid, options: catalog } = await setup();
+    const options = findEmoji(catalog, "");
     expect(options.length).toBeGreaterThan(3000);
     expect(picker.getAllByRole("gridcell").length).toBeLessThan(130);
     expect(grid).toHaveAttribute("aria-rowcount", String(Math.ceil(options.length / 8)));
@@ -50,19 +53,19 @@ describe("ReactionSelector with the full emoji catalog", () => {
   });
 
   it("keeps keyboard navigation and selection working beyond the mounted window", async () => {
-    const { search, grid } = await setup();
+    const { search, grid, options: catalog } = await setup();
     fireEvent.keyDown(search, { key: "ArrowDown" });
-    await waitFor(() => expect(activeCell(search)).toHaveAttribute("aria-label", findEmoji("")[0].name));
+    await waitFor(() => expect(activeCell(search)).toHaveAttribute("aria-label", findEmoji(catalog, "")[0].name));
     for (let row = 0; row < 20; row++) fireEvent.keyDown(search, { key: "ArrowDown" });
     fireEvent.keyDown(search, { key: "ArrowRight" });
-    const option = findEmoji("")[20 * 8 + 1];
+    const option = findEmoji(catalog, "")[20 * 8 + 1];
     expect(activeCell(search)).toHaveAttribute("aria-label", option.name);
     expect(grid.scrollTop).toBeGreaterThan(0);
 
     fireEvent.scroll(grid, { target: { scrollTop: 10000 } });
     expect(activeCell(search)).toHaveAttribute("aria-label", option.name);
     fireEvent.keyDown(search, { key: "ArrowDown" });
-    const next = findEmoji("")[21 * 8 + 1];
+    const next = findEmoji(catalog, "")[21 * 8 + 1];
     expect(activeCell(search)).toHaveAttribute("aria-label", next.name);
     fireEvent.keyDown(search, { key: "Enter" });
     expect(actions.handleReactionClick).toHaveBeenCalledWith(next.emoji);

@@ -1,7 +1,7 @@
-import { Button, Combobox, Popover, Tooltip } from "@usememos/ui";
+import { Button, Combobox, Popover, Spinner, Tooltip } from "@usememos/ui";
 import { SmilePlusIcon } from "lucide-react";
-import { type ReactElement, type RefObject, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { findEmoji } from "@/lib/emoji";
+import { type ReactElement, type RefObject, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { type EmojiOption, findEmoji, loadEmojiOptions } from "@/lib/emoji";
 import type { Memo } from "@/types/proto/api/memo_service_pb";
 import { useTranslate } from "@/utils/i18n";
 import { useReactionActions } from "./hooks";
@@ -28,7 +28,22 @@ function EmojiGrid({ searchRef, hasReacted, onSelect, onClose }: EmojiGridProps)
   const [highlightedRow, setHighlightedRow] = useState<number>();
   const [layout, setLayout] = useState({ rowSize: 34, height: 240, padding: 0 });
   const listRef = useRef<HTMLDivElement>(null);
-  const options = useMemo(() => findEmoji(query), [query]);
+  // The catalog is a separate chunk: the picker shows its search box at once and
+  // fills the grid when it arrives.
+  const [catalog, setCatalog] = useState<EmojiOption[]>();
+  useEffect(() => {
+    let active = true;
+    loadEmojiOptions().then(
+      (options) => {
+        if (active) setCatalog(options);
+      },
+      () => {},
+    );
+    return () => {
+      active = false;
+    };
+  }, []);
+  const options = useMemo(() => (catalog ? findEmoji(catalog, query) : []), [catalog, query]);
   const selected = useMemo(() => options.filter(({ emoji }) => hasReacted(emoji)), [options, hasReacted]);
   const rowCount = Math.ceil(options.length / COLUMNS);
   const windowSize = Math.ceil(layout.height / layout.rowSize) + OVERSCAN * 2;
@@ -108,7 +123,7 @@ function EmojiGrid({ searchRef, hasReacted, onSelect, onClose }: EmojiGridProps)
           className="h-60 p-0"
           onScroll={(event) => setScrollRow(Math.floor(event.currentTarget.scrollTop / layout.rowSize))}
         >
-          <Combobox.Empty>{t("space.icon.no-results")}</Combobox.Empty>
+          {catalog ? <Combobox.Empty>{t("space.icon.no-results")}</Combobox.Empty> : <Spinner className="mx-auto my-auto" />}
           <div role="presentation" className="relative" style={{ height: rowCount * layout.rowSize }}>
             {Array.from(rows)
               .sort((a, b) => a - b)
@@ -173,6 +188,9 @@ const ReactionSelector = ({ memo, trigger }: Props) => {
               ref={triggerRef}
               aria-label={t("memo.add-reaction")}
               aria-disabled={isPending}
+              // Warm the catalog chunk on hover so opening the picker is instant.
+              onMouseEnter={() => void loadEmojiOptions()}
+              onFocus={() => void loadEmojiOptions()}
               render={trigger ?? <Button variant="ghost" shape="pill" size="sm" icon={<SmilePlusIcon />} />}
             />
           }
