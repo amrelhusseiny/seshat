@@ -270,4 +270,4 @@ Legend: `[x]` done and tested, `[~]` partially done, `[ ]` not started,
 | 3 | `6623f27ba` | Hybrid retrieval: exact, FTS5/BM25 and vector ranking fused by reciprocal rank, identifiers weighted, search never blocked by an embedding failure. |
 | 4 | `38b2236ef` | Extraction, memories, versions, provenance, review, evidence reconciliation, partial success and the memory API. |
 | 5 | `fa9b63192` | Dreaming: durable runs, deterministic candidates, verified proposals, review and version guards, conflicts, observations and mental models, nightly schedule, dream API. |
-| 6 | `cedc4dbd6` | Scoped MCP: capability PATs with memory-space allowlists, one authorization path for GUI/REST/MCP, curated memory and dream tools, MCP audit, token lifecycle audit. |
+| 6 | `da0bcfd52` | Scoped MCP: capability PATs with memory-space allowlists, one authorization path for GUI/REST/MCP, curated memory and dream tools, MCP audit, token lifecycle audit. |
