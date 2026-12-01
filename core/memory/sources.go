@@ -661,3 +661,35 @@ func newJobUID() string {
 func versionNumber(value int64) string {
 	return strconv.FormatInt(value, 10)
 }
+
+// CountSourceVersions returns how many observed versions a source has.
+func (d *Database) CountSourceVersions(ctx context.Context, sourceID int64) (int64, error) {
+	var count int64
+	if err := d.db.QueryRowContext(ctx, `SELECT COUNT(*) FROM source_version WHERE source_id = ?`, sourceID).Scan(&count); err != nil {
+		return 0, errors.Wrapf(err, "count versions of source %d", sourceID)
+	}
+	return count, nil
+}
+
+// CountPendingJobs returns how many queued or running jobs target a source.
+func (d *Database) CountPendingJobs(ctx context.Context, sourceID int64) (int64, error) {
+	var count int64
+	if err := d.db.QueryRowContext(ctx, `
+SELECT COUNT(*) FROM job WHERE source_id = ? AND state IN ('QUEUED', 'RUNNING', 'RETRY_WAIT')`, sourceID).Scan(&count); err != nil {
+		return 0, errors.Wrapf(err, "count pending jobs of source %d", sourceID)
+	}
+	return count, nil
+}
+
+// GetSourceByID returns one projection by numeric id, or nil when absent.
+func (d *Database) GetSourceByID(ctx context.Context, id int64) (*Source, error) {
+	row := d.db.QueryRowContext(ctx, sourceSelect+` WHERE s.id = ?`, id)
+	source, err := scanSource(row)
+	if errors.Is(err, sql.ErrNoRows) {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, errors.Wrapf(err, "get source %d", id)
+	}
+	return source, nil
+}

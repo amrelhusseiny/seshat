@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"os"
 	"path"
+	"path/filepath"
 	"sync"
 	"time"
 	"uuid"
@@ -15,6 +16,8 @@ import (
 	"github.com/pkg/errors"
 
 	"github.com/usememos/memos/core/memopayload"
+	"github.com/usememos/memos/core/memory"
+	"github.com/usememos/memos/core/memory/reconcile"
 	"github.com/usememos/memos/internal/clientip"
 	"github.com/usememos/memos/internal/httphandler"
 	"github.com/usememos/memos/internal/profile"
@@ -45,6 +48,11 @@ type Server struct {
 	Secret  string
 	Profile *profile.Profile
 	Store   *store.Store
+
+	// Memory is the long-term memory database, separate from the Memos
+	// database. Memory is nil only if opening it failed before the server
+	// started.
+	Memory *memory.Database
 
 	handler    http.Handler
 	httpServer *http.Server
@@ -95,6 +103,20 @@ func NewServer(ctx context.Context, profile *profile.Profile, store *store.Store
 
 	apiService := api.NewAPIService(s.Secret, profile, store)
 	s.apiService = apiService
+	// The memory subsystem has its own SQLite database. Opening it never
+	// touches the Memos schema, and a failure here would otherwise take down
+	// ordinary memo serving, so it is opened eagerly and reported clearly.
+	memoryDatabase, err := memory.Open(filepath.Join(profile.Data, "memory.db"))
+	if err != nil {
+		return nil, errors.Wrap(err, "failed to open memory database")
+	}
+	if _, err := memoryDatabase.EnsureDefaultSpace(ctx); err != nil {
+		_ = memoryDatabase.Close()
+		return nil, errors.Wrap(err, "failed to initialize memory database")
+	}
+	s.Memory = memoryDatabase
+	apiService.Memory = memoryDatabase
+	apiService.MemoryReconciler = reconcile.New(store, memoryDatabase, reconcile.Options{})
 	// Tasks and calendar events are memos. Records written before that was
 	// true get the memo they should have had, so every one of them exports.
 	if err := apiService.BackfillPersonalRecordMemos(ctx); err != nil {
@@ -180,6 +202,44 @@ func (s *Server) startBackgroundJobs() {
 			slog.Error("failed to rebuild memo payloads; retrying on next start", slog.String("error", err.Error()))
 		}
 	})
+	if s.apiService.MemoryReconciler != nil {
+		s.backgroundJobs.Go(func() { s.reconcileMemory(ctx) })
+	}
+}
+
+// reconcileMemory projects Memos objects into memory.db in the background. The
+// first pass runs at startup; later passes repair anything a write hook missed.
+// It is deliberately slow and bounded so normal memo traffic keeps priority.
+func (s *Server) reconcileMemory(ctx context.Context) {
+	run := func() {
+		runCtx, cancel := context.WithTimeout(ctx, 2*time.Minute)
+		defer cancel()
+		result, err := s.apiService.MemoryReconciler.ReconcileAll(runCtx)
+		if err != nil {
+			if ctx.Err() == nil {
+				slog.Warn("memory reconciliation failed", slog.String("error", err.Error()))
+			}
+			return
+		}
+		if result.Changed > 0 || result.Deleted > 0 || result.Failed > 0 {
+			slog.Info("memory reconciliation finished",
+				slog.Int("projected", result.Projected),
+				slog.Int("changed", result.Changed),
+				slog.Int("deleted", result.Deleted),
+				slog.Int("failed", result.Failed))
+		}
+	}
+	run()
+	ticker := time.NewTicker(5 * time.Minute)
+	defer ticker.Stop()
+	for {
+		select {
+		case <-ctx.Done():
+			return
+		case <-ticker.C:
+			run()
+		}
+	}
 }
 
 func (s *Server) stopBackgroundJobs() {
@@ -199,6 +259,12 @@ func (s *Server) Shutdown(ctx context.Context) {
 	s.shutdownHTTPServer(ctx)
 	s.apiService.CloseUploads()
 	s.stopBackgroundJobs()
+
+	if s.Memory != nil {
+		if err := s.Memory.Close(); err != nil {
+			slog.Error("failed to close memory database", slog.String("error", err.Error()))
+		}
+	}
 
 	// Close database connection.
 	if err := s.Store.Close(); err != nil {

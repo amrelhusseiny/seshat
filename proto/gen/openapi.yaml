@@ -826,6 +826,425 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/Status'
+    /api/memory/audit:
+        get:
+            tags:
+                - MemoryService
+            description: ListMemoryAuditEvents lists audit events newest first.
+            operationId: MemoryService_ListMemoryAuditEvents
+            parameters:
+                - name: targetKind
+                  in: query
+                  description: Optional. Restrict to one target kind.
+                  schema:
+                    type: string
+                - name: targetId
+                  in: query
+                  description: Optional. Restrict to one target id.
+                  schema:
+                    type: string
+                - name: action
+                  in: query
+                  description: Optional. Restrict to one action.
+                  schema:
+                    type: string
+                - name: pageSize
+                  in: query
+                  description: Optional. Maximum number of events to return.
+                  schema:
+                    type: integer
+                    format: int32
+                - name: pageToken
+                  in: query
+                  description: Optional. Opaque page token from a previous response.
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ListMemoryAuditEventsResponse'
+                default:
+                    description: Default error response
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Status'
+    /api/memory/jobs:
+        get:
+            tags:
+                - MemoryService
+            description: ListMemoryJobs lists queued, running and finished processing jobs.
+            operationId: MemoryService_ListMemoryJobs
+            parameters:
+                - name: kind
+                  in: query
+                  description: Optional. Restrict to one kind.
+                  schema:
+                    enum:
+                        - MEMORY_JOB_KIND_UNSPECIFIED
+                        - MEMORY_JOB_KIND_EMBED
+                        - MEMORY_JOB_KIND_EXTRACT
+                        - MEMORY_JOB_KIND_DREAM
+                        - MEMORY_JOB_KIND_REINDEX
+                    type: string
+                    format: enum
+                - name: state
+                  in: query
+                  description: Optional. Restrict to one state.
+                  schema:
+                    enum:
+                        - MEMORY_JOB_STATE_UNSPECIFIED
+                        - MEMORY_JOB_STATE_QUEUED
+                        - MEMORY_JOB_STATE_RUNNING
+                        - MEMORY_JOB_STATE_RETRY_WAIT
+                        - MEMORY_JOB_STATE_DONE
+                        - MEMORY_JOB_STATE_FAILED
+                        - MEMORY_JOB_STATE_SUPERSEDED
+                        - MEMORY_JOB_STATE_CANCELLED
+                    type: string
+                    format: enum
+                - name: pageSize
+                  in: query
+                  description: Optional. Maximum number of jobs to return.
+                  schema:
+                    type: integer
+                    format: int32
+                - name: pageToken
+                  in: query
+                  description: Optional. Opaque page token from a previous response.
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ListMemoryJobsResponse'
+                default:
+                    description: Default error response
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Status'
+    /api/memory/jobs/{uid}:retry:
+        post:
+            tags:
+                - MemoryService
+            description: RetryMemoryJob returns a failed or cancelled job to the queue.
+            operationId: MemoryService_RetryMemoryJob
+            parameters:
+                - name: uid
+                  in: path
+                  description: Required. The uid of the job to retry.
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/RetryMemoryJobRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/MemoryJob'
+                default:
+                    description: Default error response
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Status'
+    /api/memory/overview:
+        get:
+            tags:
+                - MemoryService
+            description: GetMemoryOverview returns counts and queue health for the overview screen.
+            operationId: MemoryService_GetMemoryOverview
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/MemoryOverview'
+                default:
+                    description: Default error response
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Status'
+    /api/memory/sources:
+        get:
+            tags:
+                - MemoryService
+            description: ListMemorySources lists projected sources.
+            operationId: MemoryService_ListMemorySources
+            parameters:
+                - name: kind
+                  in: query
+                  description: Optional. Restrict to one kind.
+                  schema:
+                    enum:
+                        - MEMORY_SOURCE_KIND_UNSPECIFIED
+                        - MEMORY_SOURCE_KIND_MEMO
+                        - MEMORY_SOURCE_KIND_TASK
+                        - MEMORY_SOURCE_KIND_CALENDAR
+                        - MEMORY_SOURCE_KIND_EXTERNAL
+                    type: string
+                    format: enum
+                - name: status
+                  in: query
+                  description: Optional. Restrict to one status.
+                  schema:
+                    enum:
+                        - MEMORY_SOURCE_STATUS_UNSPECIFIED
+                        - MEMORY_SOURCE_STATUS_ACTIVE
+                        - MEMORY_SOURCE_STATUS_EXCLUDED
+                        - MEMORY_SOURCE_STATUS_DELETED
+                    type: string
+                    format: enum
+                - name: space
+                  in: query
+                  description: Optional. Restrict to one memory space.
+                  schema:
+                    type: string
+                - name: pageSize
+                  in: query
+                  description: Optional. Maximum number of sources to return.
+                  schema:
+                    type: integer
+                    format: int32
+                - name: pageToken
+                  in: query
+                  description: Optional. Opaque page token from a previous response.
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ListMemorySourcesResponse'
+                default:
+                    description: Default error response
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Status'
+    /api/memory/sources/{kind}/{uid}:
+        get:
+            tags:
+                - MemoryService
+            description: |-
+                GetMemorySource returns one projected source and what the AI subsystem
+                 currently stores for it.
+            operationId: MemoryService_GetMemorySource
+            parameters:
+                - name: kind
+                  in: path
+                  description: Required. The kind of the source.
+                  required: true
+                  schema:
+                    enum:
+                        - MEMORY_SOURCE_KIND_UNSPECIFIED
+                        - MEMORY_SOURCE_KIND_MEMO
+                        - MEMORY_SOURCE_KIND_TASK
+                        - MEMORY_SOURCE_KIND_CALENDAR
+                        - MEMORY_SOURCE_KIND_EXTERNAL
+                    type: string
+                    format: enum
+                - name: uid
+                  in: path
+                  description: Required. The uid of the source.
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/MemorySourceInspection'
+                default:
+                    description: Default error response
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Status'
+        patch:
+            tags:
+                - MemoryService
+            description: |-
+                UpdateMemorySourceControls changes whether a source may be used by memory
+                 and by dreaming, and which space it belongs to. Removing a source from
+                 memory purges its AI text immediately.
+            operationId: MemoryService_UpdateMemorySourceControls
+            parameters:
+                - name: kind
+                  in: path
+                  description: Required. The kind of the source.
+                  required: true
+                  schema:
+                    enum:
+                        - MEMORY_SOURCE_KIND_UNSPECIFIED
+                        - MEMORY_SOURCE_KIND_MEMO
+                        - MEMORY_SOURCE_KIND_TASK
+                        - MEMORY_SOURCE_KIND_CALENDAR
+                        - MEMORY_SOURCE_KIND_EXTERNAL
+                    type: string
+                    format: enum
+                - name: uid
+                  in: path
+                  description: Required. The uid of the source.
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/UpdateMemorySourceControlsRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/MemorySource'
+                default:
+                    description: Default error response
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Status'
+    /api/memory/spaces:
+        get:
+            tags:
+                - MemoryService
+            description: |-
+                ListMemorySpaces lists memory spaces. The default "personal" space always
+                 exists.
+            operationId: MemoryService_ListMemorySpaces
+            parameters:
+                - name: includeArchived
+                  in: query
+                  description: Include archived spaces.
+                  schema:
+                    type: boolean
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ListMemorySpacesResponse'
+                default:
+                    description: Default error response
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Status'
+        post:
+            tags:
+                - MemoryService
+            description: CreateMemorySpace creates a memory space.
+            operationId: MemoryService_CreateMemorySpace
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/MemorySpace'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/MemorySpace'
+                default:
+                    description: Default error response
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Status'
+    /api/memory/spaces/{memory_space.uid}:
+        patch:
+            tags:
+                - MemoryService
+            description: |-
+                UpdateMemorySpace updates the title, description or archived flag of a
+                 memory space. The uid is immutable.
+            operationId: MemoryService_UpdateMemorySpace
+            parameters:
+                - name: memory_space.uid
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+                - name: updateMask
+                  in: query
+                  description: 'Optional. The fields to update. Supported: title, description, archived.'
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/MemorySpace'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/MemorySpace'
+                default:
+                    description: Default error response
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Status'
+    /api/memory:reconcile:
+        post:
+            tags:
+                - MemoryService
+            description: |-
+                ReconcileMemorySources runs a full local reconciliation pass: every memo,
+                 task and calendar event is re-read, projected and re-hashed. It never
+                 contacts a provider.
+            operationId: MemoryService_ReconcileMemorySources
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/ReconcileMemorySourcesRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ReconcileMemorySourcesResponse'
+                default:
+                    description: Default error response
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Status'
     /api/memos:
         get:
             tags:
@@ -4683,6 +5102,40 @@ components:
                         $ref: '#/components/schemas/MemoView'
                     description: The memo views.
             description: Response message for UserService.ListMemoViews.
+        ListMemoryAuditEventsResponse:
+            type: object
+            properties:
+                auditEvents:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/MemoryAuditEvent'
+                nextPageToken:
+                    type: string
+        ListMemoryJobsResponse:
+            type: object
+            properties:
+                memoryJobs:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/MemoryJob'
+                nextPageToken:
+                    type: string
+        ListMemorySourcesResponse:
+            type: object
+            properties:
+                memorySources:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/MemorySource'
+                nextPageToken:
+                    type: string
+        ListMemorySpacesResponse:
+            type: object
+            properties:
+                memorySpaces:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/MemorySpace'
         ListMemosResponse:
             type: object
             properties:
@@ -5128,6 +5581,310 @@ components:
                     type: boolean
                     description: Whether the content contains a Markdown image.
             description: Property holds properties computed from the memo content.
+        MemoryAuditEvent:
+            type: object
+            properties:
+                id:
+                    readOnly: true
+                    type: string
+                    description: The numeric event id.
+                eventTime:
+                    readOnly: true
+                    type: string
+                    description: When the event happened.
+                    format: date-time
+                actorKind:
+                    type: string
+                    description: 'Who caused it: user, agent, dream, system or import.'
+                actorId:
+                    type: string
+                    description: The acting user or token identifier, when known.
+                interface:
+                    type: string
+                    description: 'How the change arrived: gui, api, mcp, worker, system or import.'
+                action:
+                    type: string
+                    description: What happened, for example source.excluded.
+                targetKind:
+                    type: string
+                    description: The kind of target.
+                targetId:
+                    type: string
+                    description: The target identifier.
+                beforeHash:
+                    type: string
+                    description: A hash of the state before the change, when applicable.
+                afterHash:
+                    type: string
+                    description: A hash of the state after the change, when applicable.
+                detail:
+                    type: string
+                    description: A JSON object of identifiers, counts and hashes. Never source text.
+                correlationId:
+                    type: string
+                    description: Correlates several events from one operation.
+            description: MemoryAuditEvent is one append-only record.
+        MemoryDetection:
+            type: object
+            properties:
+                kind:
+                    type: string
+                    description: The detector kind, for example IBAN or CARD.
+                count:
+                    type: integer
+                    description: How many values of this kind were replaced.
+                    format: int32
+            description: |-
+                MemoryDetection counts one kind of sensitive value that was replaced before
+                 any AI processing. Values are never stored.
+        MemoryJob:
+            type: object
+            properties:
+                uid:
+                    type: string
+                    description: The job uid.
+                kind:
+                    enum:
+                        - MEMORY_JOB_KIND_UNSPECIFIED
+                        - MEMORY_JOB_KIND_EMBED
+                        - MEMORY_JOB_KIND_EXTRACT
+                        - MEMORY_JOB_KIND_DREAM
+                        - MEMORY_JOB_KIND_REINDEX
+                    type: string
+                    description: The kind of work.
+                    format: enum
+                sourceKind:
+                    enum:
+                        - MEMORY_SOURCE_KIND_UNSPECIFIED
+                        - MEMORY_SOURCE_KIND_MEMO
+                        - MEMORY_SOURCE_KIND_TASK
+                        - MEMORY_SOURCE_KIND_CALENDAR
+                        - MEMORY_SOURCE_KIND_EXTERNAL
+                    type: string
+                    description: The source the job targets, if any.
+                    format: enum
+                sourceUid:
+                    type: string
+                sourceVersion:
+                    type: string
+                    description: The exact source version the job was created for.
+                state:
+                    enum:
+                        - MEMORY_JOB_STATE_UNSPECIFIED
+                        - MEMORY_JOB_STATE_QUEUED
+                        - MEMORY_JOB_STATE_RUNNING
+                        - MEMORY_JOB_STATE_RETRY_WAIT
+                        - MEMORY_JOB_STATE_DONE
+                        - MEMORY_JOB_STATE_FAILED
+                        - MEMORY_JOB_STATE_SUPERSEDED
+                        - MEMORY_JOB_STATE_CANCELLED
+                    type: string
+                    description: The durable state.
+                    format: enum
+                attempts:
+                    type: integer
+                    description: How many times the job has been attempted.
+                    format: int32
+                errorCode:
+                    type: string
+                    description: A safe, classified error code. Never contains source text.
+                errorMessage:
+                    type: string
+                    description: A safe explanation for the user.
+                nextRunTime:
+                    type: string
+                    description: When the job should run next.
+                    format: date-time
+                createTime:
+                    readOnly: true
+                    type: string
+                    description: Output only. When the job was created.
+                    format: date-time
+                updateTime:
+                    readOnly: true
+                    type: string
+                    description: Output only. When the job was last changed.
+                    format: date-time
+            description: MemoryJob is one durable processing queue entry.
+        MemoryOverview:
+            type: object
+            properties:
+                sourceCount:
+                    type: integer
+                    description: How many sources are projected.
+                    format: int32
+                memoCount:
+                    type: integer
+                    description: How many of those are memos.
+                    format: int32
+                taskCount:
+                    type: integer
+                    description: How many are tasks.
+                    format: int32
+                calendarCount:
+                    type: integer
+                    description: How many are calendar events.
+                    format: int32
+                excludedCount:
+                    type: integer
+                    description: How many were removed from memory by the user.
+                    format: int32
+                deletedCount:
+                    type: integer
+                    description: How many authoritative objects are gone.
+                    format: int32
+                chunkCount:
+                    type: integer
+                    description: How many sanitized text chunks are stored.
+                    format: int32
+                spaceCount:
+                    type: integer
+                    description: How many memory spaces exist.
+                    format: int32
+                pendingJobCount:
+                    type: integer
+                    description: How many jobs are queued, running or waiting to retry.
+                    format: int32
+                failedJobCount:
+                    type: integer
+                    description: How many jobs failed.
+                    format: int32
+            description: MemoryOverview is the state of the memory subsystem.
+        MemorySource:
+            type: object
+            properties:
+                kind:
+                    enum:
+                        - MEMORY_SOURCE_KIND_UNSPECIFIED
+                        - MEMORY_SOURCE_KIND_MEMO
+                        - MEMORY_SOURCE_KIND_TASK
+                        - MEMORY_SOURCE_KIND_CALENDAR
+                        - MEMORY_SOURCE_KIND_EXTERNAL
+                    type: string
+                    description: The kind of authoritative object.
+                    format: enum
+                uid:
+                    type: string
+                    description: The uid of the authoritative object in the Memos database.
+                space:
+                    type: string
+                    description: The memory space the source belongs to.
+                creator:
+                    type: string
+                    description: The Memos user that created the object.
+                observedVersion:
+                    type: string
+                    description: The source's own version marker, such as its updated timestamp.
+                originalHash:
+                    type: string
+                    description: A hash of the authoritative text. The text itself is not returned.
+                sanitizedHash:
+                    type: string
+                    description: A hash of the sanitized text.
+                detections:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/MemoryDetection'
+                    description: Sensitive kinds that were replaced, with counts only.
+                includeInMemory:
+                    type: boolean
+                    description: Whether memory processing may use this source.
+                allowDreaming:
+                    type: boolean
+                    description: Whether dreaming may use this source.
+                status:
+                    enum:
+                        - MEMORY_SOURCE_STATUS_UNSPECIFIED
+                        - MEMORY_SOURCE_STATUS_ACTIVE
+                        - MEMORY_SOURCE_STATUS_EXCLUDED
+                        - MEMORY_SOURCE_STATUS_DELETED
+                    type: string
+                    description: The lifecycle state of the projection.
+                    format: enum
+                createTime:
+                    readOnly: true
+                    type: string
+                    description: Output only. When the projection was created.
+                    format: date-time
+                updateTime:
+                    readOnly: true
+                    type: string
+                    description: Output only. When the projection was last changed.
+                    format: date-time
+                lastIndexedTime:
+                    readOnly: true
+                    type: string
+                    description: Output only. When the source was last projected into AI text.
+                    format: date-time
+            description: MemorySource is one authoritative object projected into the memory system.
+        MemorySourceInspection:
+            type: object
+            properties:
+                source:
+                    allOf:
+                        - $ref: '#/components/schemas/MemorySource'
+                    description: The projection itself.
+                chunkCount:
+                    type: integer
+                    description: How many sanitized text chunks are stored.
+                    format: int32
+                versionCount:
+                    type: integer
+                    description: How many observed versions are recorded.
+                    format: int32
+                detectedFields:
+                    type: integer
+                    description: How many sensitive values were replaced in total.
+                    format: int32
+                storedAiText:
+                    type: string
+                    description: |-
+                        Whether any text of this source is stored for AI processing:
+                         NONE, SANITIZED or UNSANITIZED.
+                externalAiExposure:
+                    type: string
+                    description: |-
+                        Whether this source has ever been sent to an external provider:
+                         NONE or SANITIZED.
+                derivedMemories:
+                    type: integer
+                    description: How many derived memories cite this source. Zero until memories exist.
+                    format: int32
+                pendingJobs:
+                    type: integer
+                    description: How many queued or running jobs target this source.
+                    format: int32
+            description: |-
+                MemorySourceInspection describes exactly what the AI subsystem stores for a
+                 source. It answers the question "what does the AI see for this memo?".
+        MemorySpace:
+            required:
+                - title
+            type: object
+            properties:
+                uid:
+                    type: string
+                    description: The immutable uid of the space. "personal" is the default.
+                title:
+                    type: string
+                    description: The display name. Unique across spaces.
+                description:
+                    type: string
+                    description: A description of what belongs in the space.
+                archived:
+                    type: boolean
+                    description: Whether the space is archived. Archived spaces are hidden by default.
+                createTime:
+                    readOnly: true
+                    type: string
+                    description: Output only. When the space was created.
+                    format: date-time
+                updateTime:
+                    readOnly: true
+                    type: string
+                    description: Output only. When the space was last changed.
+                    format: date-time
+            description: MemorySpace is a logical namespace for sources and, later, memories.
         MotionMedia:
             type: object
             properties:
@@ -5325,6 +6082,31 @@ components:
                     description: Output only. The creation time.
                     format: date-time
             description: Reaction is a reaction a user leaves on a memo.
+        ReconcileMemorySourcesRequest:
+            type: object
+            properties:
+                space:
+                    type: string
+                    description: Reserved for a future scoped reconcile.
+        ReconcileMemorySourcesResponse:
+            type: object
+            properties:
+                projectedCount:
+                    type: integer
+                    description: How many sources were projected.
+                    format: int32
+                changedCount:
+                    type: integer
+                    description: How many of them changed.
+                    format: int32
+                deletedCount:
+                    type: integer
+                    description: How many tombstones were written for removed objects.
+                    format: int32
+                failedCount:
+                    type: integer
+                    description: How many objects failed to project.
+                    format: int32
         RefreshTokenRequest:
             type: object
             properties: {}
@@ -5372,6 +6154,14 @@ components:
                         $ref: '#/components/schemas/MemoView'
                     description: The memo views in their new order.
             description: Response message for UserService.ReorderMemoViews.
+        RetryMemoryJobRequest:
+            required:
+                - uid
+            type: object
+            properties:
+                uid:
+                    type: string
+                    description: Required. The uid of the job to retry.
         SetMemoAttachmentsRequest:
             required:
                 - name
@@ -5750,6 +6540,34 @@ components:
                     type: string
                     description: Optional. The recipient email address. If omitted, the current user's email address is used.
             description: Request message for InstanceService.TestInstanceEmailSetting.
+        UpdateMemorySourceControlsRequest:
+            required:
+                - kind
+                - uid
+            type: object
+            properties:
+                kind:
+                    enum:
+                        - MEMORY_SOURCE_KIND_UNSPECIFIED
+                        - MEMORY_SOURCE_KIND_MEMO
+                        - MEMORY_SOURCE_KIND_TASK
+                        - MEMORY_SOURCE_KIND_CALENDAR
+                        - MEMORY_SOURCE_KIND_EXTERNAL
+                    type: string
+                    description: Required. The kind of the source.
+                    format: enum
+                uid:
+                    type: string
+                    description: Required. The uid of the source.
+                includeInMemory:
+                    type: boolean
+                    description: Optional. Whether memory processing may use the source.
+                allowDreaming:
+                    type: boolean
+                    description: Optional. Whether dreaming may use the source.
+                space:
+                    type: string
+                    description: Optional. Move the source to another memory space.
         UploadAttachmentRequest:
             required:
                 - writeOffset
@@ -6362,6 +7180,14 @@ tags:
       description: |-
         MemoService manages memos and their attachments, relations, comments,
          reactions, and share links.
+    - name: MemoryService
+      description: |-
+        MemoryService exposes the long-term memory subsystem: spaces, projected
+         sources, source controls, processing state and the audit trail.
+
+         Memory is derived from Memos. The memos, tasks and calendar events in the
+         Memos database stay authoritative; this service never rewrites them. Every
+         operation here is scoped to the authenticated caller.
     - name: SpaceService
       description: SpaceService manages collaborative spaces, their members and their invitations.
     - name: TaskService

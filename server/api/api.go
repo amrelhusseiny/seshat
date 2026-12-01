@@ -15,6 +15,8 @@ import (
 	"github.com/pkg/errors"
 	"golang.org/x/sync/semaphore"
 
+	"github.com/usememos/memos/core/memory"
+	"github.com/usememos/memos/core/memory/reconcile"
 	"github.com/usememos/memos/core/notification"
 	"github.com/usememos/memos/internal/httphandler"
 	"github.com/usememos/memos/internal/linkmeta"
@@ -64,6 +66,7 @@ type APIService struct {
 	apipb.UnimplementedSpaceServiceServer
 	apipb.UnimplementedTaskServiceServer
 	apipb.UnimplementedCalendarServiceServer
+	apipb.UnimplementedMemoryServiceServer
 	apipb.UnimplementedAttachmentServiceServer
 	apipb.UnimplementedIdentityProviderServiceServer
 
@@ -73,6 +76,15 @@ type APIService struct {
 	MarkdownService         markdown.Service
 	SSEHub                  *SSEHub
 	NotificationEmailSender notification.EmailSender
+
+	// Memory is the long-term memory database. It is nil when the subsystem
+	// was not opened, and every memory endpoint then returns Unavailable.
+	Memory *memory.Database
+	// MemoryReconciler projects Memos objects into Memory. It is nil when
+	// Memory is nil.
+	MemoryReconciler *reconcile.Reconciler
+	// memoryProjectionSem bounds background projections triggered by writes.
+	memoryProjectionSem *semaphore.Weighted
 
 	// RateLimiter bounds request rates; nil disables every limit.
 	RateLimiter ratelimit.Limiter
@@ -112,6 +124,7 @@ func NewAPIService(secret string, profile *profile.Profile, store *store.Store) 
 		RateLimiter:              newProfileRateLimiter(profile),
 		thumbnailSemaphore:       semaphore.NewWeighted(3), // Limit to 3 concurrent thumbnail generations
 		imageProcessingSemaphore: semaphore.NewWeighted(2),
+		memoryProjectionSem:      semaphore.NewWeighted(2),
 	}
 	service.linkMetadataFetcher = linkmeta.NewHTMLMetaFetcher()
 	return service
@@ -209,6 +222,9 @@ func (s *APIService) NewHandler(ctx context.Context) (http.Handler, error) {
 		return nil, err
 	}
 	if err := apipb.RegisterTaskServiceHandlerServer(ctx, gwMux, s); err != nil {
+		return nil, err
+	}
+	if err := apipb.RegisterMemoryServiceHandlerServer(ctx, gwMux, s); err != nil {
 		return nil, err
 	}
 	if err := apipb.RegisterCalendarServiceHandlerServer(ctx, gwMux, s); err != nil {

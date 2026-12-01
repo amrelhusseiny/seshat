@@ -838,3 +838,93 @@ func (s *ConnectServiceHandler) DeleteCalendarEvent(ctx context.Context, req *co
 	}
 	return connect.NewResponse(resp), nil
 }
+
+// MemoryService
+
+func (s *ConnectServiceHandler) GetMemoryOverview(ctx context.Context, req *connect.Request[apipb.GetMemoryOverviewRequest]) (*connect.Response[apipb.MemoryOverview], error) {
+	resp, err := s.APIService.GetMemoryOverview(ctx, req.Msg)
+	if err != nil {
+		return nil, convertGRPCError(err)
+	}
+	return connect.NewResponse(resp), nil
+}
+
+func (s *ConnectServiceHandler) ListMemorySpaces(ctx context.Context, req *connect.Request[apipb.ListMemorySpacesRequest]) (*connect.Response[apipb.ListMemorySpacesResponse], error) {
+	resp, err := s.APIService.ListMemorySpaces(ctx, req.Msg)
+	if err != nil {
+		return nil, convertGRPCError(err)
+	}
+	return connect.NewResponse(resp), nil
+}
+
+func (s *ConnectServiceHandler) CreateMemorySpace(ctx context.Context, req *connect.Request[apipb.CreateMemorySpaceRequest]) (*connect.Response[apipb.MemorySpace], error) {
+	resp, err := s.APIService.CreateMemorySpace(ctx, req.Msg)
+	if err != nil {
+		return nil, convertGRPCError(err)
+	}
+	return connect.NewResponse(resp), nil
+}
+
+func (s *ConnectServiceHandler) UpdateMemorySpace(ctx context.Context, req *connect.Request[apipb.UpdateMemorySpaceRequest]) (*connect.Response[apipb.MemorySpace], error) {
+	resp, err := s.APIService.UpdateMemorySpace(ctx, req.Msg)
+	if err != nil {
+		return nil, convertGRPCError(err)
+	}
+	return connect.NewResponse(resp), nil
+}
+
+func (s *ConnectServiceHandler) ListMemorySources(ctx context.Context, req *connect.Request[apipb.ListMemorySourcesRequest]) (*connect.Response[apipb.ListMemorySourcesResponse], error) {
+	resp, err := s.APIService.ListMemorySources(ctx, req.Msg)
+	if err != nil {
+		return nil, convertGRPCError(err)
+	}
+	return connect.NewResponse(resp), nil
+}
+
+func (s *ConnectServiceHandler) GetMemorySource(ctx context.Context, req *connect.Request[apipb.GetMemorySourceRequest]) (*connect.Response[apipb.MemorySourceInspection], error) {
+	resp, err := s.APIService.GetMemorySource(ctx, req.Msg)
+	if err != nil {
+		return nil, convertGRPCError(err)
+	}
+	return connect.NewResponse(resp), nil
+}
+
+func (s *ConnectServiceHandler) UpdateMemorySourceControls(ctx context.Context, req *connect.Request[apipb.UpdateMemorySourceControlsRequest]) (*connect.Response[apipb.MemorySource], error) {
+	resp, err := s.APIService.UpdateMemorySourceControls(ctx, req.Msg)
+	if err != nil {
+		return nil, convertGRPCError(err)
+	}
+	return connect.NewResponse(resp), nil
+}
+
+func (s *ConnectServiceHandler) ListMemoryJobs(ctx context.Context, req *connect.Request[apipb.ListMemoryJobsRequest]) (*connect.Response[apipb.ListMemoryJobsResponse], error) {
+	resp, err := s.APIService.ListMemoryJobs(ctx, req.Msg)
+	if err != nil {
+		return nil, convertGRPCError(err)
+	}
+	return connect.NewResponse(resp), nil
+}
+
+func (s *ConnectServiceHandler) RetryMemoryJob(ctx context.Context, req *connect.Request[apipb.RetryMemoryJobRequest]) (*connect.Response[apipb.MemoryJob], error) {
+	resp, err := s.APIService.RetryMemoryJob(ctx, req.Msg)
+	if err != nil {
+		return nil, convertGRPCError(err)
+	}
+	return connect.NewResponse(resp), nil
+}
+
+func (s *ConnectServiceHandler) ListMemoryAuditEvents(ctx context.Context, req *connect.Request[apipb.ListMemoryAuditEventsRequest]) (*connect.Response[apipb.ListMemoryAuditEventsResponse], error) {
+	resp, err := s.APIService.ListMemoryAuditEvents(ctx, req.Msg)
+	if err != nil {
+		return nil, convertGRPCError(err)
+	}
+	return connect.NewResponse(resp), nil
+}
+
+func (s *ConnectServiceHandler) ReconcileMemorySources(ctx context.Context, req *connect.Request[apipb.ReconcileMemorySourcesRequest]) (*connect.Response[apipb.ReconcileMemorySourcesResponse], error) {
+	resp, err := s.APIService.ReconcileMemorySources(ctx, req.Msg)
+	if err != nil {
+		return nil, convertGRPCError(err)
+	}
+	return connect.NewResponse(resp), nil
+}

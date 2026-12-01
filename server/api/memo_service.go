@@ -14,6 +14,7 @@ import (
 
 	"github.com/usememos/memos/core/access"
 	"github.com/usememos/memos/core/memopayload"
+	"github.com/usememos/memos/core/memory"
 	"github.com/usememos/memos/internal/ratelimit"
 	apipb "github.com/usememos/memos/proto/gen/api"
 	storepb "github.com/usememos/memos/proto/gen/store"
@@ -106,6 +107,8 @@ func (s *APIService) CreateMemo(ctx context.Context, request *apipb.CreateMemoRe
 	s.SSEHub.publishMemoChanged()
 
 	s.dispatchMemoMentionNotificationsBestEffort(ctx, memo, parentMemo, "")
+
+	s.projectMemoryBestEffort(memory.SourceKindMemo, memo.UID)
 
 	return memoMessage, nil
 }
@@ -515,6 +518,8 @@ func (s *APIService) UpdateMemo(ctx context.Context, request *apipb.UpdateMemoRe
 	}
 	s.dispatchMemoUpdatedSideEffects(ctx, memoMessage)
 
+	s.projectMemoryBestEffort(memory.SourceKindMemo, memo.UID)
+
 	return memoMessage, nil
 }
 
@@ -589,6 +594,10 @@ func (s *APIService) DeleteMemo(ctx context.Context, request *apipb.DeleteMemoRe
 	if err := s.cleanupDeletedAttachmentStorage(ctx, deleteResult.Attachments); err != nil {
 		return nil, status.Errorf(codes.Internal, "memo was deleted but attachment storage cleanup failed: %v", err)
 	}
+
+	s.projectMemoryBestEffort(memory.SourceKindMemo, memo.UID)
+	s.projectMemoryBestEffort(memory.SourceKindTask, memo.UID)
+	s.projectMemoryBestEffort(memory.SourceKindCalendar, memo.UID)
 
 	return &emptypb.Empty{}, nil
 }

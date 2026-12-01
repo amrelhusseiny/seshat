@@ -15,6 +15,7 @@ import (
 	"google.golang.org/protobuf/types/known/emptypb"
 	"google.golang.org/protobuf/types/known/timestamppb"
 
+	"github.com/usememos/memos/core/memory"
 	"github.com/usememos/memos/core/personalrecord"
 	apipb "github.com/usememos/memos/proto/gen/api"
 	"github.com/usememos/memos/store"
@@ -357,6 +358,8 @@ func (s *APIService) CreateTask(ctx context.Context, req *apipb.CreateTaskReques
 	if err != nil || created == nil {
 		return nil, status.Errorf(codes.Internal, "failed to create task")
 	}
+	s.projectMemoryBestEffort(memory.SourceKindMemo, uid)
+	s.projectMemoryBestEffort(memory.SourceKindTask, uid)
 	return convertTaskFromStore(created, user.Username), nil
 }
 
@@ -471,6 +474,8 @@ func (s *APIService) UpdateTask(ctx context.Context, req *apipb.UpdateTaskReques
 	if err != nil || updated == nil {
 		return nil, status.Errorf(codes.Internal, "failed to update task")
 	}
+	s.projectMemoryBestEffort(memory.SourceKindMemo, uid)
+	s.projectMemoryBestEffort(memory.SourceKindTask, uid)
 	return convertTaskFromStore(updated, user.Username), nil
 }
 
@@ -502,5 +507,7 @@ func (s *APIService) DeleteTask(ctx context.Context, req *apipb.DeleteTaskReques
 			return nil, status.Errorf(codes.Internal, "failed to delete task: %v", err)
 		}
 	}
+	s.projectMemoryBestEffort(memory.SourceKindMemo, uid)
+	s.projectMemoryBestEffort(memory.SourceKindTask, uid)
 	return &emptypb.Empty{}, nil
 }

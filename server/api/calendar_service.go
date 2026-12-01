@@ -14,6 +14,7 @@ import (
 	"google.golang.org/protobuf/types/known/emptypb"
 	"google.golang.org/protobuf/types/known/timestamppb"
 
+	"github.com/usememos/memos/core/memory"
 	"github.com/usememos/memos/core/personalrecord"
 	apipb "github.com/usememos/memos/proto/gen/api"
 	"github.com/usememos/memos/store"
@@ -250,6 +251,8 @@ func (s *APIService) CreateCalendarEvent(ctx context.Context, req *apipb.CreateC
 	if err != nil || created == nil {
 		return nil, status.Errorf(codes.Internal, "failed to create calendar event")
 	}
+	s.projectMemoryBestEffort(memory.SourceKindMemo, uid)
+	s.projectMemoryBestEffort(memory.SourceKindCalendar, uid)
 	return convertCalendarEventFromStore(created, user.Username), nil
 }
 
@@ -365,6 +368,8 @@ func (s *APIService) UpdateCalendarEvent(ctx context.Context, req *apipb.UpdateC
 	if err != nil || updated == nil {
 		return nil, status.Errorf(codes.Internal, "failed to update calendar event")
 	}
+	s.projectMemoryBestEffort(memory.SourceKindMemo, uid)
+	s.projectMemoryBestEffort(memory.SourceKindCalendar, uid)
 	return convertCalendarEventFromStore(updated, user.Username), nil
 }
 
@@ -395,5 +400,7 @@ func (s *APIService) DeleteCalendarEvent(ctx context.Context, req *apipb.DeleteC
 			return nil, status.Errorf(codes.Internal, "failed to delete calendar event: %v", err)
 		}
 	}
+	s.projectMemoryBestEffort(memory.SourceKindMemo, uid)
+	s.projectMemoryBestEffort(memory.SourceKindCalendar, uid)
 	return &emptypb.Empty{}, nil
 }

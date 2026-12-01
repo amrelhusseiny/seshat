@@ -313,3 +313,16 @@ func (k JobKind) Valid() bool {
 		return false
 	}
 }
+
+// GetJobByUID returns one job by uid, or nil when it does not exist.
+func (d *Database) GetJobByUID(ctx context.Context, uid string) (*Job, error) {
+	row := d.db.QueryRowContext(ctx, jobSelect+` WHERE uid = ?`, uid)
+	job, err := scanJob(row)
+	if errors.Is(err, sql.ErrNoRows) {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, errors.Wrapf(err, "get job %s", uid)
+	}
+	return job, nil
+}

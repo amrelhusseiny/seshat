@@ -1,0 +1,499 @@
+syntax = "proto3";
+
+package memos.api;
+
+import "google/api/annotations.proto";
+import "google/api/client.proto";
+import "google/api/field_behavior.proto";
+import "google/protobuf/timestamp.proto";
+
+option go_package = "gen/api";
+
+// MemoryService exposes the long-term memory subsystem: spaces, projected
+// sources, source controls, processing state and the audit trail.
+//
+// Memory is derived from Memos. The memos, tasks and calendar events in the
+// Memos database stay authoritative; this service never rewrites them. Every
+// operation here is scoped to the authenticated caller.
+service MemoryService {
+  // GetMemoryOverview returns counts and queue health for the overview screen.
+  rpc GetMemoryOverview(GetMemoryOverviewRequest) returns (MemoryOverview) {
+    option (google.api.http) = {get: "/api/memory/overview"};
+    option (google.api.method_signature) = "";
+  }
+
+  // ListMemorySpaces lists memory spaces. The default "personal" space always
+  // exists.
+  rpc ListMemorySpaces(ListMemorySpacesRequest) returns (ListMemorySpacesResponse) {
+    option (google.api.http) = {get: "/api/memory/spaces"};
+    option (google.api.method_signature) = "";
+  }
+
+  // CreateMemorySpace creates a memory space.
+  rpc CreateMemorySpace(CreateMemorySpaceRequest) returns (MemorySpace) {
+    option (google.api.http) = {
+      post: "/api/memory/spaces"
+      body: "memory_space"
+    };
+    option (google.api.method_signature) = "memory_space";
+  }
+
+  // UpdateMemorySpace updates the title, description or archived flag of a
+  // memory space. The uid is immutable.
+  rpc UpdateMemorySpace(UpdateMemorySpaceRequest) returns (MemorySpace) {
+    option (google.api.http) = {
+      patch: "/api/memory/spaces/{memory_space.uid}"
+      body: "memory_space"
+    };
+    option (google.api.method_signature) = "memory_space,update_mask";
+  }
+
+  // ListMemorySources lists projected sources.
+  rpc ListMemorySources(ListMemorySourcesRequest) returns (ListMemorySourcesResponse) {
+    option (google.api.http) = {get: "/api/memory/sources"};
+    option (google.api.method_signature) = "";
+  }
+
+  // GetMemorySource returns one projected source and what the AI subsystem
+  // currently stores for it.
+  rpc GetMemorySource(GetMemorySourceRequest) returns (MemorySourceInspection) {
+    option (google.api.http) = {get: "/api/memory/sources/{kind}/{uid}"};
+    option (google.api.method_signature) = "kind,uid";
+  }
+
+  // UpdateMemorySourceControls changes whether a source may be used by memory
+  // and by dreaming, and which space it belongs to. Removing a source from
+  // memory purges its AI text immediately.
+  rpc UpdateMemorySourceControls(UpdateMemorySourceControlsRequest) returns (MemorySource) {
+    option (google.api.http) = {
+      patch: "/api/memory/sources/{kind}/{uid}"
+      body: "*"
+    };
+    option (google.api.method_signature) = "kind,uid";
+  }
+
+  // ListMemoryJobs lists queued, running and finished processing jobs.
+  rpc ListMemoryJobs(ListMemoryJobsRequest) returns (ListMemoryJobsResponse) {
+    option (google.api.http) = {get: "/api/memory/jobs"};
+    option (google.api.method_signature) = "";
+  }
+
+  // RetryMemoryJob returns a failed or cancelled job to the queue.
+  rpc RetryMemoryJob(RetryMemoryJobRequest) returns (MemoryJob) {
+    option (google.api.http) = {
+      post: "/api/memory/jobs/{uid}:retry"
+      body: "*"
+    };
+    option (google.api.method_signature) = "uid";
+  }
+
+  // ListMemoryAuditEvents lists audit events newest first.
+  rpc ListMemoryAuditEvents(ListMemoryAuditEventsRequest) returns (ListMemoryAuditEventsResponse) {
+    option (google.api.http) = {get: "/api/memory/audit"};
+    option (google.api.method_signature) = "";
+  }
+
+  // ReconcileMemorySources runs a full local reconciliation pass: every memo,
+  // task and calendar event is re-read, projected and re-hashed. It never
+  // contacts a provider.
+  rpc ReconcileMemorySources(ReconcileMemorySourcesRequest) returns (ReconcileMemorySourcesResponse) {
+    option (google.api.http) = {
+      post: "/api/memory:reconcile"
+      body: "*"
+    };
+    option (google.api.method_signature) = "";
+  }
+}
+
+// MemorySourceKind names the authoritative object a source projects.
+enum MemorySourceKind {
+  MEMORY_SOURCE_KIND_UNSPECIFIED = 0;
+  MEMORY_SOURCE_KIND_MEMO = 1;
+  MEMORY_SOURCE_KIND_TASK = 2;
+  MEMORY_SOURCE_KIND_CALENDAR = 3;
+  MEMORY_SOURCE_KIND_EXTERNAL = 4;
+}
+
+// MemorySourceStatus is the lifecycle of a projection.
+enum MemorySourceStatus {
+  MEMORY_SOURCE_STATUS_UNSPECIFIED = 0;
+  // The source may be used by memory processing.
+  MEMORY_SOURCE_STATUS_ACTIVE = 1;
+  // The user removed the source from memory; its AI text is gone.
+  MEMORY_SOURCE_STATUS_EXCLUDED = 2;
+  // The authoritative object is gone; the projection remains as a tombstone so
+  // provenance can still resolve.
+  MEMORY_SOURCE_STATUS_DELETED = 3;
+}
+
+// MemoryJobKind names a unit of background processing.
+enum MemoryJobKind {
+  MEMORY_JOB_KIND_UNSPECIFIED = 0;
+  MEMORY_JOB_KIND_EMBED = 1;
+  MEMORY_JOB_KIND_EXTRACT = 2;
+  MEMORY_JOB_KIND_DREAM = 3;
+  MEMORY_JOB_KIND_REINDEX = 4;
+}
+
+// MemoryJobState is the durable state of a job.
+enum MemoryJobState {
+  MEMORY_JOB_STATE_UNSPECIFIED = 0;
+  MEMORY_JOB_STATE_QUEUED = 1;
+  MEMORY_JOB_STATE_RUNNING = 2;
+  MEMORY_JOB_STATE_RETRY_WAIT = 3;
+  MEMORY_JOB_STATE_DONE = 4;
+  MEMORY_JOB_STATE_FAILED = 5;
+  MEMORY_JOB_STATE_SUPERSEDED = 6;
+  MEMORY_JOB_STATE_CANCELLED = 7;
+}
+
+// MemorySpace is a logical namespace for sources and, later, memories.
+message MemorySpace {
+  // The immutable uid of the space. "personal" is the default.
+  string uid = 1 [(google.api.field_behavior) = IDENTIFIER];
+
+  // The display name. Unique across spaces.
+  string title = 2 [(google.api.field_behavior) = REQUIRED];
+
+  // A description of what belongs in the space.
+  string description = 3;
+
+  // Whether the space is archived. Archived spaces are hidden by default.
+  bool archived = 4;
+
+  // Output only. When the space was created.
+  google.protobuf.Timestamp create_time = 5 [(google.api.field_behavior) = OUTPUT_ONLY];
+
+  // Output only. When the space was last changed.
+  google.protobuf.Timestamp update_time = 6 [(google.api.field_behavior) = OUTPUT_ONLY];
+}
+
+// MemoryDetection counts one kind of sensitive value that was replaced before
+// any AI processing. Values are never stored.
+message MemoryDetection {
+  // The detector kind, for example IBAN or CARD.
+  string kind = 1;
+
+  // How many values of this kind were replaced.
+  int32 count = 2;
+}
+
+// MemorySource is one authoritative object projected into the memory system.
+message MemorySource {
+  // The kind of authoritative object.
+  MemorySourceKind kind = 1;
+
+  // The uid of the authoritative object in the Memos database.
+  string uid = 2;
+
+  // The memory space the source belongs to.
+  string space = 3;
+
+  // The Memos user that created the object.
+  string creator = 4;
+
+  // The source's own version marker, such as its updated timestamp.
+  string observed_version = 5;
+
+  // A hash of the authoritative text. The text itself is not returned.
+  string original_hash = 6;
+
+  // A hash of the sanitized text.
+  string sanitized_hash = 7;
+
+  // Sensitive kinds that were replaced, with counts only.
+  repeated MemoryDetection detections = 8;
+
+  // Whether memory processing may use this source.
+  bool include_in_memory = 9;
+
+  // Whether dreaming may use this source.
+  bool allow_dreaming = 10;
+
+  // The lifecycle state of the projection.
+  MemorySourceStatus status = 11;
+
+  // Output only. When the projection was created.
+  google.protobuf.Timestamp create_time = 12 [(google.api.field_behavior) = OUTPUT_ONLY];
+
+  // Output only. When the projection was last changed.
+  google.protobuf.Timestamp update_time = 13 [(google.api.field_behavior) = OUTPUT_ONLY];
+
+  // Output only. When the source was last projected into AI text.
+  google.protobuf.Timestamp last_indexed_time = 14 [(google.api.field_behavior) = OUTPUT_ONLY];
+}
+
+// MemorySourceInspection describes exactly what the AI subsystem stores for a
+// source. It answers the question "what does the AI see for this memo?".
+message MemorySourceInspection {
+  // The projection itself.
+  MemorySource source = 1;
+
+  // How many sanitized text chunks are stored.
+  int32 chunk_count = 2;
+
+  // How many observed versions are recorded.
+  int32 version_count = 3;
+
+  // How many sensitive values were replaced in total.
+  int32 detected_fields = 4;
+
+  // Whether any text of this source is stored for AI processing:
+  // NONE, SANITIZED or UNSANITIZED.
+  string stored_ai_text = 5;
+
+  // Whether this source has ever been sent to an external provider:
+  // NONE or SANITIZED.
+  string external_ai_exposure = 6;
+
+  // How many derived memories cite this source. Zero until memories exist.
+  int32 derived_memories = 7;
+
+  // How many queued or running jobs target this source.
+  int32 pending_jobs = 8;
+}
+
+// MemoryJob is one durable processing queue entry.
+message MemoryJob {
+  // The job uid.
+  string uid = 1 [(google.api.field_behavior) = IDENTIFIER];
+
+  // The kind of work.
+  MemoryJobKind kind = 2;
+
+  // The source the job targets, if any.
+  MemorySourceKind source_kind = 3;
+  string source_uid = 4;
+
+  // The exact source version the job was created for.
+  string source_version = 5;
+
+  // The durable state.
+  MemoryJobState state = 6;
+
+  // How many times the job has been attempted.
+  int32 attempts = 7;
+
+  // A safe, classified error code. Never contains source text.
+  string error_code = 8;
+
+  // A safe explanation for the user.
+  string error_message = 9;
+
+  // When the job should run next.
+  google.protobuf.Timestamp next_run_time = 10;
+
+  // Output only. When the job was created.
+  google.protobuf.Timestamp create_time = 11 [(google.api.field_behavior) = OUTPUT_ONLY];
+
+  // Output only. When the job was last changed.
+  google.protobuf.Timestamp update_time = 12 [(google.api.field_behavior) = OUTPUT_ONLY];
+}
+
+// MemoryAuditEvent is one append-only record.
+message MemoryAuditEvent {
+  // The numeric event id.
+  int64 id = 1 [(google.api.field_behavior) = OUTPUT_ONLY];
+
+  // When the event happened.
+  google.protobuf.Timestamp event_time = 2 [(google.api.field_behavior) = OUTPUT_ONLY];
+
+  // Who caused it: user, agent, dream, system or import.
+  string actor_kind = 3;
+
+  // The acting user or token identifier, when known.
+  string actor_id = 4;
+
+  // How the change arrived: gui, api, mcp, worker, system or import.
+  string interface = 5;
+
+  // What happened, for example source.excluded.
+  string action = 6;
+
+  // The kind of target.
+  string target_kind = 7;
+
+  // The target identifier.
+  string target_id = 8;
+
+  // A hash of the state before the change, when applicable.
+  string before_hash = 9;
+
+  // A hash of the state after the change, when applicable.
+  string after_hash = 10;
+
+  // A JSON object of identifiers, counts and hashes. Never source text.
+  string detail = 11;
+
+  // Correlates several events from one operation.
+  string correlation_id = 12;
+}
+
+// MemoryOverview is the state of the memory subsystem.
+message MemoryOverview {
+  // How many sources are projected.
+  int32 source_count = 1;
+
+  // How many of those are memos.
+  int32 memo_count = 2;
+
+  // How many are tasks.
+  int32 task_count = 3;
+
+  // How many are calendar events.
+  int32 calendar_count = 4;
+
+  // How many were removed from memory by the user.
+  int32 excluded_count = 5;
+
+  // How many authoritative objects are gone.
+  int32 deleted_count = 6;
+
+  // How many sanitized text chunks are stored.
+  int32 chunk_count = 7;
+
+  // How many memory spaces exist.
+  int32 space_count = 8;
+
+  // How many jobs are queued, running or waiting to retry.
+  int32 pending_job_count = 9;
+
+  // How many jobs failed.
+  int32 failed_job_count = 10;
+}
+
+message GetMemoryOverviewRequest {}
+
+message ListMemorySpacesRequest {
+  // Include archived spaces.
+  bool include_archived = 1;
+}
+
+message ListMemorySpacesResponse {
+  repeated MemorySpace memory_spaces = 1;
+}
+
+message CreateMemorySpaceRequest {
+  // Required. The space to create. The uid must be unique.
+  MemorySpace memory_space = 1 [(google.api.field_behavior) = REQUIRED];
+}
+
+message UpdateMemorySpaceRequest {
+  // Required. The space to update, identified by uid.
+  MemorySpace memory_space = 1 [(google.api.field_behavior) = REQUIRED];
+
+  // Optional. The fields to update. Supported: title, description, archived.
+  string update_mask = 2;
+}
+
+message ListMemorySourcesRequest {
+  // Optional. Restrict to one kind.
+  MemorySourceKind kind = 1;
+
+  // Optional. Restrict to one status.
+  MemorySourceStatus status = 2;
+
+  // Optional. Restrict to one memory space.
+  string space = 3;
+
+  // Optional. Maximum number of sources to return.
+  int32 page_size = 4;
+
+  // Optional. Opaque page token from a previous response.
+  string page_token = 5;
+}
+
+message ListMemorySourcesResponse {
+  repeated MemorySource memory_sources = 1;
+  string next_page_token = 2;
+}
+
+message GetMemorySourceRequest {
+  // Required. The kind of the source.
+  MemorySourceKind kind = 1 [(google.api.field_behavior) = REQUIRED];
+
+  // Required. The uid of the source.
+  string uid = 2 [(google.api.field_behavior) = REQUIRED];
+}
+
+message UpdateMemorySourceControlsRequest {
+  // Required. The kind of the source.
+  MemorySourceKind kind = 1 [(google.api.field_behavior) = REQUIRED];
+
+  // Required. The uid of the source.
+  string uid = 2 [(google.api.field_behavior) = REQUIRED];
+
+  // Optional. Whether memory processing may use the source.
+  optional bool include_in_memory = 3;
+
+  // Optional. Whether dreaming may use the source.
+  optional bool allow_dreaming = 4;
+
+  // Optional. Move the source to another memory space.
+  optional string space = 5;
+}
+
+message ListMemoryJobsRequest {
+  // Optional. Restrict to one kind.
+  MemoryJobKind kind = 1;
+
+  // Optional. Restrict to one state.
+  MemoryJobState state = 2;
+
+  // Optional. Maximum number of jobs to return.
+  int32 page_size = 3;
+
+  // Optional. Opaque page token from a previous response.
+  string page_token = 4;
+}
+
+message ListMemoryJobsResponse {
+  repeated MemoryJob memory_jobs = 1;
+  string next_page_token = 2;
+}
+
+message RetryMemoryJobRequest {
+  // Required. The uid of the job to retry.
+  string uid = 1 [(google.api.field_behavior) = REQUIRED];
+}
+
+message ListMemoryAuditEventsRequest {
+  // Optional. Restrict to one target kind.
+  string target_kind = 1;
+
+  // Optional. Restrict to one target id.
+  string target_id = 2;
+
+  // Optional. Restrict to one action.
+  string action = 3;
+
+  // Optional. Maximum number of events to return.
+  int32 page_size = 4;
+
+  // Optional. Opaque page token from a previous response.
+  string page_token = 5;
+}
+
+message ListMemoryAuditEventsResponse {
+  repeated MemoryAuditEvent audit_events = 1;
+  string next_page_token = 2;
+}
+
+message ReconcileMemorySourcesRequest {
+  // Reserved for a future scoped reconcile.
+  string space = 1;
+}
+
+message ReconcileMemorySourcesResponse {
+  // How many sources were projected.
+  int32 projected_count = 1;
+
+  // How many of them changed.
+  int32 changed_count = 2;
+
+  // How many tombstones were written for removed objects.
+  int32 deleted_count = 3;
+
+  // How many objects failed to project.
+  int32 failed_count = 4;
+}

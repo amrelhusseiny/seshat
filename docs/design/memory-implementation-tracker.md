@@ -40,6 +40,29 @@ Legend: `[x]` done and tested, `[~]` partially done, `[ ]` not started,
       current-version check before dispatch.
 - [x] Append-only audit for source create/update/delete/exclude/include.
 - [x] Full reconciliation pass plus per-object hooks.
+- [x] `MemoryService` over Connect/gRPC-Gateway: overview, spaces, sources,
+      inspection, source controls, jobs, audit, reconcile.
+- [x] Server opens `memory.db` beside the data directory, runs one startup
+      reconcile and a five-minute safety pass, and closes the database on
+      shutdown.
+- [x] Write hooks schedule a bounded, off-request-path projection after memo,
+      task and calendar mutations; the periodic pass repairs anything missed.
+- [x] Demo verification: 25 sources projected from the showcase data; a memo
+      containing an IBAN, a card and a token reported three detections, stored
+      sanitized text, no external exposure, and purged its chunks immediately
+      when excluded and again when deleted.
+
+### Phase 1 deviations, recorded
+
+- Per-write projection runs only for the object just written (and its memo
+  twin for tasks/events); a full pass every five minutes catches anything a
+  process restart or a crash dropped. No provider work exists yet.
+- `external_ai_exposure` is always `NONE` in Phase 1 because no provider call
+  exists. The field is already in the inspection response so Phase 2 changes
+  only its value.
+- Audit listing is append-only and payload-free. Per-user filtering uses the
+  event actor and the target source's creator; per-token scoping arrives with
+  Phase 6.
 
 ## Phase 2 — provider gateway and embeddings
 
@@ -94,4 +117,4 @@ Legend: `[x]` done and tested, `[~]` partially done, `[ ]` not started,
 
 | Phase | Commit | Notes |
 | --- | --- | --- |
-| 0–1 | pending | Schema v1, projection, sanitizer, chunker, audit, jobs, reconciler. |
+| 0–1 | `7607bfc6d` | Schema v1, projection, sanitizer, chunker, audit, jobs, reconciler, MemoryService, startup and five-minute reconcile. Phase 1 review gate: proceed to Phase 2 only after approval. |
