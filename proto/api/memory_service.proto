@@ -63,6 +63,54 @@ service MemoryService {
     option (google.api.method_signature) = "query";
   }
 
+  // ListMemories lists derived memories. Proposals awaiting review are the
+  // default question this answers.
+  rpc ListMemories(ListMemoriesRequest) returns (ListMemoriesResponse) {
+    option (google.api.http) = {get: "/api/memory/memories"};
+    option (google.api.method_signature) = "";
+  }
+
+  // GetMemory returns one memory with its version history and evidence.
+  rpc GetMemory(GetMemoryRequest) returns (MemoryDetail) {
+    option (google.api.http) = {get: "/api/memory/memories/{uid}"};
+    option (google.api.method_signature) = "uid";
+  }
+
+  // CreateMemory stores a memory a person wrote. It is active immediately.
+  rpc CreateMemory(CreateMemoryRequest) returns (MemoryDetail) {
+    option (google.api.http) = {
+      post: "/api/memory/memories"
+      body: "memory"
+    };
+    option (google.api.method_signature) = "memory";
+  }
+
+  // UpdateMemory writes a new version. The previous version stays in history.
+  rpc UpdateMemory(UpdateMemoryRequest) returns (MemoryDetail) {
+    option (google.api.http) = {
+      patch: "/api/memory/memories/{memory.uid}"
+      body: "memory"
+    };
+    option (google.api.method_signature) = "memory,update_mask";
+  }
+
+  // DeleteMemory forgets a memory. The record and its history remain auditable,
+  // and retrieval stops returning it.
+  rpc DeleteMemory(DeleteMemoryRequest) returns (MemoryDetail) {
+    option (google.api.http) = {delete: "/api/memory/memories/{uid}"};
+    option (google.api.method_signature) = "uid,reason";
+  }
+
+  // ReviewMemory approves or rejects a proposal. Nothing a model wrote becomes
+  // active without this step.
+  rpc ReviewMemory(ReviewMemoryRequest) returns (MemoryDetail) {
+    option (google.api.http) = {
+      post: "/api/memory/memories/{uid}:review"
+      body: "*"
+    };
+    option (google.api.method_signature) = "uid,approve,note";
+  }
+
   // GetMemorySource returns one projected source and what the AI subsystem
   // currently stores for it.
   rpc GetMemorySource(GetMemorySourceRequest) returns (MemorySourceInspection) {
@@ -188,6 +236,8 @@ enum MemoryJobState {
   MEMORY_JOB_STATE_FAILED = 5;
   MEMORY_JOB_STATE_SUPERSEDED = 6;
   MEMORY_JOB_STATE_CANCELLED = 7;
+  // Part of the work committed and part did not. Never reported as success.
+  MEMORY_JOB_STATE_COMPLETED_WITH_ERRORS = 8;
 }
 
 // MemorySpace is a logical namespace for sources and, later, memories.
@@ -413,6 +463,12 @@ message MemoryOverview {
 
   // How many reusable vectors the embedding cache holds.
   int32 embedding_cache_count = 12;
+
+  // How many derived memories exist, excluding removed ones.
+  int32 memory_count = 13;
+
+  // How many proposals await a human decision.
+  int32 proposed_memory_count = 14;
 }
 
 message GetMemoryOverviewRequest {}
@@ -732,4 +788,208 @@ message MemoryProviderTestResult {
 
   // How many input units the provider reported.
   int32 input_units = 6;
+}
+
+// MemoryKind classifies a derived memory.
+enum MemoryKind {
+  MEMORY_KIND_UNSPECIFIED = 0;
+  MEMORY_KIND_FACT = 1;
+  MEMORY_KIND_PREFERENCE = 2;
+  MEMORY_KIND_EVENT = 3;
+  MEMORY_KIND_RELATIONSHIP = 4;
+  MEMORY_KIND_PROFILE = 5;
+  MEMORY_KIND_NOTE = 6;
+}
+
+// MemoryStatus is the lifecycle of a derived memory.
+enum MemoryStatus {
+  MEMORY_STATUS_UNSPECIFIED = 0;
+  // Awaiting a human decision. Extracted and dreamed memories start here.
+  MEMORY_STATUS_PROPOSED = 1;
+  MEMORY_STATUS_ACTIVE = 2;
+  // All usable evidence disappeared; the content is kept so the user can see
+  // what was believed and why it stopped being supported.
+  MEMORY_STATUS_STALE = 3;
+  MEMORY_STATUS_OBSOLETE = 4;
+  MEMORY_STATUS_REMOVED = 5;
+  MEMORY_STATUS_REJECTED = 6;
+}
+
+// MemoryReviewState is the human decision about a memory.
+enum MemoryReviewState {
+  MEMORY_REVIEW_STATE_UNSPECIFIED = 0;
+  MEMORY_REVIEW_STATE_UNREVIEWED = 1;
+  MEMORY_REVIEW_STATE_APPROVED = 2;
+  MEMORY_REVIEW_STATE_REJECTED = 3;
+}
+
+// MemoryOrigin says who authored a memory.
+enum MemoryOrigin {
+  MEMORY_ORIGIN_UNSPECIFIED = 0;
+  MEMORY_ORIGIN_MANUAL = 1;
+  MEMORY_ORIGIN_EXTRACTION = 2;
+  MEMORY_ORIGIN_DREAM = 3;
+  MEMORY_ORIGIN_IMPORT = 4;
+}
+
+// MemoryEvidenceState says whether the cited evidence is still usable.
+enum MemoryEvidenceState {
+  MEMORY_EVIDENCE_STATE_UNSPECIFIED = 0;
+  MEMORY_EVIDENCE_STATE_SUPPORTED = 1;
+  // Some cited sources were removed; the memory still has support.
+  MEMORY_EVIDENCE_STATE_PARTIAL = 2;
+  // No cited source is usable; the memory is stale.
+  MEMORY_EVIDENCE_STATE_UNSUPPORTED = 3;
+}
+
+// Memory is one derived statement. It is never authoritative; every version
+// cites the evidence it came from.
+message Memory {
+  // The immutable memory uid.
+  string uid = 1 [(google.api.field_behavior) = IDENTIFIER];
+
+  // The memory space it belongs to. Never wider than its evidence.
+  string space = 2;
+
+  MemoryKind kind = 3;
+
+  // A short label.
+  string title = 4;
+
+  // The statement itself, sanitized.
+  string content = 5;
+
+  MemoryStatus status = 6;
+
+  MemoryReviewState review_state = 7;
+
+  // 0..1. Extracted memories carry the model's own estimate.
+  double confidence = 8;
+
+  MemoryOrigin origin = 9;
+
+  MemoryEvidenceState evidence_state = 10;
+
+  // Output only. The current version number.
+  int64 version = 11 [(google.api.field_behavior) = OUTPUT_ONLY];
+
+  google.protobuf.Timestamp create_time = 12 [(google.api.field_behavior) = OUTPUT_ONLY];
+  google.protobuf.Timestamp update_time = 13 [(google.api.field_behavior) = OUTPUT_ONLY];
+
+  // Output only. When a person last confirmed or edited it.
+  google.protobuf.Timestamp last_confirmed_time = 14 [(google.api.field_behavior) = OUTPUT_ONLY];
+}
+
+// MemoryVersion is one historical snapshot. Corrections append, never replace.
+message MemoryVersion {
+  int64 version = 1;
+  string title = 2;
+  string content = 3;
+  string status = 4;
+  double confidence = 5;
+  // create, update, correct or merge.
+  string change_kind = 6;
+  // user, model, dream, import or system.
+  string actor_kind = 7;
+  string actor = 8;
+  // The model that produced the version, when it was not a person.
+  string model = 9;
+  string note = 10;
+  google.protobuf.Timestamp create_time = 11;
+}
+
+// MemoryEvidence is one citation from a memory version.
+message MemoryEvidence {
+  // supports or contradicts.
+  string relation = 1;
+  MemorySourceKind source_kind = 2;
+  string source_uid = 3;
+  string source_version = 4;
+  int64 chunk_id = 5;
+  // Whether the source is still active and included in memory.
+  bool usable = 6;
+}
+
+// MemoryEvidenceRef names evidence to cite when creating or editing a memory.
+message MemoryEvidenceRef {
+  MemorySourceKind source_kind = 1;
+  string source_uid = 2;
+  // Empty means the source's current version.
+  string source_version = 3;
+  int64 chunk_id = 4;
+  // supports or contradicts. Empty means supports.
+  string relation = 5;
+}
+
+// MemoryDetail is a memory with its history and evidence.
+message MemoryDetail {
+  Memory memory = 1;
+  repeated MemoryVersion versions = 2;
+  repeated MemoryEvidence evidence = 3;
+}
+
+message ListMemoriesRequest {
+  // Optional. Restrict to one memory space.
+  string space = 1;
+
+  // Optional. Restrict to these statuses. Empty means every status except
+  // removed.
+  repeated MemoryStatus statuses = 2;
+
+  // Optional. Restrict to one review state.
+  MemoryReviewState review_state = 3;
+
+  // Optional. Restrict to one kind.
+  MemoryKind kind = 4;
+
+  // Optional. Restrict to one origin.
+  MemoryOrigin origin = 5;
+
+  // Optional. Case-insensitive substring of the title or content.
+  string query = 6;
+
+  int32 page_size = 7;
+  string page_token = 8;
+}
+
+message ListMemoriesResponse {
+  repeated Memory memories = 1;
+  string next_page_token = 2;
+}
+
+message GetMemoryRequest {
+  string uid = 1 [(google.api.field_behavior) = REQUIRED];
+}
+
+message CreateMemoryRequest {
+  Memory memory = 1 [(google.api.field_behavior) = REQUIRED];
+  repeated MemoryEvidenceRef evidence = 2;
+}
+
+message UpdateMemoryRequest {
+  Memory memory = 1 [(google.api.field_behavior) = REQUIRED];
+
+  // Optional. Editable fields: title, content, kind, confidence, evidence.
+  string update_mask = 2;
+
+  // Optional. update, correct or merge. Defaults to update.
+  string change_kind = 3;
+
+  // Optional. Why the change was made.
+  string note = 4;
+
+  repeated MemoryEvidenceRef evidence = 5;
+}
+
+message DeleteMemoryRequest {
+  string uid = 1 [(google.api.field_behavior) = REQUIRED];
+
+  // Optional. Why the memory was forgotten.
+  string reason = 2;
+}
+
+message ReviewMemoryRequest {
+  string uid = 1 [(google.api.field_behavior) = REQUIRED];
+  bool approve = 2;
+  string note = 3;
 }

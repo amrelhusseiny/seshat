@@ -142,9 +142,39 @@ Legend: `[x]` done and tested, `[~]` partially done, `[ ]` not started,
 
 ## Phase 4 — extraction, memories, provenance
 
-- [ ] LLM extraction behind the gateway, sanitized text only.
-- [ ] Memories, versions, provenance links, observation tiers.
-- [ ] Source invalidation and dependency analysis; conflicts.
+- [x] LLM extraction behind the gateway, sanitized chunks only, with a system
+      prompt that treats the excerpt as data and forbids secrets.
+- [x] Evidence verifier: an answer citing an excerpt that does not exist is
+      rejected and the job fails; nothing is stored.
+- [x] Memories with versions, provenance to source versions, confidence,
+      status, review state and auto/manual origin.
+- [x] Extracted and dreamed memories arrive as proposals. Nothing a model writes
+      is active before a person approves it.
+- [x] Every change is a new version; removal is a status with an audit event.
+- [x] Dependency analysis: losing one source marks a memory partial, losing the
+      last marks it stale, and returning evidence restores an approved memory.
+- [x] Memory API: list, get with history and evidence, create, update, delete
+      and review, scoped to the creator unless the caller is an administrator.
+- [x] External exposure is recorded per source once sanitized text has actually
+      reached a provider, and source inspection reports derived memory counts.
+- [x] A job whose work partly committed is `COMPLETED_WITH_ERRORS`, never
+      `DONE`.
+- [x] Tests: versioning, review, evidence validation, deletion dependency
+      chain, re-sanitizing model output, obsolete-job suppression, invalid
+      evidence rejection, idempotent retry, partial success.
+
+### Phase 4 deviations, recorded
+
+- Approving an extracted memory is a review action, not a new version. Versions
+  record content; status transitions are audit events with before and after
+  values. The history is complete either way.
+- Conflicts are represented by a `contradicts` evidence relation from the
+  start. Conflict proposals arrive in Phase 5, where dreaming can detect them.
+- A memory cites source versions rather than chunk ids alone, because chunks are
+  disposable and are deleted when a source is excluded. The chunk id is kept
+  when it is still meaningful.
+- Extraction is queued for every projected version even when no provider is
+  configured, so enabling AI later does not require reprocessing history.
 
 ## Phase 5 — dreaming
 

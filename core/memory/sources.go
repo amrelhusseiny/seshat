@@ -163,6 +163,16 @@ WHERE id = ?`,
 				if err != nil {
 					return nil, err
 				}
+				// Extraction is queued even when no provider is configured:
+				// the queue is durable and an install that turns AI on later
+				// should not have to reprocess history.
+				if _, err := d.enqueueJobTx(ctx, tx, d.now().Unix(), EnqueueJob{
+					Kind:          JobKindExtract,
+					SourceID:      &sourceID,
+					SourceVersion: versionKey,
+				}); err != nil {
+					return nil, err
+				}
 			}
 		} else if err := supersedeJobsTx(ctx, tx, sourceID, now); err != nil {
 			return nil, err
@@ -344,17 +354,18 @@ func (d *Database) ListSources(ctx context.Context, find FindSources) ([]*Source
 const sourceSelect = `
 SELECT s.id, s.kind, s.source_uid, sp.uid, s.creator_id, s.observed_version,
   s.original_hash, s.sanitized_hash, s.sanitizer_version, s.detections,
-  s.include_in_memory, s.allow_dreaming, s.status, s.created_ts, s.updated_ts, s.last_indexed_ts
+  s.include_in_memory, s.allow_dreaming, s.status, s.created_ts, s.updated_ts, s.last_indexed_ts,
+  s.external_exposure
 FROM source s JOIN memory_space sp ON sp.id = s.space_id`
 
 func scanSource(row rowScanner) (*Source, error) {
 	source := &Source{}
-	var kind, status, detections string
+	var kind, status, detections, exposure string
 	var include, allowDreaming int
 	if err := row.Scan(&source.ID, &kind, &source.SourceUID, &source.SpaceUID, &source.CreatorID,
 		&source.ObservedVersion, &source.OriginalHash, &source.SanitizedHash, &source.SanitizerVer,
 		&detections, &include, &allowDreaming, &status, &source.CreatedTs, &source.UpdatedTs,
-		&source.LastIndexedTs); err != nil {
+		&source.LastIndexedTs, &exposure); err != nil {
 		return nil, err
 	}
 	source.Kind = SourceKind(kind)
@@ -362,6 +373,7 @@ func scanSource(row rowScanner) (*Source, error) {
 	source.IncludeInMemory = include != 0
 	source.AllowDreaming = allowDreaming != 0
 	source.Detections = decodeDetections(detections)
+	source.ExternalExposure = exposure
 	return source, nil
 }
 
@@ -476,6 +488,11 @@ WHERE id = ?`, boolToInt(include), boolToInt(allowDreaming), status, spaceID, no
 			return nil, err
 		}
 	}
+	// Re-check the memories that cite this source either way: removing evidence
+	// can make a memory stale, and returning evidence can restore it.
+	if err := reconcileMemoriesForSourceTx(ctx, tx, existing.ID, now, entry); err != nil {
+		return nil, err
+	}
 	source, err := getSourceTx(ctx, tx, kind, sourceUID)
 	if err != nil {
 		return nil, err
@@ -550,6 +567,9 @@ UPDATE source SET status = 'deleted', include_in_memory = 0, updated_ts = ? WHER
 	audit := AuditEntry{}
 	if entry != nil {
 		audit = *entry
+	}
+	if err := reconcileMemoriesForSourceTx(ctx, tx, existing.ID, now, audit); err != nil {
+		return nil, err
 	}
 	if audit.Action == "" {
 		audit.Action = "source.deleted"
@@ -640,6 +660,8 @@ type Overview struct {
 	FailedJobs    int64
 	Embeddings    int64
 	CachedVectors int64
+	Memories      int64
+	Proposed      int64
 }
 
 // GetOverview counts the memory system's current contents.
@@ -658,11 +680,13 @@ SELECT
   (SELECT COUNT(*) FROM job WHERE state IN ('QUEUED', 'RUNNING', 'RETRY_WAIT')),
   (SELECT COUNT(*) FROM job WHERE state = 'FAILED'),
   (SELECT COUNT(*) FROM embedding),
-  (SELECT COUNT(*) FROM embedding_cache)`)
+  (SELECT COUNT(*) FROM embedding_cache),
+  (SELECT COUNT(*) FROM memory WHERE status <> 'removed'),
+  (SELECT COUNT(*) FROM memory WHERE review_state = 'unreviewed' AND status = 'proposed')`)
 	if err := row.Scan(&overview.Sources, &overview.Memos, &overview.Tasks, &overview.Events,
 		&overview.Excluded, &overview.Deleted, &overview.Chunks, &overview.Spaces,
 		&overview.PendingJobs, &overview.FailedJobs, &overview.Embeddings,
-		&overview.CachedVectors); err != nil {
+		&overview.CachedVectors, &overview.Memories, &overview.Proposed); err != nil {
 		return nil, errors.Wrap(err, "read memory overview")
 	}
 	return overview, nil

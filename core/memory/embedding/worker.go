@@ -159,6 +159,9 @@ func (w *Worker) ProcessJob(ctx context.Context, job *memory.Job) error {
 		if err != nil {
 			return w.retryOrFail(ctx, job, err)
 		}
+		if err := w.db.MarkSourceExposed(ctx, sourceID); err != nil {
+			return w.retryOrFail(ctx, job, err)
+		}
 		for index, piece := range misses {
 			vector := result.Vectors[index]
 			if len(vector) == 0 {

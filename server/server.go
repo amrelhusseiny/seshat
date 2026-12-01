@@ -18,7 +18,10 @@ import (
 	"github.com/usememos/memos/core/memopayload"
 	"github.com/usememos/memos/core/memory"
 	"github.com/usememos/memos/core/memory/embedding"
+	"github.com/usememos/memos/core/memory/extraction"
+	"github.com/usememos/memos/core/memory/provider"
 	"github.com/usememos/memos/core/memory/reconcile"
+	"github.com/usememos/memos/core/memory/workers"
 	"github.com/usememos/memos/internal/clientip"
 	"github.com/usememos/memos/internal/httphandler"
 	"github.com/usememos/memos/internal/profile"
@@ -218,8 +221,14 @@ func (s *Server) startBackgroundJobs() {
 		s.backgroundJobs.Go(func() { s.reconcileMemory(ctx) })
 	}
 	if s.Memory != nil {
-		supervisor := embedding.NewSupervisor(s.Memory)
-		s.backgroundJobs.Go(func() { supervisor.Run(ctx) })
+		embeddingSupervisor := workers.New(s.Memory, memory.ProviderKindEmbedding, func(gateway *provider.Gateway) workers.Runner {
+			return embedding.New(s.Memory, gateway)
+		})
+		s.backgroundJobs.Go(func() { embeddingSupervisor.Run(ctx) })
+		extractionSupervisor := workers.New(s.Memory, memory.ProviderKindExtraction, func(gateway *provider.Gateway) workers.Runner {
+			return extraction.New(s.Memory, gateway)
+		})
+		s.backgroundJobs.Go(func() { extractionSupervisor.Run(ctx) })
 	}
 }
 

@@ -25,6 +25,12 @@ const (
 	MemoryService_UpdateMemorySpace_FullMethodName          = "/memos.api.MemoryService/UpdateMemorySpace"
 	MemoryService_ListMemorySources_FullMethodName          = "/memos.api.MemoryService/ListMemorySources"
 	MemoryService_SearchMemory_FullMethodName               = "/memos.api.MemoryService/SearchMemory"
+	MemoryService_ListMemories_FullMethodName               = "/memos.api.MemoryService/ListMemories"
+	MemoryService_GetMemory_FullMethodName                  = "/memos.api.MemoryService/GetMemory"
+	MemoryService_CreateMemory_FullMethodName               = "/memos.api.MemoryService/CreateMemory"
+	MemoryService_UpdateMemory_FullMethodName               = "/memos.api.MemoryService/UpdateMemory"
+	MemoryService_DeleteMemory_FullMethodName               = "/memos.api.MemoryService/DeleteMemory"
+	MemoryService_ReviewMemory_FullMethodName               = "/memos.api.MemoryService/ReviewMemory"
 	MemoryService_GetMemorySource_FullMethodName            = "/memos.api.MemoryService/GetMemorySource"
 	MemoryService_UpdateMemorySourceControls_FullMethodName = "/memos.api.MemoryService/UpdateMemorySourceControls"
 	MemoryService_ListMemoryJobs_FullMethodName             = "/memos.api.MemoryService/ListMemoryJobs"
@@ -65,6 +71,21 @@ type MemoryServiceClient interface {
 	// into one ranking. A missing embedding provider only removes the vector
 	// signal; search still answers.
 	SearchMemory(ctx context.Context, in *SearchMemoryRequest, opts ...grpc.CallOption) (*SearchMemoryResponse, error)
+	// ListMemories lists derived memories. Proposals awaiting review are the
+	// default question this answers.
+	ListMemories(ctx context.Context, in *ListMemoriesRequest, opts ...grpc.CallOption) (*ListMemoriesResponse, error)
+	// GetMemory returns one memory with its version history and evidence.
+	GetMemory(ctx context.Context, in *GetMemoryRequest, opts ...grpc.CallOption) (*MemoryDetail, error)
+	// CreateMemory stores a memory a person wrote. It is active immediately.
+	CreateMemory(ctx context.Context, in *CreateMemoryRequest, opts ...grpc.CallOption) (*MemoryDetail, error)
+	// UpdateMemory writes a new version. The previous version stays in history.
+	UpdateMemory(ctx context.Context, in *UpdateMemoryRequest, opts ...grpc.CallOption) (*MemoryDetail, error)
+	// DeleteMemory forgets a memory. The record and its history remain auditable,
+	// and retrieval stops returning it.
+	DeleteMemory(ctx context.Context, in *DeleteMemoryRequest, opts ...grpc.CallOption) (*MemoryDetail, error)
+	// ReviewMemory approves or rejects a proposal. Nothing a model wrote becomes
+	// active without this step.
+	ReviewMemory(ctx context.Context, in *ReviewMemoryRequest, opts ...grpc.CallOption) (*MemoryDetail, error)
 	// GetMemorySource returns one projected source and what the AI subsystem
 	// currently stores for it.
 	GetMemorySource(ctx context.Context, in *GetMemorySourceRequest, opts ...grpc.CallOption) (*MemorySourceInspection, error)
@@ -158,6 +179,66 @@ func (c *memoryServiceClient) SearchMemory(ctx context.Context, in *SearchMemory
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(SearchMemoryResponse)
 	err := c.cc.Invoke(ctx, MemoryService_SearchMemory_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *memoryServiceClient) ListMemories(ctx context.Context, in *ListMemoriesRequest, opts ...grpc.CallOption) (*ListMemoriesResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ListMemoriesResponse)
+	err := c.cc.Invoke(ctx, MemoryService_ListMemories_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *memoryServiceClient) GetMemory(ctx context.Context, in *GetMemoryRequest, opts ...grpc.CallOption) (*MemoryDetail, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(MemoryDetail)
+	err := c.cc.Invoke(ctx, MemoryService_GetMemory_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *memoryServiceClient) CreateMemory(ctx context.Context, in *CreateMemoryRequest, opts ...grpc.CallOption) (*MemoryDetail, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(MemoryDetail)
+	err := c.cc.Invoke(ctx, MemoryService_CreateMemory_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *memoryServiceClient) UpdateMemory(ctx context.Context, in *UpdateMemoryRequest, opts ...grpc.CallOption) (*MemoryDetail, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(MemoryDetail)
+	err := c.cc.Invoke(ctx, MemoryService_UpdateMemory_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *memoryServiceClient) DeleteMemory(ctx context.Context, in *DeleteMemoryRequest, opts ...grpc.CallOption) (*MemoryDetail, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(MemoryDetail)
+	err := c.cc.Invoke(ctx, MemoryService_DeleteMemory_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *memoryServiceClient) ReviewMemory(ctx context.Context, in *ReviewMemoryRequest, opts ...grpc.CallOption) (*MemoryDetail, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(MemoryDetail)
+	err := c.cc.Invoke(ctx, MemoryService_ReviewMemory_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -292,6 +373,21 @@ type MemoryServiceServer interface {
 	// into one ranking. A missing embedding provider only removes the vector
 	// signal; search still answers.
 	SearchMemory(context.Context, *SearchMemoryRequest) (*SearchMemoryResponse, error)
+	// ListMemories lists derived memories. Proposals awaiting review are the
+	// default question this answers.
+	ListMemories(context.Context, *ListMemoriesRequest) (*ListMemoriesResponse, error)
+	// GetMemory returns one memory with its version history and evidence.
+	GetMemory(context.Context, *GetMemoryRequest) (*MemoryDetail, error)
+	// CreateMemory stores a memory a person wrote. It is active immediately.
+	CreateMemory(context.Context, *CreateMemoryRequest) (*MemoryDetail, error)
+	// UpdateMemory writes a new version. The previous version stays in history.
+	UpdateMemory(context.Context, *UpdateMemoryRequest) (*MemoryDetail, error)
+	// DeleteMemory forgets a memory. The record and its history remain auditable,
+	// and retrieval stops returning it.
+	DeleteMemory(context.Context, *DeleteMemoryRequest) (*MemoryDetail, error)
+	// ReviewMemory approves or rejects a proposal. Nothing a model wrote becomes
+	// active without this step.
+	ReviewMemory(context.Context, *ReviewMemoryRequest) (*MemoryDetail, error)
 	// GetMemorySource returns one projected source and what the AI subsystem
 	// currently stores for it.
 	GetMemorySource(context.Context, *GetMemorySourceRequest) (*MemorySourceInspection, error)
@@ -348,6 +444,24 @@ func (UnimplementedMemoryServiceServer) ListMemorySources(context.Context, *List
 }
 func (UnimplementedMemoryServiceServer) SearchMemory(context.Context, *SearchMemoryRequest) (*SearchMemoryResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method SearchMemory not implemented")
+}
+func (UnimplementedMemoryServiceServer) ListMemories(context.Context, *ListMemoriesRequest) (*ListMemoriesResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ListMemories not implemented")
+}
+func (UnimplementedMemoryServiceServer) GetMemory(context.Context, *GetMemoryRequest) (*MemoryDetail, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetMemory not implemented")
+}
+func (UnimplementedMemoryServiceServer) CreateMemory(context.Context, *CreateMemoryRequest) (*MemoryDetail, error) {
+	return nil, status.Error(codes.Unimplemented, "method CreateMemory not implemented")
+}
+func (UnimplementedMemoryServiceServer) UpdateMemory(context.Context, *UpdateMemoryRequest) (*MemoryDetail, error) {
+	return nil, status.Error(codes.Unimplemented, "method UpdateMemory not implemented")
+}
+func (UnimplementedMemoryServiceServer) DeleteMemory(context.Context, *DeleteMemoryRequest) (*MemoryDetail, error) {
+	return nil, status.Error(codes.Unimplemented, "method DeleteMemory not implemented")
+}
+func (UnimplementedMemoryServiceServer) ReviewMemory(context.Context, *ReviewMemoryRequest) (*MemoryDetail, error) {
+	return nil, status.Error(codes.Unimplemented, "method ReviewMemory not implemented")
 }
 func (UnimplementedMemoryServiceServer) GetMemorySource(context.Context, *GetMemorySourceRequest) (*MemorySourceInspection, error) {
 	return nil, status.Error(codes.Unimplemented, "method GetMemorySource not implemented")
@@ -504,6 +618,114 @@ func _MemoryService_SearchMemory_Handler(srv interface{}, ctx context.Context, d
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(MemoryServiceServer).SearchMemory(ctx, req.(*SearchMemoryRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _MemoryService_ListMemories_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListMemoriesRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MemoryServiceServer).ListMemories(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: MemoryService_ListMemories_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MemoryServiceServer).ListMemories(ctx, req.(*ListMemoriesRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _MemoryService_GetMemory_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetMemoryRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MemoryServiceServer).GetMemory(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: MemoryService_GetMemory_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MemoryServiceServer).GetMemory(ctx, req.(*GetMemoryRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _MemoryService_CreateMemory_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CreateMemoryRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MemoryServiceServer).CreateMemory(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: MemoryService_CreateMemory_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MemoryServiceServer).CreateMemory(ctx, req.(*CreateMemoryRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _MemoryService_UpdateMemory_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(UpdateMemoryRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MemoryServiceServer).UpdateMemory(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: MemoryService_UpdateMemory_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MemoryServiceServer).UpdateMemory(ctx, req.(*UpdateMemoryRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _MemoryService_DeleteMemory_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(DeleteMemoryRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MemoryServiceServer).DeleteMemory(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: MemoryService_DeleteMemory_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MemoryServiceServer).DeleteMemory(ctx, req.(*DeleteMemoryRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _MemoryService_ReviewMemory_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ReviewMemoryRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MemoryServiceServer).ReviewMemory(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: MemoryService_ReviewMemory_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MemoryServiceServer).ReviewMemory(ctx, req.(*ReviewMemoryRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -718,6 +940,30 @@ var MemoryService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "SearchMemory",
 			Handler:    _MemoryService_SearchMemory_Handler,
+		},
+		{
+			MethodName: "ListMemories",
+			Handler:    _MemoryService_ListMemories_Handler,
+		},
+		{
+			MethodName: "GetMemory",
+			Handler:    _MemoryService_GetMemory_Handler,
+		},
+		{
+			MethodName: "CreateMemory",
+			Handler:    _MemoryService_CreateMemory_Handler,
+		},
+		{
+			MethodName: "UpdateMemory",
+			Handler:    _MemoryService_UpdateMemory_Handler,
+		},
+		{
+			MethodName: "DeleteMemory",
+			Handler:    _MemoryService_DeleteMemory_Handler,
+		},
+		{
+			MethodName: "ReviewMemory",
+			Handler:    _MemoryService_ReviewMemory_Handler,
 		},
 		{
 			MethodName: "GetMemorySource",

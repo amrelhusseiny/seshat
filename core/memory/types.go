@@ -38,22 +38,23 @@ const (
 
 // Source is one authoritative object projected into the memory system.
 type Source struct {
-	ID              int64
-	Kind            SourceKind
-	SourceUID       string
-	SpaceUID        string
-	CreatorID       int32
-	ObservedVersion string
-	OriginalHash    string
-	SanitizedHash   string
-	SanitizerVer    int
-	Detections      []sanitize.Detection
-	IncludeInMemory bool
-	AllowDreaming   bool
-	Status          SourceStatus
-	CreatedTs       int64
-	UpdatedTs       int64
-	LastIndexedTs   int64
+	ID               int64
+	Kind             SourceKind
+	SourceUID        string
+	SpaceUID         string
+	CreatorID        int32
+	ObservedVersion  string
+	OriginalHash     string
+	SanitizedHash    string
+	SanitizerVer     int
+	Detections       []sanitize.Detection
+	IncludeInMemory  bool
+	AllowDreaming    bool
+	Status           SourceStatus
+	CreatedTs        int64
+	UpdatedTs        int64
+	LastIndexedTs    int64
+	ExternalExposure string
 }
 
 // SourceVersion is one observed version of a source. It carries hashes and
@@ -124,12 +125,15 @@ const (
 	JobStateFailed     JobState = "FAILED"
 	JobStateSuperseded JobState = "SUPERSEDED"
 	JobStateCancelled  JobState = "CANCELLED"
+	// JobStateCompletedWithErrors means part of the work committed and part
+	// did not. It is never reported as success.
+	JobStateCompletedWithErrors JobState = "COMPLETED_WITH_ERRORS"
 )
 
 // IsTerminal reports whether a job will not run again without user action.
 func (s JobState) IsTerminal() bool {
 	switch s {
-	case JobStateDone, JobStateFailed, JobStateSuperseded, JobStateCancelled:
+	case JobStateDone, JobStateFailed, JobStateSuperseded, JobStateCancelled, JobStateCompletedWithErrors:
 		return true
 	default:
 		return false

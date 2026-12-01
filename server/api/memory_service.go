@@ -57,6 +57,8 @@ func (s *APIService) GetMemoryOverview(ctx context.Context, _ *apipb.GetMemoryOv
 		FailedJobCount:      int32(overview.FailedJobs),
 		EmbeddingCount:      int32(overview.Embeddings),
 		EmbeddingCacheCount: int32(overview.CachedVectors),
+		MemoryCount:         int32(overview.Memories),
+		ProposedMemoryCount: int32(overview.Proposed),
 	}, nil
 }
 
@@ -264,6 +266,10 @@ func (s *APIService) GetMemorySource(ctx context.Context, req *apipb.GetMemorySo
 	if err != nil {
 		return nil, status.Errorf(codes.Internal, "failed to count source embeddings: %v", err)
 	}
+	memories, err := db.CountSourceMemories(ctx, source.ID)
+	if err != nil {
+		return nil, status.Errorf(codes.Internal, "failed to count source memories: %v", err)
+	}
 	detected := 0
 	for _, detection := range source.Detections {
 		detected += detection.Count
@@ -272,14 +278,18 @@ func (s *APIService) GetMemorySource(ctx context.Context, req *apipb.GetMemorySo
 	if chunks > 0 {
 		stored = "SANITIZED"
 	}
+	exposure := source.ExternalExposure
+	if exposure == "" {
+		exposure = "NONE"
+	}
 	return &apipb.MemorySourceInspection{
 		Source:             convertMemorySourceFromStore(source),
 		ChunkCount:         int32(chunks),
 		VersionCount:       int32(versions),
 		DetectedFields:     int32(detected),
 		StoredAiText:       stored,
-		ExternalAiExposure: "NONE",
-		DerivedMemories:    0,
+		ExternalAiExposure: exposure,
+		DerivedMemories:    int32(memories),
 		PendingJobs:        int32(jobs),
 		EmbeddingCount:     int32(embeddings),
 	}, nil
@@ -761,6 +771,8 @@ func convertMemoryJobStateFromStore(state memory.JobState) apipb.MemoryJobState 
 		return apipb.MemoryJobState_MEMORY_JOB_STATE_SUPERSEDED
 	case memory.JobStateCancelled:
 		return apipb.MemoryJobState_MEMORY_JOB_STATE_CANCELLED
+	case memory.JobStateCompletedWithErrors:
+		return apipb.MemoryJobState_MEMORY_JOB_STATE_COMPLETED_WITH_ERRORS
 	default:
 		return apipb.MemoryJobState_MEMORY_JOB_STATE_UNSPECIFIED
 	}
@@ -1195,4 +1207,488 @@ func (s *APIService) SearchMemory(ctx context.Context, req *apipb.SearchMemoryRe
 		response.NextPageToken = token
 	}
 	return response, nil
+}
+
+// ListMemories lists derived memories. A user sees their own; an administrator
+// may see everything.
+func (s *APIService) ListMemories(ctx context.Context, req *apipb.ListMemoriesRequest) (*apipb.ListMemoriesResponse, error) {
+	db, err := s.memoryDatabase()
+	if err != nil {
+		return nil, err
+	}
+	user, err := s.requireAuthenticatedUser(ctx)
+	if err != nil {
+		return nil, err
+	}
+	if req.Space != "" {
+		space, err := db.GetSpace(ctx, req.Space)
+		if err != nil {
+			return nil, status.Errorf(codes.Internal, "failed to read memory space: %v", err)
+		}
+		if space == nil {
+			return nil, status.Error(codes.NotFound, "memory space not found")
+		}
+	}
+	limit := normalizePageSize(req.PageSize)
+	offset := 0
+	if req.PageToken != "" {
+		pageToken := &apipb.PageToken{}
+		if err := unmarshalPageToken(req.PageToken, pageToken); err != nil {
+			return nil, status.Errorf(codes.InvalidArgument, "invalid page token: %v", err)
+		}
+		offset = int(pageToken.Offset)
+	}
+	find := memory.FindMemories{
+		SpaceUID: req.Space,
+		Origin:   convertMemoryOriginToStore(req.Origin),
+		Query:    req.Query,
+		Limit:    limit,
+		Offset:   offset,
+	}
+	if req.Kind != apipb.MemoryKind_MEMORY_KIND_UNSPECIFIED {
+		find.Kind = convertMemoryKindToStore(req.Kind)
+	}
+	if req.ReviewState != apipb.MemoryReviewState_MEMORY_REVIEW_STATE_UNSPECIFIED {
+		find.ReviewState = convertMemoryReviewStateToStore(req.ReviewState)
+	}
+	for _, memoryStatus := range req.Statuses {
+		if memoryStatus == apipb.MemoryStatus_MEMORY_STATUS_UNSPECIFIED {
+			continue
+		}
+		find.Statuses = append(find.Statuses, convertMemoryStatusToStore(memoryStatus))
+	}
+	if len(find.Statuses) == 0 {
+		find.Statuses = []memory.MemoryStatus{
+			memory.MemoryStatusProposed, memory.MemoryStatusActive, memory.MemoryStatusStale,
+			memory.MemoryStatusObsolete, memory.MemoryStatusRejected,
+		}
+	}
+	if !s.canSeeAllMemory(user) {
+		creatorID := user.ID
+		find.CreatorID = &creatorID
+	}
+	memories, err := db.ListMemories(ctx, find)
+	if err != nil {
+		return nil, status.Errorf(codes.Internal, "failed to list memories: %v", err)
+	}
+	response := &apipb.ListMemoriesResponse{Memories: make([]*apipb.Memory, 0, len(memories))}
+	for _, entry := range memories {
+		response.Memories = append(response.Memories, convertMemoryFromStore(entry))
+	}
+	if len(memories) == limit {
+		token, err := getPageToken(limit, offset+len(memories))
+		if err != nil {
+			return nil, status.Errorf(codes.Internal, "failed to build page token: %v", err)
+		}
+		response.NextPageToken = token
+	}
+	return response, nil
+}
+
+// GetMemory returns one memory with its versions and evidence.
+func (s *APIService) GetMemory(ctx context.Context, req *apipb.GetMemoryRequest) (*apipb.MemoryDetail, error) {
+	user, detail, err := s.authorizedMemory(ctx, req.Uid)
+	if err != nil {
+		return nil, err
+	}
+	_ = user
+	return convertMemoryDetailFromStore(detail), nil
+}
+
+// CreateMemory stores a memory a person wrote. It is active immediately.
+func (s *APIService) CreateMemory(ctx context.Context, req *apipb.CreateMemoryRequest) (*apipb.MemoryDetail, error) {
+	db, err := s.memoryDatabase()
+	if err != nil {
+		return nil, err
+	}
+	user, err := s.requireAuthenticatedUser(ctx)
+	if err != nil {
+		return nil, err
+	}
+	if req.Memory == nil {
+		return nil, status.Error(codes.InvalidArgument, "memory is required")
+	}
+	origin := memory.MemoryOriginManual
+	if req.Memory.Origin != apipb.MemoryOrigin_MEMORY_ORIGIN_UNSPECIFIED {
+		origin = convertMemoryOriginToStore(req.Memory.Origin)
+	}
+	detail, err := db.CreateMemory(ctx, memory.CreateMemoryInput{
+		SpaceUID:   req.Memory.Space,
+		CreatorID:  user.ID,
+		Kind:       convertMemoryKindToStore(req.Memory.Kind),
+		Title:      req.Memory.Title,
+		Content:    req.Memory.Content,
+		Confidence: req.Memory.Confidence,
+		Origin:     origin,
+		Actor: memory.AuditEntry{
+			ActorKind: memory.ActorUser,
+			ActorID:   userIDString(user),
+			Interface: memory.InterfaceAPI,
+		},
+		Evidence: convertMemoryEvidenceRefsToStore(req.Evidence),
+	})
+	if err != nil {
+		return nil, status.Errorf(codes.InvalidArgument, "failed to create memory: %v", err)
+	}
+	return convertMemoryDetailFromStore(detail), nil
+}
+
+// UpdateMemory writes a new version, never an overwrite.
+func (s *APIService) UpdateMemory(ctx context.Context, req *apipb.UpdateMemoryRequest) (*apipb.MemoryDetail, error) {
+	db, err := s.memoryDatabase()
+	if err != nil {
+		return nil, err
+	}
+	user, existing, err := s.authorizedMemoryWithDatabase(ctx, db, req.GetMemory().GetUid())
+	if err != nil {
+		return nil, err
+	}
+	if req.Memory == nil {
+		return nil, status.Error(codes.InvalidArgument, "memory is required")
+	}
+	fields := updateMaskFields(req.UpdateMask)
+	if len(fields) == 0 {
+		fields = []string{"title", "content", "kind", "confidence"}
+	}
+	if existing.Memory.Status == memory.MemoryStatusRemoved {
+		return nil, status.Error(codes.FailedPrecondition, "a removed memory cannot be edited")
+	}
+	input := memory.UpdateMemoryInput{
+		ChangeKind: req.ChangeKind,
+		Note:       req.Note,
+		Actor: memory.AuditEntry{
+			ActorKind: memory.ActorUser,
+			ActorID:   userIDString(user),
+			Interface: memory.InterfaceAPI,
+		},
+		Evidence: convertMemoryEvidenceRefsToStore(req.Evidence),
+	}
+	for _, field := range fields {
+		switch field {
+		case "title":
+			value := req.Memory.Title
+			input.Title = &value
+		case "content":
+			value := req.Memory.Content
+			input.Content = &value
+		case "kind":
+			if req.Memory.Kind != apipb.MemoryKind_MEMORY_KIND_UNSPECIFIED {
+				value := convertMemoryKindToStore(req.Memory.Kind)
+				input.Kind = &value
+			}
+		case "confidence":
+			value := req.Memory.Confidence
+			input.Confidence = &value
+		case "evidence":
+			input.ReplaceEvidence = true
+		default:
+			return nil, status.Errorf(codes.InvalidArgument, "unsupported update mask field %q", field)
+		}
+	}
+	if len(req.Evidence) > 0 && !input.ReplaceEvidence {
+		input.ReplaceEvidence = true
+	}
+	detail, err := db.UpdateMemory(ctx, req.Memory.Uid, input)
+	if err != nil {
+		return nil, status.Errorf(codes.InvalidArgument, "failed to update memory: %v", err)
+	}
+	return convertMemoryDetailFromStore(detail), nil
+}
+
+// DeleteMemory forgets a memory while keeping its audit trail.
+func (s *APIService) DeleteMemory(ctx context.Context, req *apipb.DeleteMemoryRequest) (*apipb.MemoryDetail, error) {
+	db, err := s.memoryDatabase()
+	if err != nil {
+		return nil, err
+	}
+	user, detail, err := s.authorizedMemoryWithDatabase(ctx, db, req.Uid)
+	if err != nil {
+		return nil, err
+	}
+	_ = detail
+	updated, err := db.DeleteMemory(ctx, req.Uid, memory.AuditEntry{
+		ActorKind: memory.ActorUser,
+		ActorID:   userIDString(user),
+		Interface: memory.InterfaceAPI,
+	}, req.Reason)
+	if err != nil {
+		return nil, status.Errorf(codes.Internal, "failed to delete memory: %v", err)
+	}
+	return convertMemoryDetailFromStore(updated), nil
+}
+
+// ReviewMemory approves or rejects a proposal.
+func (s *APIService) ReviewMemory(ctx context.Context, req *apipb.ReviewMemoryRequest) (*apipb.MemoryDetail, error) {
+	db, err := s.memoryDatabase()
+	if err != nil {
+		return nil, err
+	}
+	user, _, err := s.authorizedMemoryWithDatabase(ctx, db, req.Uid)
+	if err != nil {
+		return nil, err
+	}
+	updated, err := db.ReviewMemory(ctx, req.Uid, req.Approve, memory.AuditEntry{
+		ActorKind: memory.ActorUser,
+		ActorID:   userIDString(user),
+		Interface: memory.InterfaceAPI,
+	}, req.Note)
+	if err != nil {
+		return nil, status.Errorf(codes.FailedPrecondition, "failed to review memory: %v", err)
+	}
+	return convertMemoryDetailFromStore(updated), nil
+}
+
+// authorizedMemory loads a memory and checks that the caller may see it.
+func (s *APIService) authorizedMemory(ctx context.Context, uid string) (*store.User, *memory.MemoryDetail, error) {
+	db, err := s.memoryDatabase()
+	if err != nil {
+		return nil, nil, err
+	}
+	return s.authorizedMemoryWithDatabase(ctx, db, uid)
+}
+
+func (s *APIService) authorizedMemoryWithDatabase(ctx context.Context, db *memory.Database, uid string) (*store.User, *memory.MemoryDetail, error) {
+	user, err := s.requireAuthenticatedUser(ctx)
+	if err != nil {
+		return nil, nil, err
+	}
+	if strings.TrimSpace(uid) == "" {
+		return nil, nil, status.Error(codes.InvalidArgument, "memory uid is required")
+	}
+	detail, err := db.GetMemory(ctx, uid)
+	if err != nil {
+		return nil, nil, status.Errorf(codes.Internal, "failed to read memory: %v", err)
+	}
+	if detail == nil {
+		return nil, nil, status.Error(codes.NotFound, "memory not found")
+	}
+	if !s.canSeeAllMemory(user) && detail.Memory.CreatorID != user.ID {
+		return nil, nil, status.Error(codes.PermissionDenied, "permission denied")
+	}
+	return user, detail, nil
+}
+
+func convertMemoryFromStore(entry *memory.Memory) *apipb.Memory {
+	message := &apipb.Memory{
+		Uid:           entry.UID,
+		Space:         entry.SpaceUID,
+		Kind:          convertMemoryKindFromStore(entry.Kind),
+		Title:         entry.Title,
+		Content:       entry.Content,
+		Status:        convertMemoryStatusFromStore(entry.Status),
+		ReviewState:   convertMemoryReviewStateFromStore(entry.ReviewState),
+		Confidence:    entry.Confidence,
+		Origin:        convertMemoryOriginFromStore(entry.Origin),
+		EvidenceState: convertMemoryEvidenceStateFromStore(entry.EvidenceState),
+		Version:       entry.Version,
+		CreateTime:    timestamppb.New(time.Unix(entry.CreatedTs, 0)),
+		UpdateTime:    timestamppb.New(time.Unix(entry.UpdatedTs, 0)),
+	}
+	if entry.LastConfirmedTs > 0 {
+		message.LastConfirmedTime = timestamppb.New(time.Unix(entry.LastConfirmedTs, 0))
+	}
+	return message
+}
+
+func convertMemoryDetailFromStore(detail *memory.MemoryDetail) *apipb.MemoryDetail {
+	message := &apipb.MemoryDetail{
+		Memory:   convertMemoryFromStore(detail.Memory),
+		Versions: make([]*apipb.MemoryVersion, 0, len(detail.Versions)),
+		Evidence: make([]*apipb.MemoryEvidence, 0, len(detail.Evidence)),
+	}
+	for _, version := range detail.Versions {
+		message.Versions = append(message.Versions, &apipb.MemoryVersion{
+			Version:    version.Version,
+			Title:      version.Title,
+			Content:    version.Content,
+			Status:     version.Status,
+			Confidence: version.Confidence,
+			ChangeKind: version.ChangeKind,
+			ActorKind:  version.ActorKind,
+			Actor:      version.ActorID,
+			Model:      version.Model,
+			Note:       version.Note,
+			CreateTime: timestamppb.New(time.Unix(version.CreatedTs, 0)),
+		})
+	}
+	for _, evidence := range detail.Evidence {
+		item := &apipb.MemoryEvidence{
+			Relation:      evidence.Relation,
+			SourceKind:    convertMemorySourceKindFromStore(evidence.SourceKind),
+			SourceUid:     evidence.SourceUID,
+			SourceVersion: evidence.SourceVersion,
+			Usable:        evidence.Usable,
+		}
+		if evidence.ChunkID != nil {
+			item.ChunkId = *evidence.ChunkID
+		}
+		message.Evidence = append(message.Evidence, item)
+	}
+	return message
+}
+
+func convertMemoryEvidenceRefsToStore(refs []*apipb.MemoryEvidenceRef) []memory.EvidenceRef {
+	result := make([]memory.EvidenceRef, 0, len(refs))
+	for _, ref := range refs {
+		if ref == nil {
+			continue
+		}
+		evidence := memory.EvidenceRef{
+			SourceKind:    convertMemorySourceKindToStore(ref.SourceKind),
+			SourceUID:     ref.SourceUid,
+			SourceVersion: ref.SourceVersion,
+			Relation:      ref.Relation,
+		}
+		if ref.ChunkId > 0 {
+			chunkID := ref.ChunkId
+			evidence.ChunkID = &chunkID
+		}
+		result = append(result, evidence)
+	}
+	return result
+}
+
+func convertMemoryKindToStore(kind apipb.MemoryKind) memory.MemoryKind {
+	switch kind {
+	case apipb.MemoryKind_MEMORY_KIND_FACT:
+		return memory.MemoryKindFact
+	case apipb.MemoryKind_MEMORY_KIND_PREFERENCE:
+		return memory.MemoryKindPreference
+	case apipb.MemoryKind_MEMORY_KIND_EVENT:
+		return memory.MemoryKindEvent
+	case apipb.MemoryKind_MEMORY_KIND_RELATIONSHIP:
+		return memory.MemoryKindRelationship
+	case apipb.MemoryKind_MEMORY_KIND_PROFILE:
+		return memory.MemoryKindProfile
+	case apipb.MemoryKind_MEMORY_KIND_NOTE:
+		return memory.MemoryKindNote
+	default:
+		return memory.MemoryKindNote
+	}
+}
+
+func convertMemoryKindFromStore(kind memory.MemoryKind) apipb.MemoryKind {
+	switch kind {
+	case memory.MemoryKindFact:
+		return apipb.MemoryKind_MEMORY_KIND_FACT
+	case memory.MemoryKindPreference:
+		return apipb.MemoryKind_MEMORY_KIND_PREFERENCE
+	case memory.MemoryKindEvent:
+		return apipb.MemoryKind_MEMORY_KIND_EVENT
+	case memory.MemoryKindRelationship:
+		return apipb.MemoryKind_MEMORY_KIND_RELATIONSHIP
+	case memory.MemoryKindProfile:
+		return apipb.MemoryKind_MEMORY_KIND_PROFILE
+	case memory.MemoryKindNote:
+		return apipb.MemoryKind_MEMORY_KIND_NOTE
+	default:
+		return apipb.MemoryKind_MEMORY_KIND_UNSPECIFIED
+	}
+}
+
+func convertMemoryStatusToStore(status apipb.MemoryStatus) memory.MemoryStatus {
+	switch status {
+	case apipb.MemoryStatus_MEMORY_STATUS_PROPOSED:
+		return memory.MemoryStatusProposed
+	case apipb.MemoryStatus_MEMORY_STATUS_ACTIVE:
+		return memory.MemoryStatusActive
+	case apipb.MemoryStatus_MEMORY_STATUS_STALE:
+		return memory.MemoryStatusStale
+	case apipb.MemoryStatus_MEMORY_STATUS_OBSOLETE:
+		return memory.MemoryStatusObsolete
+	case apipb.MemoryStatus_MEMORY_STATUS_REMOVED:
+		return memory.MemoryStatusRemoved
+	case apipb.MemoryStatus_MEMORY_STATUS_REJECTED:
+		return memory.MemoryStatusRejected
+	default:
+		return ""
+	}
+}
+
+func convertMemoryStatusFromStore(status memory.MemoryStatus) apipb.MemoryStatus {
+	switch status {
+	case memory.MemoryStatusProposed:
+		return apipb.MemoryStatus_MEMORY_STATUS_PROPOSED
+	case memory.MemoryStatusActive:
+		return apipb.MemoryStatus_MEMORY_STATUS_ACTIVE
+	case memory.MemoryStatusStale:
+		return apipb.MemoryStatus_MEMORY_STATUS_STALE
+	case memory.MemoryStatusObsolete:
+		return apipb.MemoryStatus_MEMORY_STATUS_OBSOLETE
+	case memory.MemoryStatusRemoved:
+		return apipb.MemoryStatus_MEMORY_STATUS_REMOVED
+	case memory.MemoryStatusRejected:
+		return apipb.MemoryStatus_MEMORY_STATUS_REJECTED
+	default:
+		return apipb.MemoryStatus_MEMORY_STATUS_UNSPECIFIED
+	}
+}
+
+func convertMemoryReviewStateToStore(state apipb.MemoryReviewState) memory.MemoryReviewState {
+	switch state {
+	case apipb.MemoryReviewState_MEMORY_REVIEW_STATE_UNREVIEWED:
+		return memory.MemoryReviewUnreviewed
+	case apipb.MemoryReviewState_MEMORY_REVIEW_STATE_APPROVED:
+		return memory.MemoryReviewApproved
+	case apipb.MemoryReviewState_MEMORY_REVIEW_STATE_REJECTED:
+		return memory.MemoryReviewRejected
+	default:
+		return ""
+	}
+}
+
+func convertMemoryReviewStateFromStore(state memory.MemoryReviewState) apipb.MemoryReviewState {
+	switch state {
+	case memory.MemoryReviewUnreviewed:
+		return apipb.MemoryReviewState_MEMORY_REVIEW_STATE_UNREVIEWED
+	case memory.MemoryReviewApproved:
+		return apipb.MemoryReviewState_MEMORY_REVIEW_STATE_APPROVED
+	case memory.MemoryReviewRejected:
+		return apipb.MemoryReviewState_MEMORY_REVIEW_STATE_REJECTED
+	default:
+		return apipb.MemoryReviewState_MEMORY_REVIEW_STATE_UNSPECIFIED
+	}
+}
+
+func convertMemoryOriginToStore(origin apipb.MemoryOrigin) memory.MemoryOrigin {
+	switch origin {
+	case apipb.MemoryOrigin_MEMORY_ORIGIN_MANUAL:
+		return memory.MemoryOriginManual
+	case apipb.MemoryOrigin_MEMORY_ORIGIN_EXTRACTION:
+		return memory.MemoryOriginExtraction
+	case apipb.MemoryOrigin_MEMORY_ORIGIN_DREAM:
+		return memory.MemoryOriginDream
+	case apipb.MemoryOrigin_MEMORY_ORIGIN_IMPORT:
+		return memory.MemoryOriginImport
+	default:
+		return ""
+	}
+}
+
+func convertMemoryOriginFromStore(origin memory.MemoryOrigin) apipb.MemoryOrigin {
+	switch origin {
+	case memory.MemoryOriginManual:
+		return apipb.MemoryOrigin_MEMORY_ORIGIN_MANUAL
+	case memory.MemoryOriginExtraction:
+		return apipb.MemoryOrigin_MEMORY_ORIGIN_EXTRACTION
+	case memory.MemoryOriginDream:
+		return apipb.MemoryOrigin_MEMORY_ORIGIN_DREAM
+	case memory.MemoryOriginImport:
+		return apipb.MemoryOrigin_MEMORY_ORIGIN_IMPORT
+	default:
+		return apipb.MemoryOrigin_MEMORY_ORIGIN_UNSPECIFIED
+	}
+}
+
+func convertMemoryEvidenceStateFromStore(state memory.MemoryEvidenceState) apipb.MemoryEvidenceState {
+	switch state {
+	case memory.MemoryEvidenceSupported:
+		return apipb.MemoryEvidenceState_MEMORY_EVIDENCE_STATE_SUPPORTED
+	case memory.MemoryEvidencePartial:
+		return apipb.MemoryEvidenceState_MEMORY_EVIDENCE_STATE_PARTIAL
+	case memory.MemoryEvidenceUnsupported:
+		return apipb.MemoryEvidenceState_MEMORY_EVIDENCE_STATE_UNSUPPORTED
+	default:
+		return apipb.MemoryEvidenceState_MEMORY_EVIDENCE_STATE_UNSPECIFIED
+	}
 }

@@ -65,15 +65,15 @@ const MaxLimit = 100
 
 // Hit is one matching chunk with the rankings that found it.
 type Hit struct {
-	SourceKind   memory.SourceKind
-	SourceUID    string
-	SpaceUID     string
-	CreatorID    int32
-	ChunkID      int64
-	Snippet      string
-	Score        float64
-	MatchedBy    []string
-	UpdatedTs    int64
+	SourceKind memory.SourceKind
+	SourceUID  string
+	SpaceUID   string
+	CreatorID  int32
+	ChunkID    int64
+	Snippet    string
+	Score      float64
+	MatchedBy  []string
+	UpdatedTs  int64
 }
 
 // Result is one page of fused hits.
@@ -89,13 +89,13 @@ type Result struct {
 }
 
 type candidate struct {
-	chunkID    int64
-	text       string
-	kind       memory.SourceKind
-	sourceUID  string
-	spaceUID   string
-	creatorID  int32
-	updatedTs  int64
+	chunkID   int64
+	text      string
+	kind      memory.SourceKind
+	sourceUID string
+	spaceUID  string
+	creatorID int32
+	updatedTs int64
 }
 
 // Search runs the rankings and fuses them with reciprocal rank fusion.
@@ -251,7 +251,7 @@ LIMIT 5000`, args...)
 	}
 	defer rows.Close()
 	type scored struct {
-		candidate candidate
+		candidate  candidate
 		similarity float64
 	}
 	scoredHits := make([]scored, 0, 64)

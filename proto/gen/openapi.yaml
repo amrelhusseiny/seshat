@@ -904,6 +904,7 @@ paths:
                         - MEMORY_JOB_STATE_FAILED
                         - MEMORY_JOB_STATE_SUPERSEDED
                         - MEMORY_JOB_STATE_CANCELLED
+                        - MEMORY_JOB_STATE_COMPLETED_WITH_ERRORS
                     type: string
                     format: enum
                 - name: pageSize
@@ -956,6 +957,261 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/MemoryJob'
+                default:
+                    description: Default error response
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Status'
+    /api/memory/memories:
+        get:
+            tags:
+                - MemoryService
+            description: |-
+                ListMemories lists derived memories. Proposals awaiting review are the
+                 default question this answers.
+            operationId: MemoryService_ListMemories
+            parameters:
+                - name: space
+                  in: query
+                  description: Optional. Restrict to one memory space.
+                  schema:
+                    type: string
+                - name: statuses
+                  in: query
+                  description: |-
+                    Optional. Restrict to these statuses. Empty means every status except
+                     removed.
+                  schema:
+                    type: array
+                    items:
+                        enum:
+                            - MEMORY_STATUS_UNSPECIFIED
+                            - MEMORY_STATUS_PROPOSED
+                            - MEMORY_STATUS_ACTIVE
+                            - MEMORY_STATUS_STALE
+                            - MEMORY_STATUS_OBSOLETE
+                            - MEMORY_STATUS_REMOVED
+                            - MEMORY_STATUS_REJECTED
+                        type: string
+                        format: enum
+                - name: reviewState
+                  in: query
+                  description: Optional. Restrict to one review state.
+                  schema:
+                    enum:
+                        - MEMORY_REVIEW_STATE_UNSPECIFIED
+                        - MEMORY_REVIEW_STATE_UNREVIEWED
+                        - MEMORY_REVIEW_STATE_APPROVED
+                        - MEMORY_REVIEW_STATE_REJECTED
+                    type: string
+                    format: enum
+                - name: kind
+                  in: query
+                  description: Optional. Restrict to one kind.
+                  schema:
+                    enum:
+                        - MEMORY_KIND_UNSPECIFIED
+                        - MEMORY_KIND_FACT
+                        - MEMORY_KIND_PREFERENCE
+                        - MEMORY_KIND_EVENT
+                        - MEMORY_KIND_RELATIONSHIP
+                        - MEMORY_KIND_PROFILE
+                        - MEMORY_KIND_NOTE
+                    type: string
+                    format: enum
+                - name: origin
+                  in: query
+                  description: Optional. Restrict to one origin.
+                  schema:
+                    enum:
+                        - MEMORY_ORIGIN_UNSPECIFIED
+                        - MEMORY_ORIGIN_MANUAL
+                        - MEMORY_ORIGIN_EXTRACTION
+                        - MEMORY_ORIGIN_DREAM
+                        - MEMORY_ORIGIN_IMPORT
+                    type: string
+                    format: enum
+                - name: query
+                  in: query
+                  description: Optional. Case-insensitive substring of the title or content.
+                  schema:
+                    type: string
+                - name: pageSize
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+                - name: pageToken
+                  in: query
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ListMemoriesResponse'
+                default:
+                    description: Default error response
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Status'
+        post:
+            tags:
+                - MemoryService
+            description: CreateMemory stores a memory a person wrote. It is active immediately.
+            operationId: MemoryService_CreateMemory
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/Memory'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/MemoryDetail'
+                default:
+                    description: Default error response
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Status'
+    /api/memory/memories/{memory.uid}:
+        patch:
+            tags:
+                - MemoryService
+            description: UpdateMemory writes a new version. The previous version stays in history.
+            operationId: MemoryService_UpdateMemory
+            parameters:
+                - name: memory.uid
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+                - name: updateMask
+                  in: query
+                  description: 'Optional. Editable fields: title, content, kind, confidence, evidence.'
+                  schema:
+                    type: string
+                - name: changeKind
+                  in: query
+                  description: Optional. update, correct or merge. Defaults to update.
+                  schema:
+                    type: string
+                - name: note
+                  in: query
+                  description: Optional. Why the change was made.
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/Memory'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/MemoryDetail'
+                default:
+                    description: Default error response
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Status'
+    /api/memory/memories/{uid}:
+        get:
+            tags:
+                - MemoryService
+            description: GetMemory returns one memory with its version history and evidence.
+            operationId: MemoryService_GetMemory
+            parameters:
+                - name: uid
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/MemoryDetail'
+                default:
+                    description: Default error response
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Status'
+        delete:
+            tags:
+                - MemoryService
+            description: |-
+                DeleteMemory forgets a memory. The record and its history remain auditable,
+                 and retrieval stops returning it.
+            operationId: MemoryService_DeleteMemory
+            parameters:
+                - name: uid
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+                - name: reason
+                  in: query
+                  description: Optional. Why the memory was forgotten.
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/MemoryDetail'
+                default:
+                    description: Default error response
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Status'
+    /api/memory/memories/{uid}:review:
+        post:
+            tags:
+                - MemoryService
+            description: |-
+                ReviewMemory approves or rejects a proposal. Nothing a model wrote becomes
+                 active without this step.
+            operationId: MemoryService_ReviewMemory
+            parameters:
+                - name: uid
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/ReviewMemoryRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/MemoryDetail'
                 default:
                     description: Default error response
                     content:
@@ -5281,6 +5537,15 @@ components:
                         $ref: '#/components/schemas/MemoView'
                     description: The memo views.
             description: Response message for UserService.ListMemoViews.
+        ListMemoriesResponse:
+            type: object
+            properties:
+                memories:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/Memory'
+                nextPageToken:
+                    type: string
         ListMemoryAuditEventsResponse:
             type: object
             properties:
@@ -5767,6 +6032,92 @@ components:
                     type: boolean
                     description: Whether the content contains a Markdown image.
             description: Property holds properties computed from the memo content.
+        Memory:
+            type: object
+            properties:
+                uid:
+                    type: string
+                    description: The immutable memory uid.
+                space:
+                    type: string
+                    description: The memory space it belongs to. Never wider than its evidence.
+                kind:
+                    enum:
+                        - MEMORY_KIND_UNSPECIFIED
+                        - MEMORY_KIND_FACT
+                        - MEMORY_KIND_PREFERENCE
+                        - MEMORY_KIND_EVENT
+                        - MEMORY_KIND_RELATIONSHIP
+                        - MEMORY_KIND_PROFILE
+                        - MEMORY_KIND_NOTE
+                    type: string
+                    format: enum
+                title:
+                    type: string
+                    description: A short label.
+                content:
+                    type: string
+                    description: The statement itself, sanitized.
+                status:
+                    enum:
+                        - MEMORY_STATUS_UNSPECIFIED
+                        - MEMORY_STATUS_PROPOSED
+                        - MEMORY_STATUS_ACTIVE
+                        - MEMORY_STATUS_STALE
+                        - MEMORY_STATUS_OBSOLETE
+                        - MEMORY_STATUS_REMOVED
+                        - MEMORY_STATUS_REJECTED
+                    type: string
+                    format: enum
+                reviewState:
+                    enum:
+                        - MEMORY_REVIEW_STATE_UNSPECIFIED
+                        - MEMORY_REVIEW_STATE_UNREVIEWED
+                        - MEMORY_REVIEW_STATE_APPROVED
+                        - MEMORY_REVIEW_STATE_REJECTED
+                    type: string
+                    format: enum
+                confidence:
+                    type: number
+                    description: 0..1. Extracted memories carry the model's own estimate.
+                    format: double
+                origin:
+                    enum:
+                        - MEMORY_ORIGIN_UNSPECIFIED
+                        - MEMORY_ORIGIN_MANUAL
+                        - MEMORY_ORIGIN_EXTRACTION
+                        - MEMORY_ORIGIN_DREAM
+                        - MEMORY_ORIGIN_IMPORT
+                    type: string
+                    format: enum
+                evidenceState:
+                    enum:
+                        - MEMORY_EVIDENCE_STATE_UNSPECIFIED
+                        - MEMORY_EVIDENCE_STATE_SUPPORTED
+                        - MEMORY_EVIDENCE_STATE_PARTIAL
+                        - MEMORY_EVIDENCE_STATE_UNSUPPORTED
+                    type: string
+                    format: enum
+                version:
+                    readOnly: true
+                    type: string
+                    description: Output only. The current version number.
+                createTime:
+                    readOnly: true
+                    type: string
+                    format: date-time
+                updateTime:
+                    readOnly: true
+                    type: string
+                    format: date-time
+                lastConfirmedTime:
+                    readOnly: true
+                    type: string
+                    description: Output only. When a person last confirmed or edited it.
+                    format: date-time
+            description: |-
+                Memory is one derived statement. It is never authoritative; every version
+                 cites the evidence it came from.
         MemoryAuditEvent:
             type: object
             properties:
@@ -5810,6 +6161,20 @@ components:
                     type: string
                     description: Correlates several events from one operation.
             description: MemoryAuditEvent is one append-only record.
+        MemoryDetail:
+            type: object
+            properties:
+                memory:
+                    $ref: '#/components/schemas/Memory'
+                versions:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/MemoryVersion'
+                evidence:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/MemoryEvidence'
+            description: MemoryDetail is a memory with its history and evidence.
         MemoryDetection:
             type: object
             properties:
@@ -5823,6 +6188,31 @@ components:
             description: |-
                 MemoryDetection counts one kind of sensitive value that was replaced before
                  any AI processing. Values are never stored.
+        MemoryEvidence:
+            type: object
+            properties:
+                relation:
+                    type: string
+                    description: supports or contradicts.
+                sourceKind:
+                    enum:
+                        - MEMORY_SOURCE_KIND_UNSPECIFIED
+                        - MEMORY_SOURCE_KIND_MEMO
+                        - MEMORY_SOURCE_KIND_TASK
+                        - MEMORY_SOURCE_KIND_CALENDAR
+                        - MEMORY_SOURCE_KIND_EXTERNAL
+                    type: string
+                    format: enum
+                sourceUid:
+                    type: string
+                sourceVersion:
+                    type: string
+                chunkId:
+                    type: string
+                usable:
+                    type: boolean
+                    description: Whether the source is still active and included in memory.
+            description: MemoryEvidence is one citation from a memory version.
         MemoryJob:
             type: object
             properties:
@@ -5864,6 +6254,7 @@ components:
                         - MEMORY_JOB_STATE_FAILED
                         - MEMORY_JOB_STATE_SUPERSEDED
                         - MEMORY_JOB_STATE_CANCELLED
+                        - MEMORY_JOB_STATE_COMPLETED_WITH_ERRORS
                     type: string
                     description: The durable state.
                     format: enum
@@ -5942,6 +6333,14 @@ components:
                 embeddingCacheCount:
                     type: integer
                     description: How many reusable vectors the embedding cache holds.
+                    format: int32
+                memoryCount:
+                    type: integer
+                    description: How many derived memories exist, excluding removed ones.
+                    format: int32
+                proposedMemoryCount:
+                    type: integer
+                    description: How many proposals await a human decision.
                     format: int32
             description: MemoryOverview is the state of the memory subsystem.
         MemoryProviderConfig:
@@ -6251,6 +6650,37 @@ components:
                     description: Output only. When the space was last changed.
                     format: date-time
             description: MemorySpace is a logical namespace for sources and, later, memories.
+        MemoryVersion:
+            type: object
+            properties:
+                version:
+                    type: string
+                title:
+                    type: string
+                content:
+                    type: string
+                status:
+                    type: string
+                confidence:
+                    type: number
+                    format: double
+                changeKind:
+                    type: string
+                    description: create, update, correct or merge.
+                actorKind:
+                    type: string
+                    description: user, model, dream, import or system.
+                actor:
+                    type: string
+                model:
+                    type: string
+                    description: The model that produced the version, when it was not a person.
+                note:
+                    type: string
+                createTime:
+                    type: string
+                    format: date-time
+            description: MemoryVersion is one historical snapshot. Corrections append, never replace.
         MotionMedia:
             type: object
             properties:
@@ -6528,6 +6958,17 @@ components:
                 uid:
                     type: string
                     description: Required. The uid of the job to retry.
+        ReviewMemoryRequest:
+            required:
+                - uid
+            type: object
+            properties:
+                uid:
+                    type: string
+                approve:
+                    type: boolean
+                note:
+                    type: string
         SearchMemoryResponse:
             type: object
             properties:

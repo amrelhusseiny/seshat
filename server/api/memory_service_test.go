@@ -170,3 +170,83 @@ func TestSearchMemoryHonoursPageSize(t *testing.T) {
 	require.Len(t, next.Hits, 1)
 	require.Empty(t, next.NextPageToken)
 }
+
+func TestMemoryCRUDAndReview(t *testing.T) {
+	service := newMemoryTestService(t)
+	ctx := context.Background()
+	member := createTaskTestUser(ctx, t, service, "memory-crud-member")
+	other := createTaskTestUser(ctx, t, service, "memory-crud-other")
+
+	created, err := service.CreateMemory(userCtx(ctx, member.ID), &apipb.CreateMemoryRequest{
+		Memory: &apipb.Memory{
+			Kind:    apipb.MemoryKind_MEMORY_KIND_PREFERENCE,
+			Title:   "Morning drink",
+			Content: "Prefers tea.",
+			Space:   memory.DefaultSpaceUID,
+		},
+	})
+	require.NoError(t, err)
+	require.Equal(t, apipb.MemoryStatus_MEMORY_STATUS_ACTIVE, created.Memory.Status)
+	require.Len(t, created.Versions, 1)
+
+	_, err = service.GetMemory(userCtx(ctx, other.ID), &apipb.GetMemoryRequest{Uid: created.Memory.Uid})
+	require.Equal(t, codes.PermissionDenied, status.Code(err))
+
+	list, err := service.ListMemories(userCtx(ctx, member.ID), &apipb.ListMemoriesRequest{})
+	require.NoError(t, err)
+	require.Len(t, list.Memories, 1)
+
+	updated, err := service.UpdateMemory(userCtx(ctx, member.ID), &apipb.UpdateMemoryRequest{
+		Memory:     &apipb.Memory{Uid: created.Memory.Uid, Content: "Prefers coffee now."},
+		UpdateMask: "content",
+		ChangeKind: "correct",
+	})
+	require.NoError(t, err)
+	require.Equal(t, int64(2), updated.Memory.Version)
+	require.Len(t, updated.Versions, 2)
+
+	removed, err := service.DeleteMemory(userCtx(ctx, member.ID), &apipb.DeleteMemoryRequest{
+		Uid: created.Memory.Uid, Reason: "wrong",
+	})
+	require.NoError(t, err)
+	require.Equal(t, apipb.MemoryStatus_MEMORY_STATUS_REMOVED, removed.Memory.Status)
+
+	overview, err := service.GetMemoryOverview(userCtx(ctx, member.ID), &apipb.GetMemoryOverviewRequest{})
+	require.NoError(t, err)
+	require.Equal(t, int32(0), overview.MemoryCount)
+}
+
+func TestReviewMemoryActivatesAProposal(t *testing.T) {
+	service := newMemoryTestService(t)
+	ctx := context.Background()
+	member := createTaskTestUser(ctx, t, service, "memory-review-member")
+
+	proposal, err := service.Memory.CreateMemory(ctx, memory.CreateMemoryInput{
+		SpaceUID:  memory.DefaultSpaceUID,
+		CreatorID: member.ID,
+		Kind:      memory.MemoryKindFact,
+		Title:     "Office",
+		Content:   "The office is in Berlin.",
+		Origin:    memory.MemoryOriginExtraction,
+		Actor:     memory.AuditEntry{ActorKind: memory.ActorAgent, Interface: memory.InterfaceSystem},
+	})
+	require.NoError(t, err)
+	require.Equal(t, memory.MemoryStatusProposed, proposal.Memory.Status)
+
+	pending, err := service.ListMemories(userCtx(ctx, member.ID), &apipb.ListMemoriesRequest{
+		ReviewState: apipb.MemoryReviewState_MEMORY_REVIEW_STATE_UNREVIEWED,
+	})
+	require.NoError(t, err)
+	require.Len(t, pending.Memories, 1)
+
+	approved, err := service.ReviewMemory(userCtx(ctx, member.ID), &apipb.ReviewMemoryRequest{
+		Uid: proposal.Memory.UID, Approve: true, Note: "correct",
+	})
+	require.NoError(t, err)
+	require.Equal(t, apipb.MemoryStatus_MEMORY_STATUS_ACTIVE, approved.Memory.Status)
+
+	overview, err := service.GetMemoryOverview(userCtx(ctx, member.ID), &apipb.GetMemoryOverviewRequest{})
+	require.NoError(t, err)
+	require.Equal(t, int32(1), overview.MemoryCount)
+	require.Equal(t, int32(0), overview.ProposedMemoryCount)
+}

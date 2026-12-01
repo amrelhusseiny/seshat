@@ -13,6 +13,7 @@ import (
 const (
 	ActorUser   = "user"
 	ActorAgent  = "agent"
+	ActorModel  = "model"
 	ActorDream  = "dream"
 	ActorSystem = "system"
 	ActorImport = "import"

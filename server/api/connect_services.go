@@ -968,3 +968,51 @@ func (s *ConnectServiceHandler) SearchMemory(ctx context.Context, req *connect.R
 	}
 	return connect.NewResponse(resp), nil
 }
+
+func (s *ConnectServiceHandler) ListMemories(ctx context.Context, req *connect.Request[apipb.ListMemoriesRequest]) (*connect.Response[apipb.ListMemoriesResponse], error) {
+	resp, err := s.APIService.ListMemories(ctx, req.Msg)
+	if err != nil {
+		return nil, convertGRPCError(err)
+	}
+	return connect.NewResponse(resp), nil
+}
+
+func (s *ConnectServiceHandler) GetMemory(ctx context.Context, req *connect.Request[apipb.GetMemoryRequest]) (*connect.Response[apipb.MemoryDetail], error) {
+	resp, err := s.APIService.GetMemory(ctx, req.Msg)
+	if err != nil {
+		return nil, convertGRPCError(err)
+	}
+	return connect.NewResponse(resp), nil
+}
+
+func (s *ConnectServiceHandler) CreateMemory(ctx context.Context, req *connect.Request[apipb.CreateMemoryRequest]) (*connect.Response[apipb.MemoryDetail], error) {
+	resp, err := s.APIService.CreateMemory(ctx, req.Msg)
+	if err != nil {
+		return nil, convertGRPCError(err)
+	}
+	return connect.NewResponse(resp), nil
+}
+
+func (s *ConnectServiceHandler) UpdateMemory(ctx context.Context, req *connect.Request[apipb.UpdateMemoryRequest]) (*connect.Response[apipb.MemoryDetail], error) {
+	resp, err := s.APIService.UpdateMemory(ctx, req.Msg)
+	if err != nil {
+		return nil, convertGRPCError(err)
+	}
+	return connect.NewResponse(resp), nil
+}
+
+func (s *ConnectServiceHandler) DeleteMemory(ctx context.Context, req *connect.Request[apipb.DeleteMemoryRequest]) (*connect.Response[apipb.MemoryDetail], error) {
+	resp, err := s.APIService.DeleteMemory(ctx, req.Msg)
+	if err != nil {
+		return nil, convertGRPCError(err)
+	}
+	return connect.NewResponse(resp), nil
+}
+
+func (s *ConnectServiceHandler) ReviewMemory(ctx context.Context, req *connect.Request[apipb.ReviewMemoryRequest]) (*connect.Response[apipb.MemoryDetail], error) {
+	resp, err := s.APIService.ReviewMemory(ctx, req.Msg)
+	if err != nil {
+		return nil, convertGRPCError(err)
+	}
+	return connect.NewResponse(resp), nil
+}

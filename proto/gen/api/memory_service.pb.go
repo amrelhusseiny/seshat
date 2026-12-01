@@ -204,6 +204,8 @@ const (
 	MemoryJobState_MEMORY_JOB_STATE_FAILED      MemoryJobState = 5
 	MemoryJobState_MEMORY_JOB_STATE_SUPERSEDED  MemoryJobState = 6
 	MemoryJobState_MEMORY_JOB_STATE_CANCELLED   MemoryJobState = 7
+	// Part of the work committed and part did not. Never reported as success.
+	MemoryJobState_MEMORY_JOB_STATE_COMPLETED_WITH_ERRORS MemoryJobState = 8
 )
 
 // Enum value maps for MemoryJobState.
@@ -217,16 +219,18 @@ var (
 		5: "MEMORY_JOB_STATE_FAILED",
 		6: "MEMORY_JOB_STATE_SUPERSEDED",
 		7: "MEMORY_JOB_STATE_CANCELLED",
+		8: "MEMORY_JOB_STATE_COMPLETED_WITH_ERRORS",
 	}
 	MemoryJobState_value = map[string]int32{
-		"MEMORY_JOB_STATE_UNSPECIFIED": 0,
-		"MEMORY_JOB_STATE_QUEUED":      1,
-		"MEMORY_JOB_STATE_RUNNING":     2,
-		"MEMORY_JOB_STATE_RETRY_WAIT":  3,
-		"MEMORY_JOB_STATE_DONE":        4,
-		"MEMORY_JOB_STATE_FAILED":      5,
-		"MEMORY_JOB_STATE_SUPERSEDED":  6,
-		"MEMORY_JOB_STATE_CANCELLED":   7,
+		"MEMORY_JOB_STATE_UNSPECIFIED":           0,
+		"MEMORY_JOB_STATE_QUEUED":                1,
+		"MEMORY_JOB_STATE_RUNNING":               2,
+		"MEMORY_JOB_STATE_RETRY_WAIT":            3,
+		"MEMORY_JOB_STATE_DONE":                  4,
+		"MEMORY_JOB_STATE_FAILED":                5,
+		"MEMORY_JOB_STATE_SUPERSEDED":            6,
+		"MEMORY_JOB_STATE_CANCELLED":             7,
+		"MEMORY_JOB_STATE_COMPLETED_WITH_ERRORS": 8,
 	}
 )
 
@@ -255,6 +259,297 @@ func (x MemoryJobState) Number() protoreflect.EnumNumber {
 // Deprecated: Use MemoryJobState.Descriptor instead.
 func (MemoryJobState) EnumDescriptor() ([]byte, []int) {
 	return file_api_memory_service_proto_rawDescGZIP(), []int{3}
+}
+
+// MemoryKind classifies a derived memory.
+type MemoryKind int32
+
+const (
+	MemoryKind_MEMORY_KIND_UNSPECIFIED  MemoryKind = 0
+	MemoryKind_MEMORY_KIND_FACT         MemoryKind = 1
+	MemoryKind_MEMORY_KIND_PREFERENCE   MemoryKind = 2
+	MemoryKind_MEMORY_KIND_EVENT        MemoryKind = 3
+	MemoryKind_MEMORY_KIND_RELATIONSHIP MemoryKind = 4
+	MemoryKind_MEMORY_KIND_PROFILE      MemoryKind = 5
+	MemoryKind_MEMORY_KIND_NOTE         MemoryKind = 6
+)
+
+// Enum value maps for MemoryKind.
+var (
+	MemoryKind_name = map[int32]string{
+		0: "MEMORY_KIND_UNSPECIFIED",
+		1: "MEMORY_KIND_FACT",
+		2: "MEMORY_KIND_PREFERENCE",
+		3: "MEMORY_KIND_EVENT",
+		4: "MEMORY_KIND_RELATIONSHIP",
+		5: "MEMORY_KIND_PROFILE",
+		6: "MEMORY_KIND_NOTE",
+	}
+	MemoryKind_value = map[string]int32{
+		"MEMORY_KIND_UNSPECIFIED":  0,
+		"MEMORY_KIND_FACT":         1,
+		"MEMORY_KIND_PREFERENCE":   2,
+		"MEMORY_KIND_EVENT":        3,
+		"MEMORY_KIND_RELATIONSHIP": 4,
+		"MEMORY_KIND_PROFILE":      5,
+		"MEMORY_KIND_NOTE":         6,
+	}
+)
+
+func (x MemoryKind) Enum() *MemoryKind {
+	p := new(MemoryKind)
+	*p = x
+	return p
+}
+
+func (x MemoryKind) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (MemoryKind) Descriptor() protoreflect.EnumDescriptor {
+	return file_api_memory_service_proto_enumTypes[4].Descriptor()
+}
+
+func (MemoryKind) Type() protoreflect.EnumType {
+	return &file_api_memory_service_proto_enumTypes[4]
+}
+
+func (x MemoryKind) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use MemoryKind.Descriptor instead.
+func (MemoryKind) EnumDescriptor() ([]byte, []int) {
+	return file_api_memory_service_proto_rawDescGZIP(), []int{4}
+}
+
+// MemoryStatus is the lifecycle of a derived memory.
+type MemoryStatus int32
+
+const (
+	MemoryStatus_MEMORY_STATUS_UNSPECIFIED MemoryStatus = 0
+	// Awaiting a human decision. Extracted and dreamed memories start here.
+	MemoryStatus_MEMORY_STATUS_PROPOSED MemoryStatus = 1
+	MemoryStatus_MEMORY_STATUS_ACTIVE   MemoryStatus = 2
+	// All usable evidence disappeared; the content is kept so the user can see
+	// what was believed and why it stopped being supported.
+	MemoryStatus_MEMORY_STATUS_STALE    MemoryStatus = 3
+	MemoryStatus_MEMORY_STATUS_OBSOLETE MemoryStatus = 4
+	MemoryStatus_MEMORY_STATUS_REMOVED  MemoryStatus = 5
+	MemoryStatus_MEMORY_STATUS_REJECTED MemoryStatus = 6
+)
+
+// Enum value maps for MemoryStatus.
+var (
+	MemoryStatus_name = map[int32]string{
+		0: "MEMORY_STATUS_UNSPECIFIED",
+		1: "MEMORY_STATUS_PROPOSED",
+		2: "MEMORY_STATUS_ACTIVE",
+		3: "MEMORY_STATUS_STALE",
+		4: "MEMORY_STATUS_OBSOLETE",
+		5: "MEMORY_STATUS_REMOVED",
+		6: "MEMORY_STATUS_REJECTED",
+	}
+	MemoryStatus_value = map[string]int32{
+		"MEMORY_STATUS_UNSPECIFIED": 0,
+		"MEMORY_STATUS_PROPOSED":    1,
+		"MEMORY_STATUS_ACTIVE":      2,
+		"MEMORY_STATUS_STALE":       3,
+		"MEMORY_STATUS_OBSOLETE":    4,
+		"MEMORY_STATUS_REMOVED":     5,
+		"MEMORY_STATUS_REJECTED":    6,
+	}
+)
+
+func (x MemoryStatus) Enum() *MemoryStatus {
+	p := new(MemoryStatus)
+	*p = x
+	return p
+}
+
+func (x MemoryStatus) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (MemoryStatus) Descriptor() protoreflect.EnumDescriptor {
+	return file_api_memory_service_proto_enumTypes[5].Descriptor()
+}
+
+func (MemoryStatus) Type() protoreflect.EnumType {
+	return &file_api_memory_service_proto_enumTypes[5]
+}
+
+func (x MemoryStatus) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use MemoryStatus.Descriptor instead.
+func (MemoryStatus) EnumDescriptor() ([]byte, []int) {
+	return file_api_memory_service_proto_rawDescGZIP(), []int{5}
+}
+
+// MemoryReviewState is the human decision about a memory.
+type MemoryReviewState int32
+
+const (
+	MemoryReviewState_MEMORY_REVIEW_STATE_UNSPECIFIED MemoryReviewState = 0
+	MemoryReviewState_MEMORY_REVIEW_STATE_UNREVIEWED  MemoryReviewState = 1
+	MemoryReviewState_MEMORY_REVIEW_STATE_APPROVED    MemoryReviewState = 2
+	MemoryReviewState_MEMORY_REVIEW_STATE_REJECTED    MemoryReviewState = 3
+)
+
+// Enum value maps for MemoryReviewState.
+var (
+	MemoryReviewState_name = map[int32]string{
+		0: "MEMORY_REVIEW_STATE_UNSPECIFIED",
+		1: "MEMORY_REVIEW_STATE_UNREVIEWED",
+		2: "MEMORY_REVIEW_STATE_APPROVED",
+		3: "MEMORY_REVIEW_STATE_REJECTED",
+	}
+	MemoryReviewState_value = map[string]int32{
+		"MEMORY_REVIEW_STATE_UNSPECIFIED": 0,
+		"MEMORY_REVIEW_STATE_UNREVIEWED":  1,
+		"MEMORY_REVIEW_STATE_APPROVED":    2,
+		"MEMORY_REVIEW_STATE_REJECTED":    3,
+	}
+)
+
+func (x MemoryReviewState) Enum() *MemoryReviewState {
+	p := new(MemoryReviewState)
+	*p = x
+	return p
+}
+
+func (x MemoryReviewState) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (MemoryReviewState) Descriptor() protoreflect.EnumDescriptor {
+	return file_api_memory_service_proto_enumTypes[6].Descriptor()
+}
+
+func (MemoryReviewState) Type() protoreflect.EnumType {
+	return &file_api_memory_service_proto_enumTypes[6]
+}
+
+func (x MemoryReviewState) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use MemoryReviewState.Descriptor instead.
+func (MemoryReviewState) EnumDescriptor() ([]byte, []int) {
+	return file_api_memory_service_proto_rawDescGZIP(), []int{6}
+}
+
+// MemoryOrigin says who authored a memory.
+type MemoryOrigin int32
+
+const (
+	MemoryOrigin_MEMORY_ORIGIN_UNSPECIFIED MemoryOrigin = 0
+	MemoryOrigin_MEMORY_ORIGIN_MANUAL      MemoryOrigin = 1
+	MemoryOrigin_MEMORY_ORIGIN_EXTRACTION  MemoryOrigin = 2
+	MemoryOrigin_MEMORY_ORIGIN_DREAM       MemoryOrigin = 3
+	MemoryOrigin_MEMORY_ORIGIN_IMPORT      MemoryOrigin = 4
+)
+
+// Enum value maps for MemoryOrigin.
+var (
+	MemoryOrigin_name = map[int32]string{
+		0: "MEMORY_ORIGIN_UNSPECIFIED",
+		1: "MEMORY_ORIGIN_MANUAL",
+		2: "MEMORY_ORIGIN_EXTRACTION",
+		3: "MEMORY_ORIGIN_DREAM",
+		4: "MEMORY_ORIGIN_IMPORT",
+	}
+	MemoryOrigin_value = map[string]int32{
+		"MEMORY_ORIGIN_UNSPECIFIED": 0,
+		"MEMORY_ORIGIN_MANUAL":      1,
+		"MEMORY_ORIGIN_EXTRACTION":  2,
+		"MEMORY_ORIGIN_DREAM":       3,
+		"MEMORY_ORIGIN_IMPORT":      4,
+	}
+)
+
+func (x MemoryOrigin) Enum() *MemoryOrigin {
+	p := new(MemoryOrigin)
+	*p = x
+	return p
+}
+
+func (x MemoryOrigin) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (MemoryOrigin) Descriptor() protoreflect.EnumDescriptor {
+	return file_api_memory_service_proto_enumTypes[7].Descriptor()
+}
+
+func (MemoryOrigin) Type() protoreflect.EnumType {
+	return &file_api_memory_service_proto_enumTypes[7]
+}
+
+func (x MemoryOrigin) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use MemoryOrigin.Descriptor instead.
+func (MemoryOrigin) EnumDescriptor() ([]byte, []int) {
+	return file_api_memory_service_proto_rawDescGZIP(), []int{7}
+}
+
+// MemoryEvidenceState says whether the cited evidence is still usable.
+type MemoryEvidenceState int32
+
+const (
+	MemoryEvidenceState_MEMORY_EVIDENCE_STATE_UNSPECIFIED MemoryEvidenceState = 0
+	MemoryEvidenceState_MEMORY_EVIDENCE_STATE_SUPPORTED   MemoryEvidenceState = 1
+	// Some cited sources were removed; the memory still has support.
+	MemoryEvidenceState_MEMORY_EVIDENCE_STATE_PARTIAL MemoryEvidenceState = 2
+	// No cited source is usable; the memory is stale.
+	MemoryEvidenceState_MEMORY_EVIDENCE_STATE_UNSUPPORTED MemoryEvidenceState = 3
+)
+
+// Enum value maps for MemoryEvidenceState.
+var (
+	MemoryEvidenceState_name = map[int32]string{
+		0: "MEMORY_EVIDENCE_STATE_UNSPECIFIED",
+		1: "MEMORY_EVIDENCE_STATE_SUPPORTED",
+		2: "MEMORY_EVIDENCE_STATE_PARTIAL",
+		3: "MEMORY_EVIDENCE_STATE_UNSUPPORTED",
+	}
+	MemoryEvidenceState_value = map[string]int32{
+		"MEMORY_EVIDENCE_STATE_UNSPECIFIED": 0,
+		"MEMORY_EVIDENCE_STATE_SUPPORTED":   1,
+		"MEMORY_EVIDENCE_STATE_PARTIAL":     2,
+		"MEMORY_EVIDENCE_STATE_UNSUPPORTED": 3,
+	}
+)
+
+func (x MemoryEvidenceState) Enum() *MemoryEvidenceState {
+	p := new(MemoryEvidenceState)
+	*p = x
+	return p
+}
+
+func (x MemoryEvidenceState) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (MemoryEvidenceState) Descriptor() protoreflect.EnumDescriptor {
+	return file_api_memory_service_proto_enumTypes[8].Descriptor()
+}
+
+func (MemoryEvidenceState) Type() protoreflect.EnumType {
+	return &file_api_memory_service_proto_enumTypes[8]
+}
+
+func (x MemoryEvidenceState) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use MemoryEvidenceState.Descriptor instead.
+func (MemoryEvidenceState) EnumDescriptor() ([]byte, []int) {
+	return file_api_memory_service_proto_rawDescGZIP(), []int{8}
 }
 
 // MemorySpace is a logical namespace for sources and, later, memories.
@@ -1005,6 +1300,10 @@ type MemoryOverview struct {
 	EmbeddingCount int32 `protobuf:"varint,11,opt,name=embedding_count,json=embeddingCount,proto3" json:"embedding_count,omitempty"`
 	// How many reusable vectors the embedding cache holds.
 	EmbeddingCacheCount int32 `protobuf:"varint,12,opt,name=embedding_cache_count,json=embeddingCacheCount,proto3" json:"embedding_cache_count,omitempty"`
+	// How many derived memories exist, excluding removed ones.
+	MemoryCount int32 `protobuf:"varint,13,opt,name=memory_count,json=memoryCount,proto3" json:"memory_count,omitempty"`
+	// How many proposals await a human decision.
+	ProposedMemoryCount int32 `protobuf:"varint,14,opt,name=proposed_memory_count,json=proposedMemoryCount,proto3" json:"proposed_memory_count,omitempty"`
 	unknownFields       protoimpl.UnknownFields
 	sizeCache           protoimpl.SizeCache
 }
@@ -1119,6 +1418,20 @@ func (x *MemoryOverview) GetEmbeddingCount() int32 {
 func (x *MemoryOverview) GetEmbeddingCacheCount() int32 {
 	if x != nil {
 		return x.EmbeddingCacheCount
+	}
+	return 0
+}
+
+func (x *MemoryOverview) GetMemoryCount() int32 {
+	if x != nil {
+		return x.MemoryCount
+	}
+	return 0
+}
+
+func (x *MemoryOverview) GetProposedMemoryCount() int32 {
+	if x != nil {
+		return x.ProposedMemoryCount
 	}
 	return 0
 }
@@ -2897,6 +3210,965 @@ func (x *MemoryProviderTestResult) GetInputUnits() int32 {
 	return 0
 }
 
+// Memory is one derived statement. It is never authoritative; every version
+// cites the evidence it came from.
+type Memory struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The immutable memory uid.
+	Uid string `protobuf:"bytes,1,opt,name=uid,proto3" json:"uid,omitempty"`
+	// The memory space it belongs to. Never wider than its evidence.
+	Space string     `protobuf:"bytes,2,opt,name=space,proto3" json:"space,omitempty"`
+	Kind  MemoryKind `protobuf:"varint,3,opt,name=kind,proto3,enum=memos.api.MemoryKind" json:"kind,omitempty"`
+	// A short label.
+	Title string `protobuf:"bytes,4,opt,name=title,proto3" json:"title,omitempty"`
+	// The statement itself, sanitized.
+	Content     string            `protobuf:"bytes,5,opt,name=content,proto3" json:"content,omitempty"`
+	Status      MemoryStatus      `protobuf:"varint,6,opt,name=status,proto3,enum=memos.api.MemoryStatus" json:"status,omitempty"`
+	ReviewState MemoryReviewState `protobuf:"varint,7,opt,name=review_state,json=reviewState,proto3,enum=memos.api.MemoryReviewState" json:"review_state,omitempty"`
+	// 0..1. Extracted memories carry the model's own estimate.
+	Confidence    float64             `protobuf:"fixed64,8,opt,name=confidence,proto3" json:"confidence,omitempty"`
+	Origin        MemoryOrigin        `protobuf:"varint,9,opt,name=origin,proto3,enum=memos.api.MemoryOrigin" json:"origin,omitempty"`
+	EvidenceState MemoryEvidenceState `protobuf:"varint,10,opt,name=evidence_state,json=evidenceState,proto3,enum=memos.api.MemoryEvidenceState" json:"evidence_state,omitempty"`
+	// Output only. The current version number.
+	Version    int64                  `protobuf:"varint,11,opt,name=version,proto3" json:"version,omitempty"`
+	CreateTime *timestamppb.Timestamp `protobuf:"bytes,12,opt,name=create_time,json=createTime,proto3" json:"create_time,omitempty"`
+	UpdateTime *timestamppb.Timestamp `protobuf:"bytes,13,opt,name=update_time,json=updateTime,proto3" json:"update_time,omitempty"`
+	// Output only. When a person last confirmed or edited it.
+	LastConfirmedTime *timestamppb.Timestamp `protobuf:"bytes,14,opt,name=last_confirmed_time,json=lastConfirmedTime,proto3" json:"last_confirmed_time,omitempty"`
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
+}
+
+func (x *Memory) Reset() {
+	*x = Memory{}
+	mi := &file_api_memory_service_proto_msgTypes[34]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Memory) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Memory) ProtoMessage() {}
+
+func (x *Memory) ProtoReflect() protoreflect.Message {
+	mi := &file_api_memory_service_proto_msgTypes[34]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Memory.ProtoReflect.Descriptor instead.
+func (*Memory) Descriptor() ([]byte, []int) {
+	return file_api_memory_service_proto_rawDescGZIP(), []int{34}
+}
+
+func (x *Memory) GetUid() string {
+	if x != nil {
+		return x.Uid
+	}
+	return ""
+}
+
+func (x *Memory) GetSpace() string {
+	if x != nil {
+		return x.Space
+	}
+	return ""
+}
+
+func (x *Memory) GetKind() MemoryKind {
+	if x != nil {
+		return x.Kind
+	}
+	return MemoryKind_MEMORY_KIND_UNSPECIFIED
+}
+
+func (x *Memory) GetTitle() string {
+	if x != nil {
+		return x.Title
+	}
+	return ""
+}
+
+func (x *Memory) GetContent() string {
+	if x != nil {
+		return x.Content
+	}
+	return ""
+}
+
+func (x *Memory) GetStatus() MemoryStatus {
+	if x != nil {
+		return x.Status
+	}
+	return MemoryStatus_MEMORY_STATUS_UNSPECIFIED
+}
+
+func (x *Memory) GetReviewState() MemoryReviewState {
+	if x != nil {
+		return x.ReviewState
+	}
+	return MemoryReviewState_MEMORY_REVIEW_STATE_UNSPECIFIED
+}
+
+func (x *Memory) GetConfidence() float64 {
+	if x != nil {
+		return x.Confidence
+	}
+	return 0
+}
+
+func (x *Memory) GetOrigin() MemoryOrigin {
+	if x != nil {
+		return x.Origin
+	}
+	return MemoryOrigin_MEMORY_ORIGIN_UNSPECIFIED
+}
+
+func (x *Memory) GetEvidenceState() MemoryEvidenceState {
+	if x != nil {
+		return x.EvidenceState
+	}
+	return MemoryEvidenceState_MEMORY_EVIDENCE_STATE_UNSPECIFIED
+}
+
+func (x *Memory) GetVersion() int64 {
+	if x != nil {
+		return x.Version
+	}
+	return 0
+}
+
+func (x *Memory) GetCreateTime() *timestamppb.Timestamp {
+	if x != nil {
+		return x.CreateTime
+	}
+	return nil
+}
+
+func (x *Memory) GetUpdateTime() *timestamppb.Timestamp {
+	if x != nil {
+		return x.UpdateTime
+	}
+	return nil
+}
+
+func (x *Memory) GetLastConfirmedTime() *timestamppb.Timestamp {
+	if x != nil {
+		return x.LastConfirmedTime
+	}
+	return nil
+}
+
+// MemoryVersion is one historical snapshot. Corrections append, never replace.
+type MemoryVersion struct {
+	state      protoimpl.MessageState `protogen:"open.v1"`
+	Version    int64                  `protobuf:"varint,1,opt,name=version,proto3" json:"version,omitempty"`
+	Title      string                 `protobuf:"bytes,2,opt,name=title,proto3" json:"title,omitempty"`
+	Content    string                 `protobuf:"bytes,3,opt,name=content,proto3" json:"content,omitempty"`
+	Status     string                 `protobuf:"bytes,4,opt,name=status,proto3" json:"status,omitempty"`
+	Confidence float64                `protobuf:"fixed64,5,opt,name=confidence,proto3" json:"confidence,omitempty"`
+	// create, update, correct or merge.
+	ChangeKind string `protobuf:"bytes,6,opt,name=change_kind,json=changeKind,proto3" json:"change_kind,omitempty"`
+	// user, model, dream, import or system.
+	ActorKind string `protobuf:"bytes,7,opt,name=actor_kind,json=actorKind,proto3" json:"actor_kind,omitempty"`
+	Actor     string `protobuf:"bytes,8,opt,name=actor,proto3" json:"actor,omitempty"`
+	// The model that produced the version, when it was not a person.
+	Model         string                 `protobuf:"bytes,9,opt,name=model,proto3" json:"model,omitempty"`
+	Note          string                 `protobuf:"bytes,10,opt,name=note,proto3" json:"note,omitempty"`
+	CreateTime    *timestamppb.Timestamp `protobuf:"bytes,11,opt,name=create_time,json=createTime,proto3" json:"create_time,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *MemoryVersion) Reset() {
+	*x = MemoryVersion{}
+	mi := &file_api_memory_service_proto_msgTypes[35]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *MemoryVersion) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*MemoryVersion) ProtoMessage() {}
+
+func (x *MemoryVersion) ProtoReflect() protoreflect.Message {
+	mi := &file_api_memory_service_proto_msgTypes[35]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use MemoryVersion.ProtoReflect.Descriptor instead.
+func (*MemoryVersion) Descriptor() ([]byte, []int) {
+	return file_api_memory_service_proto_rawDescGZIP(), []int{35}
+}
+
+func (x *MemoryVersion) GetVersion() int64 {
+	if x != nil {
+		return x.Version
+	}
+	return 0
+}
+
+func (x *MemoryVersion) GetTitle() string {
+	if x != nil {
+		return x.Title
+	}
+	return ""
+}
+
+func (x *MemoryVersion) GetContent() string {
+	if x != nil {
+		return x.Content
+	}
+	return ""
+}
+
+func (x *MemoryVersion) GetStatus() string {
+	if x != nil {
+		return x.Status
+	}
+	return ""
+}
+
+func (x *MemoryVersion) GetConfidence() float64 {
+	if x != nil {
+		return x.Confidence
+	}
+	return 0
+}
+
+func (x *MemoryVersion) GetChangeKind() string {
+	if x != nil {
+		return x.ChangeKind
+	}
+	return ""
+}
+
+func (x *MemoryVersion) GetActorKind() string {
+	if x != nil {
+		return x.ActorKind
+	}
+	return ""
+}
+
+func (x *MemoryVersion) GetActor() string {
+	if x != nil {
+		return x.Actor
+	}
+	return ""
+}
+
+func (x *MemoryVersion) GetModel() string {
+	if x != nil {
+		return x.Model
+	}
+	return ""
+}
+
+func (x *MemoryVersion) GetNote() string {
+	if x != nil {
+		return x.Note
+	}
+	return ""
+}
+
+func (x *MemoryVersion) GetCreateTime() *timestamppb.Timestamp {
+	if x != nil {
+		return x.CreateTime
+	}
+	return nil
+}
+
+// MemoryEvidence is one citation from a memory version.
+type MemoryEvidence struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// supports or contradicts.
+	Relation      string           `protobuf:"bytes,1,opt,name=relation,proto3" json:"relation,omitempty"`
+	SourceKind    MemorySourceKind `protobuf:"varint,2,opt,name=source_kind,json=sourceKind,proto3,enum=memos.api.MemorySourceKind" json:"source_kind,omitempty"`
+	SourceUid     string           `protobuf:"bytes,3,opt,name=source_uid,json=sourceUid,proto3" json:"source_uid,omitempty"`
+	SourceVersion string           `protobuf:"bytes,4,opt,name=source_version,json=sourceVersion,proto3" json:"source_version,omitempty"`
+	ChunkId       int64            `protobuf:"varint,5,opt,name=chunk_id,json=chunkId,proto3" json:"chunk_id,omitempty"`
+	// Whether the source is still active and included in memory.
+	Usable        bool `protobuf:"varint,6,opt,name=usable,proto3" json:"usable,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *MemoryEvidence) Reset() {
+	*x = MemoryEvidence{}
+	mi := &file_api_memory_service_proto_msgTypes[36]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *MemoryEvidence) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*MemoryEvidence) ProtoMessage() {}
+
+func (x *MemoryEvidence) ProtoReflect() protoreflect.Message {
+	mi := &file_api_memory_service_proto_msgTypes[36]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use MemoryEvidence.ProtoReflect.Descriptor instead.
+func (*MemoryEvidence) Descriptor() ([]byte, []int) {
+	return file_api_memory_service_proto_rawDescGZIP(), []int{36}
+}
+
+func (x *MemoryEvidence) GetRelation() string {
+	if x != nil {
+		return x.Relation
+	}
+	return ""
+}
+
+func (x *MemoryEvidence) GetSourceKind() MemorySourceKind {
+	if x != nil {
+		return x.SourceKind
+	}
+	return MemorySourceKind_MEMORY_SOURCE_KIND_UNSPECIFIED
+}
+
+func (x *MemoryEvidence) GetSourceUid() string {
+	if x != nil {
+		return x.SourceUid
+	}
+	return ""
+}
+
+func (x *MemoryEvidence) GetSourceVersion() string {
+	if x != nil {
+		return x.SourceVersion
+	}
+	return ""
+}
+
+func (x *MemoryEvidence) GetChunkId() int64 {
+	if x != nil {
+		return x.ChunkId
+	}
+	return 0
+}
+
+func (x *MemoryEvidence) GetUsable() bool {
+	if x != nil {
+		return x.Usable
+	}
+	return false
+}
+
+// MemoryEvidenceRef names evidence to cite when creating or editing a memory.
+type MemoryEvidenceRef struct {
+	state      protoimpl.MessageState `protogen:"open.v1"`
+	SourceKind MemorySourceKind       `protobuf:"varint,1,opt,name=source_kind,json=sourceKind,proto3,enum=memos.api.MemorySourceKind" json:"source_kind,omitempty"`
+	SourceUid  string                 `protobuf:"bytes,2,opt,name=source_uid,json=sourceUid,proto3" json:"source_uid,omitempty"`
+	// Empty means the source's current version.
+	SourceVersion string `protobuf:"bytes,3,opt,name=source_version,json=sourceVersion,proto3" json:"source_version,omitempty"`
+	ChunkId       int64  `protobuf:"varint,4,opt,name=chunk_id,json=chunkId,proto3" json:"chunk_id,omitempty"`
+	// supports or contradicts. Empty means supports.
+	Relation      string `protobuf:"bytes,5,opt,name=relation,proto3" json:"relation,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *MemoryEvidenceRef) Reset() {
+	*x = MemoryEvidenceRef{}
+	mi := &file_api_memory_service_proto_msgTypes[37]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *MemoryEvidenceRef) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*MemoryEvidenceRef) ProtoMessage() {}
+
+func (x *MemoryEvidenceRef) ProtoReflect() protoreflect.Message {
+	mi := &file_api_memory_service_proto_msgTypes[37]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use MemoryEvidenceRef.ProtoReflect.Descriptor instead.
+func (*MemoryEvidenceRef) Descriptor() ([]byte, []int) {
+	return file_api_memory_service_proto_rawDescGZIP(), []int{37}
+}
+
+func (x *MemoryEvidenceRef) GetSourceKind() MemorySourceKind {
+	if x != nil {
+		return x.SourceKind
+	}
+	return MemorySourceKind_MEMORY_SOURCE_KIND_UNSPECIFIED
+}
+
+func (x *MemoryEvidenceRef) GetSourceUid() string {
+	if x != nil {
+		return x.SourceUid
+	}
+	return ""
+}
+
+func (x *MemoryEvidenceRef) GetSourceVersion() string {
+	if x != nil {
+		return x.SourceVersion
+	}
+	return ""
+}
+
+func (x *MemoryEvidenceRef) GetChunkId() int64 {
+	if x != nil {
+		return x.ChunkId
+	}
+	return 0
+}
+
+func (x *MemoryEvidenceRef) GetRelation() string {
+	if x != nil {
+		return x.Relation
+	}
+	return ""
+}
+
+// MemoryDetail is a memory with its history and evidence.
+type MemoryDetail struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Memory        *Memory                `protobuf:"bytes,1,opt,name=memory,proto3" json:"memory,omitempty"`
+	Versions      []*MemoryVersion       `protobuf:"bytes,2,rep,name=versions,proto3" json:"versions,omitempty"`
+	Evidence      []*MemoryEvidence      `protobuf:"bytes,3,rep,name=evidence,proto3" json:"evidence,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *MemoryDetail) Reset() {
+	*x = MemoryDetail{}
+	mi := &file_api_memory_service_proto_msgTypes[38]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *MemoryDetail) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*MemoryDetail) ProtoMessage() {}
+
+func (x *MemoryDetail) ProtoReflect() protoreflect.Message {
+	mi := &file_api_memory_service_proto_msgTypes[38]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use MemoryDetail.ProtoReflect.Descriptor instead.
+func (*MemoryDetail) Descriptor() ([]byte, []int) {
+	return file_api_memory_service_proto_rawDescGZIP(), []int{38}
+}
+
+func (x *MemoryDetail) GetMemory() *Memory {
+	if x != nil {
+		return x.Memory
+	}
+	return nil
+}
+
+func (x *MemoryDetail) GetVersions() []*MemoryVersion {
+	if x != nil {
+		return x.Versions
+	}
+	return nil
+}
+
+func (x *MemoryDetail) GetEvidence() []*MemoryEvidence {
+	if x != nil {
+		return x.Evidence
+	}
+	return nil
+}
+
+type ListMemoriesRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Optional. Restrict to one memory space.
+	Space string `protobuf:"bytes,1,opt,name=space,proto3" json:"space,omitempty"`
+	// Optional. Restrict to these statuses. Empty means every status except
+	// removed.
+	Statuses []MemoryStatus `protobuf:"varint,2,rep,packed,name=statuses,proto3,enum=memos.api.MemoryStatus" json:"statuses,omitempty"`
+	// Optional. Restrict to one review state.
+	ReviewState MemoryReviewState `protobuf:"varint,3,opt,name=review_state,json=reviewState,proto3,enum=memos.api.MemoryReviewState" json:"review_state,omitempty"`
+	// Optional. Restrict to one kind.
+	Kind MemoryKind `protobuf:"varint,4,opt,name=kind,proto3,enum=memos.api.MemoryKind" json:"kind,omitempty"`
+	// Optional. Restrict to one origin.
+	Origin MemoryOrigin `protobuf:"varint,5,opt,name=origin,proto3,enum=memos.api.MemoryOrigin" json:"origin,omitempty"`
+	// Optional. Case-insensitive substring of the title or content.
+	Query         string `protobuf:"bytes,6,opt,name=query,proto3" json:"query,omitempty"`
+	PageSize      int32  `protobuf:"varint,7,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
+	PageToken     string `protobuf:"bytes,8,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListMemoriesRequest) Reset() {
+	*x = ListMemoriesRequest{}
+	mi := &file_api_memory_service_proto_msgTypes[39]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListMemoriesRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListMemoriesRequest) ProtoMessage() {}
+
+func (x *ListMemoriesRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_api_memory_service_proto_msgTypes[39]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListMemoriesRequest.ProtoReflect.Descriptor instead.
+func (*ListMemoriesRequest) Descriptor() ([]byte, []int) {
+	return file_api_memory_service_proto_rawDescGZIP(), []int{39}
+}
+
+func (x *ListMemoriesRequest) GetSpace() string {
+	if x != nil {
+		return x.Space
+	}
+	return ""
+}
+
+func (x *ListMemoriesRequest) GetStatuses() []MemoryStatus {
+	if x != nil {
+		return x.Statuses
+	}
+	return nil
+}
+
+func (x *ListMemoriesRequest) GetReviewState() MemoryReviewState {
+	if x != nil {
+		return x.ReviewState
+	}
+	return MemoryReviewState_MEMORY_REVIEW_STATE_UNSPECIFIED
+}
+
+func (x *ListMemoriesRequest) GetKind() MemoryKind {
+	if x != nil {
+		return x.Kind
+	}
+	return MemoryKind_MEMORY_KIND_UNSPECIFIED
+}
+
+func (x *ListMemoriesRequest) GetOrigin() MemoryOrigin {
+	if x != nil {
+		return x.Origin
+	}
+	return MemoryOrigin_MEMORY_ORIGIN_UNSPECIFIED
+}
+
+func (x *ListMemoriesRequest) GetQuery() string {
+	if x != nil {
+		return x.Query
+	}
+	return ""
+}
+
+func (x *ListMemoriesRequest) GetPageSize() int32 {
+	if x != nil {
+		return x.PageSize
+	}
+	return 0
+}
+
+func (x *ListMemoriesRequest) GetPageToken() string {
+	if x != nil {
+		return x.PageToken
+	}
+	return ""
+}
+
+type ListMemoriesResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Memories      []*Memory              `protobuf:"bytes,1,rep,name=memories,proto3" json:"memories,omitempty"`
+	NextPageToken string                 `protobuf:"bytes,2,opt,name=next_page_token,json=nextPageToken,proto3" json:"next_page_token,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListMemoriesResponse) Reset() {
+	*x = ListMemoriesResponse{}
+	mi := &file_api_memory_service_proto_msgTypes[40]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListMemoriesResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListMemoriesResponse) ProtoMessage() {}
+
+func (x *ListMemoriesResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_api_memory_service_proto_msgTypes[40]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListMemoriesResponse.ProtoReflect.Descriptor instead.
+func (*ListMemoriesResponse) Descriptor() ([]byte, []int) {
+	return file_api_memory_service_proto_rawDescGZIP(), []int{40}
+}
+
+func (x *ListMemoriesResponse) GetMemories() []*Memory {
+	if x != nil {
+		return x.Memories
+	}
+	return nil
+}
+
+func (x *ListMemoriesResponse) GetNextPageToken() string {
+	if x != nil {
+		return x.NextPageToken
+	}
+	return ""
+}
+
+type GetMemoryRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Uid           string                 `protobuf:"bytes,1,opt,name=uid,proto3" json:"uid,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetMemoryRequest) Reset() {
+	*x = GetMemoryRequest{}
+	mi := &file_api_memory_service_proto_msgTypes[41]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetMemoryRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetMemoryRequest) ProtoMessage() {}
+
+func (x *GetMemoryRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_api_memory_service_proto_msgTypes[41]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetMemoryRequest.ProtoReflect.Descriptor instead.
+func (*GetMemoryRequest) Descriptor() ([]byte, []int) {
+	return file_api_memory_service_proto_rawDescGZIP(), []int{41}
+}
+
+func (x *GetMemoryRequest) GetUid() string {
+	if x != nil {
+		return x.Uid
+	}
+	return ""
+}
+
+type CreateMemoryRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Memory        *Memory                `protobuf:"bytes,1,opt,name=memory,proto3" json:"memory,omitempty"`
+	Evidence      []*MemoryEvidenceRef   `protobuf:"bytes,2,rep,name=evidence,proto3" json:"evidence,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CreateMemoryRequest) Reset() {
+	*x = CreateMemoryRequest{}
+	mi := &file_api_memory_service_proto_msgTypes[42]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CreateMemoryRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CreateMemoryRequest) ProtoMessage() {}
+
+func (x *CreateMemoryRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_api_memory_service_proto_msgTypes[42]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CreateMemoryRequest.ProtoReflect.Descriptor instead.
+func (*CreateMemoryRequest) Descriptor() ([]byte, []int) {
+	return file_api_memory_service_proto_rawDescGZIP(), []int{42}
+}
+
+func (x *CreateMemoryRequest) GetMemory() *Memory {
+	if x != nil {
+		return x.Memory
+	}
+	return nil
+}
+
+func (x *CreateMemoryRequest) GetEvidence() []*MemoryEvidenceRef {
+	if x != nil {
+		return x.Evidence
+	}
+	return nil
+}
+
+type UpdateMemoryRequest struct {
+	state  protoimpl.MessageState `protogen:"open.v1"`
+	Memory *Memory                `protobuf:"bytes,1,opt,name=memory,proto3" json:"memory,omitempty"`
+	// Optional. Editable fields: title, content, kind, confidence, evidence.
+	UpdateMask string `protobuf:"bytes,2,opt,name=update_mask,json=updateMask,proto3" json:"update_mask,omitempty"`
+	// Optional. update, correct or merge. Defaults to update.
+	ChangeKind string `protobuf:"bytes,3,opt,name=change_kind,json=changeKind,proto3" json:"change_kind,omitempty"`
+	// Optional. Why the change was made.
+	Note          string               `protobuf:"bytes,4,opt,name=note,proto3" json:"note,omitempty"`
+	Evidence      []*MemoryEvidenceRef `protobuf:"bytes,5,rep,name=evidence,proto3" json:"evidence,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UpdateMemoryRequest) Reset() {
+	*x = UpdateMemoryRequest{}
+	mi := &file_api_memory_service_proto_msgTypes[43]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UpdateMemoryRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UpdateMemoryRequest) ProtoMessage() {}
+
+func (x *UpdateMemoryRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_api_memory_service_proto_msgTypes[43]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UpdateMemoryRequest.ProtoReflect.Descriptor instead.
+func (*UpdateMemoryRequest) Descriptor() ([]byte, []int) {
+	return file_api_memory_service_proto_rawDescGZIP(), []int{43}
+}
+
+func (x *UpdateMemoryRequest) GetMemory() *Memory {
+	if x != nil {
+		return x.Memory
+	}
+	return nil
+}
+
+func (x *UpdateMemoryRequest) GetUpdateMask() string {
+	if x != nil {
+		return x.UpdateMask
+	}
+	return ""
+}
+
+func (x *UpdateMemoryRequest) GetChangeKind() string {
+	if x != nil {
+		return x.ChangeKind
+	}
+	return ""
+}
+
+func (x *UpdateMemoryRequest) GetNote() string {
+	if x != nil {
+		return x.Note
+	}
+	return ""
+}
+
+func (x *UpdateMemoryRequest) GetEvidence() []*MemoryEvidenceRef {
+	if x != nil {
+		return x.Evidence
+	}
+	return nil
+}
+
+type DeleteMemoryRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	Uid   string                 `protobuf:"bytes,1,opt,name=uid,proto3" json:"uid,omitempty"`
+	// Optional. Why the memory was forgotten.
+	Reason        string `protobuf:"bytes,2,opt,name=reason,proto3" json:"reason,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DeleteMemoryRequest) Reset() {
+	*x = DeleteMemoryRequest{}
+	mi := &file_api_memory_service_proto_msgTypes[44]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DeleteMemoryRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DeleteMemoryRequest) ProtoMessage() {}
+
+func (x *DeleteMemoryRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_api_memory_service_proto_msgTypes[44]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DeleteMemoryRequest.ProtoReflect.Descriptor instead.
+func (*DeleteMemoryRequest) Descriptor() ([]byte, []int) {
+	return file_api_memory_service_proto_rawDescGZIP(), []int{44}
+}
+
+func (x *DeleteMemoryRequest) GetUid() string {
+	if x != nil {
+		return x.Uid
+	}
+	return ""
+}
+
+func (x *DeleteMemoryRequest) GetReason() string {
+	if x != nil {
+		return x.Reason
+	}
+	return ""
+}
+
+type ReviewMemoryRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Uid           string                 `protobuf:"bytes,1,opt,name=uid,proto3" json:"uid,omitempty"`
+	Approve       bool                   `protobuf:"varint,2,opt,name=approve,proto3" json:"approve,omitempty"`
+	Note          string                 `protobuf:"bytes,3,opt,name=note,proto3" json:"note,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ReviewMemoryRequest) Reset() {
+	*x = ReviewMemoryRequest{}
+	mi := &file_api_memory_service_proto_msgTypes[45]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ReviewMemoryRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ReviewMemoryRequest) ProtoMessage() {}
+
+func (x *ReviewMemoryRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_api_memory_service_proto_msgTypes[45]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ReviewMemoryRequest.ProtoReflect.Descriptor instead.
+func (*ReviewMemoryRequest) Descriptor() ([]byte, []int) {
+	return file_api_memory_service_proto_rawDescGZIP(), []int{45}
+}
+
+func (x *ReviewMemoryRequest) GetUid() string {
+	if x != nil {
+		return x.Uid
+	}
+	return ""
+}
+
+func (x *ReviewMemoryRequest) GetApprove() bool {
+	if x != nil {
+		return x.Approve
+	}
+	return false
+}
+
+func (x *ReviewMemoryRequest) GetNote() string {
+	if x != nil {
+		return x.Note
+	}
+	return ""
+}
+
 var File_api_memory_service_proto protoreflect.FileDescriptor
 
 const file_api_memory_service_proto_rawDesc = "" +
@@ -2982,7 +4254,7 @@ const file_api_memory_service_proto_rawDesc = "" +
 	"after_hash\x18\n" +
 	" \x01(\tR\tafterHash\x12\x16\n" +
 	"\x06detail\x18\v \x01(\tR\x06detail\x12%\n" +
-	"\x0ecorrelation_id\x18\f \x01(\tR\rcorrelationId\"\xd9\x03\n" +
+	"\x0ecorrelation_id\x18\f \x01(\tR\rcorrelationId\"\xb0\x04\n" +
 	"\x0eMemoryOverview\x12!\n" +
 	"\fsource_count\x18\x01 \x01(\x05R\vsourceCount\x12\x1d\n" +
 	"\n" +
@@ -3000,7 +4272,9 @@ const file_api_memory_service_proto_rawDesc = "" +
 	"\x10failed_job_count\x18\n" +
 	" \x01(\x05R\x0efailedJobCount\x12'\n" +
 	"\x0fembedding_count\x18\v \x01(\x05R\x0eembeddingCount\x122\n" +
-	"\x15embedding_cache_count\x18\f \x01(\x05R\x13embeddingCacheCount\"\x1a\n" +
+	"\x15embedding_cache_count\x18\f \x01(\x05R\x13embeddingCacheCount\x12!\n" +
+	"\fmemory_count\x18\r \x01(\x05R\vmemoryCount\x122\n" +
+	"\x15proposed_memory_count\x18\x0e \x01(\x05R\x13proposedMemoryCount\"\x1a\n" +
 	"\x18GetMemoryOverviewRequest\"D\n" +
 	"\x17ListMemorySpacesRequest\x12)\n" +
 	"\x10include_archived\x18\x01 \x01(\bR\x0fincludeArchived\"W\n" +
@@ -3143,7 +4417,99 @@ const file_api_memory_service_proto_rawDesc = "" +
 	"dimensions\x18\x05 \x01(\x05R\n" +
 	"dimensions\x12\x1f\n" +
 	"\vinput_units\x18\x06 \x01(\x05R\n" +
-	"inputUnits*\xb2\x01\n" +
+	"inputUnits\"\x8e\x05\n" +
+	"\x06Memory\x12\x15\n" +
+	"\x03uid\x18\x01 \x01(\tB\x03\xe0A\bR\x03uid\x12\x14\n" +
+	"\x05space\x18\x02 \x01(\tR\x05space\x12)\n" +
+	"\x04kind\x18\x03 \x01(\x0e2\x15.memos.api.MemoryKindR\x04kind\x12\x14\n" +
+	"\x05title\x18\x04 \x01(\tR\x05title\x12\x18\n" +
+	"\acontent\x18\x05 \x01(\tR\acontent\x12/\n" +
+	"\x06status\x18\x06 \x01(\x0e2\x17.memos.api.MemoryStatusR\x06status\x12?\n" +
+	"\freview_state\x18\a \x01(\x0e2\x1c.memos.api.MemoryReviewStateR\vreviewState\x12\x1e\n" +
+	"\n" +
+	"confidence\x18\b \x01(\x01R\n" +
+	"confidence\x12/\n" +
+	"\x06origin\x18\t \x01(\x0e2\x17.memos.api.MemoryOriginR\x06origin\x12E\n" +
+	"\x0eevidence_state\x18\n" +
+	" \x01(\x0e2\x1e.memos.api.MemoryEvidenceStateR\revidenceState\x12\x1d\n" +
+	"\aversion\x18\v \x01(\x03B\x03\xe0A\x03R\aversion\x12@\n" +
+	"\vcreate_time\x18\f \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +
+	"createTime\x12@\n" +
+	"\vupdate_time\x18\r \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +
+	"updateTime\x12O\n" +
+	"\x13last_confirmed_time\x18\x0e \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\x11lastConfirmedTime\"\xce\x02\n" +
+	"\rMemoryVersion\x12\x18\n" +
+	"\aversion\x18\x01 \x01(\x03R\aversion\x12\x14\n" +
+	"\x05title\x18\x02 \x01(\tR\x05title\x12\x18\n" +
+	"\acontent\x18\x03 \x01(\tR\acontent\x12\x16\n" +
+	"\x06status\x18\x04 \x01(\tR\x06status\x12\x1e\n" +
+	"\n" +
+	"confidence\x18\x05 \x01(\x01R\n" +
+	"confidence\x12\x1f\n" +
+	"\vchange_kind\x18\x06 \x01(\tR\n" +
+	"changeKind\x12\x1d\n" +
+	"\n" +
+	"actor_kind\x18\a \x01(\tR\tactorKind\x12\x14\n" +
+	"\x05actor\x18\b \x01(\tR\x05actor\x12\x14\n" +
+	"\x05model\x18\t \x01(\tR\x05model\x12\x12\n" +
+	"\x04note\x18\n" +
+	" \x01(\tR\x04note\x12;\n" +
+	"\vcreate_time\x18\v \x01(\v2\x1a.google.protobuf.TimestampR\n" +
+	"createTime\"\xe3\x01\n" +
+	"\x0eMemoryEvidence\x12\x1a\n" +
+	"\brelation\x18\x01 \x01(\tR\brelation\x12<\n" +
+	"\vsource_kind\x18\x02 \x01(\x0e2\x1b.memos.api.MemorySourceKindR\n" +
+	"sourceKind\x12\x1d\n" +
+	"\n" +
+	"source_uid\x18\x03 \x01(\tR\tsourceUid\x12%\n" +
+	"\x0esource_version\x18\x04 \x01(\tR\rsourceVersion\x12\x19\n" +
+	"\bchunk_id\x18\x05 \x01(\x03R\achunkId\x12\x16\n" +
+	"\x06usable\x18\x06 \x01(\bR\x06usable\"\xce\x01\n" +
+	"\x11MemoryEvidenceRef\x12<\n" +
+	"\vsource_kind\x18\x01 \x01(\x0e2\x1b.memos.api.MemorySourceKindR\n" +
+	"sourceKind\x12\x1d\n" +
+	"\n" +
+	"source_uid\x18\x02 \x01(\tR\tsourceUid\x12%\n" +
+	"\x0esource_version\x18\x03 \x01(\tR\rsourceVersion\x12\x19\n" +
+	"\bchunk_id\x18\x04 \x01(\x03R\achunkId\x12\x1a\n" +
+	"\brelation\x18\x05 \x01(\tR\brelation\"\xa6\x01\n" +
+	"\fMemoryDetail\x12)\n" +
+	"\x06memory\x18\x01 \x01(\v2\x11.memos.api.MemoryR\x06memory\x124\n" +
+	"\bversions\x18\x02 \x03(\v2\x18.memos.api.MemoryVersionR\bversions\x125\n" +
+	"\bevidence\x18\x03 \x03(\v2\x19.memos.api.MemoryEvidenceR\bevidence\"\xcf\x02\n" +
+	"\x13ListMemoriesRequest\x12\x14\n" +
+	"\x05space\x18\x01 \x01(\tR\x05space\x123\n" +
+	"\bstatuses\x18\x02 \x03(\x0e2\x17.memos.api.MemoryStatusR\bstatuses\x12?\n" +
+	"\freview_state\x18\x03 \x01(\x0e2\x1c.memos.api.MemoryReviewStateR\vreviewState\x12)\n" +
+	"\x04kind\x18\x04 \x01(\x0e2\x15.memos.api.MemoryKindR\x04kind\x12/\n" +
+	"\x06origin\x18\x05 \x01(\x0e2\x17.memos.api.MemoryOriginR\x06origin\x12\x14\n" +
+	"\x05query\x18\x06 \x01(\tR\x05query\x12\x1b\n" +
+	"\tpage_size\x18\a \x01(\x05R\bpageSize\x12\x1d\n" +
+	"\n" +
+	"page_token\x18\b \x01(\tR\tpageToken\"m\n" +
+	"\x14ListMemoriesResponse\x12-\n" +
+	"\bmemories\x18\x01 \x03(\v2\x11.memos.api.MemoryR\bmemories\x12&\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\")\n" +
+	"\x10GetMemoryRequest\x12\x15\n" +
+	"\x03uid\x18\x01 \x01(\tB\x03\xe0A\x02R\x03uid\"\x7f\n" +
+	"\x13CreateMemoryRequest\x12.\n" +
+	"\x06memory\x18\x01 \x01(\v2\x11.memos.api.MemoryB\x03\xe0A\x02R\x06memory\x128\n" +
+	"\bevidence\x18\x02 \x03(\v2\x1c.memos.api.MemoryEvidenceRefR\bevidence\"\xd5\x01\n" +
+	"\x13UpdateMemoryRequest\x12.\n" +
+	"\x06memory\x18\x01 \x01(\v2\x11.memos.api.MemoryB\x03\xe0A\x02R\x06memory\x12\x1f\n" +
+	"\vupdate_mask\x18\x02 \x01(\tR\n" +
+	"updateMask\x12\x1f\n" +
+	"\vchange_kind\x18\x03 \x01(\tR\n" +
+	"changeKind\x12\x12\n" +
+	"\x04note\x18\x04 \x01(\tR\x04note\x128\n" +
+	"\bevidence\x18\x05 \x03(\v2\x1c.memos.api.MemoryEvidenceRefR\bevidence\"D\n" +
+	"\x13DeleteMemoryRequest\x12\x15\n" +
+	"\x03uid\x18\x01 \x01(\tB\x03\xe0A\x02R\x03uid\x12\x16\n" +
+	"\x06reason\x18\x02 \x01(\tR\x06reason\"Z\n" +
+	"\x13ReviewMemoryRequest\x12\x15\n" +
+	"\x03uid\x18\x01 \x01(\tB\x03\xe0A\x02R\x03uid\x12\x18\n" +
+	"\aapprove\x18\x02 \x01(\bR\aapprove\x12\x12\n" +
+	"\x04note\x18\x03 \x01(\tR\x04note*\xb2\x01\n" +
 	"\x10MemorySourceKind\x12\"\n" +
 	"\x1eMEMORY_SOURCE_KIND_UNSPECIFIED\x10\x00\x12\x1b\n" +
 	"\x17MEMORY_SOURCE_KIND_MEMO\x10\x01\x12\x1b\n" +
@@ -3160,7 +4526,7 @@ const file_api_memory_service_proto_rawDesc = "" +
 	"\x15MEMORY_JOB_KIND_EMBED\x10\x01\x12\x1b\n" +
 	"\x17MEMORY_JOB_KIND_EXTRACT\x10\x02\x12\x19\n" +
 	"\x15MEMORY_JOB_KIND_DREAM\x10\x03\x12\x1b\n" +
-	"\x17MEMORY_JOB_KIND_REINDEX\x10\x04*\x87\x02\n" +
+	"\x17MEMORY_JOB_KIND_REINDEX\x10\x04*\xb3\x02\n" +
 	"\x0eMemoryJobState\x12 \n" +
 	"\x1cMEMORY_JOB_STATE_UNSPECIFIED\x10\x00\x12\x1b\n" +
 	"\x17MEMORY_JOB_STATE_QUEUED\x10\x01\x12\x1c\n" +
@@ -3169,14 +4535,55 @@ const file_api_memory_service_proto_rawDesc = "" +
 	"\x15MEMORY_JOB_STATE_DONE\x10\x04\x12\x1b\n" +
 	"\x17MEMORY_JOB_STATE_FAILED\x10\x05\x12\x1f\n" +
 	"\x1bMEMORY_JOB_STATE_SUPERSEDED\x10\x06\x12\x1e\n" +
-	"\x1aMEMORY_JOB_STATE_CANCELLED\x10\a2\x81\x12\n" +
+	"\x1aMEMORY_JOB_STATE_CANCELLED\x10\a\x12*\n" +
+	"&MEMORY_JOB_STATE_COMPLETED_WITH_ERRORS\x10\b*\xbf\x01\n" +
+	"\n" +
+	"MemoryKind\x12\x1b\n" +
+	"\x17MEMORY_KIND_UNSPECIFIED\x10\x00\x12\x14\n" +
+	"\x10MEMORY_KIND_FACT\x10\x01\x12\x1a\n" +
+	"\x16MEMORY_KIND_PREFERENCE\x10\x02\x12\x15\n" +
+	"\x11MEMORY_KIND_EVENT\x10\x03\x12\x1c\n" +
+	"\x18MEMORY_KIND_RELATIONSHIP\x10\x04\x12\x17\n" +
+	"\x13MEMORY_KIND_PROFILE\x10\x05\x12\x14\n" +
+	"\x10MEMORY_KIND_NOTE\x10\x06*\xcf\x01\n" +
+	"\fMemoryStatus\x12\x1d\n" +
+	"\x19MEMORY_STATUS_UNSPECIFIED\x10\x00\x12\x1a\n" +
+	"\x16MEMORY_STATUS_PROPOSED\x10\x01\x12\x18\n" +
+	"\x14MEMORY_STATUS_ACTIVE\x10\x02\x12\x17\n" +
+	"\x13MEMORY_STATUS_STALE\x10\x03\x12\x1a\n" +
+	"\x16MEMORY_STATUS_OBSOLETE\x10\x04\x12\x19\n" +
+	"\x15MEMORY_STATUS_REMOVED\x10\x05\x12\x1a\n" +
+	"\x16MEMORY_STATUS_REJECTED\x10\x06*\xa0\x01\n" +
+	"\x11MemoryReviewState\x12#\n" +
+	"\x1fMEMORY_REVIEW_STATE_UNSPECIFIED\x10\x00\x12\"\n" +
+	"\x1eMEMORY_REVIEW_STATE_UNREVIEWED\x10\x01\x12 \n" +
+	"\x1cMEMORY_REVIEW_STATE_APPROVED\x10\x02\x12 \n" +
+	"\x1cMEMORY_REVIEW_STATE_REJECTED\x10\x03*\x98\x01\n" +
+	"\fMemoryOrigin\x12\x1d\n" +
+	"\x19MEMORY_ORIGIN_UNSPECIFIED\x10\x00\x12\x18\n" +
+	"\x14MEMORY_ORIGIN_MANUAL\x10\x01\x12\x1c\n" +
+	"\x18MEMORY_ORIGIN_EXTRACTION\x10\x02\x12\x17\n" +
+	"\x13MEMORY_ORIGIN_DREAM\x10\x03\x12\x18\n" +
+	"\x14MEMORY_ORIGIN_IMPORT\x10\x04*\xab\x01\n" +
+	"\x13MemoryEvidenceState\x12%\n" +
+	"!MEMORY_EVIDENCE_STATE_UNSPECIFIED\x10\x00\x12#\n" +
+	"\x1fMEMORY_EVIDENCE_STATE_SUPPORTED\x10\x01\x12!\n" +
+	"\x1dMEMORY_EVIDENCE_STATE_PARTIAL\x10\x02\x12%\n" +
+	"!MEMORY_EVIDENCE_STATE_UNSUPPORTED\x10\x032\xef\x17\n" +
 	"\rMemoryService\x12t\n" +
 	"\x11GetMemoryOverview\x12#.memos.api.GetMemoryOverviewRequest\x1a\x19.memos.api.MemoryOverview\"\x1f\xdaA\x00\x82\xd3\xe4\x93\x02\x16\x12\x14/api/memory/overview\x12z\n" +
 	"\x10ListMemorySpaces\x12\".memos.api.ListMemorySpacesRequest\x1a#.memos.api.ListMemorySpacesResponse\"\x1d\xdaA\x00\x82\xd3\xe4\x93\x02\x14\x12\x12/api/memory/spaces\x12\x89\x01\n" +
 	"\x11CreateMemorySpace\x12#.memos.api.CreateMemorySpaceRequest\x1a\x16.memos.api.MemorySpace\"7\xdaA\fmemory_space\x82\xd3\xe4\x93\x02\":\fmemory_space\"\x12/api/memory/spaces\x12\xa8\x01\n" +
 	"\x11UpdateMemorySpace\x12#.memos.api.UpdateMemorySpaceRequest\x1a\x16.memos.api.MemorySpace\"V\xdaA\x18memory_space,update_mask\x82\xd3\xe4\x93\x025:\fmemory_space2%/api/memory/spaces/{memory_space.uid}\x12~\n" +
 	"\x11ListMemorySources\x12#.memos.api.ListMemorySourcesRequest\x1a$.memos.api.ListMemorySourcesResponse\"\x1e\xdaA\x00\x82\xd3\xe4\x93\x02\x15\x12\x13/api/memory/sources\x12s\n" +
-	"\fSearchMemory\x12\x1e.memos.api.SearchMemoryRequest\x1a\x1f.memos.api.SearchMemoryResponse\"\"\xdaA\x05query\x82\xd3\xe4\x93\x02\x14\x12\x12/api/memory/search\x12\x8c\x01\n" +
+	"\fSearchMemory\x12\x1e.memos.api.SearchMemoryRequest\x1a\x1f.memos.api.SearchMemoryResponse\"\"\xdaA\x05query\x82\xd3\xe4\x93\x02\x14\x12\x12/api/memory/search\x12p\n" +
+	"\fListMemories\x12\x1e.memos.api.ListMemoriesRequest\x1a\x1f.memos.api.ListMemoriesResponse\"\x1f\xdaA\x00\x82\xd3\xe4\x93\x02\x16\x12\x14/api/memory/memories\x12k\n" +
+	"\tGetMemory\x12\x1b.memos.api.GetMemoryRequest\x1a\x17.memos.api.MemoryDetail\"(\xdaA\x03uid\x82\xd3\xe4\x93\x02\x1c\x12\x1a/api/memory/memories/{uid}\x12v\n" +
+	"\fCreateMemory\x12\x1e.memos.api.CreateMemoryRequest\x1a\x17.memos.api.MemoryDetail\"-\xdaA\x06memory\x82\xd3\xe4\x93\x02\x1e:\x06memory\"\x14/api/memory/memories\x12\x8f\x01\n" +
+	"\fUpdateMemory\x12\x1e.memos.api.UpdateMemoryRequest\x1a\x17.memos.api.MemoryDetail\"F\xdaA\x12memory,update_mask\x82\xd3\xe4\x93\x02+:\x06memory2!/api/memory/memories/{memory.uid}\x12x\n" +
+	"\fDeleteMemory\x12\x1e.memos.api.DeleteMemoryRequest\x1a\x17.memos.api.MemoryDetail\"/\xdaA\n" +
+	"uid,reason\x82\xd3\xe4\x93\x02\x1c*\x1a/api/memory/memories/{uid}\x12\x88\x01\n" +
+	"\fReviewMemory\x12\x1e.memos.api.ReviewMemoryRequest\x1a\x17.memos.api.MemoryDetail\"?\xdaA\x10uid,approve,note\x82\xd3\xe4\x93\x02&:\x01*\"!/api/memory/memories/{uid}:review\x12\x8c\x01\n" +
 	"\x0fGetMemorySource\x12!.memos.api.GetMemorySourceRequest\x1a!.memos.api.MemorySourceInspection\"3\xdaA\bkind,uid\x82\xd3\xe4\x93\x02\"\x12 /api/memory/sources/{kind}/{uid}\x12\x9b\x01\n" +
 	"\x1aUpdateMemorySourceControls\x12,.memos.api.UpdateMemorySourceControlsRequest\x1a\x17.memos.api.MemorySource\"6\xdaA\bkind,uid\x82\xd3\xe4\x93\x02%:\x01*2 /api/memory/sources/{kind}/{uid}\x12r\n" +
 	"\x0eListMemoryJobs\x12 .memos.api.ListMemoryJobsRequest\x1a!.memos.api.ListMemoryJobsResponse\"\x1b\xdaA\x00\x82\xd3\xe4\x93\x02\x12\x12\x10/api/memory/jobs\x12w\n" +
@@ -3202,124 +4609,176 @@ func file_api_memory_service_proto_rawDescGZIP() []byte {
 	return file_api_memory_service_proto_rawDescData
 }
 
-var file_api_memory_service_proto_enumTypes = make([]protoimpl.EnumInfo, 4)
-var file_api_memory_service_proto_msgTypes = make([]protoimpl.MessageInfo, 34)
+var file_api_memory_service_proto_enumTypes = make([]protoimpl.EnumInfo, 9)
+var file_api_memory_service_proto_msgTypes = make([]protoimpl.MessageInfo, 46)
 var file_api_memory_service_proto_goTypes = []any{
 	(MemorySourceKind)(0),                     // 0: memos.api.MemorySourceKind
 	(MemorySourceStatus)(0),                   // 1: memos.api.MemorySourceStatus
 	(MemoryJobKind)(0),                        // 2: memos.api.MemoryJobKind
 	(MemoryJobState)(0),                       // 3: memos.api.MemoryJobState
-	(*MemorySpace)(nil),                       // 4: memos.api.MemorySpace
-	(*MemoryDetection)(nil),                   // 5: memos.api.MemoryDetection
-	(*MemorySource)(nil),                      // 6: memos.api.MemorySource
-	(*MemorySourceInspection)(nil),            // 7: memos.api.MemorySourceInspection
-	(*MemoryJob)(nil),                         // 8: memos.api.MemoryJob
-	(*MemoryAuditEvent)(nil),                  // 9: memos.api.MemoryAuditEvent
-	(*MemoryOverview)(nil),                    // 10: memos.api.MemoryOverview
-	(*GetMemoryOverviewRequest)(nil),          // 11: memos.api.GetMemoryOverviewRequest
-	(*ListMemorySpacesRequest)(nil),           // 12: memos.api.ListMemorySpacesRequest
-	(*ListMemorySpacesResponse)(nil),          // 13: memos.api.ListMemorySpacesResponse
-	(*CreateMemorySpaceRequest)(nil),          // 14: memos.api.CreateMemorySpaceRequest
-	(*UpdateMemorySpaceRequest)(nil),          // 15: memos.api.UpdateMemorySpaceRequest
-	(*ListMemorySourcesRequest)(nil),          // 16: memos.api.ListMemorySourcesRequest
-	(*ListMemorySourcesResponse)(nil),         // 17: memos.api.ListMemorySourcesResponse
-	(*SearchMemoryRequest)(nil),               // 18: memos.api.SearchMemoryRequest
-	(*MemorySearchHit)(nil),                   // 19: memos.api.MemorySearchHit
-	(*SearchMemoryResponse)(nil),              // 20: memos.api.SearchMemoryResponse
-	(*GetMemorySourceRequest)(nil),            // 21: memos.api.GetMemorySourceRequest
-	(*UpdateMemorySourceControlsRequest)(nil), // 22: memos.api.UpdateMemorySourceControlsRequest
-	(*ListMemoryJobsRequest)(nil),             // 23: memos.api.ListMemoryJobsRequest
-	(*ListMemoryJobsResponse)(nil),            // 24: memos.api.ListMemoryJobsResponse
-	(*RetryMemoryJobRequest)(nil),             // 25: memos.api.RetryMemoryJobRequest
-	(*ListMemoryAuditEventsRequest)(nil),      // 26: memos.api.ListMemoryAuditEventsRequest
-	(*ListMemoryAuditEventsResponse)(nil),     // 27: memos.api.ListMemoryAuditEventsResponse
-	(*ReconcileMemorySourcesRequest)(nil),     // 28: memos.api.ReconcileMemorySourcesRequest
-	(*ReconcileMemorySourcesResponse)(nil),    // 29: memos.api.ReconcileMemorySourcesResponse
-	(*MemoryProviderConfig)(nil),              // 30: memos.api.MemoryProviderConfig
-	(*MemoryProviderStatus)(nil),              // 31: memos.api.MemoryProviderStatus
-	(*ListMemoryProviderConfigsRequest)(nil),  // 32: memos.api.ListMemoryProviderConfigsRequest
-	(*ListMemoryProviderConfigsResponse)(nil), // 33: memos.api.ListMemoryProviderConfigsResponse
-	(*GetMemoryProviderConfigRequest)(nil),    // 34: memos.api.GetMemoryProviderConfigRequest
-	(*UpdateMemoryProviderConfigRequest)(nil), // 35: memos.api.UpdateMemoryProviderConfigRequest
-	(*TestMemoryProviderRequest)(nil),         // 36: memos.api.TestMemoryProviderRequest
-	(*MemoryProviderTestResult)(nil),          // 37: memos.api.MemoryProviderTestResult
-	(*timestamppb.Timestamp)(nil),             // 38: google.protobuf.Timestamp
+	(MemoryKind)(0),                           // 4: memos.api.MemoryKind
+	(MemoryStatus)(0),                         // 5: memos.api.MemoryStatus
+	(MemoryReviewState)(0),                    // 6: memos.api.MemoryReviewState
+	(MemoryOrigin)(0),                         // 7: memos.api.MemoryOrigin
+	(MemoryEvidenceState)(0),                  // 8: memos.api.MemoryEvidenceState
+	(*MemorySpace)(nil),                       // 9: memos.api.MemorySpace
+	(*MemoryDetection)(nil),                   // 10: memos.api.MemoryDetection
+	(*MemorySource)(nil),                      // 11: memos.api.MemorySource
+	(*MemorySourceInspection)(nil),            // 12: memos.api.MemorySourceInspection
+	(*MemoryJob)(nil),                         // 13: memos.api.MemoryJob
+	(*MemoryAuditEvent)(nil),                  // 14: memos.api.MemoryAuditEvent
+	(*MemoryOverview)(nil),                    // 15: memos.api.MemoryOverview
+	(*GetMemoryOverviewRequest)(nil),          // 16: memos.api.GetMemoryOverviewRequest
+	(*ListMemorySpacesRequest)(nil),           // 17: memos.api.ListMemorySpacesRequest
+	(*ListMemorySpacesResponse)(nil),          // 18: memos.api.ListMemorySpacesResponse
+	(*CreateMemorySpaceRequest)(nil),          // 19: memos.api.CreateMemorySpaceRequest
+	(*UpdateMemorySpaceRequest)(nil),          // 20: memos.api.UpdateMemorySpaceRequest
+	(*ListMemorySourcesRequest)(nil),          // 21: memos.api.ListMemorySourcesRequest
+	(*ListMemorySourcesResponse)(nil),         // 22: memos.api.ListMemorySourcesResponse
+	(*SearchMemoryRequest)(nil),               // 23: memos.api.SearchMemoryRequest
+	(*MemorySearchHit)(nil),                   // 24: memos.api.MemorySearchHit
+	(*SearchMemoryResponse)(nil),              // 25: memos.api.SearchMemoryResponse
+	(*GetMemorySourceRequest)(nil),            // 26: memos.api.GetMemorySourceRequest
+	(*UpdateMemorySourceControlsRequest)(nil), // 27: memos.api.UpdateMemorySourceControlsRequest
+	(*ListMemoryJobsRequest)(nil),             // 28: memos.api.ListMemoryJobsRequest
+	(*ListMemoryJobsResponse)(nil),            // 29: memos.api.ListMemoryJobsResponse
+	(*RetryMemoryJobRequest)(nil),             // 30: memos.api.RetryMemoryJobRequest
+	(*ListMemoryAuditEventsRequest)(nil),      // 31: memos.api.ListMemoryAuditEventsRequest
+	(*ListMemoryAuditEventsResponse)(nil),     // 32: memos.api.ListMemoryAuditEventsResponse
+	(*ReconcileMemorySourcesRequest)(nil),     // 33: memos.api.ReconcileMemorySourcesRequest
+	(*ReconcileMemorySourcesResponse)(nil),    // 34: memos.api.ReconcileMemorySourcesResponse
+	(*MemoryProviderConfig)(nil),              // 35: memos.api.MemoryProviderConfig
+	(*MemoryProviderStatus)(nil),              // 36: memos.api.MemoryProviderStatus
+	(*ListMemoryProviderConfigsRequest)(nil),  // 37: memos.api.ListMemoryProviderConfigsRequest
+	(*ListMemoryProviderConfigsResponse)(nil), // 38: memos.api.ListMemoryProviderConfigsResponse
+	(*GetMemoryProviderConfigRequest)(nil),    // 39: memos.api.GetMemoryProviderConfigRequest
+	(*UpdateMemoryProviderConfigRequest)(nil), // 40: memos.api.UpdateMemoryProviderConfigRequest
+	(*TestMemoryProviderRequest)(nil),         // 41: memos.api.TestMemoryProviderRequest
+	(*MemoryProviderTestResult)(nil),          // 42: memos.api.MemoryProviderTestResult
+	(*Memory)(nil),                            // 43: memos.api.Memory
+	(*MemoryVersion)(nil),                     // 44: memos.api.MemoryVersion
+	(*MemoryEvidence)(nil),                    // 45: memos.api.MemoryEvidence
+	(*MemoryEvidenceRef)(nil),                 // 46: memos.api.MemoryEvidenceRef
+	(*MemoryDetail)(nil),                      // 47: memos.api.MemoryDetail
+	(*ListMemoriesRequest)(nil),               // 48: memos.api.ListMemoriesRequest
+	(*ListMemoriesResponse)(nil),              // 49: memos.api.ListMemoriesResponse
+	(*GetMemoryRequest)(nil),                  // 50: memos.api.GetMemoryRequest
+	(*CreateMemoryRequest)(nil),               // 51: memos.api.CreateMemoryRequest
+	(*UpdateMemoryRequest)(nil),               // 52: memos.api.UpdateMemoryRequest
+	(*DeleteMemoryRequest)(nil),               // 53: memos.api.DeleteMemoryRequest
+	(*ReviewMemoryRequest)(nil),               // 54: memos.api.ReviewMemoryRequest
+	(*timestamppb.Timestamp)(nil),             // 55: google.protobuf.Timestamp
 }
 var file_api_memory_service_proto_depIdxs = []int32{
-	38, // 0: memos.api.MemorySpace.create_time:type_name -> google.protobuf.Timestamp
-	38, // 1: memos.api.MemorySpace.update_time:type_name -> google.protobuf.Timestamp
+	55, // 0: memos.api.MemorySpace.create_time:type_name -> google.protobuf.Timestamp
+	55, // 1: memos.api.MemorySpace.update_time:type_name -> google.protobuf.Timestamp
 	0,  // 2: memos.api.MemorySource.kind:type_name -> memos.api.MemorySourceKind
-	5,  // 3: memos.api.MemorySource.detections:type_name -> memos.api.MemoryDetection
+	10, // 3: memos.api.MemorySource.detections:type_name -> memos.api.MemoryDetection
 	1,  // 4: memos.api.MemorySource.status:type_name -> memos.api.MemorySourceStatus
-	38, // 5: memos.api.MemorySource.create_time:type_name -> google.protobuf.Timestamp
-	38, // 6: memos.api.MemorySource.update_time:type_name -> google.protobuf.Timestamp
-	38, // 7: memos.api.MemorySource.last_indexed_time:type_name -> google.protobuf.Timestamp
-	6,  // 8: memos.api.MemorySourceInspection.source:type_name -> memos.api.MemorySource
+	55, // 5: memos.api.MemorySource.create_time:type_name -> google.protobuf.Timestamp
+	55, // 6: memos.api.MemorySource.update_time:type_name -> google.protobuf.Timestamp
+	55, // 7: memos.api.MemorySource.last_indexed_time:type_name -> google.protobuf.Timestamp
+	11, // 8: memos.api.MemorySourceInspection.source:type_name -> memos.api.MemorySource
 	2,  // 9: memos.api.MemoryJob.kind:type_name -> memos.api.MemoryJobKind
 	0,  // 10: memos.api.MemoryJob.source_kind:type_name -> memos.api.MemorySourceKind
 	3,  // 11: memos.api.MemoryJob.state:type_name -> memos.api.MemoryJobState
-	38, // 12: memos.api.MemoryJob.next_run_time:type_name -> google.protobuf.Timestamp
-	38, // 13: memos.api.MemoryJob.create_time:type_name -> google.protobuf.Timestamp
-	38, // 14: memos.api.MemoryJob.update_time:type_name -> google.protobuf.Timestamp
-	38, // 15: memos.api.MemoryAuditEvent.event_time:type_name -> google.protobuf.Timestamp
-	4,  // 16: memos.api.ListMemorySpacesResponse.memory_spaces:type_name -> memos.api.MemorySpace
-	4,  // 17: memos.api.CreateMemorySpaceRequest.memory_space:type_name -> memos.api.MemorySpace
-	4,  // 18: memos.api.UpdateMemorySpaceRequest.memory_space:type_name -> memos.api.MemorySpace
+	55, // 12: memos.api.MemoryJob.next_run_time:type_name -> google.protobuf.Timestamp
+	55, // 13: memos.api.MemoryJob.create_time:type_name -> google.protobuf.Timestamp
+	55, // 14: memos.api.MemoryJob.update_time:type_name -> google.protobuf.Timestamp
+	55, // 15: memos.api.MemoryAuditEvent.event_time:type_name -> google.protobuf.Timestamp
+	9,  // 16: memos.api.ListMemorySpacesResponse.memory_spaces:type_name -> memos.api.MemorySpace
+	9,  // 17: memos.api.CreateMemorySpaceRequest.memory_space:type_name -> memos.api.MemorySpace
+	9,  // 18: memos.api.UpdateMemorySpaceRequest.memory_space:type_name -> memos.api.MemorySpace
 	0,  // 19: memos.api.ListMemorySourcesRequest.kind:type_name -> memos.api.MemorySourceKind
 	1,  // 20: memos.api.ListMemorySourcesRequest.status:type_name -> memos.api.MemorySourceStatus
-	6,  // 21: memos.api.ListMemorySourcesResponse.memory_sources:type_name -> memos.api.MemorySource
+	11, // 21: memos.api.ListMemorySourcesResponse.memory_sources:type_name -> memos.api.MemorySource
 	0,  // 22: memos.api.SearchMemoryRequest.kinds:type_name -> memos.api.MemorySourceKind
 	0,  // 23: memos.api.MemorySearchHit.source_kind:type_name -> memos.api.MemorySourceKind
-	38, // 24: memos.api.MemorySearchHit.updated_time:type_name -> google.protobuf.Timestamp
-	19, // 25: memos.api.SearchMemoryResponse.hits:type_name -> memos.api.MemorySearchHit
+	55, // 24: memos.api.MemorySearchHit.updated_time:type_name -> google.protobuf.Timestamp
+	24, // 25: memos.api.SearchMemoryResponse.hits:type_name -> memos.api.MemorySearchHit
 	0,  // 26: memos.api.GetMemorySourceRequest.kind:type_name -> memos.api.MemorySourceKind
 	0,  // 27: memos.api.UpdateMemorySourceControlsRequest.kind:type_name -> memos.api.MemorySourceKind
 	2,  // 28: memos.api.ListMemoryJobsRequest.kind:type_name -> memos.api.MemoryJobKind
 	3,  // 29: memos.api.ListMemoryJobsRequest.state:type_name -> memos.api.MemoryJobState
-	8,  // 30: memos.api.ListMemoryJobsResponse.memory_jobs:type_name -> memos.api.MemoryJob
-	9,  // 31: memos.api.ListMemoryAuditEventsResponse.audit_events:type_name -> memos.api.MemoryAuditEvent
-	31, // 32: memos.api.MemoryProviderConfig.status:type_name -> memos.api.MemoryProviderStatus
-	38, // 33: memos.api.MemoryProviderStatus.last_success_time:type_name -> google.protobuf.Timestamp
-	38, // 34: memos.api.MemoryProviderStatus.last_error_time:type_name -> google.protobuf.Timestamp
-	30, // 35: memos.api.ListMemoryProviderConfigsResponse.provider_configs:type_name -> memos.api.MemoryProviderConfig
-	30, // 36: memos.api.UpdateMemoryProviderConfigRequest.provider_config:type_name -> memos.api.MemoryProviderConfig
-	11, // 37: memos.api.MemoryService.GetMemoryOverview:input_type -> memos.api.GetMemoryOverviewRequest
-	12, // 38: memos.api.MemoryService.ListMemorySpaces:input_type -> memos.api.ListMemorySpacesRequest
-	14, // 39: memos.api.MemoryService.CreateMemorySpace:input_type -> memos.api.CreateMemorySpaceRequest
-	15, // 40: memos.api.MemoryService.UpdateMemorySpace:input_type -> memos.api.UpdateMemorySpaceRequest
-	16, // 41: memos.api.MemoryService.ListMemorySources:input_type -> memos.api.ListMemorySourcesRequest
-	18, // 42: memos.api.MemoryService.SearchMemory:input_type -> memos.api.SearchMemoryRequest
-	21, // 43: memos.api.MemoryService.GetMemorySource:input_type -> memos.api.GetMemorySourceRequest
-	22, // 44: memos.api.MemoryService.UpdateMemorySourceControls:input_type -> memos.api.UpdateMemorySourceControlsRequest
-	23, // 45: memos.api.MemoryService.ListMemoryJobs:input_type -> memos.api.ListMemoryJobsRequest
-	25, // 46: memos.api.MemoryService.RetryMemoryJob:input_type -> memos.api.RetryMemoryJobRequest
-	26, // 47: memos.api.MemoryService.ListMemoryAuditEvents:input_type -> memos.api.ListMemoryAuditEventsRequest
-	32, // 48: memos.api.MemoryService.ListMemoryProviderConfigs:input_type -> memos.api.ListMemoryProviderConfigsRequest
-	34, // 49: memos.api.MemoryService.GetMemoryProviderConfig:input_type -> memos.api.GetMemoryProviderConfigRequest
-	35, // 50: memos.api.MemoryService.UpdateMemoryProviderConfig:input_type -> memos.api.UpdateMemoryProviderConfigRequest
-	36, // 51: memos.api.MemoryService.TestMemoryProvider:input_type -> memos.api.TestMemoryProviderRequest
-	28, // 52: memos.api.MemoryService.ReconcileMemorySources:input_type -> memos.api.ReconcileMemorySourcesRequest
-	10, // 53: memos.api.MemoryService.GetMemoryOverview:output_type -> memos.api.MemoryOverview
-	13, // 54: memos.api.MemoryService.ListMemorySpaces:output_type -> memos.api.ListMemorySpacesResponse
-	4,  // 55: memos.api.MemoryService.CreateMemorySpace:output_type -> memos.api.MemorySpace
-	4,  // 56: memos.api.MemoryService.UpdateMemorySpace:output_type -> memos.api.MemorySpace
-	17, // 57: memos.api.MemoryService.ListMemorySources:output_type -> memos.api.ListMemorySourcesResponse
-	20, // 58: memos.api.MemoryService.SearchMemory:output_type -> memos.api.SearchMemoryResponse
-	7,  // 59: memos.api.MemoryService.GetMemorySource:output_type -> memos.api.MemorySourceInspection
-	6,  // 60: memos.api.MemoryService.UpdateMemorySourceControls:output_type -> memos.api.MemorySource
-	24, // 61: memos.api.MemoryService.ListMemoryJobs:output_type -> memos.api.ListMemoryJobsResponse
-	8,  // 62: memos.api.MemoryService.RetryMemoryJob:output_type -> memos.api.MemoryJob
-	27, // 63: memos.api.MemoryService.ListMemoryAuditEvents:output_type -> memos.api.ListMemoryAuditEventsResponse
-	33, // 64: memos.api.MemoryService.ListMemoryProviderConfigs:output_type -> memos.api.ListMemoryProviderConfigsResponse
-	30, // 65: memos.api.MemoryService.GetMemoryProviderConfig:output_type -> memos.api.MemoryProviderConfig
-	30, // 66: memos.api.MemoryService.UpdateMemoryProviderConfig:output_type -> memos.api.MemoryProviderConfig
-	37, // 67: memos.api.MemoryService.TestMemoryProvider:output_type -> memos.api.MemoryProviderTestResult
-	29, // 68: memos.api.MemoryService.ReconcileMemorySources:output_type -> memos.api.ReconcileMemorySourcesResponse
-	53, // [53:69] is the sub-list for method output_type
-	37, // [37:53] is the sub-list for method input_type
-	37, // [37:37] is the sub-list for extension type_name
-	37, // [37:37] is the sub-list for extension extendee
-	0,  // [0:37] is the sub-list for field type_name
+	13, // 30: memos.api.ListMemoryJobsResponse.memory_jobs:type_name -> memos.api.MemoryJob
+	14, // 31: memos.api.ListMemoryAuditEventsResponse.audit_events:type_name -> memos.api.MemoryAuditEvent
+	36, // 32: memos.api.MemoryProviderConfig.status:type_name -> memos.api.MemoryProviderStatus
+	55, // 33: memos.api.MemoryProviderStatus.last_success_time:type_name -> google.protobuf.Timestamp
+	55, // 34: memos.api.MemoryProviderStatus.last_error_time:type_name -> google.protobuf.Timestamp
+	35, // 35: memos.api.ListMemoryProviderConfigsResponse.provider_configs:type_name -> memos.api.MemoryProviderConfig
+	35, // 36: memos.api.UpdateMemoryProviderConfigRequest.provider_config:type_name -> memos.api.MemoryProviderConfig
+	4,  // 37: memos.api.Memory.kind:type_name -> memos.api.MemoryKind
+	5,  // 38: memos.api.Memory.status:type_name -> memos.api.MemoryStatus
+	6,  // 39: memos.api.Memory.review_state:type_name -> memos.api.MemoryReviewState
+	7,  // 40: memos.api.Memory.origin:type_name -> memos.api.MemoryOrigin
+	8,  // 41: memos.api.Memory.evidence_state:type_name -> memos.api.MemoryEvidenceState
+	55, // 42: memos.api.Memory.create_time:type_name -> google.protobuf.Timestamp
+	55, // 43: memos.api.Memory.update_time:type_name -> google.protobuf.Timestamp
+	55, // 44: memos.api.Memory.last_confirmed_time:type_name -> google.protobuf.Timestamp
+	55, // 45: memos.api.MemoryVersion.create_time:type_name -> google.protobuf.Timestamp
+	0,  // 46: memos.api.MemoryEvidence.source_kind:type_name -> memos.api.MemorySourceKind
+	0,  // 47: memos.api.MemoryEvidenceRef.source_kind:type_name -> memos.api.MemorySourceKind
+	43, // 48: memos.api.MemoryDetail.memory:type_name -> memos.api.Memory
+	44, // 49: memos.api.MemoryDetail.versions:type_name -> memos.api.MemoryVersion
+	45, // 50: memos.api.MemoryDetail.evidence:type_name -> memos.api.MemoryEvidence
+	5,  // 51: memos.api.ListMemoriesRequest.statuses:type_name -> memos.api.MemoryStatus
+	6,  // 52: memos.api.ListMemoriesRequest.review_state:type_name -> memos.api.MemoryReviewState
+	4,  // 53: memos.api.ListMemoriesRequest.kind:type_name -> memos.api.MemoryKind
+	7,  // 54: memos.api.ListMemoriesRequest.origin:type_name -> memos.api.MemoryOrigin
+	43, // 55: memos.api.ListMemoriesResponse.memories:type_name -> memos.api.Memory
+	43, // 56: memos.api.CreateMemoryRequest.memory:type_name -> memos.api.Memory
+	46, // 57: memos.api.CreateMemoryRequest.evidence:type_name -> memos.api.MemoryEvidenceRef
+	43, // 58: memos.api.UpdateMemoryRequest.memory:type_name -> memos.api.Memory
+	46, // 59: memos.api.UpdateMemoryRequest.evidence:type_name -> memos.api.MemoryEvidenceRef
+	16, // 60: memos.api.MemoryService.GetMemoryOverview:input_type -> memos.api.GetMemoryOverviewRequest
+	17, // 61: memos.api.MemoryService.ListMemorySpaces:input_type -> memos.api.ListMemorySpacesRequest
+	19, // 62: memos.api.MemoryService.CreateMemorySpace:input_type -> memos.api.CreateMemorySpaceRequest
+	20, // 63: memos.api.MemoryService.UpdateMemorySpace:input_type -> memos.api.UpdateMemorySpaceRequest
+	21, // 64: memos.api.MemoryService.ListMemorySources:input_type -> memos.api.ListMemorySourcesRequest
+	23, // 65: memos.api.MemoryService.SearchMemory:input_type -> memos.api.SearchMemoryRequest
+	48, // 66: memos.api.MemoryService.ListMemories:input_type -> memos.api.ListMemoriesRequest
+	50, // 67: memos.api.MemoryService.GetMemory:input_type -> memos.api.GetMemoryRequest
+	51, // 68: memos.api.MemoryService.CreateMemory:input_type -> memos.api.CreateMemoryRequest
+	52, // 69: memos.api.MemoryService.UpdateMemory:input_type -> memos.api.UpdateMemoryRequest
+	53, // 70: memos.api.MemoryService.DeleteMemory:input_type -> memos.api.DeleteMemoryRequest
+	54, // 71: memos.api.MemoryService.ReviewMemory:input_type -> memos.api.ReviewMemoryRequest
+	26, // 72: memos.api.MemoryService.GetMemorySource:input_type -> memos.api.GetMemorySourceRequest
+	27, // 73: memos.api.MemoryService.UpdateMemorySourceControls:input_type -> memos.api.UpdateMemorySourceControlsRequest
+	28, // 74: memos.api.MemoryService.ListMemoryJobs:input_type -> memos.api.ListMemoryJobsRequest
+	30, // 75: memos.api.MemoryService.RetryMemoryJob:input_type -> memos.api.RetryMemoryJobRequest
+	31, // 76: memos.api.MemoryService.ListMemoryAuditEvents:input_type -> memos.api.ListMemoryAuditEventsRequest
+	37, // 77: memos.api.MemoryService.ListMemoryProviderConfigs:input_type -> memos.api.ListMemoryProviderConfigsRequest
+	39, // 78: memos.api.MemoryService.GetMemoryProviderConfig:input_type -> memos.api.GetMemoryProviderConfigRequest
+	40, // 79: memos.api.MemoryService.UpdateMemoryProviderConfig:input_type -> memos.api.UpdateMemoryProviderConfigRequest
+	41, // 80: memos.api.MemoryService.TestMemoryProvider:input_type -> memos.api.TestMemoryProviderRequest
+	33, // 81: memos.api.MemoryService.ReconcileMemorySources:input_type -> memos.api.ReconcileMemorySourcesRequest
+	15, // 82: memos.api.MemoryService.GetMemoryOverview:output_type -> memos.api.MemoryOverview
+	18, // 83: memos.api.MemoryService.ListMemorySpaces:output_type -> memos.api.ListMemorySpacesResponse
+	9,  // 84: memos.api.MemoryService.CreateMemorySpace:output_type -> memos.api.MemorySpace
+	9,  // 85: memos.api.MemoryService.UpdateMemorySpace:output_type -> memos.api.MemorySpace
+	22, // 86: memos.api.MemoryService.ListMemorySources:output_type -> memos.api.ListMemorySourcesResponse
+	25, // 87: memos.api.MemoryService.SearchMemory:output_type -> memos.api.SearchMemoryResponse
+	49, // 88: memos.api.MemoryService.ListMemories:output_type -> memos.api.ListMemoriesResponse
+	47, // 89: memos.api.MemoryService.GetMemory:output_type -> memos.api.MemoryDetail
+	47, // 90: memos.api.MemoryService.CreateMemory:output_type -> memos.api.MemoryDetail
+	47, // 91: memos.api.MemoryService.UpdateMemory:output_type -> memos.api.MemoryDetail
+	47, // 92: memos.api.MemoryService.DeleteMemory:output_type -> memos.api.MemoryDetail
+	47, // 93: memos.api.MemoryService.ReviewMemory:output_type -> memos.api.MemoryDetail
+	12, // 94: memos.api.MemoryService.GetMemorySource:output_type -> memos.api.MemorySourceInspection
+	11, // 95: memos.api.MemoryService.UpdateMemorySourceControls:output_type -> memos.api.MemorySource
+	29, // 96: memos.api.MemoryService.ListMemoryJobs:output_type -> memos.api.ListMemoryJobsResponse
+	13, // 97: memos.api.MemoryService.RetryMemoryJob:output_type -> memos.api.MemoryJob
+	32, // 98: memos.api.MemoryService.ListMemoryAuditEvents:output_type -> memos.api.ListMemoryAuditEventsResponse
+	38, // 99: memos.api.MemoryService.ListMemoryProviderConfigs:output_type -> memos.api.ListMemoryProviderConfigsResponse
+	35, // 100: memos.api.MemoryService.GetMemoryProviderConfig:output_type -> memos.api.MemoryProviderConfig
+	35, // 101: memos.api.MemoryService.UpdateMemoryProviderConfig:output_type -> memos.api.MemoryProviderConfig
+	42, // 102: memos.api.MemoryService.TestMemoryProvider:output_type -> memos.api.MemoryProviderTestResult
+	34, // 103: memos.api.MemoryService.ReconcileMemorySources:output_type -> memos.api.ReconcileMemorySourcesResponse
+	82, // [82:104] is the sub-list for method output_type
+	60, // [60:82] is the sub-list for method input_type
+	60, // [60:60] is the sub-list for extension type_name
+	60, // [60:60] is the sub-list for extension extendee
+	0,  // [0:60] is the sub-list for field type_name
 }
 
 func init() { file_api_memory_service_proto_init() }
@@ -3333,8 +4792,8 @@ func file_api_memory_service_proto_init() {
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_api_memory_service_proto_rawDesc), len(file_api_memory_service_proto_rawDesc)),
-			NumEnums:      4,
-			NumMessages:   34,
+			NumEnums:      9,
+			NumMessages:   46,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

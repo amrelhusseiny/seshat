@@ -51,6 +51,23 @@ const (
 	// MemoryServiceSearchMemoryProcedure is the fully-qualified name of the MemoryService's
 	// SearchMemory RPC.
 	MemoryServiceSearchMemoryProcedure = "/memos.api.MemoryService/SearchMemory"
+	// MemoryServiceListMemoriesProcedure is the fully-qualified name of the MemoryService's
+	// ListMemories RPC.
+	MemoryServiceListMemoriesProcedure = "/memos.api.MemoryService/ListMemories"
+	// MemoryServiceGetMemoryProcedure is the fully-qualified name of the MemoryService's GetMemory RPC.
+	MemoryServiceGetMemoryProcedure = "/memos.api.MemoryService/GetMemory"
+	// MemoryServiceCreateMemoryProcedure is the fully-qualified name of the MemoryService's
+	// CreateMemory RPC.
+	MemoryServiceCreateMemoryProcedure = "/memos.api.MemoryService/CreateMemory"
+	// MemoryServiceUpdateMemoryProcedure is the fully-qualified name of the MemoryService's
+	// UpdateMemory RPC.
+	MemoryServiceUpdateMemoryProcedure = "/memos.api.MemoryService/UpdateMemory"
+	// MemoryServiceDeleteMemoryProcedure is the fully-qualified name of the MemoryService's
+	// DeleteMemory RPC.
+	MemoryServiceDeleteMemoryProcedure = "/memos.api.MemoryService/DeleteMemory"
+	// MemoryServiceReviewMemoryProcedure is the fully-qualified name of the MemoryService's
+	// ReviewMemory RPC.
+	MemoryServiceReviewMemoryProcedure = "/memos.api.MemoryService/ReviewMemory"
 	// MemoryServiceGetMemorySourceProcedure is the fully-qualified name of the MemoryService's
 	// GetMemorySource RPC.
 	MemoryServiceGetMemorySourceProcedure = "/memos.api.MemoryService/GetMemorySource"
@@ -102,6 +119,21 @@ type MemoryServiceClient interface {
 	// into one ranking. A missing embedding provider only removes the vector
 	// signal; search still answers.
 	SearchMemory(context.Context, *connect.Request[api.SearchMemoryRequest]) (*connect.Response[api.SearchMemoryResponse], error)
+	// ListMemories lists derived memories. Proposals awaiting review are the
+	// default question this answers.
+	ListMemories(context.Context, *connect.Request[api.ListMemoriesRequest]) (*connect.Response[api.ListMemoriesResponse], error)
+	// GetMemory returns one memory with its version history and evidence.
+	GetMemory(context.Context, *connect.Request[api.GetMemoryRequest]) (*connect.Response[api.MemoryDetail], error)
+	// CreateMemory stores a memory a person wrote. It is active immediately.
+	CreateMemory(context.Context, *connect.Request[api.CreateMemoryRequest]) (*connect.Response[api.MemoryDetail], error)
+	// UpdateMemory writes a new version. The previous version stays in history.
+	UpdateMemory(context.Context, *connect.Request[api.UpdateMemoryRequest]) (*connect.Response[api.MemoryDetail], error)
+	// DeleteMemory forgets a memory. The record and its history remain auditable,
+	// and retrieval stops returning it.
+	DeleteMemory(context.Context, *connect.Request[api.DeleteMemoryRequest]) (*connect.Response[api.MemoryDetail], error)
+	// ReviewMemory approves or rejects a proposal. Nothing a model wrote becomes
+	// active without this step.
+	ReviewMemory(context.Context, *connect.Request[api.ReviewMemoryRequest]) (*connect.Response[api.MemoryDetail], error)
 	// GetMemorySource returns one projected source and what the AI subsystem
 	// currently stores for it.
 	GetMemorySource(context.Context, *connect.Request[api.GetMemorySourceRequest]) (*connect.Response[api.MemorySourceInspection], error)
@@ -180,6 +212,42 @@ func NewMemoryServiceClient(httpClient connect.HTTPClient, baseURL string, opts 
 			connect.WithSchema(memoryServiceMethods.ByName("SearchMemory")),
 			connect.WithClientOptions(opts...),
 		),
+		listMemories: connect.NewClient[api.ListMemoriesRequest, api.ListMemoriesResponse](
+			httpClient,
+			baseURL+MemoryServiceListMemoriesProcedure,
+			connect.WithSchema(memoryServiceMethods.ByName("ListMemories")),
+			connect.WithClientOptions(opts...),
+		),
+		getMemory: connect.NewClient[api.GetMemoryRequest, api.MemoryDetail](
+			httpClient,
+			baseURL+MemoryServiceGetMemoryProcedure,
+			connect.WithSchema(memoryServiceMethods.ByName("GetMemory")),
+			connect.WithClientOptions(opts...),
+		),
+		createMemory: connect.NewClient[api.CreateMemoryRequest, api.MemoryDetail](
+			httpClient,
+			baseURL+MemoryServiceCreateMemoryProcedure,
+			connect.WithSchema(memoryServiceMethods.ByName("CreateMemory")),
+			connect.WithClientOptions(opts...),
+		),
+		updateMemory: connect.NewClient[api.UpdateMemoryRequest, api.MemoryDetail](
+			httpClient,
+			baseURL+MemoryServiceUpdateMemoryProcedure,
+			connect.WithSchema(memoryServiceMethods.ByName("UpdateMemory")),
+			connect.WithClientOptions(opts...),
+		),
+		deleteMemory: connect.NewClient[api.DeleteMemoryRequest, api.MemoryDetail](
+			httpClient,
+			baseURL+MemoryServiceDeleteMemoryProcedure,
+			connect.WithSchema(memoryServiceMethods.ByName("DeleteMemory")),
+			connect.WithClientOptions(opts...),
+		),
+		reviewMemory: connect.NewClient[api.ReviewMemoryRequest, api.MemoryDetail](
+			httpClient,
+			baseURL+MemoryServiceReviewMemoryProcedure,
+			connect.WithSchema(memoryServiceMethods.ByName("ReviewMemory")),
+			connect.WithClientOptions(opts...),
+		),
 		getMemorySource: connect.NewClient[api.GetMemorySourceRequest, api.MemorySourceInspection](
 			httpClient,
 			baseURL+MemoryServiceGetMemorySourceProcedure,
@@ -251,6 +319,12 @@ type memoryServiceClient struct {
 	updateMemorySpace          *connect.Client[api.UpdateMemorySpaceRequest, api.MemorySpace]
 	listMemorySources          *connect.Client[api.ListMemorySourcesRequest, api.ListMemorySourcesResponse]
 	searchMemory               *connect.Client[api.SearchMemoryRequest, api.SearchMemoryResponse]
+	listMemories               *connect.Client[api.ListMemoriesRequest, api.ListMemoriesResponse]
+	getMemory                  *connect.Client[api.GetMemoryRequest, api.MemoryDetail]
+	createMemory               *connect.Client[api.CreateMemoryRequest, api.MemoryDetail]
+	updateMemory               *connect.Client[api.UpdateMemoryRequest, api.MemoryDetail]
+	deleteMemory               *connect.Client[api.DeleteMemoryRequest, api.MemoryDetail]
+	reviewMemory               *connect.Client[api.ReviewMemoryRequest, api.MemoryDetail]
 	getMemorySource            *connect.Client[api.GetMemorySourceRequest, api.MemorySourceInspection]
 	updateMemorySourceControls *connect.Client[api.UpdateMemorySourceControlsRequest, api.MemorySource]
 	listMemoryJobs             *connect.Client[api.ListMemoryJobsRequest, api.ListMemoryJobsResponse]
@@ -291,6 +365,36 @@ func (c *memoryServiceClient) ListMemorySources(ctx context.Context, req *connec
 // SearchMemory calls memos.api.MemoryService.SearchMemory.
 func (c *memoryServiceClient) SearchMemory(ctx context.Context, req *connect.Request[api.SearchMemoryRequest]) (*connect.Response[api.SearchMemoryResponse], error) {
 	return c.searchMemory.CallUnary(ctx, req)
+}
+
+// ListMemories calls memos.api.MemoryService.ListMemories.
+func (c *memoryServiceClient) ListMemories(ctx context.Context, req *connect.Request[api.ListMemoriesRequest]) (*connect.Response[api.ListMemoriesResponse], error) {
+	return c.listMemories.CallUnary(ctx, req)
+}
+
+// GetMemory calls memos.api.MemoryService.GetMemory.
+func (c *memoryServiceClient) GetMemory(ctx context.Context, req *connect.Request[api.GetMemoryRequest]) (*connect.Response[api.MemoryDetail], error) {
+	return c.getMemory.CallUnary(ctx, req)
+}
+
+// CreateMemory calls memos.api.MemoryService.CreateMemory.
+func (c *memoryServiceClient) CreateMemory(ctx context.Context, req *connect.Request[api.CreateMemoryRequest]) (*connect.Response[api.MemoryDetail], error) {
+	return c.createMemory.CallUnary(ctx, req)
+}
+
+// UpdateMemory calls memos.api.MemoryService.UpdateMemory.
+func (c *memoryServiceClient) UpdateMemory(ctx context.Context, req *connect.Request[api.UpdateMemoryRequest]) (*connect.Response[api.MemoryDetail], error) {
+	return c.updateMemory.CallUnary(ctx, req)
+}
+
+// DeleteMemory calls memos.api.MemoryService.DeleteMemory.
+func (c *memoryServiceClient) DeleteMemory(ctx context.Context, req *connect.Request[api.DeleteMemoryRequest]) (*connect.Response[api.MemoryDetail], error) {
+	return c.deleteMemory.CallUnary(ctx, req)
+}
+
+// ReviewMemory calls memos.api.MemoryService.ReviewMemory.
+func (c *memoryServiceClient) ReviewMemory(ctx context.Context, req *connect.Request[api.ReviewMemoryRequest]) (*connect.Response[api.MemoryDetail], error) {
+	return c.reviewMemory.CallUnary(ctx, req)
 }
 
 // GetMemorySource calls memos.api.MemoryService.GetMemorySource.
@@ -362,6 +466,21 @@ type MemoryServiceHandler interface {
 	// into one ranking. A missing embedding provider only removes the vector
 	// signal; search still answers.
 	SearchMemory(context.Context, *connect.Request[api.SearchMemoryRequest]) (*connect.Response[api.SearchMemoryResponse], error)
+	// ListMemories lists derived memories. Proposals awaiting review are the
+	// default question this answers.
+	ListMemories(context.Context, *connect.Request[api.ListMemoriesRequest]) (*connect.Response[api.ListMemoriesResponse], error)
+	// GetMemory returns one memory with its version history and evidence.
+	GetMemory(context.Context, *connect.Request[api.GetMemoryRequest]) (*connect.Response[api.MemoryDetail], error)
+	// CreateMemory stores a memory a person wrote. It is active immediately.
+	CreateMemory(context.Context, *connect.Request[api.CreateMemoryRequest]) (*connect.Response[api.MemoryDetail], error)
+	// UpdateMemory writes a new version. The previous version stays in history.
+	UpdateMemory(context.Context, *connect.Request[api.UpdateMemoryRequest]) (*connect.Response[api.MemoryDetail], error)
+	// DeleteMemory forgets a memory. The record and its history remain auditable,
+	// and retrieval stops returning it.
+	DeleteMemory(context.Context, *connect.Request[api.DeleteMemoryRequest]) (*connect.Response[api.MemoryDetail], error)
+	// ReviewMemory approves or rejects a proposal. Nothing a model wrote becomes
+	// active without this step.
+	ReviewMemory(context.Context, *connect.Request[api.ReviewMemoryRequest]) (*connect.Response[api.MemoryDetail], error)
 	// GetMemorySource returns one projected source and what the AI subsystem
 	// currently stores for it.
 	GetMemorySource(context.Context, *connect.Request[api.GetMemorySourceRequest]) (*connect.Response[api.MemorySourceInspection], error)
@@ -434,6 +553,42 @@ func NewMemoryServiceHandler(svc MemoryServiceHandler, opts ...connect.HandlerOp
 		MemoryServiceSearchMemoryProcedure,
 		svc.SearchMemory,
 		connect.WithSchema(memoryServiceMethods.ByName("SearchMemory")),
+		connect.WithHandlerOptions(opts...),
+	)
+	memoryServiceListMemoriesHandler := connect.NewUnaryHandler(
+		MemoryServiceListMemoriesProcedure,
+		svc.ListMemories,
+		connect.WithSchema(memoryServiceMethods.ByName("ListMemories")),
+		connect.WithHandlerOptions(opts...),
+	)
+	memoryServiceGetMemoryHandler := connect.NewUnaryHandler(
+		MemoryServiceGetMemoryProcedure,
+		svc.GetMemory,
+		connect.WithSchema(memoryServiceMethods.ByName("GetMemory")),
+		connect.WithHandlerOptions(opts...),
+	)
+	memoryServiceCreateMemoryHandler := connect.NewUnaryHandler(
+		MemoryServiceCreateMemoryProcedure,
+		svc.CreateMemory,
+		connect.WithSchema(memoryServiceMethods.ByName("CreateMemory")),
+		connect.WithHandlerOptions(opts...),
+	)
+	memoryServiceUpdateMemoryHandler := connect.NewUnaryHandler(
+		MemoryServiceUpdateMemoryProcedure,
+		svc.UpdateMemory,
+		connect.WithSchema(memoryServiceMethods.ByName("UpdateMemory")),
+		connect.WithHandlerOptions(opts...),
+	)
+	memoryServiceDeleteMemoryHandler := connect.NewUnaryHandler(
+		MemoryServiceDeleteMemoryProcedure,
+		svc.DeleteMemory,
+		connect.WithSchema(memoryServiceMethods.ByName("DeleteMemory")),
+		connect.WithHandlerOptions(opts...),
+	)
+	memoryServiceReviewMemoryHandler := connect.NewUnaryHandler(
+		MemoryServiceReviewMemoryProcedure,
+		svc.ReviewMemory,
+		connect.WithSchema(memoryServiceMethods.ByName("ReviewMemory")),
 		connect.WithHandlerOptions(opts...),
 	)
 	memoryServiceGetMemorySourceHandler := connect.NewUnaryHandler(
@@ -510,6 +665,18 @@ func NewMemoryServiceHandler(svc MemoryServiceHandler, opts ...connect.HandlerOp
 			memoryServiceListMemorySourcesHandler.ServeHTTP(w, r)
 		case MemoryServiceSearchMemoryProcedure:
 			memoryServiceSearchMemoryHandler.ServeHTTP(w, r)
+		case MemoryServiceListMemoriesProcedure:
+			memoryServiceListMemoriesHandler.ServeHTTP(w, r)
+		case MemoryServiceGetMemoryProcedure:
+			memoryServiceGetMemoryHandler.ServeHTTP(w, r)
+		case MemoryServiceCreateMemoryProcedure:
+			memoryServiceCreateMemoryHandler.ServeHTTP(w, r)
+		case MemoryServiceUpdateMemoryProcedure:
+			memoryServiceUpdateMemoryHandler.ServeHTTP(w, r)
+		case MemoryServiceDeleteMemoryProcedure:
+			memoryServiceDeleteMemoryHandler.ServeHTTP(w, r)
+		case MemoryServiceReviewMemoryProcedure:
+			memoryServiceReviewMemoryHandler.ServeHTTP(w, r)
 		case MemoryServiceGetMemorySourceProcedure:
 			memoryServiceGetMemorySourceHandler.ServeHTTP(w, r)
 		case MemoryServiceUpdateMemorySourceControlsProcedure:
@@ -561,6 +728,30 @@ func (UnimplementedMemoryServiceHandler) ListMemorySources(context.Context, *con
 
 func (UnimplementedMemoryServiceHandler) SearchMemory(context.Context, *connect.Request[api.SearchMemoryRequest]) (*connect.Response[api.SearchMemoryResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("memos.api.MemoryService.SearchMemory is not implemented"))
+}
+
+func (UnimplementedMemoryServiceHandler) ListMemories(context.Context, *connect.Request[api.ListMemoriesRequest]) (*connect.Response[api.ListMemoriesResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("memos.api.MemoryService.ListMemories is not implemented"))
+}
+
+func (UnimplementedMemoryServiceHandler) GetMemory(context.Context, *connect.Request[api.GetMemoryRequest]) (*connect.Response[api.MemoryDetail], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("memos.api.MemoryService.GetMemory is not implemented"))
+}
+
+func (UnimplementedMemoryServiceHandler) CreateMemory(context.Context, *connect.Request[api.CreateMemoryRequest]) (*connect.Response[api.MemoryDetail], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("memos.api.MemoryService.CreateMemory is not implemented"))
+}
+
+func (UnimplementedMemoryServiceHandler) UpdateMemory(context.Context, *connect.Request[api.UpdateMemoryRequest]) (*connect.Response[api.MemoryDetail], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("memos.api.MemoryService.UpdateMemory is not implemented"))
+}
+
+func (UnimplementedMemoryServiceHandler) DeleteMemory(context.Context, *connect.Request[api.DeleteMemoryRequest]) (*connect.Response[api.MemoryDetail], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("memos.api.MemoryService.DeleteMemory is not implemented"))
+}
+
+func (UnimplementedMemoryServiceHandler) ReviewMemory(context.Context, *connect.Request[api.ReviewMemoryRequest]) (*connect.Response[api.MemoryDetail], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("memos.api.MemoryService.ReviewMemory is not implemented"))
 }
 
 func (UnimplementedMemoryServiceHandler) GetMemorySource(context.Context, *connect.Request[api.GetMemorySourceRequest]) (*connect.Response[api.MemorySourceInspection], error) {
