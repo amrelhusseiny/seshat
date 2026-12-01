@@ -1,13 +1,16 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AUTO_SAVE_DELAY, useServerAutoSave } from "@/components/MemoEditor/edit/hooks/useServerAutoSave";
-import { createInitialState, EditorProvider, useEditorContext } from "@/components/MemoEditor/edit/state";
+import { pendingEditService } from "@/components/MemoEditor/edit/services/pendingEdit";
+import { createInitialState, EditorProvider, useEditorContext, useEditorSelector } from "@/components/MemoEditor/edit/state";
 
-const { updateMemo } = vi.hoisted(() => ({ updateMemo: vi.fn() }));
+const { updateMemo, flushMemoContent } = vi.hoisted(() => ({ updateMemo: vi.fn(), flushMemoContent: vi.fn() }));
 vi.mock("@/hooks/useMemoQueries", () => ({ useUpdateMemo: () => ({ mutateAsync: updateMemo }) }));
+vi.mock("@/connect", () => ({ flushMemoContent }));
 
-const Probe = ({ memoName, initialContent }: { memoName?: string; initialContent: string }) => {
-  const autoSave = useServerAutoSave({ memoName, initialContent });
+const Probe = ({ memoName, initialContent, memoUpdatedAt }: { memoName?: string; initialContent: string; memoUpdatedAt?: Date }) => {
+  const autoSave = useServerAutoSave({ memoName, initialContent, memoUpdatedAt });
+  const content = useEditorSelector((state) => state.content);
   const { actions, dispatch } = useEditorContext();
   return (
     <div>
@@ -20,16 +23,17 @@ const Probe = ({ memoName, initialContent }: { memoName?: string; initialContent
       <button type="button" onClick={autoSave.undo}>
         undo
       </button>
+      <output data-testid="content">{content}</output>
       <output data-testid="status">{autoSave.status}</output>
       <output data-testid="can-undo">{String(autoSave.canUndo)}</output>
     </div>
   );
 };
 
-const renderProbe = (initialContent: string, memoName: string | null = "memos/one") =>
+const renderProbe = (initialContent: string, memoName: string | null = "memos/one", memoUpdatedAt?: Date) =>
   render(
     <EditorProvider initialEditorState={{ ...createInitialState(), content: initialContent }}>
-      <Probe memoName={memoName ?? undefined} initialContent={initialContent} />
+      <Probe memoName={memoName ?? undefined} initialContent={initialContent} memoUpdatedAt={memoUpdatedAt} />
     </EditorProvider>,
   );
 
@@ -38,8 +42,11 @@ const settle = () => act(async () => {});
 describe("memo server auto-save", () => {
   beforeEach(() => {
     vi.useFakeTimers();
+    localStorage.clear();
     updateMemo.mockReset();
     updateMemo.mockImplementation(async ({ update }: { update: { content?: string } }) => update);
+    flushMemoContent.mockReset();
+    flushMemoContent.mockImplementation(async () => undefined);
   });
 
   afterEach(() => {
@@ -148,5 +155,62 @@ describe("memo server auto-save", () => {
     await settle();
 
     expect(screen.getByTestId("status")).toHaveTextContent("error");
+  });
+
+  it("keeps the text where a reload can find it until the server has it", async () => {
+    updateMemo.mockRejectedValueOnce(new Error("offline"));
+    renderProbe("original");
+
+    fireEvent.click(screen.getByRole("button", { name: "change" }));
+    expect(pendingEditService.load("memos/one")?.content).toBe("changed");
+
+    await act(async () => {
+      vi.advanceTimersByTime(AUTO_SAVE_DELAY);
+    });
+    await settle();
+    // The write failed, so the text is still waiting to be recovered.
+    expect(pendingEditService.load("memos/one")?.content).toBe("changed");
+
+    fireEvent.click(screen.getByRole("button", { name: "change again" }));
+    await act(async () => {
+      vi.advanceTimersByTime(AUTO_SAVE_DELAY);
+    });
+    await settle();
+    expect(pendingEditService.load("memos/one")).toBeUndefined();
+  });
+
+  it("puts back text a reload kept, and writes it", async () => {
+    pendingEditService.save("memos/one", "typed before the reload");
+    renderProbe("original");
+    await settle();
+
+    expect(screen.getByTestId("content")).toHaveTextContent("typed before the reload");
+    expect(updateMemo).toHaveBeenCalledWith({
+      update: { name: "memos/one", content: "typed before the reload" },
+      updateMask: ["content", "update_time"],
+    });
+    expect(pendingEditService.load("memos/one")).toBeUndefined();
+  });
+
+  it("drops kept text when the memo was written after it", async () => {
+    pendingEditService.save("memos/one", "typed before the reload");
+    renderProbe("original", "memos/one", new Date(Date.now() + 5 * 60_000));
+    await settle();
+
+    expect(screen.getByTestId("content")).toHaveTextContent("original");
+    expect(updateMemo).not.toHaveBeenCalled();
+    expect(pendingEditService.load("memos/one")).toBeUndefined();
+  });
+
+  it("finishes the write when the page goes away", async () => {
+    renderProbe("original");
+
+    fireEvent.click(screen.getByRole("button", { name: "change" }));
+    act(() => {
+      window.dispatchEvent(new Event("pagehide"));
+    });
+    await settle();
+
+    expect(flushMemoContent).toHaveBeenCalledWith("memos/one", "changed");
   });
 });

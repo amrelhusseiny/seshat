@@ -1,3 +1,4 @@
+import { timestampDate } from "@bufbuild/protobuf/wkt";
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { DrawingSheet } from "@/components/DrawingSheet";
 import { useAuth } from "@/contexts/AuthContext";
@@ -9,7 +10,7 @@ import { cn } from "@/lib/utils";
 import { useTranslate } from "@/utils/i18n";
 
 import { AudioRecorderPanel, EditorContent, EditorMetadata, FocusModeExitButton, FocusModeOverlay, TimestampPopover } from "./components";
-import { EditorSuggestions } from "./components/EditorSuggestions";
+import { ComposerSuggestions } from "./components/ComposerSuggestions";
 import { FOCUS_MODE_STYLES } from "./constants";
 import type { EditorFileOrigin } from "./extensions";
 import {
@@ -48,7 +49,7 @@ export const EditSession: React.FC<EditSessionProps> = ({
   memo,
   parentMemoName,
   parentSpace,
-  suggestions = [],
+  suggestions,
   defaultSpace,
   defaultVisibility,
   autoFocus,
@@ -111,7 +112,11 @@ export const EditSession: React.FC<EditSessionProps> = ({
   // Auto-save content to localStorage (subscribes to the store internally).
   const { discardDraft } = useAutoSave(draftKey, isInitialized && isDraftCacheEnabled);
   // An existing memo's text also follows the server, so a click elsewhere keeps it.
-  const autoSave = useServerAutoSave({ memoName, initialContent: memo?.content ?? "" });
+  const autoSave = useServerAutoSave({
+    memoName,
+    initialContent: memo?.content ?? "",
+    memoUpdatedAt: memo?.updateTime ? timestampDate(memo.updateTime) : undefined,
+  });
 
   const { containerRef: editorContainerRef, placeholderHeight, animateFocusMode } = useFocusMode(isFocusMode);
 
@@ -321,8 +326,8 @@ export const EditSession: React.FC<EditSessionProps> = ({
             onEditDrawing={drawing.openExisting}
             openingDrawing={drawing.opening}
           />
-          {!memo && !parentMemoName && isInitialized && suggestions.length > 0 && (
-            <EditorSuggestions suggestions={suggestions} controllerRef={editorRef} space={editorSpace} />
+          {!memo && !parentMemoName && isInitialized && (
+            <ComposerSuggestions provided={suggestions} controllerRef={editorRef} space={editorSpace} />
           )}
           <EditorToolbar
             onSave={handleSave}

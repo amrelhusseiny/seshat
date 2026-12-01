@@ -2,10 +2,6 @@ import { render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import Home from "@/pages/Home";
 
-vi.mock("@/hooks/useMemoSuggestions", () => ({
-  useMemoSuggestions: () => [{ id: "tag:work" }],
-}));
-
 const state = vi.hoisted(() => ({
   selectedSpaceName: undefined as string | undefined,
   creatorUsername: undefined as string | undefined,
@@ -118,7 +114,6 @@ describe("<Home>", () => {
     expect(state.listProps).toMatchObject({ contextFilter: undefined });
     expect(state.editorProps).toMatchObject({ draft: { scope: "home", space: undefined } });
     expect(state.editorProps?.autoFocus).toEqual(expect.any(Function));
-    expect(state.editorProps?.suggestions).toEqual([{ id: "tag:work" }]);
     expect(state.filterOptions).not.toHaveProperty("creatorName");
     expect(state.memoViewProps).toMatchObject({ showCreator: true });
   });

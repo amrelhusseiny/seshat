@@ -8,7 +8,6 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useSpaceContext } from "@/contexts/SpaceContext";
 import useCurrentUser from "@/hooks/useCurrentUser";
 import useMediaQuery from "@/hooks/useMediaQuery";
-import { useMemoSuggestions } from "@/hooks/useMemoSuggestions";
 import { useTranslate } from "@/utils/i18n";
 import { lazyWithReload } from "@/utils/lazy";
 
@@ -49,7 +48,6 @@ export function GlobalMemoEditorProvider({ children }: { children: ReactNode }) 
   const t = useTranslate();
   const location = useLocation();
   const currentUserName = useCurrentUser()?.name;
-  const suggestions = useMemoSuggestions();
   const { selectedSpaceName, isSpaceReady } = useSpaceContext();
   const { isUserSettingsInitialized } = useAuth();
   const desktop = useMediaQuery("md");
@@ -172,7 +170,6 @@ export function GlobalMemoEditorProvider({ children }: { children: ReactNode }) 
                 <LazyMemoEditor
                   autoFocus
                   draft={{ scope: "global", space: opened?.space }}
-                  suggestions={suggestions}
                   placeholder={t("editor.any-thoughts")}
                   onConfirm={closeEditor}
                   onCancel={closeEditor}

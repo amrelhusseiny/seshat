@@ -1,4 +1,5 @@
-import { timestampDate } from "@bufbuild/protobuf/wkt";
+import { create } from "@bufbuild/protobuf";
+import { FieldMaskSchema, timestampDate } from "@bufbuild/protobuf/wkt";
 import { Code, ConnectError, createClient, type Interceptor } from "@connectrpc/connect";
 import { createConnectTransport } from "@connectrpc/connect-web";
 import { getAccessToken, hasStoredToken, isTokenExpired, REQUEST_TOKEN_EXPIRY_BUFFER_MS, setAccessToken } from "./auth-state";
@@ -7,7 +8,7 @@ import { AuthService } from "./types/proto/api/auth_service_pb";
 import { CalendarService } from "./types/proto/api/calendar_service_pb";
 import { IdentityProviderService } from "./types/proto/api/idp_service_pb";
 import { InstanceService } from "./types/proto/api/instance_service_pb";
-import { MemoService } from "./types/proto/api/memo_service_pb";
+import { MemoSchema, MemoService } from "./types/proto/api/memo_service_pb";
 import { SpaceService } from "./types/proto/api/space_service_pb";
 import { TaskService } from "./types/proto/api/task_service_pb";
 import { UserService } from "./types/proto/api/user_service_pb";
@@ -203,3 +204,33 @@ export const calendarServiceClient = createClient(CalendarService, transport);
 
 // Configuration service clients
 export const identityProviderServiceClient = createClient(IdentityProviderService, transport);
+
+// ============================================================================
+// Writes that outlive the page
+// ============================================================================
+
+/**
+ * A memo's text, sent so the browser finishes it even as the page goes away. The
+ * editor writes on an idle; a writer who reloads a moment after typing would otherwise
+ * lose the line, because a navigation cancels an ordinary request. `keepalive` lets
+ * this one land. It borrows the access token as it is - refreshing needs a round trip
+ * the page no longer has - and touches nothing but the text.
+ */
+const unloadTransport = createConnectTransport({
+  baseUrl: window.location.origin,
+  useBinaryFormat: true,
+  fetch: (input, init) => globalThis.fetch(input, { ...init, keepalive: true, credentials: "include" }),
+});
+
+const unloadMemoClient = createClient(MemoService, unloadTransport);
+
+export async function flushMemoContent(name: string, content: string): Promise<void> {
+  const token = getAccessToken();
+  await unloadMemoClient.updateMemo(
+    {
+      memo: create(MemoSchema, { name, content }),
+      updateMask: create(FieldMaskSchema, { paths: ["content", "update_time"] }),
+    },
+    token ? { headers: { Authorization: `Bearer ${token}` } } : undefined,
+  );
+}

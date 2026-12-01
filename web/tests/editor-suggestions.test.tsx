@@ -1,12 +1,25 @@
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { useRef } from "react";
 import { describe, expect, it, vi } from "vitest";
+import { ComposerSuggestions } from "@/components/MemoEditor/edit/components/ComposerSuggestions";
 import { EditorContent } from "@/components/MemoEditor/edit/components/EditorContent";
 import { EditorSuggestions, SuggestionsBar } from "@/components/MemoEditor/edit/components/EditorSuggestions";
 import { createInitialState, EditorProvider, useEditorContext } from "@/components/MemoEditor/edit/state";
 import type { EditorController } from "@/components/MemoEditor/edit/types/editorController";
 import { getMemoSuggestions, type MemoSuggestion } from "@/lib/memo-suggestions";
 import { Visibility } from "@/types/proto/api/memo_service_pb";
+
+vi.mock("@/hooks/useMemoSuggestions", async () => {
+  const { getMemoSuggestions } = await import("@/lib/memo-suggestions");
+  return {
+    useMemoSuggestions: () => getMemoSuggestions([{ factor: "tagSearch", value: "work" }]),
+  };
+});
+
+vi.mock("@/contexts/MemoFilterContext", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/contexts/MemoFilterContext")>()),
+  useMemoFilterContextOptional: () => ({ filters: [] }),
+}));
 
 vi.mock("@/utils/i18n", () => ({
   useTranslate: () => (key: string, values?: { visibility: string }) => (values ? `Set to ${values.visibility}` : key),
@@ -44,6 +57,16 @@ function composer(suggestions = candidates, content = "A note", space?: string) 
 }
 
 describe("editor suggestions", () => {
+  it("reads a new memo's suggestions from the browsing context", () => {
+    render(
+      <EditorProvider initialEditorState={{ ...createInitialState(), content: "A note" }}>
+        <ComposerSuggestions controllerRef={{ current: null }} />
+      </EditorProvider>,
+    );
+    expect(screen.getByRole("group", { name: "editor.suggestions" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "common.add #work" })).toBeInTheDocument();
+  });
+
   it.each(["", " \n\t "])("shows suggestions only after writing content, and hides them when cleared: %j", async (content) => {
     render(composer(candidates, content));
     expect(screen.queryByRole("group")).not.toBeInTheDocument();

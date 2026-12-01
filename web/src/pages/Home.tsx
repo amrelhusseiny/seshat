@@ -11,14 +11,12 @@ import { NewMemoProvider } from "@/contexts/NewMemoContext";
 import { useSpaceContext } from "@/contexts/SpaceContext";
 import { useMemoFilters, useMemoSorting } from "@/hooks";
 import useCurrentUser from "@/hooks/useCurrentUser";
-import { useMemoSuggestions } from "@/hooks/useMemoSuggestions";
 import { State } from "@/types/proto/api/common_pb";
 import { Memo } from "@/types/proto/api/memo_service_pb";
 import { useTranslate } from "@/utils/i18n";
 
 const Home = () => {
   const user = useCurrentUser();
-  const suggestions = useMemoSuggestions();
   const t = useTranslate();
   const { isUserSettingsInitialized } = useAuth();
   const { claimHomeAutoFocus } = useGlobalMemoEditor();
@@ -81,7 +79,6 @@ const Home = () => {
                 autoFocus={claimHomeAutoFocus}
                 className={useGrid ? undefined : "mb-2"}
                 placeholder={t("editor.any-thoughts")}
-                suggestions={suggestions}
               />
             );
           }}

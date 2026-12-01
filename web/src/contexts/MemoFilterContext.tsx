@@ -194,6 +194,15 @@ export function useMemoFilterContext() {
   return context;
 }
 
+/**
+ * The browsing context, or null where there is none (a share preview, a composer
+ * mounted on its own). Callers that only read the page's filters use this instead,
+ * so the pieces they render do not require the whole page around them.
+ */
+export function useMemoFilterContextOptional(): MemoFilterContextValue | null {
+  return useContext(MemoFilterContext);
+}
+
 // Alias for backwards compatibility during migration
 export const useMemoFilter = useMemoFilterContext;
 

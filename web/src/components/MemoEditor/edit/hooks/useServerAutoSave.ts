@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { flushMemoContent } from "@/connect";
 import { useUpdateMemo } from "@/hooks/useMemoQueries";
-import { validationService } from "../services";
+import { pendingEditService, validationService } from "../services";
 import { useEditorStore } from "../state";
 
 /** How long the editor waits after the last keystroke before it writes to the server. */
-export const AUTO_SAVE_DELAY = 1500;
+export const AUTO_SAVE_DELAY = 1000;
 /** How long "Saved" stays in the toolbar before the indicator disappears. */
 const SAVED_NOTICE_DURATION = 2500;
 /** Snapshots kept for Undo, oldest first; one per successful auto-save. */
@@ -20,14 +21,23 @@ export interface ServerAutoSave {
 }
 
 /**
- * Writes an existing memo's text to the server after a short idle, so leaving the
- * editor - clicking another memo, opening a dialog, closing the tab - does not throw
+ * Writes an existing memo's text to the server while it is being written, so leaving
+ * the editor - clicking another memo, opening a dialog, closing the tab - does not throw
  * away what was typed. A manual save keeps owning everything else (attachments,
- * audience, Space); this only follows the text. It keeps one snapshot per save so
- * Undo can walk back through the session's changes.
+ * audience, Space); this only follows the text.
+ *
+ * Nothing the writer types waits for that idle to be safe: every change is mirrored to
+ * local storage, a reload restores it and sends it, and a page that goes away mid-idle
+ * finishes the write with a request the browser keeps alive. It keeps one snapshot per
+ * save so Undo can walk back through the session's changes.
  */
-export const useServerAutoSave = (options: { memoName?: string; initialContent: string }): ServerAutoSave => {
-  const { memoName, initialContent } = options;
+export const useServerAutoSave = (options: {
+  memoName?: string;
+  initialContent: string;
+  /** When the server last wrote the memo, to tell text this editor lost from text someone else wrote. */
+  memoUpdatedAt?: Date;
+}): ServerAutoSave => {
+  const { memoName, initialContent, memoUpdatedAt } = options;
   const store = useEditorStore();
   const { mutateAsync: updateMemo } = useUpdateMemo(memoName);
   const [status, setStatus] = useState<AutoSaveStatus>("idle");
@@ -40,6 +50,7 @@ export const useServerAutoSave = (options: { memoName?: string; initialContent: 
   const noticeTimerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const inFlightRef = useRef(false);
   const mountedRef = useRef(true);
+  const restoredRef = useRef(false);
 
   useEffect(() => {
     mountedRef.current = true;
@@ -64,6 +75,8 @@ export const useServerAutoSave = (options: { memoName?: string; initialContent: 
           if (mountedRef.current) setCanUndo(true);
         }
         savedContentRef.current = content;
+        // The server has this text now; nothing is left to recover.
+        if (store.getState().content === content) pendingEditService.clear(memoName);
         if (!mountedRef.current) return;
         setStatus("saved");
         noticeTimerRef.current = setTimeout(() => {
@@ -75,8 +88,24 @@ export const useServerAutoSave = (options: { memoName?: string; initialContent: 
         inFlightRef.current = false;
       }
     },
-    [memoName, updateMemo],
+    [memoName, updateMemo, store],
   );
+
+  // Text a reload, a closed tab or a lost connection kept from the server is put back
+  // into the editor and sent before anything else, so opening the memo shows the work
+  // and the server catches up.
+  useEffect(() => {
+    if (restoredRef.current || !memoName) return;
+    restoredRef.current = true;
+    const pending = pendingEditService.load(memoName, memoUpdatedAt);
+    if (!pending || pending.content.trim() === "") return;
+    if (pending.content === savedContentRef.current) {
+      pendingEditService.clear(memoName);
+      return;
+    }
+    store.dispatch(store.actions.updateContent(pending.content));
+    void persist(pending.content);
+  }, [store, memoName, memoUpdatedAt, persist]);
 
   // Follow the store and reset the idle timer on every text change. The other
   // draft fields are ignored: a manual save owns them.
@@ -97,7 +126,19 @@ export const useServerAutoSave = (options: { memoName?: string; initialContent: 
     };
     return store.subscribe(() => {
       const state = store.getState();
-      if (state.ui.isLoading.saving || state.content === savedContentRef.current) return;
+      if (!state.content.trim()) {
+        // Nothing worth recovering, and a blank memo cannot be written.
+        pendingEditService.clear(memoName);
+        return;
+      }
+      if (state.content === savedContentRef.current) {
+        pendingEditService.clear(memoName);
+        return;
+      }
+      // Mirror the text before any of the below can skip the write: this is what
+      // makes a reload harmless even when the server write never starts.
+      pendingEditService.save(memoName, state.content);
+      if (state.ui.isLoading.saving) return;
       if (!validationService.canSave(state).valid) return;
       clearTimeout(timerRef.current);
       timerRef.current = setTimeout(run, AUTO_SAVE_DELAY);
@@ -118,6 +159,30 @@ export const useServerAutoSave = (options: { memoName?: string; initialContent: 
       void persist(state.content, { recordHistory: false });
     };
   }, [store, memoName, persist]);
+
+  // A page that goes away - a reload, a closed tab, a phone switching apps - has no
+  // time for the queued idle, and an ordinary request is cancelled with it. The text
+  // is already safe in local storage; this is the attempt to also land it now, with a
+  // request the browser finishes on its own.
+  useEffect(() => {
+    if (!memoName) return;
+    const flush = () => {
+      const state = store.getState();
+      if (state.ui.isLoading.saving) return;
+      if (state.content === savedContentRef.current) return;
+      if (!validationService.canSave(state).valid) return;
+      void flushMemoContent(memoName, state.content).catch(() => undefined);
+    };
+    const flushIfHidden = () => {
+      if (document.visibilityState === "hidden") flush();
+    };
+    window.addEventListener("pagehide", flush);
+    document.addEventListener("visibilitychange", flushIfHidden);
+    return () => {
+      window.removeEventListener("pagehide", flush);
+      document.removeEventListener("visibilitychange", flushIfHidden);
+    };
+  }, [store, memoName]);
 
   const undo = useCallback(() => {
     const previous = historyRef.current.pop();
