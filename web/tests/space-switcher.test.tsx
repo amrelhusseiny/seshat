@@ -287,7 +287,7 @@ describe("SpaceSwitcher", () => {
     expect(links[0]).toHaveAttribute("aria-current", "page");
   });
 
-  it("keeps the popup aligned to the sidebar rail and opens Space creation", () => {
+  it("keeps the popup aligned to the sidebar rail and opens Space creation", async () => {
     renderAt();
     const trigger = screen.getByRole("button", { name: /space.switch:/ });
     const sidebar = trigger.closest("aside") as HTMLElement;
@@ -296,7 +296,8 @@ describe("SpaceSwitcher", () => {
     openSwitcher();
     expect(document.querySelector(".mu-popover-popup")).toHaveStyle({ width: "199px" });
     fireEvent.click(screen.getByRole("button", { name: "space.create" }));
-    fireEvent.click(screen.getByRole("button", { name: "Complete create" }));
+    // The creation dialog loads with the Space menu, so it arrives after the click.
+    fireEvent.click(await screen.findByRole("button", { name: "Complete create" }));
     expect(state.selectSpace).toHaveBeenCalledWith(state.spaces[0]);
   });
 
