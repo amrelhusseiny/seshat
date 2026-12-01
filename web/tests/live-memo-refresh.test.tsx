@@ -206,6 +206,48 @@ describe("useLiveMemoRefresh", () => {
     });
   });
 
+  it("collapses a burst of changes into one refetch round", async () => {
+    installBrowserState(new TestLockManager());
+
+    let controller: ReadableStreamDefaultController<Uint8Array> | undefined;
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockImplementation(() =>
+        Promise.resolve(
+          new Response(
+            new ReadableStream<Uint8Array>({
+              start(streamController) {
+                controller = streamController;
+              },
+            }),
+            { status: 200 },
+          ),
+        ),
+      ),
+    );
+
+    const queryClient = createQueryClient();
+    const invalidate = vi.spyOn(queryClient, "invalidateQueries");
+    const hook = renderHook(() => useLiveMemoRefresh(), { wrapper: createWrapper(queryClient) });
+
+    await waitFor(() => expect(controller).toBeDefined());
+    await flushAsyncWork();
+
+    act(() => {
+      controller?.enqueue(
+        new TextEncoder().encode('data: {"type":"memo.changed"}\n\ndata: {"type":"memo.changed"}\n\ndata: {"type":"space.changed"}\n\n'),
+      );
+    });
+
+    await waitFor(() => expect(invalidate).toHaveBeenCalledWith({ queryKey: ["spaces"], refetchType: "active" }));
+    // The whole burst refetched the memo list once, and the Space event widened it to everything.
+    const callsFor = (key: string) => invalidate.mock.calls.filter((call) => call[0]?.queryKey?.[0] === key);
+    expect(callsFor("memos")).toHaveLength(1);
+    expect(callsFor("spaces")).toHaveLength(1);
+
+    hook.unmount();
+  });
+
   it("shares one SSE connection across tabs and broadcasts events to followers", async () => {
     const lockManager = new TestLockManager();
     installBrowserState(lockManager);

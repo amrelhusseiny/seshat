@@ -22,6 +22,13 @@ const SSE_SYNC_CHANNEL_NAME = "memos-sse-sync";
 const MEMO_CHANGED_SSE_EVENT_TYPE = "memo.changed" as const;
 const SPACE_CHANGED_SSE_EVENT_TYPE = "space.changed" as const;
 
+/**
+ * Change events arrive per memo, so a bulk import or several editors in other
+ * tabs produce a burst. Refetching every affected cache for each one is what
+ * makes a busy instance feel slow, so a burst collapses into one round.
+ */
+const INVALIDATION_COALESCE_MS = 200;
+
 // ---------------------------------------------------------------------------
 // Shared connection status store (singleton)
 // ---------------------------------------------------------------------------
@@ -459,25 +466,39 @@ async function consumeSSEStream(body: ReadableStream<Uint8Array>, signal: AbortS
   }
 }
 
-function handleSSEEvent(event: SSEChangeEvent, queryClient: ReturnType<typeof useQueryClient>) {
-  switch (event.type) {
-    case MEMO_CHANGED_SSE_EVENT_TYPE:
-      invalidateLiveMemoQueries(queryClient);
-      break;
-    case SPACE_CHANGED_SSE_EVENT_TYPE:
-      invalidateAllLiveQueries(queryClient);
-      break;
-  }
+type LiveQueryClient = ReturnType<typeof useQueryClient>;
+
+interface PendingInvalidation {
+  timer: ReturnType<typeof setTimeout>;
+  /** A Space changed, so the Space list has to be refreshed too. */
+  spaces: boolean;
 }
 
-function invalidateAllLiveQueries(queryClient: ReturnType<typeof useQueryClient>) {
+const pendingInvalidations = new WeakMap<LiveQueryClient, PendingInvalidation>();
+
+function handleSSEEvent(event: SSEChangeEvent, queryClient: LiveQueryClient) {
+  const pending = pendingInvalidations.get(queryClient);
+  const spaces = pending?.spaces || event.type === SPACE_CHANGED_SSE_EVENT_TYPE;
+  if (pending) clearTimeout(pending.timer);
+  const timer = setTimeout(() => {
+    pendingInvalidations.delete(queryClient);
+    if (spaces) {
+      invalidateAllLiveQueries(queryClient);
+    } else {
+      invalidateLiveMemoQueries(queryClient);
+    }
+  }, INVALIDATION_COALESCE_MS);
+  pendingInvalidations.set(queryClient, { timer, spaces });
+}
+
+function invalidateAllLiveQueries(queryClient: LiveQueryClient) {
   queryClient.invalidateQueries({ queryKey: spaceKeys.all, refetchType: "active" });
   // Space invitations are delivered to the inbox and resolved with the same event.
   queryClient.invalidateQueries({ queryKey: userKeys.notifications(), refetchType: "active" });
   invalidateLiveMemoQueries(queryClient);
 }
 
-function invalidateLiveMemoQueries(queryClient: ReturnType<typeof useQueryClient>) {
+function invalidateLiveMemoQueries(queryClient: LiveQueryClient) {
   queryClient.invalidateQueries({ queryKey: memoKeys.all, refetchType: "active" });
   queryClient.invalidateQueries({ queryKey: userKeys.stats(), refetchType: "active" });
   queryClient.invalidateQueries({ queryKey: attachmentKeys.lists(), refetchType: "active" });
