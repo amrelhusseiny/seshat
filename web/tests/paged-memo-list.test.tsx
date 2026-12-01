@@ -201,8 +201,8 @@ describe("<PagedMemoList>", () => {
 
     renderList((m: Memo) => <div key={m.name}>{m.content}</div>);
 
-    // The first few arrive in the commit that paints; the rest follow a frame later.
-    expect(screen.getAllByText(/^memo \d$/)).toHaveLength(4);
+    // The first one arrives in the commit that paints; the rest follow a frame later.
+    expect(screen.getAllByText(/^memo \d$/)).toHaveLength(1);
     await act(async () => {
       await new Promise((resolve) => setTimeout(resolve, 200));
     });

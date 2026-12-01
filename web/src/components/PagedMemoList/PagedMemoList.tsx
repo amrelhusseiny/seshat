@@ -34,10 +34,13 @@ const MAX_COLUMN_WIDTH = 420;
 
 /**
  * Memos committed before the first paint of the list. A card costs a few milliseconds to
- * render, so committing a whole page at once holds the first one back for a fifth of a
- * second; a handful is enough to show content while the rest follow.
+ * render and lay out, so committing a whole page at once holds the first one back; the
+ * first commit lands after the shell's first paint, where every card added to it is time
+ * the reader waits for content. One is enough to fill the screen's first slot, and the
+ * rest follow a frame later: committing four instead put the first card ~45 ms later in
+ * paired runs.
  */
-const FIRST_PAINT_MEMOS = 4;
+const FIRST_PAINT_MEMOS = 1;
 /** One frame, long enough for the browser to paint what was just committed. */
 const FRAME_MS = 16;
 
