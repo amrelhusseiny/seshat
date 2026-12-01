@@ -117,4 +117,4 @@ Legend: `[x]` done and tested, `[~]` partially done, `[ ]` not started,
 
 | Phase | Commit | Notes |
 | --- | --- | --- |
-| 0–1 | `7607bfc6d` | Schema v1, projection, sanitizer, chunker, audit, jobs, reconciler, MemoryService, startup and five-minute reconcile. Phase 1 review gate: proceed to Phase 2 only after approval. |
+| 0–1 | `06c098df1` | Schema v1, projection, sanitizer, chunker, audit, jobs, reconciler, MemoryService, startup and five-minute reconcile. Phase 1 review gate: proceed to Phase 2 only after approval. |
