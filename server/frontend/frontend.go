@@ -186,7 +186,8 @@ func compressibleFrontendFile(r *http.Request, filename string, info fs.FileInfo
 	if r.Header.Get("Range") != "" {
 		return false
 	}
-	if !acceptsGzip(r.Header.Get("Accept-Encoding")) {
+	acceptEncoding := r.Header.Get("Accept-Encoding")
+	if !acceptsGzip(acceptEncoding) && !acceptsEncoding(acceptEncoding, "br") {
 		return false
 	}
 	if _, ok := frontendCompressibleTypes[strings.ToLower(path.Ext(filename))]; !ok {
