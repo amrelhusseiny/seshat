@@ -3,6 +3,7 @@ package api
 import (
 	"context"
 	"log/slog"
+	"os"
 	"strings"
 	"time"
 
@@ -11,6 +12,7 @@ import (
 	"google.golang.org/protobuf/types/known/timestamppb"
 
 	"github.com/usememos/memos/core/memory"
+	"github.com/usememos/memos/core/memory/provider"
 	apipb "github.com/usememos/memos/proto/gen/api"
 	"github.com/usememos/memos/store"
 )
@@ -42,16 +44,18 @@ func (s *APIService) GetMemoryOverview(ctx context.Context, _ *apipb.GetMemoryOv
 		return nil, status.Errorf(codes.Internal, "failed to read memory overview: %v", err)
 	}
 	return &apipb.MemoryOverview{
-		SourceCount:     int32(overview.Sources),
-		MemoCount:       int32(overview.Memos),
-		TaskCount:       int32(overview.Tasks),
-		CalendarCount:   int32(overview.Events),
-		ExcludedCount:   int32(overview.Excluded),
-		DeletedCount:    int32(overview.Deleted),
-		ChunkCount:      int32(overview.Chunks),
-		SpaceCount:      int32(overview.Spaces),
-		PendingJobCount: int32(overview.PendingJobs),
-		FailedJobCount:  int32(overview.FailedJobs),
+		SourceCount:         int32(overview.Sources),
+		MemoCount:           int32(overview.Memos),
+		TaskCount:           int32(overview.Tasks),
+		CalendarCount:       int32(overview.Events),
+		ExcludedCount:       int32(overview.Excluded),
+		DeletedCount:        int32(overview.Deleted),
+		ChunkCount:          int32(overview.Chunks),
+		SpaceCount:          int32(overview.Spaces),
+		PendingJobCount:     int32(overview.PendingJobs),
+		FailedJobCount:      int32(overview.FailedJobs),
+		EmbeddingCount:      int32(overview.Embeddings),
+		EmbeddingCacheCount: int32(overview.CachedVectors),
 	}, nil
 }
 
@@ -255,6 +259,10 @@ func (s *APIService) GetMemorySource(ctx context.Context, req *apipb.GetMemorySo
 	if err != nil {
 		return nil, status.Errorf(codes.Internal, "failed to count pending jobs: %v", err)
 	}
+	embeddings, err := db.CountSourceEmbeddings(ctx, source.ID)
+	if err != nil {
+		return nil, status.Errorf(codes.Internal, "failed to count source embeddings: %v", err)
+	}
 	detected := 0
 	for _, detection := range source.Detections {
 		detected += detection.Count
@@ -272,6 +280,7 @@ func (s *APIService) GetMemorySource(ctx context.Context, req *apipb.GetMemorySo
 		ExternalAiExposure: "NONE",
 		DerivedMemories:    0,
 		PendingJobs:        int32(jobs),
+		EmbeddingCount:     int32(embeddings),
 	}, nil
 }
 
@@ -795,4 +804,297 @@ func convertMemoryAuditEventFromStore(event *memory.AuditEvent) *apipb.MemoryAud
 		Detail:        event.Detail,
 		CorrelationId: event.CorrelationID,
 	}
+}
+
+// ListMemoryProviderConfigs lists the independently configurable AI roles.
+func (s *APIService) ListMemoryProviderConfigs(ctx context.Context, _ *apipb.ListMemoryProviderConfigsRequest) (*apipb.ListMemoryProviderConfigsResponse, error) {
+	db, err := s.memoryDatabase()
+	if err != nil {
+		return nil, err
+	}
+	if _, err := s.requireAuthenticatedUser(ctx); err != nil {
+		return nil, err
+	}
+	configs, err := db.ListProviderConfigs(ctx)
+	if err != nil {
+		return nil, status.Errorf(codes.Internal, "failed to list provider configs: %v", err)
+	}
+	statuses, err := db.ListProviderStatuses(ctx)
+	if err != nil {
+		return nil, status.Errorf(codes.Internal, "failed to list provider statuses: %v", err)
+	}
+	byKind := make(map[memory.ProviderKind]*memory.ProviderStatus, len(statuses))
+	for _, providerStatus := range statuses {
+		byKind[providerStatus.Kind] = providerStatus
+	}
+	response := &apipb.ListMemoryProviderConfigsResponse{
+		ProviderConfigs: make([]*apipb.MemoryProviderConfig, 0, len(configs)),
+	}
+	for _, config := range configs {
+		response.ProviderConfigs = append(response.ProviderConfigs, convertMemoryProviderConfigFromStore(config, byKind[config.Kind]))
+	}
+	return response, nil
+}
+
+// GetMemoryProviderConfig returns one provider role.
+func (s *APIService) GetMemoryProviderConfig(ctx context.Context, req *apipb.GetMemoryProviderConfigRequest) (*apipb.MemoryProviderConfig, error) {
+	db, err := s.memoryDatabase()
+	if err != nil {
+		return nil, err
+	}
+	if _, err := s.requireAuthenticatedUser(ctx); err != nil {
+		return nil, err
+	}
+	kind, err := parseProviderKind(req.Kind)
+	if err != nil {
+		return nil, err
+	}
+	config, err := db.GetProviderConfig(ctx, kind)
+	if err != nil {
+		return nil, status.Errorf(codes.Internal, "failed to get provider config: %v", err)
+	}
+	if config == nil {
+		return nil, status.Error(codes.NotFound, "provider config not found")
+	}
+	statuses, err := db.ListProviderStatuses(ctx)
+	if err != nil {
+		return nil, status.Errorf(codes.Internal, "failed to read provider status: %v", err)
+	}
+	var status *memory.ProviderStatus
+	for _, candidate := range statuses {
+		if candidate.Kind == kind {
+			status = candidate
+		}
+	}
+	return convertMemoryProviderConfigFromStore(config, status), nil
+}
+
+// UpdateMemoryProviderConfig saves one role's non-secret settings.
+func (s *APIService) UpdateMemoryProviderConfig(ctx context.Context, req *apipb.UpdateMemoryProviderConfigRequest) (*apipb.MemoryProviderConfig, error) {
+	db, err := s.memoryDatabase()
+	if err != nil {
+		return nil, err
+	}
+	user, err := s.requireAuthenticatedUser(ctx)
+	if err != nil {
+		return nil, err
+	}
+	if !s.canSeeAllMemory(user) {
+		return nil, status.Error(codes.PermissionDenied, "only an administrator can change provider settings")
+	}
+	if req.ProviderConfig == nil {
+		return nil, status.Error(codes.InvalidArgument, "provider_config is required")
+	}
+	kind, err := parseProviderKind(req.ProviderConfig.Kind)
+	if err != nil {
+		return nil, err
+	}
+	existing, err := db.GetProviderConfig(ctx, kind)
+	if err != nil {
+		return nil, status.Errorf(codes.Internal, "failed to read provider config: %v", err)
+	}
+	if existing == nil {
+		return nil, status.Error(codes.NotFound, "provider config not found")
+	}
+	updated := *existing
+	applyProviderConfigFields(&updated, req.ProviderConfig, updateMaskFields(req.UpdateMask))
+	if _, err := db.UpdateProviderConfig(ctx, updated, memory.AuditEntry{
+		ActorKind: memory.ActorUser,
+		ActorID:   userIDString(user),
+		Interface: memory.InterfaceAPI,
+	}); err != nil {
+		return nil, status.Errorf(codes.InvalidArgument, "failed to update provider config: %v", err)
+	}
+	saved, err := db.GetProviderConfig(ctx, kind)
+	if err != nil || saved == nil {
+		return nil, status.Errorf(codes.Internal, "failed to read back provider config: %v", err)
+	}
+	statuses, err := db.ListProviderStatuses(ctx)
+	if err != nil {
+		return nil, status.Errorf(codes.Internal, "failed to read provider status: %v", err)
+	}
+	var status *memory.ProviderStatus
+	for _, candidate := range statuses {
+		if candidate.Kind == kind {
+			status = candidate
+		}
+	}
+	return convertMemoryProviderConfigFromStore(saved, status), nil
+}
+
+// TestMemoryProvider proves a configuration with one small request.
+func (s *APIService) TestMemoryProvider(ctx context.Context, req *apipb.TestMemoryProviderRequest) (*apipb.MemoryProviderTestResult, error) {
+	db, err := s.memoryDatabase()
+	if err != nil {
+		return nil, err
+	}
+	user, err := s.requireAuthenticatedUser(ctx)
+	if err != nil {
+		return nil, err
+	}
+	if !s.canSeeAllMemory(user) {
+		return nil, status.Error(codes.PermissionDenied, "only an administrator can test provider settings")
+	}
+	kind, err := parseProviderKind(req.Kind)
+	if err != nil {
+		return nil, err
+	}
+	gateway, err := db.BuildGateway(ctx, kind)
+	if err != nil {
+		return nil, status.Errorf(codes.FailedPrecondition, "provider is not usable: %v", err)
+	}
+	if gateway == nil {
+		return nil, status.Error(codes.FailedPrecondition, "provider is disabled or not configured")
+	}
+	started := time.Now()
+	result := &apipb.MemoryProviderTestResult{}
+	if kind == memory.ProviderKindEmbedding {
+		embedded, err := gateway.Embed(ctx, []string{"memory provider connectivity check"})
+		result.LatencyMs = time.Since(started).Milliseconds()
+		if err != nil {
+			return s.providerTestFailure(ctx, db, user, kind, err, result)
+		}
+		result.Ok = true
+		if len(embedded.Vectors) == 1 {
+			result.Dimensions = int32(len(embedded.Vectors[0]))
+		}
+		result.InputUnits = int32(embedded.InputUnits)
+	} else {
+		completion, err := gateway.Complete(ctx, provider.CompletionRequest{
+			Prompt:          "Reply with the single word ok.",
+			MaxOutputTokens: 8,
+		})
+		result.LatencyMs = time.Since(started).Milliseconds()
+		if err != nil {
+			return s.providerTestFailure(ctx, db, user, kind, err, result)
+		}
+		if strings.TrimSpace(completion.Text) == "" {
+			return s.providerTestFailure(ctx, db, user, kind,
+				&provider.Error{Code: provider.CodeInvalidResponse, Message: "provider returned an empty answer"}, result)
+		}
+		result.Ok = true
+		result.InputUnits = int32(completion.InputUnits)
+	}
+	if err := s.auditMemory(ctx, memory.AuditEntry{
+		ActorKind:  memory.ActorUser,
+		ActorID:    userIDString(user),
+		Interface:  memory.InterfaceAPI,
+		Action:     "provider.tested",
+		TargetKind: "provider",
+		TargetID:   string(kind),
+		Detail:     map[string]any{"ok": true, "latency_ms": result.LatencyMs},
+	}); err != nil {
+		return nil, err
+	}
+	return result, nil
+}
+
+func (s *APIService) providerTestFailure(ctx context.Context, db *memory.Database, user *store.User, kind memory.ProviderKind, err error, result *apipb.MemoryProviderTestResult) (*apipb.MemoryProviderTestResult, error) {
+	classified := provider.AsError(err)
+	if classified == nil {
+		classified = &provider.Error{Code: provider.CodeUnknown, Message: "provider test failed"}
+	}
+	result.Ok = false
+	result.ErrorCode = string(classified.Code)
+	result.ErrorMessage = classified.SafeMessage()
+	_ = s.auditMemory(ctx, memory.AuditEntry{
+		ActorKind:  memory.ActorUser,
+		ActorID:    userIDString(user),
+		Interface:  memory.InterfaceAPI,
+		Action:     "provider.tested",
+		TargetKind: "provider",
+		TargetID:   string(kind),
+		Detail:     map[string]any{"ok": false, "error_code": string(classified.Code)},
+	})
+	return result, nil
+}
+
+func parseProviderKind(value string) (memory.ProviderKind, error) {
+	kind := memory.ProviderKind(strings.TrimSpace(value))
+	if !kind.IsValid() {
+		return "", status.Errorf(codes.InvalidArgument, "unknown provider kind %q", value)
+	}
+	return kind, nil
+}
+
+// applyProviderConfigFields copies editable fields. With an empty mask every
+// editable field is replaced, which is what a full settings form sends.
+func applyProviderConfigFields(target *memory.ProviderConfig, source *apipb.MemoryProviderConfig, fields []string) {
+	if len(fields) == 0 {
+		fields = []string{"provider", "base_url", "model", "dimensions", "credential_env",
+			"max_concurrency", "requests_per_minute", "batch_size", "timeout_seconds",
+			"max_retries", "worker_count", "enabled"}
+	}
+	for _, field := range fields {
+		switch field {
+		case "provider":
+			target.Provider = strings.TrimSpace(source.Provider)
+		case "base_url":
+			target.BaseURL = strings.TrimSpace(source.BaseUrl)
+		case "model":
+			target.Model = strings.TrimSpace(source.Model)
+		case "dimensions":
+			target.Dimensions = int(source.Dimensions)
+		case "credential_env":
+			target.CredentialEnv = strings.TrimSpace(source.CredentialEnv)
+		case "max_concurrency":
+			target.MaxConcurrency = int(source.MaxConcurrency)
+		case "requests_per_minute":
+			target.RequestsPerMinute = int(source.RequestsPerMinute)
+		case "batch_size":
+			target.BatchSize = int(source.BatchSize)
+		case "timeout_seconds":
+			target.TimeoutSeconds = int(source.TimeoutSeconds)
+		case "max_retries":
+			target.MaxRetries = int(source.MaxRetries)
+		case "worker_count":
+			target.WorkerCount = int(source.WorkerCount)
+		case "enabled":
+			target.Enabled = source.Enabled
+		}
+	}
+}
+
+func convertMemoryProviderConfigFromStore(config *memory.ProviderConfig, status *memory.ProviderStatus) *apipb.MemoryProviderConfig {
+	credentialSet := false
+	if config.CredentialEnv != "" {
+		credentialSet = os.Getenv(config.CredentialEnv) != ""
+	}
+	return &apipb.MemoryProviderConfig{
+		Kind:              string(config.Kind),
+		Provider:          config.Provider,
+		BaseUrl:           config.BaseURL,
+		Model:             config.Model,
+		Dimensions:        int32(config.Dimensions),
+		CredentialEnv:     config.CredentialEnv,
+		CredentialSet:     credentialSet,
+		MaxConcurrency:    int32(config.MaxConcurrency),
+		RequestsPerMinute: int32(config.RequestsPerMinute),
+		BatchSize:         int32(config.BatchSize),
+		TimeoutSeconds:    int32(config.TimeoutSeconds),
+		MaxRetries:        int32(config.MaxRetries),
+		WorkerCount:       int32(config.WorkerCount),
+		Enabled:           config.Enabled,
+		Generation:        config.Generation,
+		Status:            convertMemoryProviderStatusFromStore(status),
+	}
+}
+
+func convertMemoryProviderStatusFromStore(status *memory.ProviderStatus) *apipb.MemoryProviderStatus {
+	if status == nil {
+		return nil
+	}
+	message := &apipb.MemoryProviderStatus{
+		Healthy:             status.Healthy,
+		ConsecutiveFailures: int32(status.ConsecutiveFailures),
+		LastErrorCode:       status.LastErrorCode,
+		LastErrorMessage:    status.LastErrorMessage,
+	}
+	if status.LastSuccessTs > 0 {
+		message.LastSuccessTime = timestamppb.New(time.Unix(status.LastSuccessTs, 0))
+	}
+	if status.LastErrorTs > 0 {
+		message.LastErrorTime = timestamppb.New(time.Unix(status.LastErrorTs, 0))
+	}
+	return message
 }

@@ -588,9 +588,12 @@ type MemorySourceInspection struct {
 	// How many derived memories cite this source. Zero until memories exist.
 	DerivedMemories int32 `protobuf:"varint,7,opt,name=derived_memories,json=derivedMemories,proto3" json:"derived_memories,omitempty"`
 	// How many queued or running jobs target this source.
-	PendingJobs   int32 `protobuf:"varint,8,opt,name=pending_jobs,json=pendingJobs,proto3" json:"pending_jobs,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	PendingJobs int32 `protobuf:"varint,8,opt,name=pending_jobs,json=pendingJobs,proto3" json:"pending_jobs,omitempty"`
+	// How many chunk vectors are stored for this source in the current
+	// generation.
+	EmbeddingCount int32 `protobuf:"varint,9,opt,name=embedding_count,json=embeddingCount,proto3" json:"embedding_count,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
 }
 
 func (x *MemorySourceInspection) Reset() {
@@ -675,6 +678,13 @@ func (x *MemorySourceInspection) GetDerivedMemories() int32 {
 func (x *MemorySourceInspection) GetPendingJobs() int32 {
 	if x != nil {
 		return x.PendingJobs
+	}
+	return 0
+}
+
+func (x *MemorySourceInspection) GetEmbeddingCount() int32 {
+	if x != nil {
+		return x.EmbeddingCount
 	}
 	return 0
 }
@@ -991,8 +1001,12 @@ type MemoryOverview struct {
 	PendingJobCount int32 `protobuf:"varint,9,opt,name=pending_job_count,json=pendingJobCount,proto3" json:"pending_job_count,omitempty"`
 	// How many jobs failed.
 	FailedJobCount int32 `protobuf:"varint,10,opt,name=failed_job_count,json=failedJobCount,proto3" json:"failed_job_count,omitempty"`
-	unknownFields  protoimpl.UnknownFields
-	sizeCache      protoimpl.SizeCache
+	// How many chunk vectors are stored.
+	EmbeddingCount int32 `protobuf:"varint,11,opt,name=embedding_count,json=embeddingCount,proto3" json:"embedding_count,omitempty"`
+	// How many reusable vectors the embedding cache holds.
+	EmbeddingCacheCount int32 `protobuf:"varint,12,opt,name=embedding_cache_count,json=embeddingCacheCount,proto3" json:"embedding_cache_count,omitempty"`
+	unknownFields       protoimpl.UnknownFields
+	sizeCache           protoimpl.SizeCache
 }
 
 func (x *MemoryOverview) Reset() {
@@ -1091,6 +1105,20 @@ func (x *MemoryOverview) GetPendingJobCount() int32 {
 func (x *MemoryOverview) GetFailedJobCount() int32 {
 	if x != nil {
 		return x.FailedJobCount
+	}
+	return 0
+}
+
+func (x *MemoryOverview) GetEmbeddingCount() int32 {
+	if x != nil {
+		return x.EmbeddingCount
+	}
+	return 0
+}
+
+func (x *MemoryOverview) GetEmbeddingCacheCount() int32 {
+	if x != nil {
+		return x.EmbeddingCacheCount
 	}
 	return 0
 }
@@ -2006,6 +2034,599 @@ func (x *ReconcileMemorySourcesResponse) GetFailedCount() int32 {
 	return 0
 }
 
+// MemoryProviderConfig is one AI role's runtime configuration. Credentials are
+// never returned or accepted here: credential_env names the environment
+// variable that holds the key, and credential_set reports whether it is set.
+type MemoryProviderConfig struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The role: "embedding", "extraction" or "dream".
+	Kind string `protobuf:"bytes,1,opt,name=kind,proto3" json:"kind,omitempty"`
+	// The provider implementation: "openai_compatible" or "fake".
+	Provider string `protobuf:"bytes,2,opt,name=provider,proto3" json:"provider,omitempty"`
+	// The base URL of an OpenAI-compatible API, without a trailing slash.
+	BaseUrl string `protobuf:"bytes,3,opt,name=base_url,json=baseUrl,proto3" json:"base_url,omitempty"`
+	// The model name.
+	Model string `protobuf:"bytes,4,opt,name=model,proto3" json:"model,omitempty"`
+	// The expected vector dimensions for an embedding provider. Zero accepts the
+	// model's own size.
+	Dimensions int32 `protobuf:"varint,5,opt,name=dimensions,proto3" json:"dimensions,omitempty"`
+	// The name of the environment variable that holds the credential.
+	CredentialEnv string `protobuf:"bytes,6,opt,name=credential_env,json=credentialEnv,proto3" json:"credential_env,omitempty"`
+	// Output only. Whether that environment variable currently has a value.
+	CredentialSet bool `protobuf:"varint,7,opt,name=credential_set,json=credentialSet,proto3" json:"credential_set,omitempty"`
+	// The authoritative limit on simultaneous provider calls.
+	MaxConcurrency int32 `protobuf:"varint,8,opt,name=max_concurrency,json=maxConcurrency,proto3" json:"max_concurrency,omitempty"`
+	// The client-side request limit per minute. Zero disables client-side
+	// rate limiting.
+	RequestsPerMinute int32 `protobuf:"varint,9,opt,name=requests_per_minute,json=requestsPerMinute,proto3" json:"requests_per_minute,omitempty"`
+	// How many inputs one provider request may carry.
+	BatchSize int32 `protobuf:"varint,10,opt,name=batch_size,json=batchSize,proto3" json:"batch_size,omitempty"`
+	// The per-request timeout in seconds.
+	TimeoutSeconds int32 `protobuf:"varint,11,opt,name=timeout_seconds,json=timeoutSeconds,proto3" json:"timeout_seconds,omitempty"`
+	// How many transient failures the gateway retries before failing the job.
+	MaxRetries int32 `protobuf:"varint,12,opt,name=max_retries,json=maxRetries,proto3" json:"max_retries,omitempty"`
+	// How many workers this role runs. Provider concurrency still caps the
+	// simultaneous calls.
+	WorkerCount int32 `protobuf:"varint,13,opt,name=worker_count,json=workerCount,proto3" json:"worker_count,omitempty"`
+	// Whether the role is enabled. It is off until an administrator turns it on.
+	Enabled bool `protobuf:"varint,14,opt,name=enabled,proto3" json:"enabled,omitempty"`
+	// Output only. The vector space generation. It advances when provider, model
+	// or dimensions change, and old vectors are never mixed with new ones.
+	Generation int64 `protobuf:"varint,15,opt,name=generation,proto3" json:"generation,omitempty"`
+	// Output only. The last known health of this role.
+	Status        *MemoryProviderStatus `protobuf:"bytes,16,opt,name=status,proto3" json:"status,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *MemoryProviderConfig) Reset() {
+	*x = MemoryProviderConfig{}
+	mi := &file_api_memory_service_proto_msgTypes[23]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *MemoryProviderConfig) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*MemoryProviderConfig) ProtoMessage() {}
+
+func (x *MemoryProviderConfig) ProtoReflect() protoreflect.Message {
+	mi := &file_api_memory_service_proto_msgTypes[23]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use MemoryProviderConfig.ProtoReflect.Descriptor instead.
+func (*MemoryProviderConfig) Descriptor() ([]byte, []int) {
+	return file_api_memory_service_proto_rawDescGZIP(), []int{23}
+}
+
+func (x *MemoryProviderConfig) GetKind() string {
+	if x != nil {
+		return x.Kind
+	}
+	return ""
+}
+
+func (x *MemoryProviderConfig) GetProvider() string {
+	if x != nil {
+		return x.Provider
+	}
+	return ""
+}
+
+func (x *MemoryProviderConfig) GetBaseUrl() string {
+	if x != nil {
+		return x.BaseUrl
+	}
+	return ""
+}
+
+func (x *MemoryProviderConfig) GetModel() string {
+	if x != nil {
+		return x.Model
+	}
+	return ""
+}
+
+func (x *MemoryProviderConfig) GetDimensions() int32 {
+	if x != nil {
+		return x.Dimensions
+	}
+	return 0
+}
+
+func (x *MemoryProviderConfig) GetCredentialEnv() string {
+	if x != nil {
+		return x.CredentialEnv
+	}
+	return ""
+}
+
+func (x *MemoryProviderConfig) GetCredentialSet() bool {
+	if x != nil {
+		return x.CredentialSet
+	}
+	return false
+}
+
+func (x *MemoryProviderConfig) GetMaxConcurrency() int32 {
+	if x != nil {
+		return x.MaxConcurrency
+	}
+	return 0
+}
+
+func (x *MemoryProviderConfig) GetRequestsPerMinute() int32 {
+	if x != nil {
+		return x.RequestsPerMinute
+	}
+	return 0
+}
+
+func (x *MemoryProviderConfig) GetBatchSize() int32 {
+	if x != nil {
+		return x.BatchSize
+	}
+	return 0
+}
+
+func (x *MemoryProviderConfig) GetTimeoutSeconds() int32 {
+	if x != nil {
+		return x.TimeoutSeconds
+	}
+	return 0
+}
+
+func (x *MemoryProviderConfig) GetMaxRetries() int32 {
+	if x != nil {
+		return x.MaxRetries
+	}
+	return 0
+}
+
+func (x *MemoryProviderConfig) GetWorkerCount() int32 {
+	if x != nil {
+		return x.WorkerCount
+	}
+	return 0
+}
+
+func (x *MemoryProviderConfig) GetEnabled() bool {
+	if x != nil {
+		return x.Enabled
+	}
+	return false
+}
+
+func (x *MemoryProviderConfig) GetGeneration() int64 {
+	if x != nil {
+		return x.Generation
+	}
+	return 0
+}
+
+func (x *MemoryProviderConfig) GetStatus() *MemoryProviderStatus {
+	if x != nil {
+		return x.Status
+	}
+	return nil
+}
+
+// MemoryProviderStatus is the last known health of one provider role.
+type MemoryProviderStatus struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Whether the last calls succeeded. Three consecutive failures mark a
+	// provider unhealthy.
+	Healthy bool `protobuf:"varint,1,opt,name=healthy,proto3" json:"healthy,omitempty"`
+	// How many failures happened in a row.
+	ConsecutiveFailures int32 `protobuf:"varint,2,opt,name=consecutive_failures,json=consecutiveFailures,proto3" json:"consecutive_failures,omitempty"`
+	// Output only. When the last call succeeded.
+	LastSuccessTime *timestamppb.Timestamp `protobuf:"bytes,3,opt,name=last_success_time,json=lastSuccessTime,proto3" json:"last_success_time,omitempty"`
+	// The classified code of the last failure.
+	LastErrorCode string `protobuf:"bytes,4,opt,name=last_error_code,json=lastErrorCode,proto3" json:"last_error_code,omitempty"`
+	// Output only. When the last failure happened.
+	LastErrorTime *timestamppb.Timestamp `protobuf:"bytes,5,opt,name=last_error_time,json=lastErrorTime,proto3" json:"last_error_time,omitempty"`
+	// A safe explanation of the last failure.
+	LastErrorMessage string `protobuf:"bytes,6,opt,name=last_error_message,json=lastErrorMessage,proto3" json:"last_error_message,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
+}
+
+func (x *MemoryProviderStatus) Reset() {
+	*x = MemoryProviderStatus{}
+	mi := &file_api_memory_service_proto_msgTypes[24]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *MemoryProviderStatus) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*MemoryProviderStatus) ProtoMessage() {}
+
+func (x *MemoryProviderStatus) ProtoReflect() protoreflect.Message {
+	mi := &file_api_memory_service_proto_msgTypes[24]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use MemoryProviderStatus.ProtoReflect.Descriptor instead.
+func (*MemoryProviderStatus) Descriptor() ([]byte, []int) {
+	return file_api_memory_service_proto_rawDescGZIP(), []int{24}
+}
+
+func (x *MemoryProviderStatus) GetHealthy() bool {
+	if x != nil {
+		return x.Healthy
+	}
+	return false
+}
+
+func (x *MemoryProviderStatus) GetConsecutiveFailures() int32 {
+	if x != nil {
+		return x.ConsecutiveFailures
+	}
+	return 0
+}
+
+func (x *MemoryProviderStatus) GetLastSuccessTime() *timestamppb.Timestamp {
+	if x != nil {
+		return x.LastSuccessTime
+	}
+	return nil
+}
+
+func (x *MemoryProviderStatus) GetLastErrorCode() string {
+	if x != nil {
+		return x.LastErrorCode
+	}
+	return ""
+}
+
+func (x *MemoryProviderStatus) GetLastErrorTime() *timestamppb.Timestamp {
+	if x != nil {
+		return x.LastErrorTime
+	}
+	return nil
+}
+
+func (x *MemoryProviderStatus) GetLastErrorMessage() string {
+	if x != nil {
+		return x.LastErrorMessage
+	}
+	return ""
+}
+
+type ListMemoryProviderConfigsRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListMemoryProviderConfigsRequest) Reset() {
+	*x = ListMemoryProviderConfigsRequest{}
+	mi := &file_api_memory_service_proto_msgTypes[25]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListMemoryProviderConfigsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListMemoryProviderConfigsRequest) ProtoMessage() {}
+
+func (x *ListMemoryProviderConfigsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_api_memory_service_proto_msgTypes[25]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListMemoryProviderConfigsRequest.ProtoReflect.Descriptor instead.
+func (*ListMemoryProviderConfigsRequest) Descriptor() ([]byte, []int) {
+	return file_api_memory_service_proto_rawDescGZIP(), []int{25}
+}
+
+type ListMemoryProviderConfigsResponse struct {
+	state           protoimpl.MessageState  `protogen:"open.v1"`
+	ProviderConfigs []*MemoryProviderConfig `protobuf:"bytes,1,rep,name=provider_configs,json=providerConfigs,proto3" json:"provider_configs,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
+}
+
+func (x *ListMemoryProviderConfigsResponse) Reset() {
+	*x = ListMemoryProviderConfigsResponse{}
+	mi := &file_api_memory_service_proto_msgTypes[26]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListMemoryProviderConfigsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListMemoryProviderConfigsResponse) ProtoMessage() {}
+
+func (x *ListMemoryProviderConfigsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_api_memory_service_proto_msgTypes[26]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListMemoryProviderConfigsResponse.ProtoReflect.Descriptor instead.
+func (*ListMemoryProviderConfigsResponse) Descriptor() ([]byte, []int) {
+	return file_api_memory_service_proto_rawDescGZIP(), []int{26}
+}
+
+func (x *ListMemoryProviderConfigsResponse) GetProviderConfigs() []*MemoryProviderConfig {
+	if x != nil {
+		return x.ProviderConfigs
+	}
+	return nil
+}
+
+type GetMemoryProviderConfigRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Required. The role: "embedding", "extraction" or "dream".
+	Kind          string `protobuf:"bytes,1,opt,name=kind,proto3" json:"kind,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetMemoryProviderConfigRequest) Reset() {
+	*x = GetMemoryProviderConfigRequest{}
+	mi := &file_api_memory_service_proto_msgTypes[27]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetMemoryProviderConfigRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetMemoryProviderConfigRequest) ProtoMessage() {}
+
+func (x *GetMemoryProviderConfigRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_api_memory_service_proto_msgTypes[27]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetMemoryProviderConfigRequest.ProtoReflect.Descriptor instead.
+func (*GetMemoryProviderConfigRequest) Descriptor() ([]byte, []int) {
+	return file_api_memory_service_proto_rawDescGZIP(), []int{27}
+}
+
+func (x *GetMemoryProviderConfigRequest) GetKind() string {
+	if x != nil {
+		return x.Kind
+	}
+	return ""
+}
+
+type UpdateMemoryProviderConfigRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Required. The role's full configuration.
+	ProviderConfig *MemoryProviderConfig `protobuf:"bytes,1,opt,name=provider_config,json=providerConfig,proto3" json:"provider_config,omitempty"`
+	// Optional. The fields to update. An empty mask updates every editable field.
+	UpdateMask    string `protobuf:"bytes,2,opt,name=update_mask,json=updateMask,proto3" json:"update_mask,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UpdateMemoryProviderConfigRequest) Reset() {
+	*x = UpdateMemoryProviderConfigRequest{}
+	mi := &file_api_memory_service_proto_msgTypes[28]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UpdateMemoryProviderConfigRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UpdateMemoryProviderConfigRequest) ProtoMessage() {}
+
+func (x *UpdateMemoryProviderConfigRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_api_memory_service_proto_msgTypes[28]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UpdateMemoryProviderConfigRequest.ProtoReflect.Descriptor instead.
+func (*UpdateMemoryProviderConfigRequest) Descriptor() ([]byte, []int) {
+	return file_api_memory_service_proto_rawDescGZIP(), []int{28}
+}
+
+func (x *UpdateMemoryProviderConfigRequest) GetProviderConfig() *MemoryProviderConfig {
+	if x != nil {
+		return x.ProviderConfig
+	}
+	return nil
+}
+
+func (x *UpdateMemoryProviderConfigRequest) GetUpdateMask() string {
+	if x != nil {
+		return x.UpdateMask
+	}
+	return ""
+}
+
+type TestMemoryProviderRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Required. The role to test.
+	Kind          string `protobuf:"bytes,1,opt,name=kind,proto3" json:"kind,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *TestMemoryProviderRequest) Reset() {
+	*x = TestMemoryProviderRequest{}
+	mi := &file_api_memory_service_proto_msgTypes[29]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *TestMemoryProviderRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*TestMemoryProviderRequest) ProtoMessage() {}
+
+func (x *TestMemoryProviderRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_api_memory_service_proto_msgTypes[29]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use TestMemoryProviderRequest.ProtoReflect.Descriptor instead.
+func (*TestMemoryProviderRequest) Descriptor() ([]byte, []int) {
+	return file_api_memory_service_proto_rawDescGZIP(), []int{29}
+}
+
+func (x *TestMemoryProviderRequest) GetKind() string {
+	if x != nil {
+		return x.Kind
+	}
+	return ""
+}
+
+type MemoryProviderTestResult struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Whether the provider answered successfully.
+	Ok bool `protobuf:"varint,1,opt,name=ok,proto3" json:"ok,omitempty"`
+	// The classified error code when it did not.
+	ErrorCode string `protobuf:"bytes,2,opt,name=error_code,json=errorCode,proto3" json:"error_code,omitempty"`
+	// A safe explanation when it did not.
+	ErrorMessage string `protobuf:"bytes,3,opt,name=error_message,json=errorMessage,proto3" json:"error_message,omitempty"`
+	// How long the round trip took.
+	LatencyMs int64 `protobuf:"varint,4,opt,name=latency_ms,json=latencyMs,proto3" json:"latency_ms,omitempty"`
+	// The vector dimensions the provider returned, for an embedding provider.
+	Dimensions int32 `protobuf:"varint,5,opt,name=dimensions,proto3" json:"dimensions,omitempty"`
+	// How many input units the provider reported.
+	InputUnits    int32 `protobuf:"varint,6,opt,name=input_units,json=inputUnits,proto3" json:"input_units,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *MemoryProviderTestResult) Reset() {
+	*x = MemoryProviderTestResult{}
+	mi := &file_api_memory_service_proto_msgTypes[30]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *MemoryProviderTestResult) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*MemoryProviderTestResult) ProtoMessage() {}
+
+func (x *MemoryProviderTestResult) ProtoReflect() protoreflect.Message {
+	mi := &file_api_memory_service_proto_msgTypes[30]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use MemoryProviderTestResult.ProtoReflect.Descriptor instead.
+func (*MemoryProviderTestResult) Descriptor() ([]byte, []int) {
+	return file_api_memory_service_proto_rawDescGZIP(), []int{30}
+}
+
+func (x *MemoryProviderTestResult) GetOk() bool {
+	if x != nil {
+		return x.Ok
+	}
+	return false
+}
+
+func (x *MemoryProviderTestResult) GetErrorCode() string {
+	if x != nil {
+		return x.ErrorCode
+	}
+	return ""
+}
+
+func (x *MemoryProviderTestResult) GetErrorMessage() string {
+	if x != nil {
+		return x.ErrorMessage
+	}
+	return ""
+}
+
+func (x *MemoryProviderTestResult) GetLatencyMs() int64 {
+	if x != nil {
+		return x.LatencyMs
+	}
+	return 0
+}
+
+func (x *MemoryProviderTestResult) GetDimensions() int32 {
+	if x != nil {
+		return x.Dimensions
+	}
+	return 0
+}
+
+func (x *MemoryProviderTestResult) GetInputUnits() int32 {
+	if x != nil {
+		return x.InputUnits
+	}
+	return 0
+}
+
 var File_api_memory_service_proto protoreflect.FileDescriptor
 
 const file_api_memory_service_proto_rawDesc = "" +
@@ -2042,7 +2663,7 @@ const file_api_memory_service_proto_rawDesc = "" +
 	"createTime\x12@\n" +
 	"\vupdate_time\x18\r \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +
 	"updateTime\x12K\n" +
-	"\x11last_indexed_time\x18\x0e \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\x0flastIndexedTime\"\xde\x02\n" +
+	"\x11last_indexed_time\x18\x0e \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\x0flastIndexedTime\"\x87\x03\n" +
 	"\x16MemorySourceInspection\x12/\n" +
 	"\x06source\x18\x01 \x01(\v2\x17.memos.api.MemorySourceR\x06source\x12\x1f\n" +
 	"\vchunk_count\x18\x02 \x01(\x05R\n" +
@@ -2052,7 +2673,8 @@ const file_api_memory_service_proto_rawDesc = "" +
 	"\x0estored_ai_text\x18\x05 \x01(\tR\fstoredAiText\x120\n" +
 	"\x14external_ai_exposure\x18\x06 \x01(\tR\x12externalAiExposure\x12)\n" +
 	"\x10derived_memories\x18\a \x01(\x05R\x0fderivedMemories\x12!\n" +
-	"\fpending_jobs\x18\b \x01(\x05R\vpendingJobs\"\xa9\x04\n" +
+	"\fpending_jobs\x18\b \x01(\x05R\vpendingJobs\x12'\n" +
+	"\x0fembedding_count\x18\t \x01(\x05R\x0eembeddingCount\"\xa9\x04\n" +
 	"\tMemoryJob\x12\x15\n" +
 	"\x03uid\x18\x01 \x01(\tB\x03\xe0A\bR\x03uid\x12,\n" +
 	"\x04kind\x18\x02 \x01(\x0e2\x18.memos.api.MemoryJobKindR\x04kind\x12<\n" +
@@ -2090,7 +2712,7 @@ const file_api_memory_service_proto_rawDesc = "" +
 	"after_hash\x18\n" +
 	" \x01(\tR\tafterHash\x12\x16\n" +
 	"\x06detail\x18\v \x01(\tR\x06detail\x12%\n" +
-	"\x0ecorrelation_id\x18\f \x01(\tR\rcorrelationId\"\xfc\x02\n" +
+	"\x0ecorrelation_id\x18\f \x01(\tR\rcorrelationId\"\xd9\x03\n" +
 	"\x0eMemoryOverview\x12!\n" +
 	"\fsource_count\x18\x01 \x01(\x05R\vsourceCount\x12\x1d\n" +
 	"\n" +
@@ -2106,7 +2728,9 @@ const file_api_memory_service_proto_rawDesc = "" +
 	"spaceCount\x12*\n" +
 	"\x11pending_job_count\x18\t \x01(\x05R\x0fpendingJobCount\x12(\n" +
 	"\x10failed_job_count\x18\n" +
-	" \x01(\x05R\x0efailedJobCount\"\x1a\n" +
+	" \x01(\x05R\x0efailedJobCount\x12'\n" +
+	"\x0fembedding_count\x18\v \x01(\x05R\x0eembeddingCount\x122\n" +
+	"\x15embedding_cache_count\x18\f \x01(\x05R\x13embeddingCacheCount\"\x1a\n" +
 	"\x18GetMemoryOverviewRequest\"D\n" +
 	"\x17ListMemorySpacesRequest\x12)\n" +
 	"\x10include_archived\x18\x01 \x01(\bR\x0fincludeArchived\"W\n" +
@@ -2169,7 +2793,61 @@ const file_api_memory_service_proto_rawDesc = "" +
 	"\x0fprojected_count\x18\x01 \x01(\x05R\x0eprojectedCount\x12#\n" +
 	"\rchanged_count\x18\x02 \x01(\x05R\fchangedCount\x12#\n" +
 	"\rdeleted_count\x18\x03 \x01(\x05R\fdeletedCount\x12!\n" +
-	"\ffailed_count\x18\x04 \x01(\x05R\vfailedCount*\xb2\x01\n" +
+	"\ffailed_count\x18\x04 \x01(\x05R\vfailedCount\"\xd1\x04\n" +
+	"\x14MemoryProviderConfig\x12\x17\n" +
+	"\x04kind\x18\x01 \x01(\tB\x03\xe0A\bR\x04kind\x12\x1a\n" +
+	"\bprovider\x18\x02 \x01(\tR\bprovider\x12\x19\n" +
+	"\bbase_url\x18\x03 \x01(\tR\abaseUrl\x12\x14\n" +
+	"\x05model\x18\x04 \x01(\tR\x05model\x12\x1e\n" +
+	"\n" +
+	"dimensions\x18\x05 \x01(\x05R\n" +
+	"dimensions\x12%\n" +
+	"\x0ecredential_env\x18\x06 \x01(\tR\rcredentialEnv\x12*\n" +
+	"\x0ecredential_set\x18\a \x01(\bB\x03\xe0A\x03R\rcredentialSet\x12'\n" +
+	"\x0fmax_concurrency\x18\b \x01(\x05R\x0emaxConcurrency\x12.\n" +
+	"\x13requests_per_minute\x18\t \x01(\x05R\x11requestsPerMinute\x12\x1d\n" +
+	"\n" +
+	"batch_size\x18\n" +
+	" \x01(\x05R\tbatchSize\x12'\n" +
+	"\x0ftimeout_seconds\x18\v \x01(\x05R\x0etimeoutSeconds\x12\x1f\n" +
+	"\vmax_retries\x18\f \x01(\x05R\n" +
+	"maxRetries\x12!\n" +
+	"\fworker_count\x18\r \x01(\x05R\vworkerCount\x12\x18\n" +
+	"\aenabled\x18\x0e \x01(\bR\aenabled\x12#\n" +
+	"\n" +
+	"generation\x18\x0f \x01(\x03B\x03\xe0A\x03R\n" +
+	"generation\x12<\n" +
+	"\x06status\x18\x10 \x01(\v2\x1f.memos.api.MemoryProviderStatusB\x03\xe0A\x03R\x06status\"\xc5\x02\n" +
+	"\x14MemoryProviderStatus\x12\x18\n" +
+	"\ahealthy\x18\x01 \x01(\bR\ahealthy\x121\n" +
+	"\x14consecutive_failures\x18\x02 \x01(\x05R\x13consecutiveFailures\x12F\n" +
+	"\x11last_success_time\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampR\x0flastSuccessTime\x12&\n" +
+	"\x0flast_error_code\x18\x04 \x01(\tR\rlastErrorCode\x12B\n" +
+	"\x0flast_error_time\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampR\rlastErrorTime\x12,\n" +
+	"\x12last_error_message\x18\x06 \x01(\tR\x10lastErrorMessage\"\"\n" +
+	" ListMemoryProviderConfigsRequest\"o\n" +
+	"!ListMemoryProviderConfigsResponse\x12J\n" +
+	"\x10provider_configs\x18\x01 \x03(\v2\x1f.memos.api.MemoryProviderConfigR\x0fproviderConfigs\"9\n" +
+	"\x1eGetMemoryProviderConfigRequest\x12\x17\n" +
+	"\x04kind\x18\x01 \x01(\tB\x03\xe0A\x02R\x04kind\"\x93\x01\n" +
+	"!UpdateMemoryProviderConfigRequest\x12M\n" +
+	"\x0fprovider_config\x18\x01 \x01(\v2\x1f.memos.api.MemoryProviderConfigB\x03\xe0A\x02R\x0eproviderConfig\x12\x1f\n" +
+	"\vupdate_mask\x18\x02 \x01(\tR\n" +
+	"updateMask\"4\n" +
+	"\x19TestMemoryProviderRequest\x12\x17\n" +
+	"\x04kind\x18\x01 \x01(\tB\x03\xe0A\x02R\x04kind\"\xce\x01\n" +
+	"\x18MemoryProviderTestResult\x12\x0e\n" +
+	"\x02ok\x18\x01 \x01(\bR\x02ok\x12\x1d\n" +
+	"\n" +
+	"error_code\x18\x02 \x01(\tR\terrorCode\x12#\n" +
+	"\rerror_message\x18\x03 \x01(\tR\ferrorMessage\x12\x1d\n" +
+	"\n" +
+	"latency_ms\x18\x04 \x01(\x03R\tlatencyMs\x12\x1e\n" +
+	"\n" +
+	"dimensions\x18\x05 \x01(\x05R\n" +
+	"dimensions\x12\x1f\n" +
+	"\vinput_units\x18\x06 \x01(\x05R\n" +
+	"inputUnits*\xb2\x01\n" +
 	"\x10MemorySourceKind\x12\"\n" +
 	"\x1eMEMORY_SOURCE_KIND_UNSPECIFIED\x10\x00\x12\x1b\n" +
 	"\x17MEMORY_SOURCE_KIND_MEMO\x10\x01\x12\x1b\n" +
@@ -2195,7 +2873,7 @@ const file_api_memory_service_proto_rawDesc = "" +
 	"\x15MEMORY_JOB_STATE_DONE\x10\x04\x12\x1b\n" +
 	"\x17MEMORY_JOB_STATE_FAILED\x10\x05\x12\x1f\n" +
 	"\x1bMEMORY_JOB_STATE_SUPERSEDED\x10\x06\x12\x1e\n" +
-	"\x1aMEMORY_JOB_STATE_CANCELLED\x10\a2\xf2\v\n" +
+	"\x1aMEMORY_JOB_STATE_CANCELLED\x10\a2\x8c\x11\n" +
 	"\rMemoryService\x12t\n" +
 	"\x11GetMemoryOverview\x12#.memos.api.GetMemoryOverviewRequest\x1a\x19.memos.api.MemoryOverview\"\x1f\xdaA\x00\x82\xd3\xe4\x93\x02\x16\x12\x14/api/memory/overview\x12z\n" +
 	"\x10ListMemorySpaces\x12\".memos.api.ListMemorySpacesRequest\x1a#.memos.api.ListMemorySpacesResponse\"\x1d\xdaA\x00\x82\xd3\xe4\x93\x02\x14\x12\x12/api/memory/spaces\x12\x89\x01\n" +
@@ -2206,7 +2884,11 @@ const file_api_memory_service_proto_rawDesc = "" +
 	"\x1aUpdateMemorySourceControls\x12,.memos.api.UpdateMemorySourceControlsRequest\x1a\x17.memos.api.MemorySource\"6\xdaA\bkind,uid\x82\xd3\xe4\x93\x02%:\x01*2 /api/memory/sources/{kind}/{uid}\x12r\n" +
 	"\x0eListMemoryJobs\x12 .memos.api.ListMemoryJobsRequest\x1a!.memos.api.ListMemoryJobsResponse\"\x1b\xdaA\x00\x82\xd3\xe4\x93\x02\x12\x12\x10/api/memory/jobs\x12w\n" +
 	"\x0eRetryMemoryJob\x12 .memos.api.RetryMemoryJobRequest\x1a\x14.memos.api.MemoryJob\"-\xdaA\x03uid\x82\xd3\xe4\x93\x02!:\x01*\"\x1c/api/memory/jobs/{uid}:retry\x12\x88\x01\n" +
-	"\x15ListMemoryAuditEvents\x12'.memos.api.ListMemoryAuditEventsRequest\x1a(.memos.api.ListMemoryAuditEventsResponse\"\x1c\xdaA\x00\x82\xd3\xe4\x93\x02\x13\x12\x11/api/memory/audit\x12\x92\x01\n" +
+	"\x15ListMemoryAuditEvents\x12'.memos.api.ListMemoryAuditEventsRequest\x1a(.memos.api.ListMemoryAuditEventsResponse\"\x1c\xdaA\x00\x82\xd3\xe4\x93\x02\x13\x12\x11/api/memory/audit\x12\x98\x01\n" +
+	"\x19ListMemoryProviderConfigs\x12+.memos.api.ListMemoryProviderConfigsRequest\x1a,.memos.api.ListMemoryProviderConfigsResponse\" \xdaA\x00\x82\xd3\xe4\x93\x02\x17\x12\x15/api/memory/providers\x12\x92\x01\n" +
+	"\x17GetMemoryProviderConfig\x12).memos.api.GetMemoryProviderConfigRequest\x1a\x1f.memos.api.MemoryProviderConfig\"+\xdaA\x04kind\x82\xd3\xe4\x93\x02\x1e\x12\x1c/api/memory/providers/{kind}\x12\xd0\x01\n" +
+	"\x1aUpdateMemoryProviderConfig\x12,.memos.api.UpdateMemoryProviderConfigRequest\x1a\x1f.memos.api.MemoryProviderConfig\"c\xdaA\x1bprovider_config,update_mask\x82\xd3\xe4\x93\x02?:\x0fprovider_config2,/api/memory/providers/{provider_config.kind}\x12\x94\x01\n" +
+	"\x12TestMemoryProvider\x12$.memos.api.TestMemoryProviderRequest\x1a#.memos.api.MemoryProviderTestResult\"3\xdaA\x04kind\x82\xd3\xe4\x93\x02&:\x01*\"!/api/memory/providers/{kind}:test\x12\x92\x01\n" +
 	"\x16ReconcileMemorySources\x12(.memos.api.ReconcileMemorySourcesRequest\x1a).memos.api.ReconcileMemorySourcesResponse\"#\xdaA\x00\x82\xd3\xe4\x93\x02\x1a:\x01*\"\x15/api/memory:reconcileB\x91\x01\n" +
 	"\rcom.memos.apiB\x12MemoryServiceProtoP\x01Z'github.com/usememos/memos/proto/gen/api\xa2\x02\x03MAX\xaa\x02\tMemos.Api\xca\x02\tMemos\\Api\xe2\x02\x15Memos\\Api\\GPBMetadata\xea\x02\n" +
 	"Memos::Apib\x06proto3"
@@ -2224,7 +2906,7 @@ func file_api_memory_service_proto_rawDescGZIP() []byte {
 }
 
 var file_api_memory_service_proto_enumTypes = make([]protoimpl.EnumInfo, 4)
-var file_api_memory_service_proto_msgTypes = make([]protoimpl.MessageInfo, 23)
+var file_api_memory_service_proto_msgTypes = make([]protoimpl.MessageInfo, 31)
 var file_api_memory_service_proto_goTypes = []any{
 	(MemorySourceKind)(0),                     // 0: memos.api.MemorySourceKind
 	(MemorySourceStatus)(0),                   // 1: memos.api.MemorySourceStatus
@@ -2253,25 +2935,33 @@ var file_api_memory_service_proto_goTypes = []any{
 	(*ListMemoryAuditEventsResponse)(nil),     // 24: memos.api.ListMemoryAuditEventsResponse
 	(*ReconcileMemorySourcesRequest)(nil),     // 25: memos.api.ReconcileMemorySourcesRequest
 	(*ReconcileMemorySourcesResponse)(nil),    // 26: memos.api.ReconcileMemorySourcesResponse
-	(*timestamppb.Timestamp)(nil),             // 27: google.protobuf.Timestamp
+	(*MemoryProviderConfig)(nil),              // 27: memos.api.MemoryProviderConfig
+	(*MemoryProviderStatus)(nil),              // 28: memos.api.MemoryProviderStatus
+	(*ListMemoryProviderConfigsRequest)(nil),  // 29: memos.api.ListMemoryProviderConfigsRequest
+	(*ListMemoryProviderConfigsResponse)(nil), // 30: memos.api.ListMemoryProviderConfigsResponse
+	(*GetMemoryProviderConfigRequest)(nil),    // 31: memos.api.GetMemoryProviderConfigRequest
+	(*UpdateMemoryProviderConfigRequest)(nil), // 32: memos.api.UpdateMemoryProviderConfigRequest
+	(*TestMemoryProviderRequest)(nil),         // 33: memos.api.TestMemoryProviderRequest
+	(*MemoryProviderTestResult)(nil),          // 34: memos.api.MemoryProviderTestResult
+	(*timestamppb.Timestamp)(nil),             // 35: google.protobuf.Timestamp
 }
 var file_api_memory_service_proto_depIdxs = []int32{
-	27, // 0: memos.api.MemorySpace.create_time:type_name -> google.protobuf.Timestamp
-	27, // 1: memos.api.MemorySpace.update_time:type_name -> google.protobuf.Timestamp
+	35, // 0: memos.api.MemorySpace.create_time:type_name -> google.protobuf.Timestamp
+	35, // 1: memos.api.MemorySpace.update_time:type_name -> google.protobuf.Timestamp
 	0,  // 2: memos.api.MemorySource.kind:type_name -> memos.api.MemorySourceKind
 	5,  // 3: memos.api.MemorySource.detections:type_name -> memos.api.MemoryDetection
 	1,  // 4: memos.api.MemorySource.status:type_name -> memos.api.MemorySourceStatus
-	27, // 5: memos.api.MemorySource.create_time:type_name -> google.protobuf.Timestamp
-	27, // 6: memos.api.MemorySource.update_time:type_name -> google.protobuf.Timestamp
-	27, // 7: memos.api.MemorySource.last_indexed_time:type_name -> google.protobuf.Timestamp
+	35, // 5: memos.api.MemorySource.create_time:type_name -> google.protobuf.Timestamp
+	35, // 6: memos.api.MemorySource.update_time:type_name -> google.protobuf.Timestamp
+	35, // 7: memos.api.MemorySource.last_indexed_time:type_name -> google.protobuf.Timestamp
 	6,  // 8: memos.api.MemorySourceInspection.source:type_name -> memos.api.MemorySource
 	2,  // 9: memos.api.MemoryJob.kind:type_name -> memos.api.MemoryJobKind
 	0,  // 10: memos.api.MemoryJob.source_kind:type_name -> memos.api.MemorySourceKind
 	3,  // 11: memos.api.MemoryJob.state:type_name -> memos.api.MemoryJobState
-	27, // 12: memos.api.MemoryJob.next_run_time:type_name -> google.protobuf.Timestamp
-	27, // 13: memos.api.MemoryJob.create_time:type_name -> google.protobuf.Timestamp
-	27, // 14: memos.api.MemoryJob.update_time:type_name -> google.protobuf.Timestamp
-	27, // 15: memos.api.MemoryAuditEvent.event_time:type_name -> google.protobuf.Timestamp
+	35, // 12: memos.api.MemoryJob.next_run_time:type_name -> google.protobuf.Timestamp
+	35, // 13: memos.api.MemoryJob.create_time:type_name -> google.protobuf.Timestamp
+	35, // 14: memos.api.MemoryJob.update_time:type_name -> google.protobuf.Timestamp
+	35, // 15: memos.api.MemoryAuditEvent.event_time:type_name -> google.protobuf.Timestamp
 	4,  // 16: memos.api.ListMemorySpacesResponse.memory_spaces:type_name -> memos.api.MemorySpace
 	4,  // 17: memos.api.CreateMemorySpaceRequest.memory_space:type_name -> memos.api.MemorySpace
 	4,  // 18: memos.api.UpdateMemorySpaceRequest.memory_space:type_name -> memos.api.MemorySpace
@@ -2284,33 +2974,46 @@ var file_api_memory_service_proto_depIdxs = []int32{
 	3,  // 25: memos.api.ListMemoryJobsRequest.state:type_name -> memos.api.MemoryJobState
 	8,  // 26: memos.api.ListMemoryJobsResponse.memory_jobs:type_name -> memos.api.MemoryJob
 	9,  // 27: memos.api.ListMemoryAuditEventsResponse.audit_events:type_name -> memos.api.MemoryAuditEvent
-	11, // 28: memos.api.MemoryService.GetMemoryOverview:input_type -> memos.api.GetMemoryOverviewRequest
-	12, // 29: memos.api.MemoryService.ListMemorySpaces:input_type -> memos.api.ListMemorySpacesRequest
-	14, // 30: memos.api.MemoryService.CreateMemorySpace:input_type -> memos.api.CreateMemorySpaceRequest
-	15, // 31: memos.api.MemoryService.UpdateMemorySpace:input_type -> memos.api.UpdateMemorySpaceRequest
-	16, // 32: memos.api.MemoryService.ListMemorySources:input_type -> memos.api.ListMemorySourcesRequest
-	18, // 33: memos.api.MemoryService.GetMemorySource:input_type -> memos.api.GetMemorySourceRequest
-	19, // 34: memos.api.MemoryService.UpdateMemorySourceControls:input_type -> memos.api.UpdateMemorySourceControlsRequest
-	20, // 35: memos.api.MemoryService.ListMemoryJobs:input_type -> memos.api.ListMemoryJobsRequest
-	22, // 36: memos.api.MemoryService.RetryMemoryJob:input_type -> memos.api.RetryMemoryJobRequest
-	23, // 37: memos.api.MemoryService.ListMemoryAuditEvents:input_type -> memos.api.ListMemoryAuditEventsRequest
-	25, // 38: memos.api.MemoryService.ReconcileMemorySources:input_type -> memos.api.ReconcileMemorySourcesRequest
-	10, // 39: memos.api.MemoryService.GetMemoryOverview:output_type -> memos.api.MemoryOverview
-	13, // 40: memos.api.MemoryService.ListMemorySpaces:output_type -> memos.api.ListMemorySpacesResponse
-	4,  // 41: memos.api.MemoryService.CreateMemorySpace:output_type -> memos.api.MemorySpace
-	4,  // 42: memos.api.MemoryService.UpdateMemorySpace:output_type -> memos.api.MemorySpace
-	17, // 43: memos.api.MemoryService.ListMemorySources:output_type -> memos.api.ListMemorySourcesResponse
-	7,  // 44: memos.api.MemoryService.GetMemorySource:output_type -> memos.api.MemorySourceInspection
-	6,  // 45: memos.api.MemoryService.UpdateMemorySourceControls:output_type -> memos.api.MemorySource
-	21, // 46: memos.api.MemoryService.ListMemoryJobs:output_type -> memos.api.ListMemoryJobsResponse
-	8,  // 47: memos.api.MemoryService.RetryMemoryJob:output_type -> memos.api.MemoryJob
-	24, // 48: memos.api.MemoryService.ListMemoryAuditEvents:output_type -> memos.api.ListMemoryAuditEventsResponse
-	26, // 49: memos.api.MemoryService.ReconcileMemorySources:output_type -> memos.api.ReconcileMemorySourcesResponse
-	39, // [39:50] is the sub-list for method output_type
-	28, // [28:39] is the sub-list for method input_type
-	28, // [28:28] is the sub-list for extension type_name
-	28, // [28:28] is the sub-list for extension extendee
-	0,  // [0:28] is the sub-list for field type_name
+	28, // 28: memos.api.MemoryProviderConfig.status:type_name -> memos.api.MemoryProviderStatus
+	35, // 29: memos.api.MemoryProviderStatus.last_success_time:type_name -> google.protobuf.Timestamp
+	35, // 30: memos.api.MemoryProviderStatus.last_error_time:type_name -> google.protobuf.Timestamp
+	27, // 31: memos.api.ListMemoryProviderConfigsResponse.provider_configs:type_name -> memos.api.MemoryProviderConfig
+	27, // 32: memos.api.UpdateMemoryProviderConfigRequest.provider_config:type_name -> memos.api.MemoryProviderConfig
+	11, // 33: memos.api.MemoryService.GetMemoryOverview:input_type -> memos.api.GetMemoryOverviewRequest
+	12, // 34: memos.api.MemoryService.ListMemorySpaces:input_type -> memos.api.ListMemorySpacesRequest
+	14, // 35: memos.api.MemoryService.CreateMemorySpace:input_type -> memos.api.CreateMemorySpaceRequest
+	15, // 36: memos.api.MemoryService.UpdateMemorySpace:input_type -> memos.api.UpdateMemorySpaceRequest
+	16, // 37: memos.api.MemoryService.ListMemorySources:input_type -> memos.api.ListMemorySourcesRequest
+	18, // 38: memos.api.MemoryService.GetMemorySource:input_type -> memos.api.GetMemorySourceRequest
+	19, // 39: memos.api.MemoryService.UpdateMemorySourceControls:input_type -> memos.api.UpdateMemorySourceControlsRequest
+	20, // 40: memos.api.MemoryService.ListMemoryJobs:input_type -> memos.api.ListMemoryJobsRequest
+	22, // 41: memos.api.MemoryService.RetryMemoryJob:input_type -> memos.api.RetryMemoryJobRequest
+	23, // 42: memos.api.MemoryService.ListMemoryAuditEvents:input_type -> memos.api.ListMemoryAuditEventsRequest
+	29, // 43: memos.api.MemoryService.ListMemoryProviderConfigs:input_type -> memos.api.ListMemoryProviderConfigsRequest
+	31, // 44: memos.api.MemoryService.GetMemoryProviderConfig:input_type -> memos.api.GetMemoryProviderConfigRequest
+	32, // 45: memos.api.MemoryService.UpdateMemoryProviderConfig:input_type -> memos.api.UpdateMemoryProviderConfigRequest
+	33, // 46: memos.api.MemoryService.TestMemoryProvider:input_type -> memos.api.TestMemoryProviderRequest
+	25, // 47: memos.api.MemoryService.ReconcileMemorySources:input_type -> memos.api.ReconcileMemorySourcesRequest
+	10, // 48: memos.api.MemoryService.GetMemoryOverview:output_type -> memos.api.MemoryOverview
+	13, // 49: memos.api.MemoryService.ListMemorySpaces:output_type -> memos.api.ListMemorySpacesResponse
+	4,  // 50: memos.api.MemoryService.CreateMemorySpace:output_type -> memos.api.MemorySpace
+	4,  // 51: memos.api.MemoryService.UpdateMemorySpace:output_type -> memos.api.MemorySpace
+	17, // 52: memos.api.MemoryService.ListMemorySources:output_type -> memos.api.ListMemorySourcesResponse
+	7,  // 53: memos.api.MemoryService.GetMemorySource:output_type -> memos.api.MemorySourceInspection
+	6,  // 54: memos.api.MemoryService.UpdateMemorySourceControls:output_type -> memos.api.MemorySource
+	21, // 55: memos.api.MemoryService.ListMemoryJobs:output_type -> memos.api.ListMemoryJobsResponse
+	8,  // 56: memos.api.MemoryService.RetryMemoryJob:output_type -> memos.api.MemoryJob
+	24, // 57: memos.api.MemoryService.ListMemoryAuditEvents:output_type -> memos.api.ListMemoryAuditEventsResponse
+	30, // 58: memos.api.MemoryService.ListMemoryProviderConfigs:output_type -> memos.api.ListMemoryProviderConfigsResponse
+	27, // 59: memos.api.MemoryService.GetMemoryProviderConfig:output_type -> memos.api.MemoryProviderConfig
+	27, // 60: memos.api.MemoryService.UpdateMemoryProviderConfig:output_type -> memos.api.MemoryProviderConfig
+	34, // 61: memos.api.MemoryService.TestMemoryProvider:output_type -> memos.api.MemoryProviderTestResult
+	26, // 62: memos.api.MemoryService.ReconcileMemorySources:output_type -> memos.api.ReconcileMemorySourcesResponse
+	48, // [48:63] is the sub-list for method output_type
+	33, // [33:48] is the sub-list for method input_type
+	33, // [33:33] is the sub-list for extension type_name
+	33, // [33:33] is the sub-list for extension extendee
+	0,  // [0:33] is the sub-list for field type_name
 }
 
 func init() { file_api_memory_service_proto_init() }
@@ -2325,7 +3028,7 @@ func file_api_memory_service_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_api_memory_service_proto_rawDesc), len(file_api_memory_service_proto_rawDesc)),
 			NumEnums:      4,
-			NumMessages:   23,
+			NumMessages:   31,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

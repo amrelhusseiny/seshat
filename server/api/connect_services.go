@@ -928,3 +928,35 @@ func (s *ConnectServiceHandler) ReconcileMemorySources(ctx context.Context, req 
 	}
 	return connect.NewResponse(resp), nil
 }
+
+func (s *ConnectServiceHandler) ListMemoryProviderConfigs(ctx context.Context, req *connect.Request[apipb.ListMemoryProviderConfigsRequest]) (*connect.Response[apipb.ListMemoryProviderConfigsResponse], error) {
+	resp, err := s.APIService.ListMemoryProviderConfigs(ctx, req.Msg)
+	if err != nil {
+		return nil, convertGRPCError(err)
+	}
+	return connect.NewResponse(resp), nil
+}
+
+func (s *ConnectServiceHandler) GetMemoryProviderConfig(ctx context.Context, req *connect.Request[apipb.GetMemoryProviderConfigRequest]) (*connect.Response[apipb.MemoryProviderConfig], error) {
+	resp, err := s.APIService.GetMemoryProviderConfig(ctx, req.Msg)
+	if err != nil {
+		return nil, convertGRPCError(err)
+	}
+	return connect.NewResponse(resp), nil
+}
+
+func (s *ConnectServiceHandler) UpdateMemoryProviderConfig(ctx context.Context, req *connect.Request[apipb.UpdateMemoryProviderConfigRequest]) (*connect.Response[apipb.MemoryProviderConfig], error) {
+	resp, err := s.APIService.UpdateMemoryProviderConfig(ctx, req.Msg)
+	if err != nil {
+		return nil, convertGRPCError(err)
+	}
+	return connect.NewResponse(resp), nil
+}
+
+func (s *ConnectServiceHandler) TestMemoryProvider(ctx context.Context, req *connect.Request[apipb.TestMemoryProviderRequest]) (*connect.Response[apipb.MemoryProviderTestResult], error) {
+	resp, err := s.APIService.TestMemoryProvider(ctx, req.Msg)
+	if err != nil {
+		return nil, convertGRPCError(err)
+	}
+	return connect.NewResponse(resp), nil
+}

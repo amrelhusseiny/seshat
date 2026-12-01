@@ -981,6 +981,126 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/Status'
+    /api/memory/providers:
+        get:
+            tags:
+                - MemoryService
+            description: |-
+                ListMemoryProviderConfigs lists the independently configurable AI roles:
+                 embedding, extraction and dreaming.
+            operationId: MemoryService_ListMemoryProviderConfigs
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ListMemoryProviderConfigsResponse'
+                default:
+                    description: Default error response
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Status'
+    /api/memory/providers/{kind}:
+        get:
+            tags:
+                - MemoryService
+            description: GetMemoryProviderConfig returns one provider role.
+            operationId: MemoryService_GetMemoryProviderConfig
+            parameters:
+                - name: kind
+                  in: path
+                  description: 'Required. The role: "embedding", "extraction" or "dream".'
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/MemoryProviderConfig'
+                default:
+                    description: Default error response
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Status'
+    /api/memory/providers/{kind}:test:
+        post:
+            tags:
+                - MemoryService
+            description: |-
+                TestMemoryProvider sends one small request through the gateway to prove a
+                 configuration works. It is the only memory call whose purpose is an
+                 external request, and it is restricted to administrators.
+            operationId: MemoryService_TestMemoryProvider
+            parameters:
+                - name: kind
+                  in: path
+                  description: Required. The role to test.
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/TestMemoryProviderRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/MemoryProviderTestResult'
+                default:
+                    description: Default error response
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Status'
+    /api/memory/providers/{provider_config.kind}:
+        patch:
+            tags:
+                - MemoryService
+            description: |-
+                UpdateMemoryProviderConfig saves one role's non-secret settings. Only an
+                 administrator may change providers; AI stays disabled until enabled here.
+            operationId: MemoryService_UpdateMemoryProviderConfig
+            parameters:
+                - name: provider_config.kind
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+                - name: updateMask
+                  in: query
+                  description: Optional. The fields to update. An empty mask updates every editable field.
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/MemoryProviderConfig'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/MemoryProviderConfig'
+                default:
+                    description: Default error response
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Status'
     /api/memory/sources:
         get:
             tags:
@@ -5120,6 +5240,13 @@ components:
                         $ref: '#/components/schemas/MemoryJob'
                 nextPageToken:
                     type: string
+        ListMemoryProviderConfigsResponse:
+            type: object
+            properties:
+                providerConfigs:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/MemoryProviderConfig'
         ListMemorySourcesResponse:
             type: object
             properties:
@@ -5749,7 +5876,139 @@ components:
                     type: integer
                     description: How many jobs failed.
                     format: int32
+                embeddingCount:
+                    type: integer
+                    description: How many chunk vectors are stored.
+                    format: int32
+                embeddingCacheCount:
+                    type: integer
+                    description: How many reusable vectors the embedding cache holds.
+                    format: int32
             description: MemoryOverview is the state of the memory subsystem.
+        MemoryProviderConfig:
+            type: object
+            properties:
+                kind:
+                    type: string
+                    description: 'The role: "embedding", "extraction" or "dream".'
+                provider:
+                    type: string
+                    description: 'The provider implementation: "openai_compatible" or "fake".'
+                baseUrl:
+                    type: string
+                    description: The base URL of an OpenAI-compatible API, without a trailing slash.
+                model:
+                    type: string
+                    description: The model name.
+                dimensions:
+                    type: integer
+                    description: |-
+                        The expected vector dimensions for an embedding provider. Zero accepts the
+                         model's own size.
+                    format: int32
+                credentialEnv:
+                    type: string
+                    description: The name of the environment variable that holds the credential.
+                credentialSet:
+                    readOnly: true
+                    type: boolean
+                    description: Output only. Whether that environment variable currently has a value.
+                maxConcurrency:
+                    type: integer
+                    description: The authoritative limit on simultaneous provider calls.
+                    format: int32
+                requestsPerMinute:
+                    type: integer
+                    description: |-
+                        The client-side request limit per minute. Zero disables client-side
+                         rate limiting.
+                    format: int32
+                batchSize:
+                    type: integer
+                    description: How many inputs one provider request may carry.
+                    format: int32
+                timeoutSeconds:
+                    type: integer
+                    description: The per-request timeout in seconds.
+                    format: int32
+                maxRetries:
+                    type: integer
+                    description: How many transient failures the gateway retries before failing the job.
+                    format: int32
+                workerCount:
+                    type: integer
+                    description: |-
+                        How many workers this role runs. Provider concurrency still caps the
+                         simultaneous calls.
+                    format: int32
+                enabled:
+                    type: boolean
+                    description: Whether the role is enabled. It is off until an administrator turns it on.
+                generation:
+                    readOnly: true
+                    type: string
+                    description: |-
+                        Output only. The vector space generation. It advances when provider, model
+                         or dimensions change, and old vectors are never mixed with new ones.
+                status:
+                    readOnly: true
+                    allOf:
+                        - $ref: '#/components/schemas/MemoryProviderStatus'
+                    description: Output only. The last known health of this role.
+            description: |-
+                MemoryProviderConfig is one AI role's runtime configuration. Credentials are
+                 never returned or accepted here: credential_env names the environment
+                 variable that holds the key, and credential_set reports whether it is set.
+        MemoryProviderStatus:
+            type: object
+            properties:
+                healthy:
+                    type: boolean
+                    description: |-
+                        Whether the last calls succeeded. Three consecutive failures mark a
+                         provider unhealthy.
+                consecutiveFailures:
+                    type: integer
+                    description: How many failures happened in a row.
+                    format: int32
+                lastSuccessTime:
+                    type: string
+                    description: Output only. When the last call succeeded.
+                    format: date-time
+                lastErrorCode:
+                    type: string
+                    description: The classified code of the last failure.
+                lastErrorTime:
+                    type: string
+                    description: Output only. When the last failure happened.
+                    format: date-time
+                lastErrorMessage:
+                    type: string
+                    description: A safe explanation of the last failure.
+            description: MemoryProviderStatus is the last known health of one provider role.
+        MemoryProviderTestResult:
+            type: object
+            properties:
+                ok:
+                    type: boolean
+                    description: Whether the provider answered successfully.
+                errorCode:
+                    type: string
+                    description: The classified error code when it did not.
+                errorMessage:
+                    type: string
+                    description: A safe explanation when it did not.
+                latencyMs:
+                    type: string
+                    description: How long the round trip took.
+                dimensions:
+                    type: integer
+                    description: The vector dimensions the provider returned, for an embedding provider.
+                    format: int32
+                inputUnits:
+                    type: integer
+                    description: How many input units the provider reported.
+                    format: int32
         MemorySource:
             type: object
             properties:
@@ -5853,6 +6112,12 @@ components:
                 pendingJobs:
                     type: integer
                     description: How many queued or running jobs target this source.
+                    format: int32
+                embeddingCount:
+                    type: integer
+                    description: |-
+                        How many chunk vectors are stored for this source in the current
+                         generation.
                     format: int32
             description: |-
                 MemorySourceInspection describes exactly what the AI subsystem stores for a
@@ -6540,6 +6805,14 @@ components:
                     type: string
                     description: Optional. The recipient email address. If omitted, the current user's email address is used.
             description: Request message for InstanceService.TestInstanceEmailSetting.
+        TestMemoryProviderRequest:
+            required:
+                - kind
+            type: object
+            properties:
+                kind:
+                    type: string
+                    description: Required. The role to test.
         UpdateMemorySourceControlsRequest:
             required:
                 - kind

@@ -326,3 +326,20 @@ func (d *Database) GetJobByUID(ctx context.Context, uid string) (*Job, error) {
 	}
 	return job, nil
 }
+
+// RequeueRunningJobs returns jobs left RUNNING by a previous process to the
+// queue. A process that died mid-job must not strand work: the worker re-checks
+// the source version before spending a request, so requeueing is always safe.
+func (d *Database) RequeueRunningJobs(ctx context.Context) (int64, error) {
+	result, err := d.db.ExecContext(ctx, `
+UPDATE job SET state = 'QUEUED', next_run_ts = ?, updated_ts = ?
+WHERE state = 'RUNNING'`, d.now().Unix(), d.now().Unix())
+	if err != nil {
+		return 0, errors.Wrap(err, "requeue running jobs")
+	}
+	affected, err := result.RowsAffected()
+	if err != nil {
+		return 0, errors.Wrap(err, "requeue running job rows")
+	}
+	return affected, nil
+}

@@ -15,7 +15,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file api/memory_service.proto.
  */
 export const file_api_memory_service: GenFile = /*@__PURE__*/
-  fileDesc("ChhhcGkvbWVtb3J5X3NlcnZpY2UucHJvdG8SCW1lbW9zLmFwaSLGAQoLTWVtb3J5U3BhY2USEAoDdWlkGAEgASgJQgPgQQgSEgoFdGl0bGUYAiABKAlCA+BBAhITCgtkZXNjcmlwdGlvbhgDIAEoCRIQCghhcmNoaXZlZBgEIAEoCBI0CgtjcmVhdGVfdGltZRgFIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBCA+BBAxI0Cgt1cGRhdGVfdGltZRgGIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBCA+BBAyIuCg9NZW1vcnlEZXRlY3Rpb24SDAoEa2luZBgBIAEoCRINCgVjb3VudBgCIAEoBSLpAwoMTWVtb3J5U291cmNlEikKBGtpbmQYASABKA4yGy5tZW1vcy5hcGkuTWVtb3J5U291cmNlS2luZBILCgN1aWQYAiABKAkSDQoFc3BhY2UYAyABKAkSDwoHY3JlYXRvchgEIAEoCRIYChBvYnNlcnZlZF92ZXJzaW9uGAUgASgJEhUKDW9yaWdpbmFsX2hhc2gYBiABKAkSFgoOc2FuaXRpemVkX2hhc2gYByABKAkSLgoKZGV0ZWN0aW9ucxgIIAMoCzIaLm1lbW9zLmFwaS5NZW1vcnlEZXRlY3Rpb24SGQoRaW5jbHVkZV9pbl9tZW1vcnkYCSABKAgSFgoOYWxsb3dfZHJlYW1pbmcYCiABKAgSLQoGc3RhdHVzGAsgASgOMh0ubWVtb3MuYXBpLk1lbW9yeVNvdXJjZVN0YXR1cxI0CgtjcmVhdGVfdGltZRgMIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBCA+BBAxI0Cgt1cGRhdGVfdGltZRgNIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBCA+BBAxI6ChFsYXN0X2luZGV4ZWRfdGltZRgOIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBCA+BBAyLsAQoWTWVtb3J5U291cmNlSW5zcGVjdGlvbhInCgZzb3VyY2UYASABKAsyFy5tZW1vcy5hcGkuTWVtb3J5U291cmNlEhMKC2NodW5rX2NvdW50GAIgASgFEhUKDXZlcnNpb25fY291bnQYAyABKAUSFwoPZGV0ZWN0ZWRfZmllbGRzGAQgASgFEhYKDnN0b3JlZF9haV90ZXh0GAUgASgJEhwKFGV4dGVybmFsX2FpX2V4cG9zdXJlGAYgASgJEhgKEGRlcml2ZWRfbWVtb3JpZXMYByABKAUSFAoMcGVuZGluZ19qb2JzGAggASgFIqkDCglNZW1vcnlKb2ISEAoDdWlkGAEgASgJQgPgQQgSJgoEa2luZBgCIAEoDjIYLm1lbW9zLmFwaS5NZW1vcnlKb2JLaW5kEjAKC3NvdXJjZV9raW5kGAMgASgOMhsubWVtb3MuYXBpLk1lbW9yeVNvdXJjZUtpbmQSEgoKc291cmNlX3VpZBgEIAEoCRIWCg5zb3VyY2VfdmVyc2lvbhgFIAEoCRIoCgVzdGF0ZRgGIAEoDjIZLm1lbW9zLmFwaS5NZW1vcnlKb2JTdGF0ZRIQCghhdHRlbXB0cxgHIAEoBRISCgplcnJvcl9jb2RlGAggASgJEhUKDWVycm9yX21lc3NhZ2UYCSABKAkSMQoNbmV4dF9ydW5fdGltZRgKIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASNAoLY3JlYXRlX3RpbWUYCyABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wQgPgQQMSNAoLdXBkYXRlX3RpbWUYDCABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wQgPgQQMimgIKEE1lbW9yeUF1ZGl0RXZlbnQSDwoCaWQYASABKANCA+BBAxIzCgpldmVudF90aW1lGAIgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcEID4EEDEhIKCmFjdG9yX2tpbmQYAyABKAkSEAoIYWN0b3JfaWQYBCABKAkSEQoJaW50ZXJmYWNlGAUgASgJEg4KBmFjdGlvbhgGIAEoCRITCgt0YXJnZXRfa2luZBgHIAEoCRIRCgl0YXJnZXRfaWQYCCABKAkSEwoLYmVmb3JlX2hhc2gYCSABKAkSEgoKYWZ0ZXJfaGFzaBgKIAEoCRIOCgZkZXRhaWwYCyABKAkSFgoOY29ycmVsYXRpb25faWQYDCABKAki9AEKDk1lbW9yeU92ZXJ2aWV3EhQKDHNvdXJjZV9jb3VudBgBIAEoBRISCgptZW1vX2NvdW50GAIgASgFEhIKCnRhc2tfY291bnQYAyABKAUSFgoOY2FsZW5kYXJfY291bnQYBCABKAUSFgoOZXhjbHVkZWRfY291bnQYBSABKAUSFQoNZGVsZXRlZF9jb3VudBgGIAEoBRITCgtjaHVua19jb3VudBgHIAEoBRITCgtzcGFjZV9jb3VudBgIIAEoBRIZChFwZW5kaW5nX2pvYl9jb3VudBgJIAEoBRIYChBmYWlsZWRfam9iX2NvdW50GAogASgFIhoKGEdldE1lbW9yeU92ZXJ2aWV3UmVxdWVzdCIzChdMaXN0TWVtb3J5U3BhY2VzUmVxdWVzdBIYChBpbmNsdWRlX2FyY2hpdmVkGAEgASgIIkkKGExpc3RNZW1vcnlTcGFjZXNSZXNwb25zZRItCg1tZW1vcnlfc3BhY2VzGAEgAygLMhYubWVtb3MuYXBpLk1lbW9yeVNwYWNlIk0KGENyZWF0ZU1lbW9yeVNwYWNlUmVxdWVzdBIxCgxtZW1vcnlfc3BhY2UYASABKAsyFi5tZW1vcy5hcGkuTWVtb3J5U3BhY2VCA+BBAiJiChhVcGRhdGVNZW1vcnlTcGFjZVJlcXVlc3QSMQoMbWVtb3J5X3NwYWNlGAEgASgLMhYubWVtb3MuYXBpLk1lbW9yeVNwYWNlQgPgQQISEwoLdXBkYXRlX21hc2sYAiABKAkiqgEKGExpc3RNZW1vcnlTb3VyY2VzUmVxdWVzdBIpCgRraW5kGAEgASgOMhsubWVtb3MuYXBpLk1lbW9yeVNvdXJjZUtpbmQSLQoGc3RhdHVzGAIgASgOMh0ubWVtb3MuYXBpLk1lbW9yeVNvdXJjZVN0YXR1cxINCgVzcGFjZRgDIAEoCRIRCglwYWdlX3NpemUYBCABKAUSEgoKcGFnZV90b2tlbhgFIAEoCSJlChlMaXN0TWVtb3J5U291cmNlc1Jlc3BvbnNlEi8KDm1lbW9yeV9zb3VyY2VzGAEgAygLMhcubWVtb3MuYXBpLk1lbW9yeVNvdXJjZRIXCg9uZXh0X3BhZ2VfdG9rZW4YAiABKAkiWgoWR2V0TWVtb3J5U291cmNlUmVxdWVzdBIuCgRraW5kGAEgASgOMhsubWVtb3MuYXBpLk1lbW9yeVNvdXJjZUtpbmRCA+BBAhIQCgN1aWQYAiABKAlCA+BBAiLpAQohVXBkYXRlTWVtb3J5U291cmNlQ29udHJvbHNSZXF1ZXN0Ei4KBGtpbmQYASABKA4yGy5tZW1vcy5hcGkuTWVtb3J5U291cmNlS2luZEID4EECEhAKA3VpZBgCIAEoCUID4EECEh4KEWluY2x1ZGVfaW5fbWVtb3J5GAMgASgISACIAQESGwoOYWxsb3dfZHJlYW1pbmcYBCABKAhIAYgBARISCgVzcGFjZRgFIAEoCUgCiAEBQhQKEl9pbmNsdWRlX2luX21lbW9yeUIRCg9fYWxsb3dfZHJlYW1pbmdCCAoGX3NwYWNlIpABChVMaXN0TWVtb3J5Sm9ic1JlcXVlc3QSJgoEa2luZBgBIAEoDjIYLm1lbW9zLmFwaS5NZW1vcnlKb2JLaW5kEigKBXN0YXRlGAIgASgOMhkubWVtb3MuYXBpLk1lbW9yeUpvYlN0YXRlEhEKCXBhZ2Vfc2l6ZRgDIAEoBRISCgpwYWdlX3Rva2VuGAQgASgJIlwKFkxpc3RNZW1vcnlKb2JzUmVzcG9uc2USKQoLbWVtb3J5X2pvYnMYASADKAsyFC5tZW1vcy5hcGkuTWVtb3J5Sm9iEhcKD25leHRfcGFnZV90b2tlbhgCIAEoCSIpChVSZXRyeU1lbW9yeUpvYlJlcXVlc3QSEAoDdWlkGAEgASgJQgPgQQIifQocTGlzdE1lbW9yeUF1ZGl0RXZlbnRzUmVxdWVzdBITCgt0YXJnZXRfa2luZBgBIAEoCRIRCgl0YXJnZXRfaWQYAiABKAkSDgoGYWN0aW9uGAMgASgJEhEKCXBhZ2Vfc2l6ZRgEIAEoBRISCgpwYWdlX3Rva2VuGAUgASgJImsKHUxpc3RNZW1vcnlBdWRpdEV2ZW50c1Jlc3BvbnNlEjEKDGF1ZGl0X2V2ZW50cxgBIAMoCzIbLm1lbW9zLmFwaS5NZW1vcnlBdWRpdEV2ZW50EhcKD25leHRfcGFnZV90b2tlbhgCIAEoCSIuCh1SZWNvbmNpbGVNZW1vcnlTb3VyY2VzUmVxdWVzdBINCgVzcGFjZRgBIAEoCSJ9Ch5SZWNvbmNpbGVNZW1vcnlTb3VyY2VzUmVzcG9uc2USFwoPcHJvamVjdGVkX2NvdW50GAEgASgFEhUKDWNoYW5nZWRfY291bnQYAiABKAUSFQoNZGVsZXRlZF9jb3VudBgDIAEoBRIUCgxmYWlsZWRfY291bnQYBCABKAUqsgEKEE1lbW9yeVNvdXJjZUtpbmQSIgoeTUVNT1JZX1NPVVJDRV9LSU5EX1VOU1BFQ0lGSUVEEAASGwoXTUVNT1JZX1NPVVJDRV9LSU5EX01FTU8QARIbChdNRU1PUllfU09VUkNFX0tJTkRfVEFTSxACEh8KG01FTU9SWV9TT1VSQ0VfS0lORF9DQUxFTkRBUhADEh8KG01FTU9SWV9TT1VSQ0VfS0lORF9FWFRFUk5BTBAEKqABChJNZW1vcnlTb3VyY2VTdGF0dXMSJAogTUVNT1JZX1NPVVJDRV9TVEFUVVNfVU5TUEVDSUZJRUQQABIfChtNRU1PUllfU09VUkNFX1NUQVRVU19BQ1RJVkUQARIhCh1NRU1PUllfU09VUkNFX1NUQVRVU19FWENMVURFRBACEiAKHE1FTU9SWV9TT1VSQ0VfU1RBVFVTX0RFTEVURUQQAyqgAQoNTWVtb3J5Sm9iS2luZBIfChtNRU1PUllfSk9CX0tJTkRfVU5TUEVDSUZJRUQQABIZChVNRU1PUllfSk9CX0tJTkRfRU1CRUQQARIbChdNRU1PUllfSk9CX0tJTkRfRVhUUkFDVBACEhkKFU1FTU9SWV9KT0JfS0lORF9EUkVBTRADEhsKF01FTU9SWV9KT0JfS0lORF9SRUlOREVYEAQqhwIKDk1lbW9yeUpvYlN0YXRlEiAKHE1FTU9SWV9KT0JfU1RBVEVfVU5TUEVDSUZJRUQQABIbChdNRU1PUllfSk9CX1NUQVRFX1FVRVVFRBABEhwKGE1FTU9SWV9KT0JfU1RBVEVfUlVOTklORxACEh8KG01FTU9SWV9KT0JfU1RBVEVfUkVUUllfV0FJVBADEhkKFU1FTU9SWV9KT0JfU1RBVEVfRE9ORRAEEhsKF01FTU9SWV9KT0JfU1RBVEVfRkFJTEVEEAUSHwobTUVNT1JZX0pPQl9TVEFURV9TVVBFUlNFREVEEAYSHgoaTUVNT1JZX0pPQl9TVEFURV9DQU5DRUxMRUQQBzLyCwoNTWVtb3J5U2VydmljZRJ0ChFHZXRNZW1vcnlPdmVydmlldxIjLm1lbW9zLmFwaS5HZXRNZW1vcnlPdmVydmlld1JlcXVlc3QaGS5tZW1vcy5hcGkuTWVtb3J5T3ZlcnZpZXciH9pBAILT5JMCFhIUL2FwaS9tZW1vcnkvb3ZlcnZpZXcSegoQTGlzdE1lbW9yeVNwYWNlcxIiLm1lbW9zLmFwaS5MaXN0TWVtb3J5U3BhY2VzUmVxdWVzdBojLm1lbW9zLmFwaS5MaXN0TWVtb3J5U3BhY2VzUmVzcG9uc2UiHdpBAILT5JMCFBISL2FwaS9tZW1vcnkvc3BhY2VzEokBChFDcmVhdGVNZW1vcnlTcGFjZRIjLm1lbW9zLmFwaS5DcmVhdGVNZW1vcnlTcGFjZVJlcXVlc3QaFi5tZW1vcy5hcGkuTWVtb3J5U3BhY2UiN9pBDG1lbW9yeV9zcGFjZYLT5JMCIjoMbWVtb3J5X3NwYWNlIhIvYXBpL21lbW9yeS9zcGFjZXMSqAEKEVVwZGF0ZU1lbW9yeVNwYWNlEiMubWVtb3MuYXBpLlVwZGF0ZU1lbW9yeVNwYWNlUmVxdWVzdBoWLm1lbW9zLmFwaS5NZW1vcnlTcGFjZSJW2kEYbWVtb3J5X3NwYWNlLHVwZGF0ZV9tYXNrgtPkkwI1OgxtZW1vcnlfc3BhY2UyJS9hcGkvbWVtb3J5L3NwYWNlcy97bWVtb3J5X3NwYWNlLnVpZH0SfgoRTGlzdE1lbW9yeVNvdXJjZXMSIy5tZW1vcy5hcGkuTGlzdE1lbW9yeVNvdXJjZXNSZXF1ZXN0GiQubWVtb3MuYXBpLkxpc3RNZW1vcnlTb3VyY2VzUmVzcG9uc2UiHtpBAILT5JMCFRITL2FwaS9tZW1vcnkvc291cmNlcxKMAQoPR2V0TWVtb3J5U291cmNlEiEubWVtb3MuYXBpLkdldE1lbW9yeVNvdXJjZVJlcXVlc3QaIS5tZW1vcy5hcGkuTWVtb3J5U291cmNlSW5zcGVjdGlvbiIz2kEIa2luZCx1aWSC0+STAiISIC9hcGkvbWVtb3J5L3NvdXJjZXMve2tpbmR9L3t1aWR9EpsBChpVcGRhdGVNZW1vcnlTb3VyY2VDb250cm9scxIsLm1lbW9zLmFwaS5VcGRhdGVNZW1vcnlTb3VyY2VDb250cm9sc1JlcXVlc3QaFy5tZW1vcy5hcGkuTWVtb3J5U291cmNlIjbaQQhraW5kLHVpZILT5JMCJToBKjIgL2FwaS9tZW1vcnkvc291cmNlcy97a2luZH0ve3VpZH0ScgoOTGlzdE1lbW9yeUpvYnMSIC5tZW1vcy5hcGkuTGlzdE1lbW9yeUpvYnNSZXF1ZXN0GiEubWVtb3MuYXBpLkxpc3RNZW1vcnlKb2JzUmVzcG9uc2UiG9pBAILT5JMCEhIQL2FwaS9tZW1vcnkvam9icxJ3Cg5SZXRyeU1lbW9yeUpvYhIgLm1lbW9zLmFwaS5SZXRyeU1lbW9yeUpvYlJlcXVlc3QaFC5tZW1vcy5hcGkuTWVtb3J5Sm9iIi3aQQN1aWSC0+STAiE6ASoiHC9hcGkvbWVtb3J5L2pvYnMve3VpZH06cmV0cnkSiAEKFUxpc3RNZW1vcnlBdWRpdEV2ZW50cxInLm1lbW9zLmFwaS5MaXN0TWVtb3J5QXVkaXRFdmVudHNSZXF1ZXN0GigubWVtb3MuYXBpLkxpc3RNZW1vcnlBdWRpdEV2ZW50c1Jlc3BvbnNlIhzaQQCC0+STAhMSES9hcGkvbWVtb3J5L2F1ZGl0EpIBChZSZWNvbmNpbGVNZW1vcnlTb3VyY2VzEigubWVtb3MuYXBpLlJlY29uY2lsZU1lbW9yeVNvdXJjZXNSZXF1ZXN0GikubWVtb3MuYXBpLlJlY29uY2lsZU1lbW9yeVNvdXJjZXNSZXNwb25zZSIj2kEAgtPkkwIaOgEqIhUvYXBpL21lbW9yeTpyZWNvbmNpbGVCkQEKDWNvbS5tZW1vcy5hcGlCEk1lbW9yeVNlcnZpY2VQcm90b1ABWidnaXRodWIuY29tL3VzZW1lbW9zL21lbW9zL3Byb3RvL2dlbi9hcGmiAgNNQViqAglNZW1vcy5BcGnKAglNZW1vc1xBcGniAhVNZW1vc1xBcGlcR1BCTWV0YWRhdGHqAgpNZW1vczo6QXBpYgZwcm90bzM", [file_google_api_annotations, file_google_api_client, file_google_api_field_behavior, file_google_protobuf_timestamp]);
+  fileDesc("ChhhcGkvbWVtb3J5X3NlcnZpY2UucHJvdG8SCW1lbW9zLmFwaSLGAQoLTWVtb3J5U3BhY2USEAoDdWlkGAEgASgJQgPgQQgSEgoFdGl0bGUYAiABKAlCA+BBAhITCgtkZXNjcmlwdGlvbhgDIAEoCRIQCghhcmNoaXZlZBgEIAEoCBI0CgtjcmVhdGVfdGltZRgFIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBCA+BBAxI0Cgt1cGRhdGVfdGltZRgGIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBCA+BBAyIuCg9NZW1vcnlEZXRlY3Rpb24SDAoEa2luZBgBIAEoCRINCgVjb3VudBgCIAEoBSLpAwoMTWVtb3J5U291cmNlEikKBGtpbmQYASABKA4yGy5tZW1vcy5hcGkuTWVtb3J5U291cmNlS2luZBILCgN1aWQYAiABKAkSDQoFc3BhY2UYAyABKAkSDwoHY3JlYXRvchgEIAEoCRIYChBvYnNlcnZlZF92ZXJzaW9uGAUgASgJEhUKDW9yaWdpbmFsX2hhc2gYBiABKAkSFgoOc2FuaXRpemVkX2hhc2gYByABKAkSLgoKZGV0ZWN0aW9ucxgIIAMoCzIaLm1lbW9zLmFwaS5NZW1vcnlEZXRlY3Rpb24SGQoRaW5jbHVkZV9pbl9tZW1vcnkYCSABKAgSFgoOYWxsb3dfZHJlYW1pbmcYCiABKAgSLQoGc3RhdHVzGAsgASgOMh0ubWVtb3MuYXBpLk1lbW9yeVNvdXJjZVN0YXR1cxI0CgtjcmVhdGVfdGltZRgMIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBCA+BBAxI0Cgt1cGRhdGVfdGltZRgNIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBCA+BBAxI6ChFsYXN0X2luZGV4ZWRfdGltZRgOIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBCA+BBAyKFAgoWTWVtb3J5U291cmNlSW5zcGVjdGlvbhInCgZzb3VyY2UYASABKAsyFy5tZW1vcy5hcGkuTWVtb3J5U291cmNlEhMKC2NodW5rX2NvdW50GAIgASgFEhUKDXZlcnNpb25fY291bnQYAyABKAUSFwoPZGV0ZWN0ZWRfZmllbGRzGAQgASgFEhYKDnN0b3JlZF9haV90ZXh0GAUgASgJEhwKFGV4dGVybmFsX2FpX2V4cG9zdXJlGAYgASgJEhgKEGRlcml2ZWRfbWVtb3JpZXMYByABKAUSFAoMcGVuZGluZ19qb2JzGAggASgFEhcKD2VtYmVkZGluZ19jb3VudBgJIAEoBSKpAwoJTWVtb3J5Sm9iEhAKA3VpZBgBIAEoCUID4EEIEiYKBGtpbmQYAiABKA4yGC5tZW1vcy5hcGkuTWVtb3J5Sm9iS2luZBIwCgtzb3VyY2Vfa2luZBgDIAEoDjIbLm1lbW9zLmFwaS5NZW1vcnlTb3VyY2VLaW5kEhIKCnNvdXJjZV91aWQYBCABKAkSFgoOc291cmNlX3ZlcnNpb24YBSABKAkSKAoFc3RhdGUYBiABKA4yGS5tZW1vcy5hcGkuTWVtb3J5Sm9iU3RhdGUSEAoIYXR0ZW1wdHMYByABKAUSEgoKZXJyb3JfY29kZRgIIAEoCRIVCg1lcnJvcl9tZXNzYWdlGAkgASgJEjEKDW5leHRfcnVuX3RpbWUYCiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEjQKC2NyZWF0ZV90aW1lGAsgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcEID4EEDEjQKC3VwZGF0ZV90aW1lGAwgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcEID4EEDIpoCChBNZW1vcnlBdWRpdEV2ZW50Eg8KAmlkGAEgASgDQgPgQQMSMwoKZXZlbnRfdGltZRgCIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBCA+BBAxISCgphY3Rvcl9raW5kGAMgASgJEhAKCGFjdG9yX2lkGAQgASgJEhEKCWludGVyZmFjZRgFIAEoCRIOCgZhY3Rpb24YBiABKAkSEwoLdGFyZ2V0X2tpbmQYByABKAkSEQoJdGFyZ2V0X2lkGAggASgJEhMKC2JlZm9yZV9oYXNoGAkgASgJEhIKCmFmdGVyX2hhc2gYCiABKAkSDgoGZGV0YWlsGAsgASgJEhYKDmNvcnJlbGF0aW9uX2lkGAwgASgJIqwCCg5NZW1vcnlPdmVydmlldxIUCgxzb3VyY2VfY291bnQYASABKAUSEgoKbWVtb19jb3VudBgCIAEoBRISCgp0YXNrX2NvdW50GAMgASgFEhYKDmNhbGVuZGFyX2NvdW50GAQgASgFEhYKDmV4Y2x1ZGVkX2NvdW50GAUgASgFEhUKDWRlbGV0ZWRfY291bnQYBiABKAUSEwoLY2h1bmtfY291bnQYByABKAUSEwoLc3BhY2VfY291bnQYCCABKAUSGQoRcGVuZGluZ19qb2JfY291bnQYCSABKAUSGAoQZmFpbGVkX2pvYl9jb3VudBgKIAEoBRIXCg9lbWJlZGRpbmdfY291bnQYCyABKAUSHQoVZW1iZWRkaW5nX2NhY2hlX2NvdW50GAwgASgFIhoKGEdldE1lbW9yeU92ZXJ2aWV3UmVxdWVzdCIzChdMaXN0TWVtb3J5U3BhY2VzUmVxdWVzdBIYChBpbmNsdWRlX2FyY2hpdmVkGAEgASgIIkkKGExpc3RNZW1vcnlTcGFjZXNSZXNwb25zZRItCg1tZW1vcnlfc3BhY2VzGAEgAygLMhYubWVtb3MuYXBpLk1lbW9yeVNwYWNlIk0KGENyZWF0ZU1lbW9yeVNwYWNlUmVxdWVzdBIxCgxtZW1vcnlfc3BhY2UYASABKAsyFi5tZW1vcy5hcGkuTWVtb3J5U3BhY2VCA+BBAiJiChhVcGRhdGVNZW1vcnlTcGFjZVJlcXVlc3QSMQoMbWVtb3J5X3NwYWNlGAEgASgLMhYubWVtb3MuYXBpLk1lbW9yeVNwYWNlQgPgQQISEwoLdXBkYXRlX21hc2sYAiABKAkiqgEKGExpc3RNZW1vcnlTb3VyY2VzUmVxdWVzdBIpCgRraW5kGAEgASgOMhsubWVtb3MuYXBpLk1lbW9yeVNvdXJjZUtpbmQSLQoGc3RhdHVzGAIgASgOMh0ubWVtb3MuYXBpLk1lbW9yeVNvdXJjZVN0YXR1cxINCgVzcGFjZRgDIAEoCRIRCglwYWdlX3NpemUYBCABKAUSEgoKcGFnZV90b2tlbhgFIAEoCSJlChlMaXN0TWVtb3J5U291cmNlc1Jlc3BvbnNlEi8KDm1lbW9yeV9zb3VyY2VzGAEgAygLMhcubWVtb3MuYXBpLk1lbW9yeVNvdXJjZRIXCg9uZXh0X3BhZ2VfdG9rZW4YAiABKAkiWgoWR2V0TWVtb3J5U291cmNlUmVxdWVzdBIuCgRraW5kGAEgASgOMhsubWVtb3MuYXBpLk1lbW9yeVNvdXJjZUtpbmRCA+BBAhIQCgN1aWQYAiABKAlCA+BBAiLpAQohVXBkYXRlTWVtb3J5U291cmNlQ29udHJvbHNSZXF1ZXN0Ei4KBGtpbmQYASABKA4yGy5tZW1vcy5hcGkuTWVtb3J5U291cmNlS2luZEID4EECEhAKA3VpZBgCIAEoCUID4EECEh4KEWluY2x1ZGVfaW5fbWVtb3J5GAMgASgISACIAQESGwoOYWxsb3dfZHJlYW1pbmcYBCABKAhIAYgBARISCgVzcGFjZRgFIAEoCUgCiAEBQhQKEl9pbmNsdWRlX2luX21lbW9yeUIRCg9fYWxsb3dfZHJlYW1pbmdCCAoGX3NwYWNlIpABChVMaXN0TWVtb3J5Sm9ic1JlcXVlc3QSJgoEa2luZBgBIAEoDjIYLm1lbW9zLmFwaS5NZW1vcnlKb2JLaW5kEigKBXN0YXRlGAIgASgOMhkubWVtb3MuYXBpLk1lbW9yeUpvYlN0YXRlEhEKCXBhZ2Vfc2l6ZRgDIAEoBRISCgpwYWdlX3Rva2VuGAQgASgJIlwKFkxpc3RNZW1vcnlKb2JzUmVzcG9uc2USKQoLbWVtb3J5X2pvYnMYASADKAsyFC5tZW1vcy5hcGkuTWVtb3J5Sm9iEhcKD25leHRfcGFnZV90b2tlbhgCIAEoCSIpChVSZXRyeU1lbW9yeUpvYlJlcXVlc3QSEAoDdWlkGAEgASgJQgPgQQIifQocTGlzdE1lbW9yeUF1ZGl0RXZlbnRzUmVxdWVzdBITCgt0YXJnZXRfa2luZBgBIAEoCRIRCgl0YXJnZXRfaWQYAiABKAkSDgoGYWN0aW9uGAMgASgJEhEKCXBhZ2Vfc2l6ZRgEIAEoBRISCgpwYWdlX3Rva2VuGAUgASgJImsKHUxpc3RNZW1vcnlBdWRpdEV2ZW50c1Jlc3BvbnNlEjEKDGF1ZGl0X2V2ZW50cxgBIAMoCzIbLm1lbW9zLmFwaS5NZW1vcnlBdWRpdEV2ZW50EhcKD25leHRfcGFnZV90b2tlbhgCIAEoCSIuCh1SZWNvbmNpbGVNZW1vcnlTb3VyY2VzUmVxdWVzdBINCgVzcGFjZRgBIAEoCSJ9Ch5SZWNvbmNpbGVNZW1vcnlTb3VyY2VzUmVzcG9uc2USFwoPcHJvamVjdGVkX2NvdW50GAEgASgFEhUKDWNoYW5nZWRfY291bnQYAiABKAUSFQoNZGVsZXRlZF9jb3VudBgDIAEoBRIUCgxmYWlsZWRfY291bnQYBCABKAUikwMKFE1lbW9yeVByb3ZpZGVyQ29uZmlnEhEKBGtpbmQYASABKAlCA+BBCBIQCghwcm92aWRlchgCIAEoCRIQCghiYXNlX3VybBgDIAEoCRINCgVtb2RlbBgEIAEoCRISCgpkaW1lbnNpb25zGAUgASgFEhYKDmNyZWRlbnRpYWxfZW52GAYgASgJEhsKDmNyZWRlbnRpYWxfc2V0GAcgASgIQgPgQQMSFwoPbWF4X2NvbmN1cnJlbmN5GAggASgFEhsKE3JlcXVlc3RzX3Blcl9taW51dGUYCSABKAUSEgoKYmF0Y2hfc2l6ZRgKIAEoBRIXCg90aW1lb3V0X3NlY29uZHMYCyABKAUSEwoLbWF4X3JldHJpZXMYDCABKAUSFAoMd29ya2VyX2NvdW50GA0gASgFEg8KB2VuYWJsZWQYDiABKAgSFwoKZ2VuZXJhdGlvbhgPIAEoA0ID4EEDEjQKBnN0YXR1cxgQIAEoCzIfLm1lbW9zLmFwaS5NZW1vcnlQcm92aWRlclN0YXR1c0ID4EEDIuYBChRNZW1vcnlQcm92aWRlclN0YXR1cxIPCgdoZWFsdGh5GAEgASgIEhwKFGNvbnNlY3V0aXZlX2ZhaWx1cmVzGAIgASgFEjUKEWxhc3Rfc3VjY2Vzc190aW1lGAMgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIXCg9sYXN0X2Vycm9yX2NvZGUYBCABKAkSMwoPbGFzdF9lcnJvcl90aW1lGAUgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIaChJsYXN0X2Vycm9yX21lc3NhZ2UYBiABKAkiIgogTGlzdE1lbW9yeVByb3ZpZGVyQ29uZmlnc1JlcXVlc3QiXgohTGlzdE1lbW9yeVByb3ZpZGVyQ29uZmlnc1Jlc3BvbnNlEjkKEHByb3ZpZGVyX2NvbmZpZ3MYASADKAsyHy5tZW1vcy5hcGkuTWVtb3J5UHJvdmlkZXJDb25maWciMwoeR2V0TWVtb3J5UHJvdmlkZXJDb25maWdSZXF1ZXN0EhEKBGtpbmQYASABKAlCA+BBAiJ3CiFVcGRhdGVNZW1vcnlQcm92aWRlckNvbmZpZ1JlcXVlc3QSPQoPcHJvdmlkZXJfY29uZmlnGAEgASgLMh8ubWVtb3MuYXBpLk1lbW9yeVByb3ZpZGVyQ29uZmlnQgPgQQISEwoLdXBkYXRlX21hc2sYAiABKAkiLgoZVGVzdE1lbW9yeVByb3ZpZGVyUmVxdWVzdBIRCgRraW5kGAEgASgJQgPgQQIijgEKGE1lbW9yeVByb3ZpZGVyVGVzdFJlc3VsdBIKCgJvaxgBIAEoCBISCgplcnJvcl9jb2RlGAIgASgJEhUKDWVycm9yX21lc3NhZ2UYAyABKAkSEgoKbGF0ZW5jeV9tcxgEIAEoAxISCgpkaW1lbnNpb25zGAUgASgFEhMKC2lucHV0X3VuaXRzGAYgASgFKrIBChBNZW1vcnlTb3VyY2VLaW5kEiIKHk1FTU9SWV9TT1VSQ0VfS0lORF9VTlNQRUNJRklFRBAAEhsKF01FTU9SWV9TT1VSQ0VfS0lORF9NRU1PEAESGwoXTUVNT1JZX1NPVVJDRV9LSU5EX1RBU0sQAhIfChtNRU1PUllfU09VUkNFX0tJTkRfQ0FMRU5EQVIQAxIfChtNRU1PUllfU09VUkNFX0tJTkRfRVhURVJOQUwQBCqgAQoSTWVtb3J5U291cmNlU3RhdHVzEiQKIE1FTU9SWV9TT1VSQ0VfU1RBVFVTX1VOU1BFQ0lGSUVEEAASHwobTUVNT1JZX1NPVVJDRV9TVEFUVVNfQUNUSVZFEAESIQodTUVNT1JZX1NPVVJDRV9TVEFUVVNfRVhDTFVERUQQAhIgChxNRU1PUllfU09VUkNFX1NUQVRVU19ERUxFVEVEEAMqoAEKDU1lbW9yeUpvYktpbmQSHwobTUVNT1JZX0pPQl9LSU5EX1VOU1BFQ0lGSUVEEAASGQoVTUVNT1JZX0pPQl9LSU5EX0VNQkVEEAESGwoXTUVNT1JZX0pPQl9LSU5EX0VYVFJBQ1QQAhIZChVNRU1PUllfSk9CX0tJTkRfRFJFQU0QAxIbChdNRU1PUllfSk9CX0tJTkRfUkVJTkRFWBAEKocCCg5NZW1vcnlKb2JTdGF0ZRIgChxNRU1PUllfSk9CX1NUQVRFX1VOU1BFQ0lGSUVEEAASGwoXTUVNT1JZX0pPQl9TVEFURV9RVUVVRUQQARIcChhNRU1PUllfSk9CX1NUQVRFX1JVTk5JTkcQAhIfChtNRU1PUllfSk9CX1NUQVRFX1JFVFJZX1dBSVQQAxIZChVNRU1PUllfSk9CX1NUQVRFX0RPTkUQBBIbChdNRU1PUllfSk9CX1NUQVRFX0ZBSUxFRBAFEh8KG01FTU9SWV9KT0JfU1RBVEVfU1VQRVJTRURFRBAGEh4KGk1FTU9SWV9KT0JfU1RBVEVfQ0FOQ0VMTEVEEAcyjBEKDU1lbW9yeVNlcnZpY2USdAoRR2V0TWVtb3J5T3ZlcnZpZXcSIy5tZW1vcy5hcGkuR2V0TWVtb3J5T3ZlcnZpZXdSZXF1ZXN0GhkubWVtb3MuYXBpLk1lbW9yeU92ZXJ2aWV3Ih/aQQCC0+STAhYSFC9hcGkvbWVtb3J5L292ZXJ2aWV3EnoKEExpc3RNZW1vcnlTcGFjZXMSIi5tZW1vcy5hcGkuTGlzdE1lbW9yeVNwYWNlc1JlcXVlc3QaIy5tZW1vcy5hcGkuTGlzdE1lbW9yeVNwYWNlc1Jlc3BvbnNlIh3aQQCC0+STAhQSEi9hcGkvbWVtb3J5L3NwYWNlcxKJAQoRQ3JlYXRlTWVtb3J5U3BhY2USIy5tZW1vcy5hcGkuQ3JlYXRlTWVtb3J5U3BhY2VSZXF1ZXN0GhYubWVtb3MuYXBpLk1lbW9yeVNwYWNlIjfaQQxtZW1vcnlfc3BhY2WC0+STAiI6DG1lbW9yeV9zcGFjZSISL2FwaS9tZW1vcnkvc3BhY2VzEqgBChFVcGRhdGVNZW1vcnlTcGFjZRIjLm1lbW9zLmFwaS5VcGRhdGVNZW1vcnlTcGFjZVJlcXVlc3QaFi5tZW1vcy5hcGkuTWVtb3J5U3BhY2UiVtpBGG1lbW9yeV9zcGFjZSx1cGRhdGVfbWFza4LT5JMCNToMbWVtb3J5X3NwYWNlMiUvYXBpL21lbW9yeS9zcGFjZXMve21lbW9yeV9zcGFjZS51aWR9En4KEUxpc3RNZW1vcnlTb3VyY2VzEiMubWVtb3MuYXBpLkxpc3RNZW1vcnlTb3VyY2VzUmVxdWVzdBokLm1lbW9zLmFwaS5MaXN0TWVtb3J5U291cmNlc1Jlc3BvbnNlIh7aQQCC0+STAhUSEy9hcGkvbWVtb3J5L3NvdXJjZXMSjAEKD0dldE1lbW9yeVNvdXJjZRIhLm1lbW9zLmFwaS5HZXRNZW1vcnlTb3VyY2VSZXF1ZXN0GiEubWVtb3MuYXBpLk1lbW9yeVNvdXJjZUluc3BlY3Rpb24iM9pBCGtpbmQsdWlkgtPkkwIiEiAvYXBpL21lbW9yeS9zb3VyY2VzL3traW5kfS97dWlkfRKbAQoaVXBkYXRlTWVtb3J5U291cmNlQ29udHJvbHMSLC5tZW1vcy5hcGkuVXBkYXRlTWVtb3J5U291cmNlQ29udHJvbHNSZXF1ZXN0GhcubWVtb3MuYXBpLk1lbW9yeVNvdXJjZSI22kEIa2luZCx1aWSC0+STAiU6ASoyIC9hcGkvbWVtb3J5L3NvdXJjZXMve2tpbmR9L3t1aWR9EnIKDkxpc3RNZW1vcnlKb2JzEiAubWVtb3MuYXBpLkxpc3RNZW1vcnlKb2JzUmVxdWVzdBohLm1lbW9zLmFwaS5MaXN0TWVtb3J5Sm9ic1Jlc3BvbnNlIhvaQQCC0+STAhISEC9hcGkvbWVtb3J5L2pvYnMSdwoOUmV0cnlNZW1vcnlKb2ISIC5tZW1vcy5hcGkuUmV0cnlNZW1vcnlKb2JSZXF1ZXN0GhQubWVtb3MuYXBpLk1lbW9yeUpvYiIt2kEDdWlkgtPkkwIhOgEqIhwvYXBpL21lbW9yeS9qb2JzL3t1aWR9OnJldHJ5EogBChVMaXN0TWVtb3J5QXVkaXRFdmVudHMSJy5tZW1vcy5hcGkuTGlzdE1lbW9yeUF1ZGl0RXZlbnRzUmVxdWVzdBooLm1lbW9zLmFwaS5MaXN0TWVtb3J5QXVkaXRFdmVudHNSZXNwb25zZSIc2kEAgtPkkwITEhEvYXBpL21lbW9yeS9hdWRpdBKYAQoZTGlzdE1lbW9yeVByb3ZpZGVyQ29uZmlncxIrLm1lbW9zLmFwaS5MaXN0TWVtb3J5UHJvdmlkZXJDb25maWdzUmVxdWVzdBosLm1lbW9zLmFwaS5MaXN0TWVtb3J5UHJvdmlkZXJDb25maWdzUmVzcG9uc2UiINpBAILT5JMCFxIVL2FwaS9tZW1vcnkvcHJvdmlkZXJzEpIBChdHZXRNZW1vcnlQcm92aWRlckNvbmZpZxIpLm1lbW9zLmFwaS5HZXRNZW1vcnlQcm92aWRlckNvbmZpZ1JlcXVlc3QaHy5tZW1vcy5hcGkuTWVtb3J5UHJvdmlkZXJDb25maWciK9pBBGtpbmSC0+STAh4SHC9hcGkvbWVtb3J5L3Byb3ZpZGVycy97a2luZH0S0AEKGlVwZGF0ZU1lbW9yeVByb3ZpZGVyQ29uZmlnEiwubWVtb3MuYXBpLlVwZGF0ZU1lbW9yeVByb3ZpZGVyQ29uZmlnUmVxdWVzdBofLm1lbW9zLmFwaS5NZW1vcnlQcm92aWRlckNvbmZpZyJj2kEbcHJvdmlkZXJfY29uZmlnLHVwZGF0ZV9tYXNrgtPkkwI/Og9wcm92aWRlcl9jb25maWcyLC9hcGkvbWVtb3J5L3Byb3ZpZGVycy97cHJvdmlkZXJfY29uZmlnLmtpbmR9EpQBChJUZXN0TWVtb3J5UHJvdmlkZXISJC5tZW1vcy5hcGkuVGVzdE1lbW9yeVByb3ZpZGVyUmVxdWVzdBojLm1lbW9zLmFwaS5NZW1vcnlQcm92aWRlclRlc3RSZXN1bHQiM9pBBGtpbmSC0+STAiY6ASoiIS9hcGkvbWVtb3J5L3Byb3ZpZGVycy97a2luZH06dGVzdBKSAQoWUmVjb25jaWxlTWVtb3J5U291cmNlcxIoLm1lbW9zLmFwaS5SZWNvbmNpbGVNZW1vcnlTb3VyY2VzUmVxdWVzdBopLm1lbW9zLmFwaS5SZWNvbmNpbGVNZW1vcnlTb3VyY2VzUmVzcG9uc2UiI9pBAILT5JMCGjoBKiIVL2FwaS9tZW1vcnk6cmVjb25jaWxlQpEBCg1jb20ubWVtb3MuYXBpQhJNZW1vcnlTZXJ2aWNlUHJvdG9QAVonZ2l0aHViLmNvbS91c2VtZW1vcy9tZW1vcy9wcm90by9nZW4vYXBpogIDTUFYqgIJTWVtb3MuQXBpygIJTWVtb3NcQXBp4gIVTWVtb3NcQXBpXEdQQk1ldGFkYXRh6gIKTWVtb3M6OkFwaWIGcHJvdG8z", [file_google_api_annotations, file_google_api_client, file_google_api_field_behavior, file_google_protobuf_timestamp]);
 
 /**
  * MemorySpace is a logical namespace for sources and, later, memories.
@@ -278,6 +278,14 @@ export type MemorySourceInspection = Message<"memos.api.MemorySourceInspection">
    * @generated from field: int32 pending_jobs = 8;
    */
   pendingJobs: number;
+
+  /**
+   * How many chunk vectors are stored for this source in the current
+   * generation.
+   *
+   * @generated from field: int32 embedding_count = 9;
+   */
+  embeddingCount: number;
 };
 
 /**
@@ -556,6 +564,20 @@ export type MemoryOverview = Message<"memos.api.MemoryOverview"> & {
    * @generated from field: int32 failed_job_count = 10;
    */
   failedJobCount: number;
+
+  /**
+   * How many chunk vectors are stored.
+   *
+   * @generated from field: int32 embedding_count = 11;
+   */
+  embeddingCount: number;
+
+  /**
+   * How many reusable vectors the embedding cache holds.
+   *
+   * @generated from field: int32 embedding_cache_count = 12;
+   */
+  embeddingCacheCount: number;
 };
 
 /**
@@ -1011,6 +1033,343 @@ export const ReconcileMemorySourcesResponseSchema: GenMessage<ReconcileMemorySou
   messageDesc(file_api_memory_service, 22);
 
 /**
+ * MemoryProviderConfig is one AI role's runtime configuration. Credentials are
+ * never returned or accepted here: credential_env names the environment
+ * variable that holds the key, and credential_set reports whether it is set.
+ *
+ * @generated from message memos.api.MemoryProviderConfig
+ */
+export type MemoryProviderConfig = Message<"memos.api.MemoryProviderConfig"> & {
+  /**
+   * The role: "embedding", "extraction" or "dream".
+   *
+   * @generated from field: string kind = 1;
+   */
+  kind: string;
+
+  /**
+   * The provider implementation: "openai_compatible" or "fake".
+   *
+   * @generated from field: string provider = 2;
+   */
+  provider: string;
+
+  /**
+   * The base URL of an OpenAI-compatible API, without a trailing slash.
+   *
+   * @generated from field: string base_url = 3;
+   */
+  baseUrl: string;
+
+  /**
+   * The model name.
+   *
+   * @generated from field: string model = 4;
+   */
+  model: string;
+
+  /**
+   * The expected vector dimensions for an embedding provider. Zero accepts the
+   * model's own size.
+   *
+   * @generated from field: int32 dimensions = 5;
+   */
+  dimensions: number;
+
+  /**
+   * The name of the environment variable that holds the credential.
+   *
+   * @generated from field: string credential_env = 6;
+   */
+  credentialEnv: string;
+
+  /**
+   * Output only. Whether that environment variable currently has a value.
+   *
+   * @generated from field: bool credential_set = 7;
+   */
+  credentialSet: boolean;
+
+  /**
+   * The authoritative limit on simultaneous provider calls.
+   *
+   * @generated from field: int32 max_concurrency = 8;
+   */
+  maxConcurrency: number;
+
+  /**
+   * The client-side request limit per minute. Zero disables client-side
+   * rate limiting.
+   *
+   * @generated from field: int32 requests_per_minute = 9;
+   */
+  requestsPerMinute: number;
+
+  /**
+   * How many inputs one provider request may carry.
+   *
+   * @generated from field: int32 batch_size = 10;
+   */
+  batchSize: number;
+
+  /**
+   * The per-request timeout in seconds.
+   *
+   * @generated from field: int32 timeout_seconds = 11;
+   */
+  timeoutSeconds: number;
+
+  /**
+   * How many transient failures the gateway retries before failing the job.
+   *
+   * @generated from field: int32 max_retries = 12;
+   */
+  maxRetries: number;
+
+  /**
+   * How many workers this role runs. Provider concurrency still caps the
+   * simultaneous calls.
+   *
+   * @generated from field: int32 worker_count = 13;
+   */
+  workerCount: number;
+
+  /**
+   * Whether the role is enabled. It is off until an administrator turns it on.
+   *
+   * @generated from field: bool enabled = 14;
+   */
+  enabled: boolean;
+
+  /**
+   * Output only. The vector space generation. It advances when provider, model
+   * or dimensions change, and old vectors are never mixed with new ones.
+   *
+   * @generated from field: int64 generation = 15;
+   */
+  generation: bigint;
+
+  /**
+   * Output only. The last known health of this role.
+   *
+   * @generated from field: memos.api.MemoryProviderStatus status = 16;
+   */
+  status?: MemoryProviderStatus | undefined;
+};
+
+/**
+ * Describes the message memos.api.MemoryProviderConfig.
+ * Use `create(MemoryProviderConfigSchema)` to create a new message.
+ */
+export const MemoryProviderConfigSchema: GenMessage<MemoryProviderConfig> = /*@__PURE__*/
+  messageDesc(file_api_memory_service, 23);
+
+/**
+ * MemoryProviderStatus is the last known health of one provider role.
+ *
+ * @generated from message memos.api.MemoryProviderStatus
+ */
+export type MemoryProviderStatus = Message<"memos.api.MemoryProviderStatus"> & {
+  /**
+   * Whether the last calls succeeded. Three consecutive failures mark a
+   * provider unhealthy.
+   *
+   * @generated from field: bool healthy = 1;
+   */
+  healthy: boolean;
+
+  /**
+   * How many failures happened in a row.
+   *
+   * @generated from field: int32 consecutive_failures = 2;
+   */
+  consecutiveFailures: number;
+
+  /**
+   * Output only. When the last call succeeded.
+   *
+   * @generated from field: google.protobuf.Timestamp last_success_time = 3;
+   */
+  lastSuccessTime?: Timestamp | undefined;
+
+  /**
+   * The classified code of the last failure.
+   *
+   * @generated from field: string last_error_code = 4;
+   */
+  lastErrorCode: string;
+
+  /**
+   * Output only. When the last failure happened.
+   *
+   * @generated from field: google.protobuf.Timestamp last_error_time = 5;
+   */
+  lastErrorTime?: Timestamp | undefined;
+
+  /**
+   * A safe explanation of the last failure.
+   *
+   * @generated from field: string last_error_message = 6;
+   */
+  lastErrorMessage: string;
+};
+
+/**
+ * Describes the message memos.api.MemoryProviderStatus.
+ * Use `create(MemoryProviderStatusSchema)` to create a new message.
+ */
+export const MemoryProviderStatusSchema: GenMessage<MemoryProviderStatus> = /*@__PURE__*/
+  messageDesc(file_api_memory_service, 24);
+
+/**
+ * @generated from message memos.api.ListMemoryProviderConfigsRequest
+ */
+export type ListMemoryProviderConfigsRequest = Message<"memos.api.ListMemoryProviderConfigsRequest"> & {
+};
+
+/**
+ * Describes the message memos.api.ListMemoryProviderConfigsRequest.
+ * Use `create(ListMemoryProviderConfigsRequestSchema)` to create a new message.
+ */
+export const ListMemoryProviderConfigsRequestSchema: GenMessage<ListMemoryProviderConfigsRequest> = /*@__PURE__*/
+  messageDesc(file_api_memory_service, 25);
+
+/**
+ * @generated from message memos.api.ListMemoryProviderConfigsResponse
+ */
+export type ListMemoryProviderConfigsResponse = Message<"memos.api.ListMemoryProviderConfigsResponse"> & {
+  /**
+   * @generated from field: repeated memos.api.MemoryProviderConfig provider_configs = 1;
+   */
+  providerConfigs: MemoryProviderConfig[];
+};
+
+/**
+ * Describes the message memos.api.ListMemoryProviderConfigsResponse.
+ * Use `create(ListMemoryProviderConfigsResponseSchema)` to create a new message.
+ */
+export const ListMemoryProviderConfigsResponseSchema: GenMessage<ListMemoryProviderConfigsResponse> = /*@__PURE__*/
+  messageDesc(file_api_memory_service, 26);
+
+/**
+ * @generated from message memos.api.GetMemoryProviderConfigRequest
+ */
+export type GetMemoryProviderConfigRequest = Message<"memos.api.GetMemoryProviderConfigRequest"> & {
+  /**
+   * Required. The role: "embedding", "extraction" or "dream".
+   *
+   * @generated from field: string kind = 1;
+   */
+  kind: string;
+};
+
+/**
+ * Describes the message memos.api.GetMemoryProviderConfigRequest.
+ * Use `create(GetMemoryProviderConfigRequestSchema)` to create a new message.
+ */
+export const GetMemoryProviderConfigRequestSchema: GenMessage<GetMemoryProviderConfigRequest> = /*@__PURE__*/
+  messageDesc(file_api_memory_service, 27);
+
+/**
+ * @generated from message memos.api.UpdateMemoryProviderConfigRequest
+ */
+export type UpdateMemoryProviderConfigRequest = Message<"memos.api.UpdateMemoryProviderConfigRequest"> & {
+  /**
+   * Required. The role's full configuration.
+   *
+   * @generated from field: memos.api.MemoryProviderConfig provider_config = 1;
+   */
+  providerConfig?: MemoryProviderConfig | undefined;
+
+  /**
+   * Optional. The fields to update. An empty mask updates every editable field.
+   *
+   * @generated from field: string update_mask = 2;
+   */
+  updateMask: string;
+};
+
+/**
+ * Describes the message memos.api.UpdateMemoryProviderConfigRequest.
+ * Use `create(UpdateMemoryProviderConfigRequestSchema)` to create a new message.
+ */
+export const UpdateMemoryProviderConfigRequestSchema: GenMessage<UpdateMemoryProviderConfigRequest> = /*@__PURE__*/
+  messageDesc(file_api_memory_service, 28);
+
+/**
+ * @generated from message memos.api.TestMemoryProviderRequest
+ */
+export type TestMemoryProviderRequest = Message<"memos.api.TestMemoryProviderRequest"> & {
+  /**
+   * Required. The role to test.
+   *
+   * @generated from field: string kind = 1;
+   */
+  kind: string;
+};
+
+/**
+ * Describes the message memos.api.TestMemoryProviderRequest.
+ * Use `create(TestMemoryProviderRequestSchema)` to create a new message.
+ */
+export const TestMemoryProviderRequestSchema: GenMessage<TestMemoryProviderRequest> = /*@__PURE__*/
+  messageDesc(file_api_memory_service, 29);
+
+/**
+ * @generated from message memos.api.MemoryProviderTestResult
+ */
+export type MemoryProviderTestResult = Message<"memos.api.MemoryProviderTestResult"> & {
+  /**
+   * Whether the provider answered successfully.
+   *
+   * @generated from field: bool ok = 1;
+   */
+  ok: boolean;
+
+  /**
+   * The classified error code when it did not.
+   *
+   * @generated from field: string error_code = 2;
+   */
+  errorCode: string;
+
+  /**
+   * A safe explanation when it did not.
+   *
+   * @generated from field: string error_message = 3;
+   */
+  errorMessage: string;
+
+  /**
+   * How long the round trip took.
+   *
+   * @generated from field: int64 latency_ms = 4;
+   */
+  latencyMs: bigint;
+
+  /**
+   * The vector dimensions the provider returned, for an embedding provider.
+   *
+   * @generated from field: int32 dimensions = 5;
+   */
+  dimensions: number;
+
+  /**
+   * How many input units the provider reported.
+   *
+   * @generated from field: int32 input_units = 6;
+   */
+  inputUnits: number;
+};
+
+/**
+ * Describes the message memos.api.MemoryProviderTestResult.
+ * Use `create(MemoryProviderTestResultSchema)` to create a new message.
+ */
+export const MemoryProviderTestResultSchema: GenMessage<MemoryProviderTestResult> = /*@__PURE__*/
+  messageDesc(file_api_memory_service, 30);
+
+/**
  * MemorySourceKind names the authoritative object a source projects.
  *
  * @generated from enum memos.api.MemorySourceKind
@@ -1294,6 +1653,50 @@ export const MemoryService: GenService<{
     methodKind: "unary";
     input: typeof ListMemoryAuditEventsRequestSchema;
     output: typeof ListMemoryAuditEventsResponseSchema;
+  },
+  /**
+   * ListMemoryProviderConfigs lists the independently configurable AI roles:
+   * embedding, extraction and dreaming.
+   *
+   * @generated from rpc memos.api.MemoryService.ListMemoryProviderConfigs
+   */
+  listMemoryProviderConfigs: {
+    methodKind: "unary";
+    input: typeof ListMemoryProviderConfigsRequestSchema;
+    output: typeof ListMemoryProviderConfigsResponseSchema;
+  },
+  /**
+   * GetMemoryProviderConfig returns one provider role.
+   *
+   * @generated from rpc memos.api.MemoryService.GetMemoryProviderConfig
+   */
+  getMemoryProviderConfig: {
+    methodKind: "unary";
+    input: typeof GetMemoryProviderConfigRequestSchema;
+    output: typeof MemoryProviderConfigSchema;
+  },
+  /**
+   * UpdateMemoryProviderConfig saves one role's non-secret settings. Only an
+   * administrator may change providers; AI stays disabled until enabled here.
+   *
+   * @generated from rpc memos.api.MemoryService.UpdateMemoryProviderConfig
+   */
+  updateMemoryProviderConfig: {
+    methodKind: "unary";
+    input: typeof UpdateMemoryProviderConfigRequestSchema;
+    output: typeof MemoryProviderConfigSchema;
+  },
+  /**
+   * TestMemoryProvider sends one small request through the gateway to prove a
+   * configuration works. It is the only memory call whose purpose is an
+   * external request, and it is restricted to administrators.
+   *
+   * @generated from rpc memos.api.MemoryService.TestMemoryProvider
+   */
+  testMemoryProvider: {
+    methodKind: "unary";
+    input: typeof TestMemoryProviderRequestSchema;
+    output: typeof MemoryProviderTestResultSchema;
   },
   /**
    * ReconcileMemorySources runs a full local reconciliation pass: every memo,

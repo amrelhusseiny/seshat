@@ -140,6 +140,9 @@ WHERE id = ?`,
 		if _, err := tx.ExecContext(ctx, `DELETE FROM chunk WHERE source_id = ?`, sourceID); err != nil {
 			return nil, errors.Wrapf(err, "clear chunks for source %d", sourceID)
 		}
+		if err := pruneEmbeddingCacheTx(ctx, tx); err != nil {
+			return nil, err
+		}
 		if indexable {
 			version, err = upsertVersionTx(ctx, tx, now, sourceID, versionKey, p)
 			if err != nil {
@@ -466,6 +469,9 @@ WHERE id = ?`, boolToInt(include), boolToInt(allowDreaming), status, spaceID, no
 		if _, err := tx.ExecContext(ctx, `DELETE FROM chunk WHERE source_id = ?`, existing.ID); err != nil {
 			return nil, errors.Wrap(err, "purge chunks for excluded source")
 		}
+		if err := pruneEmbeddingCacheTx(ctx, tx); err != nil {
+			return nil, err
+		}
 		if err := supersedeJobsTx(ctx, tx, existing.ID, now); err != nil {
 			return nil, err
 		}
@@ -534,6 +540,9 @@ UPDATE source SET status = 'deleted', include_in_memory = 0, updated_ts = ? WHER
 	}
 	if _, err := tx.ExecContext(ctx, `DELETE FROM chunk WHERE source_id = ?`, existing.ID); err != nil {
 		return nil, errors.Wrap(err, "purge chunks for deleted source")
+	}
+	if err := pruneEmbeddingCacheTx(ctx, tx); err != nil {
+		return nil, err
 	}
 	if err := supersedeJobsTx(ctx, tx, existing.ID, now); err != nil {
 		return nil, err
@@ -619,16 +628,18 @@ FROM chunk c WHERE c.source_id = ? ORDER BY c.ordinal`, sourceID)
 
 // Overview is the state the Memory overview screen shows.
 type Overview struct {
-	Sources     int64
-	Memos       int64
-	Tasks       int64
-	Events      int64
-	Excluded    int64
-	Deleted     int64
-	Chunks      int64
-	Spaces      int64
-	PendingJobs int64
-	FailedJobs  int64
+	Sources       int64
+	Memos         int64
+	Tasks         int64
+	Events        int64
+	Excluded      int64
+	Deleted       int64
+	Chunks        int64
+	Spaces        int64
+	PendingJobs   int64
+	FailedJobs    int64
+	Embeddings    int64
+	CachedVectors int64
 }
 
 // GetOverview counts the memory system's current contents.
@@ -645,10 +656,13 @@ SELECT
   (SELECT COUNT(*) FROM chunk),
   (SELECT COUNT(*) FROM memory_space),
   (SELECT COUNT(*) FROM job WHERE state IN ('QUEUED', 'RUNNING', 'RETRY_WAIT')),
-  (SELECT COUNT(*) FROM job WHERE state = 'FAILED')`)
+  (SELECT COUNT(*) FROM job WHERE state = 'FAILED'),
+  (SELECT COUNT(*) FROM embedding),
+  (SELECT COUNT(*) FROM embedding_cache)`)
 	if err := row.Scan(&overview.Sources, &overview.Memos, &overview.Tasks, &overview.Events,
 		&overview.Excluded, &overview.Deleted, &overview.Chunks, &overview.Spaces,
-		&overview.PendingJobs, &overview.FailedJobs); err != nil {
+		&overview.PendingJobs, &overview.FailedJobs, &overview.Embeddings,
+		&overview.CachedVectors); err != nil {
 		return nil, errors.Wrap(err, "read memory overview")
 	}
 	return overview, nil

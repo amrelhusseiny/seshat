@@ -66,19 +66,60 @@ Legend: `[x]` done and tested, `[~]` partially done, `[ ]` not started,
 
 ## Phase 2 — provider gateway and embeddings
 
-- [ ] Runtime provider config (kind, base URL, model, dimensions, batch,
-      concurrency, RPM, timeout, retries), credentials encrypted at rest and
-      excluded from export.
-- [ ] Central gateway: token bucket, global and per-operation concurrency,
-      batching, timeout, retries with backoff+jitter, pause/resume, usage
-      accounting, structured error classes.
-- [ ] OpenAI-compatible embeddings provider; fake provider for tests.
-- [ ] Job worker for `embed`; `COMPLETED_WITH_ERRORS` partial-success model.
-- [ ] Processing API and Overview UI.
+- [x] Runtime provider config per role (embedding, extraction, dream): provider,
+      base URL, model, dimensions, batch, max concurrency, RPM, timeout,
+      retries, worker count, enabled, generation.
+- [x] Credentials are never stored: `memory.db` keeps only the name of the
+      environment variable, so a database or bundle cannot leak a key.
+- [x] Central gateway in `core/memory/provider`: one concurrency budget per
+      configured provider, optional token-bucket rate limit, batching, per
+      attempt timeout, retries with exponential backoff and jitter, `Retry-After`
+      support, cancellation, usage accounting and health tracking.
+- [x] Structured error classes: RATE_LIMITED, AUTHENTICATION_FAILED,
+      PROVIDER_UNAVAILABLE, TIMEOUT, NETWORK_ERROR, INVALID_REQUEST,
+      INVALID_RESPONSE, MODEL_UNAVAILABLE, CONTEXT_LIMIT, QUOTA_EXCEEDED,
+      CANCELLED, UNKNOWN. Only 429, timeout, network and 5xx errors retry.
+- [x] OpenAI-compatible embeddings and chat completions; deterministic fake
+      provider for tests and the demo.
+- [x] Durable embed worker: claims jobs, re-checks the source version before
+      dispatch, embeds only sanitized chunks, records terminal and retry states.
+- [x] Interrupted `RUNNING` jobs are requeued at startup.
+- [x] Supervisor starts, stops and restarts workers when configuration changes,
+      without a restart.
+- [x] Embedding generations and a content-addressed cache keyed by text hash,
+      provider, model, dimensions and generation. Changing provider, model or
+      dimensions deletes old vectors, clears the cache and queues every source.
+- [x] Exclusion and deletion remove vectors through `ON DELETE CASCADE` and
+      prune cache entries no remaining vector references.
+- [x] `MemoryService` provider surface: list/get/update/test, admin-only for
+      writes and tests; overview and source inspection report vector counts.
+- [x] Tests: classification, retry/no-retry, concurrency ceiling, usage and
+      health, deterministic fake vectors, cache reuse across sources, obsolete
+      job suppression without a provider call, exhausted-attempt failure,
+      exclusion propagation, API permissions and credential redaction.
+- [x] Demo verification: the live memory.db migrated from schema v1 to v2 in
+      place; enabling the fake provider embedded all 25 chunks within one
+      supervisor interval and the provider test answered with 32 dimensions.
 
-## Phase 3 — generations, cache, hybrid retrieval
+### Phase 2 deviations, recorded
 
-- [ ] Embedding generations and content-addressed cache; vectors rebuildable.
+- Credentials are not encrypted in `memory.db`; they are not in it at all. The
+  configuration stores `credential_env`, and the gateway resolves the value
+  from the process environment at call time. Export therefore has nothing to
+  redact, and rotating a key needs no database write.
+- Pause and resume are the `enabled` flag. Disabling stops worker dispatch while
+  queued jobs stay durable; re-enabling starts the supervisor again and
+  backfills sources whose chunks have no vector in the current generation.
+- `COMPLETED_WITH_ERRORS` is not used yet: an embedding job is all-or-nothing
+  for one source version. The state arrives with extraction, where one chunk can
+  fail while the rest commit.
+- The Processing screen is part of the Phase 7 GUI. Its API is complete now:
+  jobs, errors, usage, health, retries and vector counts.
+- Generation and cache work moved from Phase 3 into Phase 2, because a vector
+  stored without its generation could be mixed with another model's output.
+
+## Phase 3 — retrieval
+
 - [ ] Exact + FTS5/BM25 + vector + filters, fused by reciprocal rank.
 - [ ] `MemoryService` search/read/CRUD; Explorer and Search UI.
 
@@ -118,3 +159,4 @@ Legend: `[x]` done and tested, `[~]` partially done, `[ ]` not started,
 | Phase | Commit | Notes |
 | --- | --- | --- |
 | 0–1 | `06c098df1` | Schema v1, projection, sanitizer, chunker, audit, jobs, reconciler, MemoryService, startup and five-minute reconcile. Phase 1 review gate: proceed to Phase 2 only after approval. |
+| 2 | `65194e96e` | Provider gateway, structured errors, retries, fake provider, generations, content-addressed cache, durable embed worker and supervisor, provider API, credentials by environment only. |

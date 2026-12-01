@@ -29,6 +29,10 @@ const (
 	MemoryService_ListMemoryJobs_FullMethodName             = "/memos.api.MemoryService/ListMemoryJobs"
 	MemoryService_RetryMemoryJob_FullMethodName             = "/memos.api.MemoryService/RetryMemoryJob"
 	MemoryService_ListMemoryAuditEvents_FullMethodName      = "/memos.api.MemoryService/ListMemoryAuditEvents"
+	MemoryService_ListMemoryProviderConfigs_FullMethodName  = "/memos.api.MemoryService/ListMemoryProviderConfigs"
+	MemoryService_GetMemoryProviderConfig_FullMethodName    = "/memos.api.MemoryService/GetMemoryProviderConfig"
+	MemoryService_UpdateMemoryProviderConfig_FullMethodName = "/memos.api.MemoryService/UpdateMemoryProviderConfig"
+	MemoryService_TestMemoryProvider_FullMethodName         = "/memos.api.MemoryService/TestMemoryProvider"
 	MemoryService_ReconcileMemorySources_FullMethodName     = "/memos.api.MemoryService/ReconcileMemorySources"
 )
 
@@ -68,6 +72,18 @@ type MemoryServiceClient interface {
 	RetryMemoryJob(ctx context.Context, in *RetryMemoryJobRequest, opts ...grpc.CallOption) (*MemoryJob, error)
 	// ListMemoryAuditEvents lists audit events newest first.
 	ListMemoryAuditEvents(ctx context.Context, in *ListMemoryAuditEventsRequest, opts ...grpc.CallOption) (*ListMemoryAuditEventsResponse, error)
+	// ListMemoryProviderConfigs lists the independently configurable AI roles:
+	// embedding, extraction and dreaming.
+	ListMemoryProviderConfigs(ctx context.Context, in *ListMemoryProviderConfigsRequest, opts ...grpc.CallOption) (*ListMemoryProviderConfigsResponse, error)
+	// GetMemoryProviderConfig returns one provider role.
+	GetMemoryProviderConfig(ctx context.Context, in *GetMemoryProviderConfigRequest, opts ...grpc.CallOption) (*MemoryProviderConfig, error)
+	// UpdateMemoryProviderConfig saves one role's non-secret settings. Only an
+	// administrator may change providers; AI stays disabled until enabled here.
+	UpdateMemoryProviderConfig(ctx context.Context, in *UpdateMemoryProviderConfigRequest, opts ...grpc.CallOption) (*MemoryProviderConfig, error)
+	// TestMemoryProvider sends one small request through the gateway to prove a
+	// configuration works. It is the only memory call whose purpose is an
+	// external request, and it is restricted to administrators.
+	TestMemoryProvider(ctx context.Context, in *TestMemoryProviderRequest, opts ...grpc.CallOption) (*MemoryProviderTestResult, error)
 	// ReconcileMemorySources runs a full local reconciliation pass: every memo,
 	// task and calendar event is re-read, projected and re-hashed. It never
 	// contacts a provider.
@@ -182,6 +198,46 @@ func (c *memoryServiceClient) ListMemoryAuditEvents(ctx context.Context, in *Lis
 	return out, nil
 }
 
+func (c *memoryServiceClient) ListMemoryProviderConfigs(ctx context.Context, in *ListMemoryProviderConfigsRequest, opts ...grpc.CallOption) (*ListMemoryProviderConfigsResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ListMemoryProviderConfigsResponse)
+	err := c.cc.Invoke(ctx, MemoryService_ListMemoryProviderConfigs_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *memoryServiceClient) GetMemoryProviderConfig(ctx context.Context, in *GetMemoryProviderConfigRequest, opts ...grpc.CallOption) (*MemoryProviderConfig, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(MemoryProviderConfig)
+	err := c.cc.Invoke(ctx, MemoryService_GetMemoryProviderConfig_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *memoryServiceClient) UpdateMemoryProviderConfig(ctx context.Context, in *UpdateMemoryProviderConfigRequest, opts ...grpc.CallOption) (*MemoryProviderConfig, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(MemoryProviderConfig)
+	err := c.cc.Invoke(ctx, MemoryService_UpdateMemoryProviderConfig_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *memoryServiceClient) TestMemoryProvider(ctx context.Context, in *TestMemoryProviderRequest, opts ...grpc.CallOption) (*MemoryProviderTestResult, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(MemoryProviderTestResult)
+	err := c.cc.Invoke(ctx, MemoryService_TestMemoryProvider_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 func (c *memoryServiceClient) ReconcileMemorySources(ctx context.Context, in *ReconcileMemorySourcesRequest, opts ...grpc.CallOption) (*ReconcileMemorySourcesResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(ReconcileMemorySourcesResponse)
@@ -228,6 +284,18 @@ type MemoryServiceServer interface {
 	RetryMemoryJob(context.Context, *RetryMemoryJobRequest) (*MemoryJob, error)
 	// ListMemoryAuditEvents lists audit events newest first.
 	ListMemoryAuditEvents(context.Context, *ListMemoryAuditEventsRequest) (*ListMemoryAuditEventsResponse, error)
+	// ListMemoryProviderConfigs lists the independently configurable AI roles:
+	// embedding, extraction and dreaming.
+	ListMemoryProviderConfigs(context.Context, *ListMemoryProviderConfigsRequest) (*ListMemoryProviderConfigsResponse, error)
+	// GetMemoryProviderConfig returns one provider role.
+	GetMemoryProviderConfig(context.Context, *GetMemoryProviderConfigRequest) (*MemoryProviderConfig, error)
+	// UpdateMemoryProviderConfig saves one role's non-secret settings. Only an
+	// administrator may change providers; AI stays disabled until enabled here.
+	UpdateMemoryProviderConfig(context.Context, *UpdateMemoryProviderConfigRequest) (*MemoryProviderConfig, error)
+	// TestMemoryProvider sends one small request through the gateway to prove a
+	// configuration works. It is the only memory call whose purpose is an
+	// external request, and it is restricted to administrators.
+	TestMemoryProvider(context.Context, *TestMemoryProviderRequest) (*MemoryProviderTestResult, error)
 	// ReconcileMemorySources runs a full local reconciliation pass: every memo,
 	// task and calendar event is re-read, projected and re-hashed. It never
 	// contacts a provider.
@@ -271,6 +339,18 @@ func (UnimplementedMemoryServiceServer) RetryMemoryJob(context.Context, *RetryMe
 }
 func (UnimplementedMemoryServiceServer) ListMemoryAuditEvents(context.Context, *ListMemoryAuditEventsRequest) (*ListMemoryAuditEventsResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method ListMemoryAuditEvents not implemented")
+}
+func (UnimplementedMemoryServiceServer) ListMemoryProviderConfigs(context.Context, *ListMemoryProviderConfigsRequest) (*ListMemoryProviderConfigsResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ListMemoryProviderConfigs not implemented")
+}
+func (UnimplementedMemoryServiceServer) GetMemoryProviderConfig(context.Context, *GetMemoryProviderConfigRequest) (*MemoryProviderConfig, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetMemoryProviderConfig not implemented")
+}
+func (UnimplementedMemoryServiceServer) UpdateMemoryProviderConfig(context.Context, *UpdateMemoryProviderConfigRequest) (*MemoryProviderConfig, error) {
+	return nil, status.Error(codes.Unimplemented, "method UpdateMemoryProviderConfig not implemented")
+}
+func (UnimplementedMemoryServiceServer) TestMemoryProvider(context.Context, *TestMemoryProviderRequest) (*MemoryProviderTestResult, error) {
+	return nil, status.Error(codes.Unimplemented, "method TestMemoryProvider not implemented")
 }
 func (UnimplementedMemoryServiceServer) ReconcileMemorySources(context.Context, *ReconcileMemorySourcesRequest) (*ReconcileMemorySourcesResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method ReconcileMemorySources not implemented")
@@ -476,6 +556,78 @@ func _MemoryService_ListMemoryAuditEvents_Handler(srv interface{}, ctx context.C
 	return interceptor(ctx, in, info, handler)
 }
 
+func _MemoryService_ListMemoryProviderConfigs_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListMemoryProviderConfigsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MemoryServiceServer).ListMemoryProviderConfigs(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: MemoryService_ListMemoryProviderConfigs_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MemoryServiceServer).ListMemoryProviderConfigs(ctx, req.(*ListMemoryProviderConfigsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _MemoryService_GetMemoryProviderConfig_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetMemoryProviderConfigRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MemoryServiceServer).GetMemoryProviderConfig(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: MemoryService_GetMemoryProviderConfig_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MemoryServiceServer).GetMemoryProviderConfig(ctx, req.(*GetMemoryProviderConfigRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _MemoryService_UpdateMemoryProviderConfig_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(UpdateMemoryProviderConfigRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MemoryServiceServer).UpdateMemoryProviderConfig(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: MemoryService_UpdateMemoryProviderConfig_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MemoryServiceServer).UpdateMemoryProviderConfig(ctx, req.(*UpdateMemoryProviderConfigRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _MemoryService_TestMemoryProvider_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(TestMemoryProviderRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MemoryServiceServer).TestMemoryProvider(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: MemoryService_TestMemoryProvider_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MemoryServiceServer).TestMemoryProvider(ctx, req.(*TestMemoryProviderRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _MemoryService_ReconcileMemorySources_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(ReconcileMemorySourcesRequest)
 	if err := dec(in); err != nil {
@@ -540,6 +692,22 @@ var MemoryService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "ListMemoryAuditEvents",
 			Handler:    _MemoryService_ListMemoryAuditEvents_Handler,
+		},
+		{
+			MethodName: "ListMemoryProviderConfigs",
+			Handler:    _MemoryService_ListMemoryProviderConfigs_Handler,
+		},
+		{
+			MethodName: "GetMemoryProviderConfig",
+			Handler:    _MemoryService_GetMemoryProviderConfig_Handler,
+		},
+		{
+			MethodName: "UpdateMemoryProviderConfig",
+			Handler:    _MemoryService_UpdateMemoryProviderConfig_Handler,
+		},
+		{
+			MethodName: "TestMemoryProvider",
+			Handler:    _MemoryService_TestMemoryProvider_Handler,
 		},
 		{
 			MethodName: "ReconcileMemorySources",

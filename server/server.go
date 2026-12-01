@@ -17,6 +17,7 @@ import (
 
 	"github.com/usememos/memos/core/memopayload"
 	"github.com/usememos/memos/core/memory"
+	"github.com/usememos/memos/core/memory/embedding"
 	"github.com/usememos/memos/core/memory/reconcile"
 	"github.com/usememos/memos/internal/clientip"
 	"github.com/usememos/memos/internal/httphandler"
@@ -114,9 +115,20 @@ func NewServer(ctx context.Context, profile *profile.Profile, store *store.Store
 		_ = memoryDatabase.Close()
 		return nil, errors.Wrap(err, "failed to initialize memory database")
 	}
+	if err := memoryDatabase.EnsureProviderDefaults(ctx); err != nil {
+		_ = memoryDatabase.Close()
+		return nil, errors.Wrap(err, "failed to initialize memory providers")
+	}
+	// A job left RUNNING belongs to a process that died. It goes back to the
+	// queue; the worker re-checks the source version before any provider call.
+	if _, err := memoryDatabase.RequeueRunningJobs(ctx); err != nil {
+		slog.Warn("could not requeue interrupted memory jobs", slog.String("error", err.Error()))
+	}
 	s.Memory = memoryDatabase
 	apiService.Memory = memoryDatabase
-	apiService.MemoryReconciler = reconcile.New(store, memoryDatabase, reconcile.Options{})
+	// Jobs are queued regardless of whether a provider is configured, so an
+	// install that turns AI on later processes what already exists.
+	apiService.MemoryReconciler = reconcile.New(store, memoryDatabase, reconcile.Options{CreateJobs: true})
 	// Tasks and calendar events are memos. Records written before that was
 	// true get the memo they should have had, so every one of them exports.
 	if err := apiService.BackfillPersonalRecordMemos(ctx); err != nil {
@@ -204,6 +216,10 @@ func (s *Server) startBackgroundJobs() {
 	})
 	if s.apiService.MemoryReconciler != nil {
 		s.backgroundJobs.Go(func() { s.reconcileMemory(ctx) })
+	}
+	if s.Memory != nil {
+		supervisor := embedding.NewSupervisor(s.Memory)
+		s.backgroundJobs.Go(func() { supervisor.Run(ctx) })
 	}
 }
 

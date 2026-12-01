@@ -93,6 +93,40 @@ service MemoryService {
     option (google.api.method_signature) = "";
   }
 
+  // ListMemoryProviderConfigs lists the independently configurable AI roles:
+  // embedding, extraction and dreaming.
+  rpc ListMemoryProviderConfigs(ListMemoryProviderConfigsRequest) returns (ListMemoryProviderConfigsResponse) {
+    option (google.api.http) = {get: "/api/memory/providers"};
+    option (google.api.method_signature) = "";
+  }
+
+  // GetMemoryProviderConfig returns one provider role.
+  rpc GetMemoryProviderConfig(GetMemoryProviderConfigRequest) returns (MemoryProviderConfig) {
+    option (google.api.http) = {get: "/api/memory/providers/{kind}"};
+    option (google.api.method_signature) = "kind";
+  }
+
+  // UpdateMemoryProviderConfig saves one role's non-secret settings. Only an
+  // administrator may change providers; AI stays disabled until enabled here.
+  rpc UpdateMemoryProviderConfig(UpdateMemoryProviderConfigRequest) returns (MemoryProviderConfig) {
+    option (google.api.http) = {
+      patch: "/api/memory/providers/{provider_config.kind}"
+      body: "provider_config"
+    };
+    option (google.api.method_signature) = "provider_config,update_mask";
+  }
+
+  // TestMemoryProvider sends one small request through the gateway to prove a
+  // configuration works. It is the only memory call whose purpose is an
+  // external request, and it is restricted to administrators.
+  rpc TestMemoryProvider(TestMemoryProviderRequest) returns (MemoryProviderTestResult) {
+    option (google.api.http) = {
+      post: "/api/memory/providers/{kind}:test"
+      body: "*"
+    };
+    option (google.api.method_signature) = "kind";
+  }
+
   // ReconcileMemorySources runs a full local reconciliation pass: every memo,
   // task and calendar event is re-read, projected and re-hashed. It never
   // contacts a provider.
@@ -251,6 +285,10 @@ message MemorySourceInspection {
 
   // How many queued or running jobs target this source.
   int32 pending_jobs = 8;
+
+  // How many chunk vectors are stored for this source in the current
+  // generation.
+  int32 embedding_count = 9;
 }
 
 // MemoryJob is one durable processing queue entry.
@@ -360,6 +398,12 @@ message MemoryOverview {
 
   // How many jobs failed.
   int32 failed_job_count = 10;
+
+  // How many chunk vectors are stored.
+  int32 embedding_count = 11;
+
+  // How many reusable vectors the embedding cache holds.
+  int32 embedding_cache_count = 12;
 }
 
 message GetMemoryOverviewRequest {}
@@ -496,4 +540,127 @@ message ReconcileMemorySourcesResponse {
 
   // How many objects failed to project.
   int32 failed_count = 4;
+}
+
+// MemoryProviderConfig is one AI role's runtime configuration. Credentials are
+// never returned or accepted here: credential_env names the environment
+// variable that holds the key, and credential_set reports whether it is set.
+message MemoryProviderConfig {
+  // The role: "embedding", "extraction" or "dream".
+  string kind = 1 [(google.api.field_behavior) = IDENTIFIER];
+
+  // The provider implementation: "openai_compatible" or "fake".
+  string provider = 2;
+
+  // The base URL of an OpenAI-compatible API, without a trailing slash.
+  string base_url = 3;
+
+  // The model name.
+  string model = 4;
+
+  // The expected vector dimensions for an embedding provider. Zero accepts the
+  // model's own size.
+  int32 dimensions = 5;
+
+  // The name of the environment variable that holds the credential.
+  string credential_env = 6;
+
+  // Output only. Whether that environment variable currently has a value.
+  bool credential_set = 7 [(google.api.field_behavior) = OUTPUT_ONLY];
+
+  // The authoritative limit on simultaneous provider calls.
+  int32 max_concurrency = 8;
+
+  // The client-side request limit per minute. Zero disables client-side
+  // rate limiting.
+  int32 requests_per_minute = 9;
+
+  // How many inputs one provider request may carry.
+  int32 batch_size = 10;
+
+  // The per-request timeout in seconds.
+  int32 timeout_seconds = 11;
+
+  // How many transient failures the gateway retries before failing the job.
+  int32 max_retries = 12;
+
+  // How many workers this role runs. Provider concurrency still caps the
+  // simultaneous calls.
+  int32 worker_count = 13;
+
+  // Whether the role is enabled. It is off until an administrator turns it on.
+  bool enabled = 14;
+
+  // Output only. The vector space generation. It advances when provider, model
+  // or dimensions change, and old vectors are never mixed with new ones.
+  int64 generation = 15 [(google.api.field_behavior) = OUTPUT_ONLY];
+
+  // Output only. The last known health of this role.
+  MemoryProviderStatus status = 16 [(google.api.field_behavior) = OUTPUT_ONLY];
+}
+
+// MemoryProviderStatus is the last known health of one provider role.
+message MemoryProviderStatus {
+  // Whether the last calls succeeded. Three consecutive failures mark a
+  // provider unhealthy.
+  bool healthy = 1;
+
+  // How many failures happened in a row.
+  int32 consecutive_failures = 2;
+
+  // Output only. When the last call succeeded.
+  google.protobuf.Timestamp last_success_time = 3;
+
+  // The classified code of the last failure.
+  string last_error_code = 4;
+
+  // Output only. When the last failure happened.
+  google.protobuf.Timestamp last_error_time = 5;
+
+  // A safe explanation of the last failure.
+  string last_error_message = 6;
+}
+
+message ListMemoryProviderConfigsRequest {}
+
+message ListMemoryProviderConfigsResponse {
+  repeated MemoryProviderConfig provider_configs = 1;
+}
+
+message GetMemoryProviderConfigRequest {
+  // Required. The role: "embedding", "extraction" or "dream".
+  string kind = 1 [(google.api.field_behavior) = REQUIRED];
+}
+
+message UpdateMemoryProviderConfigRequest {
+  // Required. The role's full configuration.
+  MemoryProviderConfig provider_config = 1 [(google.api.field_behavior) = REQUIRED];
+
+  // Optional. The fields to update. An empty mask updates every editable field.
+  string update_mask = 2;
+}
+
+message TestMemoryProviderRequest {
+  // Required. The role to test.
+  string kind = 1 [(google.api.field_behavior) = REQUIRED];
+}
+
+message MemoryProviderTestResult {
+  // Whether the provider answered successfully.
+  bool ok = 1;
+
+  // The classified error code when it did not.
+  string error_code = 2;
+
+  // A safe explanation when it did not.
+  string error_message = 3;
+
+  // How long the round trip took.
+  int64 latency_ms = 4;
+
+  // The vector dimensions the provider returned, for an embedding provider.
+  int32 dimensions = 5;
+
+  // How many input units the provider reported.
+  int32 input_units = 6;
 }

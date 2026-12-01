@@ -63,6 +63,18 @@ const (
 	// MemoryServiceListMemoryAuditEventsProcedure is the fully-qualified name of the MemoryService's
 	// ListMemoryAuditEvents RPC.
 	MemoryServiceListMemoryAuditEventsProcedure = "/memos.api.MemoryService/ListMemoryAuditEvents"
+	// MemoryServiceListMemoryProviderConfigsProcedure is the fully-qualified name of the
+	// MemoryService's ListMemoryProviderConfigs RPC.
+	MemoryServiceListMemoryProviderConfigsProcedure = "/memos.api.MemoryService/ListMemoryProviderConfigs"
+	// MemoryServiceGetMemoryProviderConfigProcedure is the fully-qualified name of the MemoryService's
+	// GetMemoryProviderConfig RPC.
+	MemoryServiceGetMemoryProviderConfigProcedure = "/memos.api.MemoryService/GetMemoryProviderConfig"
+	// MemoryServiceUpdateMemoryProviderConfigProcedure is the fully-qualified name of the
+	// MemoryService's UpdateMemoryProviderConfig RPC.
+	MemoryServiceUpdateMemoryProviderConfigProcedure = "/memos.api.MemoryService/UpdateMemoryProviderConfig"
+	// MemoryServiceTestMemoryProviderProcedure is the fully-qualified name of the MemoryService's
+	// TestMemoryProvider RPC.
+	MemoryServiceTestMemoryProviderProcedure = "/memos.api.MemoryService/TestMemoryProvider"
 	// MemoryServiceReconcileMemorySourcesProcedure is the fully-qualified name of the MemoryService's
 	// ReconcileMemorySources RPC.
 	MemoryServiceReconcileMemorySourcesProcedure = "/memos.api.MemoryService/ReconcileMemorySources"
@@ -95,6 +107,18 @@ type MemoryServiceClient interface {
 	RetryMemoryJob(context.Context, *connect.Request[api.RetryMemoryJobRequest]) (*connect.Response[api.MemoryJob], error)
 	// ListMemoryAuditEvents lists audit events newest first.
 	ListMemoryAuditEvents(context.Context, *connect.Request[api.ListMemoryAuditEventsRequest]) (*connect.Response[api.ListMemoryAuditEventsResponse], error)
+	// ListMemoryProviderConfigs lists the independently configurable AI roles:
+	// embedding, extraction and dreaming.
+	ListMemoryProviderConfigs(context.Context, *connect.Request[api.ListMemoryProviderConfigsRequest]) (*connect.Response[api.ListMemoryProviderConfigsResponse], error)
+	// GetMemoryProviderConfig returns one provider role.
+	GetMemoryProviderConfig(context.Context, *connect.Request[api.GetMemoryProviderConfigRequest]) (*connect.Response[api.MemoryProviderConfig], error)
+	// UpdateMemoryProviderConfig saves one role's non-secret settings. Only an
+	// administrator may change providers; AI stays disabled until enabled here.
+	UpdateMemoryProviderConfig(context.Context, *connect.Request[api.UpdateMemoryProviderConfigRequest]) (*connect.Response[api.MemoryProviderConfig], error)
+	// TestMemoryProvider sends one small request through the gateway to prove a
+	// configuration works. It is the only memory call whose purpose is an
+	// external request, and it is restricted to administrators.
+	TestMemoryProvider(context.Context, *connect.Request[api.TestMemoryProviderRequest]) (*connect.Response[api.MemoryProviderTestResult], error)
 	// ReconcileMemorySources runs a full local reconciliation pass: every memo,
 	// task and calendar event is re-read, projected and re-hashed. It never
 	// contacts a provider.
@@ -172,6 +196,30 @@ func NewMemoryServiceClient(httpClient connect.HTTPClient, baseURL string, opts 
 			connect.WithSchema(memoryServiceMethods.ByName("ListMemoryAuditEvents")),
 			connect.WithClientOptions(opts...),
 		),
+		listMemoryProviderConfigs: connect.NewClient[api.ListMemoryProviderConfigsRequest, api.ListMemoryProviderConfigsResponse](
+			httpClient,
+			baseURL+MemoryServiceListMemoryProviderConfigsProcedure,
+			connect.WithSchema(memoryServiceMethods.ByName("ListMemoryProviderConfigs")),
+			connect.WithClientOptions(opts...),
+		),
+		getMemoryProviderConfig: connect.NewClient[api.GetMemoryProviderConfigRequest, api.MemoryProviderConfig](
+			httpClient,
+			baseURL+MemoryServiceGetMemoryProviderConfigProcedure,
+			connect.WithSchema(memoryServiceMethods.ByName("GetMemoryProviderConfig")),
+			connect.WithClientOptions(opts...),
+		),
+		updateMemoryProviderConfig: connect.NewClient[api.UpdateMemoryProviderConfigRequest, api.MemoryProviderConfig](
+			httpClient,
+			baseURL+MemoryServiceUpdateMemoryProviderConfigProcedure,
+			connect.WithSchema(memoryServiceMethods.ByName("UpdateMemoryProviderConfig")),
+			connect.WithClientOptions(opts...),
+		),
+		testMemoryProvider: connect.NewClient[api.TestMemoryProviderRequest, api.MemoryProviderTestResult](
+			httpClient,
+			baseURL+MemoryServiceTestMemoryProviderProcedure,
+			connect.WithSchema(memoryServiceMethods.ByName("TestMemoryProvider")),
+			connect.WithClientOptions(opts...),
+		),
 		reconcileMemorySources: connect.NewClient[api.ReconcileMemorySourcesRequest, api.ReconcileMemorySourcesResponse](
 			httpClient,
 			baseURL+MemoryServiceReconcileMemorySourcesProcedure,
@@ -193,6 +241,10 @@ type memoryServiceClient struct {
 	listMemoryJobs             *connect.Client[api.ListMemoryJobsRequest, api.ListMemoryJobsResponse]
 	retryMemoryJob             *connect.Client[api.RetryMemoryJobRequest, api.MemoryJob]
 	listMemoryAuditEvents      *connect.Client[api.ListMemoryAuditEventsRequest, api.ListMemoryAuditEventsResponse]
+	listMemoryProviderConfigs  *connect.Client[api.ListMemoryProviderConfigsRequest, api.ListMemoryProviderConfigsResponse]
+	getMemoryProviderConfig    *connect.Client[api.GetMemoryProviderConfigRequest, api.MemoryProviderConfig]
+	updateMemoryProviderConfig *connect.Client[api.UpdateMemoryProviderConfigRequest, api.MemoryProviderConfig]
+	testMemoryProvider         *connect.Client[api.TestMemoryProviderRequest, api.MemoryProviderTestResult]
 	reconcileMemorySources     *connect.Client[api.ReconcileMemorySourcesRequest, api.ReconcileMemorySourcesResponse]
 }
 
@@ -246,6 +298,26 @@ func (c *memoryServiceClient) ListMemoryAuditEvents(ctx context.Context, req *co
 	return c.listMemoryAuditEvents.CallUnary(ctx, req)
 }
 
+// ListMemoryProviderConfigs calls memos.api.MemoryService.ListMemoryProviderConfigs.
+func (c *memoryServiceClient) ListMemoryProviderConfigs(ctx context.Context, req *connect.Request[api.ListMemoryProviderConfigsRequest]) (*connect.Response[api.ListMemoryProviderConfigsResponse], error) {
+	return c.listMemoryProviderConfigs.CallUnary(ctx, req)
+}
+
+// GetMemoryProviderConfig calls memos.api.MemoryService.GetMemoryProviderConfig.
+func (c *memoryServiceClient) GetMemoryProviderConfig(ctx context.Context, req *connect.Request[api.GetMemoryProviderConfigRequest]) (*connect.Response[api.MemoryProviderConfig], error) {
+	return c.getMemoryProviderConfig.CallUnary(ctx, req)
+}
+
+// UpdateMemoryProviderConfig calls memos.api.MemoryService.UpdateMemoryProviderConfig.
+func (c *memoryServiceClient) UpdateMemoryProviderConfig(ctx context.Context, req *connect.Request[api.UpdateMemoryProviderConfigRequest]) (*connect.Response[api.MemoryProviderConfig], error) {
+	return c.updateMemoryProviderConfig.CallUnary(ctx, req)
+}
+
+// TestMemoryProvider calls memos.api.MemoryService.TestMemoryProvider.
+func (c *memoryServiceClient) TestMemoryProvider(ctx context.Context, req *connect.Request[api.TestMemoryProviderRequest]) (*connect.Response[api.MemoryProviderTestResult], error) {
+	return c.testMemoryProvider.CallUnary(ctx, req)
+}
+
 // ReconcileMemorySources calls memos.api.MemoryService.ReconcileMemorySources.
 func (c *memoryServiceClient) ReconcileMemorySources(ctx context.Context, req *connect.Request[api.ReconcileMemorySourcesRequest]) (*connect.Response[api.ReconcileMemorySourcesResponse], error) {
 	return c.reconcileMemorySources.CallUnary(ctx, req)
@@ -278,6 +350,18 @@ type MemoryServiceHandler interface {
 	RetryMemoryJob(context.Context, *connect.Request[api.RetryMemoryJobRequest]) (*connect.Response[api.MemoryJob], error)
 	// ListMemoryAuditEvents lists audit events newest first.
 	ListMemoryAuditEvents(context.Context, *connect.Request[api.ListMemoryAuditEventsRequest]) (*connect.Response[api.ListMemoryAuditEventsResponse], error)
+	// ListMemoryProviderConfigs lists the independently configurable AI roles:
+	// embedding, extraction and dreaming.
+	ListMemoryProviderConfigs(context.Context, *connect.Request[api.ListMemoryProviderConfigsRequest]) (*connect.Response[api.ListMemoryProviderConfigsResponse], error)
+	// GetMemoryProviderConfig returns one provider role.
+	GetMemoryProviderConfig(context.Context, *connect.Request[api.GetMemoryProviderConfigRequest]) (*connect.Response[api.MemoryProviderConfig], error)
+	// UpdateMemoryProviderConfig saves one role's non-secret settings. Only an
+	// administrator may change providers; AI stays disabled until enabled here.
+	UpdateMemoryProviderConfig(context.Context, *connect.Request[api.UpdateMemoryProviderConfigRequest]) (*connect.Response[api.MemoryProviderConfig], error)
+	// TestMemoryProvider sends one small request through the gateway to prove a
+	// configuration works. It is the only memory call whose purpose is an
+	// external request, and it is restricted to administrators.
+	TestMemoryProvider(context.Context, *connect.Request[api.TestMemoryProviderRequest]) (*connect.Response[api.MemoryProviderTestResult], error)
 	// ReconcileMemorySources runs a full local reconciliation pass: every memo,
 	// task and calendar event is re-read, projected and re-hashed. It never
 	// contacts a provider.
@@ -351,6 +435,30 @@ func NewMemoryServiceHandler(svc MemoryServiceHandler, opts ...connect.HandlerOp
 		connect.WithSchema(memoryServiceMethods.ByName("ListMemoryAuditEvents")),
 		connect.WithHandlerOptions(opts...),
 	)
+	memoryServiceListMemoryProviderConfigsHandler := connect.NewUnaryHandler(
+		MemoryServiceListMemoryProviderConfigsProcedure,
+		svc.ListMemoryProviderConfigs,
+		connect.WithSchema(memoryServiceMethods.ByName("ListMemoryProviderConfigs")),
+		connect.WithHandlerOptions(opts...),
+	)
+	memoryServiceGetMemoryProviderConfigHandler := connect.NewUnaryHandler(
+		MemoryServiceGetMemoryProviderConfigProcedure,
+		svc.GetMemoryProviderConfig,
+		connect.WithSchema(memoryServiceMethods.ByName("GetMemoryProviderConfig")),
+		connect.WithHandlerOptions(opts...),
+	)
+	memoryServiceUpdateMemoryProviderConfigHandler := connect.NewUnaryHandler(
+		MemoryServiceUpdateMemoryProviderConfigProcedure,
+		svc.UpdateMemoryProviderConfig,
+		connect.WithSchema(memoryServiceMethods.ByName("UpdateMemoryProviderConfig")),
+		connect.WithHandlerOptions(opts...),
+	)
+	memoryServiceTestMemoryProviderHandler := connect.NewUnaryHandler(
+		MemoryServiceTestMemoryProviderProcedure,
+		svc.TestMemoryProvider,
+		connect.WithSchema(memoryServiceMethods.ByName("TestMemoryProvider")),
+		connect.WithHandlerOptions(opts...),
+	)
 	memoryServiceReconcileMemorySourcesHandler := connect.NewUnaryHandler(
 		MemoryServiceReconcileMemorySourcesProcedure,
 		svc.ReconcileMemorySources,
@@ -379,6 +487,14 @@ func NewMemoryServiceHandler(svc MemoryServiceHandler, opts ...connect.HandlerOp
 			memoryServiceRetryMemoryJobHandler.ServeHTTP(w, r)
 		case MemoryServiceListMemoryAuditEventsProcedure:
 			memoryServiceListMemoryAuditEventsHandler.ServeHTTP(w, r)
+		case MemoryServiceListMemoryProviderConfigsProcedure:
+			memoryServiceListMemoryProviderConfigsHandler.ServeHTTP(w, r)
+		case MemoryServiceGetMemoryProviderConfigProcedure:
+			memoryServiceGetMemoryProviderConfigHandler.ServeHTTP(w, r)
+		case MemoryServiceUpdateMemoryProviderConfigProcedure:
+			memoryServiceUpdateMemoryProviderConfigHandler.ServeHTTP(w, r)
+		case MemoryServiceTestMemoryProviderProcedure:
+			memoryServiceTestMemoryProviderHandler.ServeHTTP(w, r)
 		case MemoryServiceReconcileMemorySourcesProcedure:
 			memoryServiceReconcileMemorySourcesHandler.ServeHTTP(w, r)
 		default:
@@ -428,6 +544,22 @@ func (UnimplementedMemoryServiceHandler) RetryMemoryJob(context.Context, *connec
 
 func (UnimplementedMemoryServiceHandler) ListMemoryAuditEvents(context.Context, *connect.Request[api.ListMemoryAuditEventsRequest]) (*connect.Response[api.ListMemoryAuditEventsResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("memos.api.MemoryService.ListMemoryAuditEvents is not implemented"))
+}
+
+func (UnimplementedMemoryServiceHandler) ListMemoryProviderConfigs(context.Context, *connect.Request[api.ListMemoryProviderConfigsRequest]) (*connect.Response[api.ListMemoryProviderConfigsResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("memos.api.MemoryService.ListMemoryProviderConfigs is not implemented"))
+}
+
+func (UnimplementedMemoryServiceHandler) GetMemoryProviderConfig(context.Context, *connect.Request[api.GetMemoryProviderConfigRequest]) (*connect.Response[api.MemoryProviderConfig], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("memos.api.MemoryService.GetMemoryProviderConfig is not implemented"))
+}
+
+func (UnimplementedMemoryServiceHandler) UpdateMemoryProviderConfig(context.Context, *connect.Request[api.UpdateMemoryProviderConfigRequest]) (*connect.Response[api.MemoryProviderConfig], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("memos.api.MemoryService.UpdateMemoryProviderConfig is not implemented"))
+}
+
+func (UnimplementedMemoryServiceHandler) TestMemoryProvider(context.Context, *connect.Request[api.TestMemoryProviderRequest]) (*connect.Response[api.MemoryProviderTestResult], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("memos.api.MemoryService.TestMemoryProvider is not implemented"))
 }
 
 func (UnimplementedMemoryServiceHandler) ReconcileMemorySources(context.Context, *connect.Request[api.ReconcileMemorySourcesRequest]) (*connect.Response[api.ReconcileMemorySourcesResponse], error) {
