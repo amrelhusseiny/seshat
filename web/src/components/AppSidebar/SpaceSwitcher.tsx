@@ -1,8 +1,7 @@
 import { Button, menuClasses, Popover, Spinner, Tooltip } from "@usememos/ui";
 import { ChevronsUpDownIcon, CompassIcon, HouseIcon, type LucideIcon, PlusIcon } from "lucide-react";
-import { type KeyboardEvent, type ReactNode, useRef, useState } from "react";
+import { type KeyboardEvent, type ReactNode, Suspense, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import CreateSpaceDialog from "@/components/CreateSpaceDialog";
 import IdentityLabel from "@/components/IdentityLabel";
 import SeshatLogo from "@/components/SeshatLogo";
 import SpaceIcon from "@/components/SpaceIcon";
@@ -16,6 +15,7 @@ import { cn } from "@/lib/utils";
 import { getPlaceSwitchPath, getSpaceSwitchPath, resolveCollectionRoute } from "@/router/routes";
 import type { Space_Icon } from "@/types/proto/api/space_service_pb";
 import { useTranslate } from "@/utils/i18n";
+import { lazyWithReload, loadWithReload } from "@/utils/lazy";
 import { ScopePanelRowIcon } from "./SidebarRow";
 import {
   measureSidebarPanelWidth,
@@ -24,6 +24,13 @@ import {
   SIDEBAR_LEADING_SLOT_CLASSES,
   sidebarSurfaceVariants,
 } from "./sidebar-layout";
+
+const loadCreateSpaceDialog = () => import("@/components/CreateSpaceDialog");
+const CreateSpaceDialog = lazyWithReload(loadCreateSpaceDialog);
+// Warm the chunk while the menu opens, so choosing "create space" does not wait
+// for the download. A failure is left to the lazy import, which reloads the
+// page when the chunk is genuinely stale.
+const preloadCreateSpaceDialog = () => loadWithReload(loadCreateSpaceDialog).catch(() => {});
 
 /** One place in the title's list: a link on the panel's row look, filled when it is where you are. */
 const PlaceRow = ({
@@ -102,6 +109,9 @@ function SpaceSwitcher({ className, size = "md" }: { className?: string; size?: 
     enabled: Boolean(creatorUsername && creatorUsername !== currentUser?.username),
   });
   const [createOpen, setCreateOpen] = useState(false);
+  // The dialog carries the space icon picker and its searchable emoji list; it is
+  // loaded the first time the menu opens, not with every page.
+  const [createMounted, setCreateMounted] = useState(false);
   const [open, setOpen] = useState(false);
   const [menuWidth, setMenuWidth] = useState<number>();
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -140,6 +150,7 @@ function SpaceSwitcher({ className, size = "md" }: { className?: string; size?: 
   const handleOpenChange = (next: boolean) => {
     setOpen(next);
     if (!next) return;
+    void preloadCreateSpaceDialog();
     const width = measureSidebarPanelWidth(triggerRef.current);
     if (width) setMenuWidth(width);
   };
@@ -246,6 +257,7 @@ function SpaceSwitcher({ className, size = "md" }: { className?: string; size?: 
                             aria-label={t("space.create")}
                             onClick={() => {
                               setOpen(false);
+                              setCreateMounted(true);
                               setCreateOpen(true);
                             }}
                             className="me-[3px]"
@@ -294,7 +306,11 @@ function SpaceSwitcher({ className, size = "md" }: { className?: string; size?: 
           </nav>
         </Popover.Popup>
       </Popover.Root>
-      <CreateSpaceDialog open={createOpen} onOpenChange={setCreateOpen} onCreated={selectSpace} />
+      {createMounted && (
+        <Suspense fallback={null}>
+          <CreateSpaceDialog open={createOpen} onOpenChange={setCreateOpen} onCreated={selectSpace} />
+        </Suspense>
+      )}
     </>
   );
 }

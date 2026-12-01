@@ -17,10 +17,9 @@ import {
   SquarePenIcon,
   Trash2Icon,
 } from "lucide-react";
-import { useRef } from "react";
+import { Suspense, useRef } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { MAP_MEMO_FILTER } from "@/components/MapView/useMapMemos";
-import { MemoDetailSidebar } from "@/components/MemoDetailSidebar";
 import MemoDisplaySettingMenu from "@/components/MemoDisplaySettingMenu";
 import { DEFAULT_SETTING_SECTION, SETTINGS_SECTIONS } from "@/components/Settings/settingSections";
 import StatisticsView from "@/components/StatisticsView";
@@ -40,6 +39,7 @@ import { cn } from "@/lib/utils";
 import { collectionNavigationPath, ROUTES } from "@/router/routes";
 import { User_Role, UserNotification_Status } from "@/types/proto/api/user_service_pb";
 import { useTranslate } from "@/utils/i18n";
+import { lazyWithReload } from "@/utils/lazy";
 import CalendarSidebarContent from "./CalendarSidebarContent";
 import CommonSidebarContent from "./CommonSidebarContent";
 import { getSidebarRouteKind } from "./routes";
@@ -51,6 +51,8 @@ import { SIDEBAR_NAV_LEADING_SLOT_CLASSES, SIDEBAR_RAIL_CLASSES, sidebarSurfaceV
 import TagsSection from "./TagsSection";
 import TasksSidebarContent from "./TasksSidebarContent";
 import ViewsSection from "./ViewsSection";
+
+const MemoDetailSidebarContent = lazyWithReload(() => import("./MemoDetailSidebarContent"));
 
 const NewMemoAction = ({ onClick }: { onClick: () => void }) => {
   const t = useTranslate();
@@ -229,29 +231,6 @@ const SettingsSidebarContent = () => {
   );
 };
 
-const MemoDetailSidebarContent = () => {
-  const { memoDetail, closeMobileThen } = useAppSidebar();
-  if (!memoDetail) return null;
-  const runAndClose = (action: (() => void) | undefined) => (action ? () => closeMobileThen(action) : undefined);
-  return (
-    <MemoDetailSidebar
-      memo={memoDetail.memo}
-      parentMemo={memoDetail.parentMemo}
-      parentStatus={memoDetail.parentStatus}
-      onParentRetry={memoDetail.onParentRetry}
-      parentPage={memoDetail.from}
-      commentCount={memoDetail.commentCount}
-      forceReadonly={memoDetail.readonly}
-      contentHidden={memoDetail.contentHidden}
-      onEdit={runAndClose(memoDetail.onEdit)}
-      onCommentsOpen={runAndClose(memoDetail.onCommentsOpen)}
-      onCommentCreate={runAndClose(memoDetail.onCommentCreate)}
-      onShareImageOpen={runAndClose(memoDetail.onShareImageOpen)}
-      className="pb-2"
-    />
-  );
-};
-
 const RouteSidebarContent = () => {
   const location = useLocation();
   const kind = getSidebarRouteKind(location.pathname);
@@ -266,7 +245,13 @@ const RouteSidebarContent = () => {
   if (kind === "attachments") return <AttachmentsSidebarContent />;
   if (kind === "inbox") return <InboxSidebarContent />;
   if (kind === "settings") return <SettingsSidebarContent />;
-  if (kind === "memo") return <MemoDetailSidebarContent />;
+  if (kind === "memo") {
+    return (
+      <Suspense fallback={null}>
+        <MemoDetailSidebarContent />
+      </Suspense>
+    );
+  }
   if (kind === "common") return <CommonSidebarContent />;
   return null;
 };
