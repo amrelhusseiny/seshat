@@ -2,9 +2,9 @@ import { create } from "@bufbuild/protobuf";
 import { Code, ConnectError } from "@connectrpc/connect";
 import { userServiceClient } from "@/connect";
 import { downloadFileFromUrl } from "@/lib/browser";
+import { MemoryRestoreMode } from "@/types/proto/api/memory_service_pb";
 import type { ImportMemosPlan, ImportMemosReport, ImportMemosRequest } from "@/types/proto/api/user_service_pb";
 import { ImportMemosRequest_ConflictPolicy, ImportMemosSpecSchema } from "@/types/proto/api/user_service_pb";
-import { MemoryRestoreMode } from "@/types/proto/api/memory_service_pb";
 
 const DEFAULT_CHUNK_SIZE = 2 * 1024 * 1024;
 

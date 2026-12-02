@@ -58,7 +58,6 @@ import { getErrorMessage } from "@/lib/error";
 import { showErrorToast, toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 import { ROUTES } from "@/router/routes";
-import { User_Role } from "@/types/proto/api/user_service_pb";
 import {
   type DreamConfig,
   type DreamProposal,
@@ -67,15 +66,28 @@ import {
   MemoryKind,
   type MemoryProviderConfig,
   MemoryRestoreMode,
+  MemoryReviewState,
   type MemorySource,
   MemorySourceKind,
   MemoryStatus,
-  MemoryReviewState,
 } from "@/types/proto/api/memory_service_pb";
+import { User_Role } from "@/types/proto/api/user_service_pb";
 import type { Translations } from "@/utils/i18n";
 import { useTranslate } from "@/utils/i18n";
 
-type TabKey = "overview" | "search" | "memories" | "timeline" | "sources" | "dreams" | "conflicts" | "cognition" | "processing" | "audit" | "settings" | "portability";
+type TabKey =
+  | "overview"
+  | "search"
+  | "memories"
+  | "timeline"
+  | "sources"
+  | "dreams"
+  | "conflicts"
+  | "cognition"
+  | "processing"
+  | "audit"
+  | "settings"
+  | "portability";
 
 const TABS: { key: TabKey; labelKey: Translations; icon: LucideIcon }[] = [
   { key: "overview", labelKey: "memory.tab-overview", icon: LayoutDashboardIcon },
@@ -139,7 +151,12 @@ const Empty = ({ text }: { text: string }) => <p className="mu-body text-mu-text
 const Stat = ({ label, value, tone }: { label: string; value: number; tone?: "warning" | "danger" }) => (
   <div className="rounded-mu-md border border-mu-line bg-mu-surface p-3">
     <div className="mu-caption text-mu-text-secondary">{label}</div>
-    <div className={cn("mt-1 mu-heading tracking-normal", tone === "danger" ? "text-mu-danger" : tone === "warning" ? "text-mu-warning" : "text-mu-text")}>
+    <div
+      className={cn(
+        "mt-1 mu-heading tracking-normal",
+        tone === "danger" ? "text-mu-danger" : tone === "warning" ? "text-mu-warning" : "text-mu-text",
+      )}
+    >
       {value}
     </div>
   </div>
@@ -167,10 +184,18 @@ const OverviewSection = ({ space }: { space: string }) => {
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <Stat label={t("memory.stat-sources")} value={stats?.sourceCount ?? 0} />
         <Stat label={t("memory.stat-memories")} value={stats?.memoryCount ?? 0} />
-        <Stat label={t("memory.stat-proposed")} value={stats?.proposedMemoryCount ?? 0} tone={(stats?.proposedMemoryCount ?? 0) > 0 ? "warning" : undefined} />
+        <Stat
+          label={t("memory.stat-proposed")}
+          value={stats?.proposedMemoryCount ?? 0}
+          tone={(stats?.proposedMemoryCount ?? 0) > 0 ? "warning" : undefined}
+        />
         <Stat label={t("memory.stat-embeddings")} value={stats?.embeddingCount ?? 0} />
         <Stat label={t("memory.stat-pending-jobs")} value={stats?.pendingJobCount ?? 0} />
-        <Stat label={t("memory.stat-failed-jobs")} value={stats?.failedJobCount ?? 0} tone={(stats?.failedJobCount ?? 0) > 0 ? "danger" : undefined} />
+        <Stat
+          label={t("memory.stat-failed-jobs")}
+          value={stats?.failedJobCount ?? 0}
+          tone={(stats?.failedJobCount ?? 0) > 0 ? "danger" : undefined}
+        />
         <Stat label={t("memory.stat-excluded")} value={stats?.excludedCount ?? 0} />
         <Stat label={t("memory.stat-spaces")} value={stats?.spaceCount ?? 0} />
       </div>
@@ -197,7 +222,8 @@ const OverviewSection = ({ space }: { space: string }) => {
       >
         <p className="mu-body text-mu-text-secondary">{t("memory.overview-dreams")}</p>
         <p className="mu-caption text-mu-text-secondary">
-          {t("memory.pending-proposals", { count: pendingProposals.length })} · {t("memory.dream-runs", { count: dreams.data?.dreams.length ?? 0 })}
+          {t("memory.pending-proposals", { count: pendingProposals.length })} ·{" "}
+          {t("memory.dream-runs", { count: dreams.data?.dreams.length ?? 0 })}
         </p>
       </Panel>
     </div>
@@ -284,7 +310,10 @@ const NewMemoryForm = ({ space }: { space: string }) => {
   const submit = async () => {
     if (!title.trim() || !content.trim()) return;
     try {
-      await createMemory.mutateAsync({ memory: { space, kind, title: title.trim(), content: content.trim(), confidence: 1 }, evidence: [] });
+      await createMemory.mutateAsync({
+        memory: { space, kind, title: title.trim(), content: content.trim(), confidence: 1 },
+        evidence: [],
+      });
       setTitle("");
       setContent("");
       notifySuccess(t("memory.created"));
@@ -302,11 +331,13 @@ const NewMemoryForm = ({ space }: { space: string }) => {
           value={kind}
           onChange={(event) => setKind(Number(event.target.value) as MemoryKind)}
         >
-          {[MemoryKind.FACT, MemoryKind.PREFERENCE, MemoryKind.EVENT, MemoryKind.RELATIONSHIP, MemoryKind.PROFILE, MemoryKind.NOTE].map((value) => (
-            <option key={value} value={value}>
-              {t(KIND_LABEL[value])}
-            </option>
-          ))}
+          {[MemoryKind.FACT, MemoryKind.PREFERENCE, MemoryKind.EVENT, MemoryKind.RELATIONSHIP, MemoryKind.PROFILE, MemoryKind.NOTE].map(
+            (value) => (
+              <option key={value} value={value}>
+                {t(KIND_LABEL[value])}
+              </option>
+            ),
+          )}
         </select>
       </div>
       <textarea
@@ -366,7 +397,10 @@ const MemoriesSection = ({ space }: { space: string }) => {
         {(memories.data?.memories ?? []).map((memory) => (
           <li key={memory.uid} className="flex flex-col gap-2 py-3">
             <div className="flex flex-wrap items-center gap-2">
-              <Badge size="xs" tone={memory.status === MemoryStatus.PROPOSED ? "warning" : memory.status === MemoryStatus.STALE ? "danger" : "neutral"}>
+              <Badge
+                size="xs"
+                tone={memory.status === MemoryStatus.PROPOSED ? "warning" : memory.status === MemoryStatus.STALE ? "danger" : "neutral"}
+              >
                 {t(STATUS_LABEL[memory.status] ?? "memory.status-active")}
               </Badge>
               <span className="mu-body font-medium text-mu-text">{memory.title}</span>
@@ -415,7 +449,11 @@ const MemoryEvidenceLine = ({ uid }: { uid: string }) => {
   const memory = useMemoryDetail(open ? uid : undefined);
   return (
     <div className="flex flex-col gap-1">
-      <button type="button" className="mu-caption self-start text-mu-text-secondary hover:text-mu-text" onClick={() => setOpen((value) => !value)}>
+      <button
+        type="button"
+        className="mu-caption self-start text-mu-text-secondary hover:text-mu-text"
+        onClick={() => setOpen((value) => !value)}
+      >
         {t("memory.show-provenance")}
       </button>
       {open && memory.data && (
@@ -440,7 +478,8 @@ const MemoryEvidenceLine = ({ uid }: { uid: string }) => {
                   <span className="text-mu-text">{item.sourceUid}</span>
                 )}{" "}
                 <span className="text-mu-text-secondary">
-                  {item.relation} · {item.sourceVersion || "current"} · {item.usable ? t("memory.evidence-usable") : t("memory.evidence-unusable")}
+                  {item.relation} · {item.sourceVersion || "current"} ·{" "}
+                  {item.usable ? t("memory.evidence-usable") : t("memory.evidence-unusable")}
                 </span>
               </li>
             ))}
@@ -645,7 +684,11 @@ const DreamsSection = ({ space }: { space: string }) => {
       <ul className="flex flex-col divide-y divide-mu-line">
         {(dreams.data?.dreams ?? []).map((dream) => (
           <li key={dream.uid} className="flex flex-wrap items-center gap-2 py-2">
-            <button type="button" className="mu-body text-mu-text hover:underline" onClick={() => setSelected(dream.uid === selected ? undefined : dream.uid)}>
+            <button
+              type="button"
+              className="mu-body text-mu-text hover:underline"
+              onClick={() => setSelected(dream.uid === selected ? undefined : dream.uid)}
+            >
               {dream.uid}
             </button>
             <Badge size="xs" tone={dream.state === 5 ? "danger" : "neutral"}>
@@ -691,11 +734,17 @@ const ConflictsSection = ({ space }: { space: string }) => {
             <Badge size="xs" tone="warning">
               {conflict.state}
             </Badge>
-            <Link to={`${ROUTES.HOME}?filter=${encodeURIComponent(`uid == "${conflict.memoryA}"`)}`} className="mu-body text-mu-text hover:underline">
+            <Link
+              to={`${ROUTES.HOME}?filter=${encodeURIComponent(`uid == "${conflict.memoryA}"`)}`}
+              className="mu-body text-mu-text hover:underline"
+            >
               {conflict.memoryA}
             </Link>
             <span className="mu-caption text-mu-text-secondary">↔</span>
-            <Link to={`${ROUTES.HOME}?filter=${encodeURIComponent(`uid == "${conflict.memoryB}"`)}`} className="mu-body text-mu-text hover:underline">
+            <Link
+              to={`${ROUTES.HOME}?filter=${encodeURIComponent(`uid == "${conflict.memoryB}"`)}`}
+              className="mu-body text-mu-text hover:underline"
+            >
               {conflict.memoryB}
             </Link>
           </div>
@@ -1086,7 +1135,11 @@ const PortabilitySection = () => {
         </label>
         <label className="inline-flex">
           <input type="file" accept="application/json,.json" className="hidden" onChange={restore} disabled={busy} />
-          <Button variant="neutral" icon={<UploadIcon />} onClick={(event) => (event.currentTarget.previousSibling as HTMLInputElement | null)?.click()}>
+          <Button
+            variant="neutral"
+            icon={<UploadIcon />}
+            onClick={(event) => (event.currentTarget.previousSibling as HTMLInputElement | null)?.click()}
+          >
             {t("memory.import")}
           </Button>
         </label>

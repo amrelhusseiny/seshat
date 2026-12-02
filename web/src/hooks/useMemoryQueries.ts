@@ -11,8 +11,8 @@ import {
   GetMemoryRequestSchema,
   GetMemorySourceRequestSchema,
   ImportMemoryRequestSchema,
-  ListDreamsRequestSchema,
   ListDreamProposalsRequestSchema,
+  ListDreamsRequestSchema,
   ListMemoriesRequestSchema,
   ListMemoryAuditEventsRequestSchema,
   ListMemoryConflictsRequestSchema,
@@ -26,20 +26,21 @@ import {
   type Memory,
   type MemoryEvidenceRef,
   type MemoryKind,
+  type MemoryProviderConfig,
   MemoryRestoreMode,
   MemorySchema,
   type MemorySourceKind,
   type MemoryStatus,
   ResolveMemoryConflictRequestSchema,
-  ReviewDreamProposalRequestSchema,
   RetryMemoryJobRequestSchema,
+  ReviewDreamProposalRequestSchema,
   ReviewMemoryRequestSchema,
   RunDreamRequestSchema,
   UpdateDreamConfigRequestSchema,
+  UpdateMemoryProviderConfigRequestSchema,
   UpdateMemoryRequestSchema,
   UpdateMemorySourceControlsRequestSchema,
 } from "@/types/proto/api/memory_service_pb";
-import { type MemoryProviderConfig, UpdateMemoryProviderConfigRequestSchema } from "@/types/proto/api/memory_service_pb";
 
 const PAGE_SIZE = 100;
 

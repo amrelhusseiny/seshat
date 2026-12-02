@@ -37,7 +37,9 @@ describe("CreateAccessTokenDialog", () => {
     expect(screen.getByRole("combobox", { name: /setting.access-token.create-dialog.expiration/ })).toHaveTextContent(
       "setting.access-token.create-dialog.duration-never",
     );
-    fireEvent.change(screen.getByPlaceholderText("setting.access-token.create-dialog.some-description"), { target: { value: "CLI token" } });
+    fireEvent.change(screen.getByPlaceholderText("setting.access-token.create-dialog.some-description"), {
+      target: { value: "CLI token" },
+    });
     fireEvent.click(screen.getByRole("button", { name: "common.create" }));
 
     await waitFor(() =>
@@ -58,7 +60,9 @@ describe("CreateAccessTokenDialog", () => {
     const option = await screen.findByRole("option", { name: "setting.access-token.create-dialog.duration-90d" });
     fireEvent.pointerDown(option, { pointerType: "mouse" });
     fireEvent.click(option);
-    fireEvent.change(screen.getByPlaceholderText("setting.access-token.create-dialog.some-description"), { target: { value: "CLI token" } });
+    fireEvent.change(screen.getByPlaceholderText("setting.access-token.create-dialog.some-description"), {
+      target: { value: "CLI token" },
+    });
     fireEvent.click(screen.getByRole("button", { name: "common.create" }));
 
     await waitFor(() =>
