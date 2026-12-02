@@ -19,8 +19,8 @@ import {
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import ConfirmDialog from "@/components/ConfirmDialog";
-import { getMemoViewId } from "@/lib/memo-views";
 import MemoMemoryDialog from "@/components/Memory/MemoMemoryDialog";
+import { extractMemoIdFromName } from "@/lib/resource-names";
 import { State } from "@/types/proto/api/common_pb";
 import { useTranslate } from "@/utils/i18n";
 import { createMemoNavigationState } from "../MemoView/navigation";
@@ -197,9 +197,7 @@ const MemoActionMenu = (props: MemoActionMenuProps) => {
         confirmVariant="danger"
       />
 
-      {memoryDialogOpen && (
-        <MemoMemoryDialog memoUid={getMemoViewId(memo.name)} open onOpenChange={setMemoryDialogOpen} />
-      )}
+      {memoryDialogOpen && <MemoMemoryDialog memoUid={extractMemoIdFromName(memo.name)} open onOpenChange={setMemoryDialogOpen} />}
     </Menu.Root>
   );
 };
