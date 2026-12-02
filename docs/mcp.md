@@ -72,10 +72,13 @@ curl -s http://localhost:8081/mcp \
   "result": {
     "capabilities": { "tools": {} },
     "protocolVersion": "2025-11-25",
-    "serverInfo": { "name": "memos", "version": "26.12.2-dev.9791dae" }
+    "serverInfo": { "name": "memos", "version": "26.12.2-dev.…" }
   }
 }
 ```
+
+The version is the build's calendar version; a development build appends
+`-dev.<sha7>`, and a release build is the tag alone.
 
 The server name is `memos` because the protocol identifiers keep their Memos
 names.
