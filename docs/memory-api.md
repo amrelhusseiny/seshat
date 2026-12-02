@@ -206,7 +206,8 @@ curl -s -G http://localhost:8081/api/memory/search \
 
 `matchedBy` tells you which rankings contributed: `exact`, `fts`, `vector`. When
 `embeddingUsed` is `false`, `embeddingErrorCode` explains why and the results are
-keyword-only — the UI surfaces the same thing as a banner.
+keyword-only — the UI surfaces the same thing as a banner. The snippet above is
+shortened; the full response also carries `totalSize` and `nextPageToken`.
 
 ## 5. Sources
 
