@@ -29,9 +29,11 @@ traceable back to the memo, task or event it came from.
   memos, tasks and calendar events, from a single field.
 - **Memory, on your terms.** Seshat indexes your own records into a separate
   database, shows you exactly what it stored, and lets you exclude any memo,
-  approve or reject every derived memory, and export or erase the whole layer.
-- **Your own data.** Your record lives on your own server. Export everything as
-  one ZIP whenever you want.
+  approve or reject every proposal, and export the whole layer or delete it and
+  rebuild it from your records.
+- **Your own data.** Your record lives on your own server. An administrator can
+  export the account archive as one ZIP, and each account can export its own
+  memory bundle.
 
 | Tasks | Calendar |
 | --- | --- |
@@ -71,9 +73,9 @@ facts, preferences and connections.
 Everything the model writes waits for you:
 
 - **Sources** lists every projected memo, task and event with what memory holds
-  for it: chunk count, versions, detected sensitive fields, the exact text sent
-  to AI, and whether it was exposed to an external provider. One switch removes
-  a memo from memory and purges its text immediately.
+  for it: chunk count, versions, detected sensitive fields, the exact sanitized
+  text stored for AI, and whether a provider has seen it. Each source can be
+  excluded, which purges its stored text immediately.
 - **Memories** holds the derived facts and preferences. Each one shows its
   status, kind, space, version history and the evidence it rests on. Nothing a
   model proposes becomes active without approval.
@@ -106,9 +108,13 @@ Read the full guide: **[Memory](docs/memory.md)** ·
 
 ## Quick start
 
-The fork is built from source; no prebuilt Seshat image is published. The Go
-binary embeds the SPA at compile time, so build the frontend **before** the
-binary or the image — otherwise the embedded frontend is the placeholder page.
+This checkout is built from source. Release images are published only from
+release tags (`YY.MM.N` or `YY.MM.N-rc.K`); the canary image workflow runs only
+when dispatched by hand, so there is no prebuilt image for a development
+checkout.
+The Go binary embeds the SPA at compile time, so build the frontend **before**
+the binary or the image — otherwise the embedded frontend is the placeholder
+page.
 
 ### Docker
 
@@ -118,6 +124,7 @@ cd web && pnpm install && pnpm release && cd ..
 
 # 2. Build the image. VERSION is a required build arg; COMMIT is optional.
 docker build -t seshat \
+  -f scripts/Dockerfile \
   --build-arg VERSION="$(bash scripts/release_version.sh development-version)" \
   --build-arg COMMIT="$(git rev-parse HEAD)" .
 
@@ -179,7 +186,9 @@ underscores, so `--log-level` is `MEMOS_LOG_LEVEL`.
 The AI provider credentials are read from the environment at call time, not
 stored: `MEMORY_EMBEDDING_API_KEY`, `MEMORY_EXTRACTION_API_KEY` and
 `MEMORY_DREAM_API_KEY`. Set the one that matches the provider role you enable
-in **Memory → Settings**.
+in **Memory → Settings**. The optional Hindsight engine is selected separately
+with `MEMOS_MEMORY_ENGINE=hindsight` and its own `HINDSIGHT_*` variables; see
+[Memory → External engine](docs/memory.md#external-memory-engine-optional).
 
 ## Data and backup
 
@@ -195,10 +204,11 @@ Stop the server, copy the directory, and you have a complete backup. Attachments
 are stored in the database by default; if the instance uses external object
 storage, back that up separately. While the server runs, an administrator can
 use **Settings → Export memos** for a consistent account archive: it carries the
-canonical records **and** the portable memory bundle, so an import restores both.
-Memory → **Export & Import** writes the derived layer alone, with three restore
-modes: derived memories without vectors, everything including vectors, or
-canonical memos only.
+canonical records **and** the portable memory bundle, so an import can restore
+both.
+Memory → **Export & Import** writes the derived layer alone, with two restore
+modes: derived memories without vectors, or everything including vectors. The
+account archive adds a third choice, which restores memos only and skips memory.
 
 ## API and MCP
 
@@ -238,10 +248,10 @@ Releases are tagged `YY.MM.N`, with release candidates as `YY.MM.N-rc.K` and no
 the [upgrade requirements](store/migration/README.md).
 
 The memory database migrates itself on startup and is separate from the Memos
-schema, so a failed memory migration never blocks serving memos. Deleting
-`memory.db` is always safe: the next reconciliation rebuilds projections from
-your canonical data (derived memories and dreams are lost unless you exported a
-bundle first).
+schema. If `memory.db` cannot be opened or migrated, the server stops startup
+with a clear error instead of serving a half-initialized memory layer; deleting
+the file and restarting rebuilds it from your canonical data. Derived memories
+and dreams are lost unless you exported a bundle first.
 
 ## Around Seshat
 

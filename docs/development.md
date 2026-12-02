@@ -88,6 +88,7 @@ is required:
 cd web && pnpm install && pnpm release && cd ..
 
 docker build -t seshat \
+  -f scripts/Dockerfile \
   --build-arg VERSION="$(bash scripts/release_version.sh development-version)" \
   --build-arg COMMIT="$(git rev-parse HEAD)" .
 
@@ -188,8 +189,9 @@ stable releases.
 - The architecture overview is `core/memory/doc.go`; the phase history and
   deviations are in the
   [implementation tracker](design/memory-implementation-tracker.md).
-- `memory.db` is independent of the Memos schema. Opening or migrating it must
-  never prevent the server from serving memos.
+- `memory.db` is independent of the Memos schema. It is opened and migrated at
+  startup; a failure stops startup with a clear error rather than leaving memory
+  half-enabled.
 - Provider work goes through the gateway in `core/memory/provider`; never call a
   vendor API from a handler.
 - Jobs are durable and re-check the source version before dispatch. A change

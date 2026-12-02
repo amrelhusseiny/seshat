@@ -72,7 +72,7 @@ curl -s http://localhost:8081/mcp \
   "result": {
     "capabilities": { "tools": {} },
     "protocolVersion": "2025-11-25",
-    "serverInfo": { "name": "memos", "version": "26.12.2-dev.b86050f" }
+    "serverInfo": { "name": "memos", "version": "26.12.2-dev.9791dae" }
   }
 }
 ```
@@ -143,7 +143,8 @@ curl -s http://localhost:8081/mcp \
 ```
 
 The result is the REST response serialized inside a text content block, so a
-client sees the same fields it would see from `/api/memory/search`.
+client sees the same fields it would see from `/api/memory/search`. The example
+is trimmed to one hit and a shortened snippet.
 
 List the catalog:
 

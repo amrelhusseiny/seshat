@@ -21,7 +21,7 @@ scripts, mint a personal access token with only the memory scopes it needs.
 # Sign in as a user and keep the access token.
 ACCESS_TOKEN=$(curl -s -X POST http://localhost:8081/api/auth/signin \
   -H 'content-type: application/json' \
-  -d '{"passwordCredentials":{"username":"demo","password":"change-me"}}' \
+  -d '{"passwordCredentials":{"username":"demo","password":"<your password>"}}' \
   | jq -r .accessToken)
 ```
 
@@ -63,7 +63,7 @@ all), and an unknown scope is rejected rather than silently ignored.
 | --- | --- |
 | `memory:read` | Overview, spaces, sources, search, memories, timeline, jobs, audit, provider config (read), export |
 | `memory:write` | Create, update, review and delete memories; source controls; retry jobs; reconcile; import |
-| `memory:reflect` | Read and write observations, mental models and conflicts |
+| `memory:reflect` | Read observations and mental models; resolve or dismiss conflicts |
 | `dream:read` | Dream runs, proposals and the dream schedule |
 | `dream:execute` | Queue a run and change the schedule |
 | `dream:approve` | Apply or reject a proposal, resolve a conflict |
@@ -147,25 +147,26 @@ curl -s http://localhost:8081/api/memory/overview \
 
 ```json
 {
-  "sourceCount": 32,
-  "memoCount": 21,
+  "sourceCount": 31,
+  "memoCount": 20,
   "taskCount": 5,
   "calendarCount": 6,
   "excludedCount": 0,
-  "deletedCount": 2,
-  "chunkCount": 30,
+  "deletedCount": 0,
+  "chunkCount": 32,
   "spaceCount": 1,
-  "pendingJobCount": 5,
+  "pendingJobCount": 7,
   "failedJobCount": 0,
-  "embeddingCount": 30,
-  "embeddingCacheCount": 30,
-  "memoryCount": 11,
+  "embeddingCount": 32,
+  "embeddingCacheCount": 32,
+  "memoryCount": 9,
   "proposedMemoryCount": 0
 }
 ```
 
 `deletedCount` counts tombstones: sources whose canonical object is gone but
-whose audit history remains.
+whose audit history remains. `memoryCount` excludes removed memories; an export
+still carries them, so its `memories` count can be higher.
 
 ## 4. Search
 
@@ -219,10 +220,11 @@ curl -s -G http://localhost:8081/api/memory/sources \
 ```
 
 Inspect one — chunk count, versions, detections, the stored text mode and
-external exposure:
+external exposure (timestamps and the creator are omitted; hashes are
+shortened):
 
 ```bash
-curl -s http://localhost:8081/api/memory/sources/MEMORY_SOURCE_KIND_MEMO/nhdudn9ARnJvt57LSemSys \
+curl -s http://localhost:8081/api/memory/sources/MEMORY_SOURCE_KIND_MEMO/btYm8FKrt3EXqkhAqaobbc \
   -H "authorization: Bearer $TOKEN"
 ```
 
@@ -230,24 +232,24 @@ curl -s http://localhost:8081/api/memory/sources/MEMORY_SOURCE_KIND_MEMO/nhdudn9
 {
   "source": {
     "kind": "MEMORY_SOURCE_KIND_MEMO",
-    "uid": "nhdudn9ARnJvt57LSemSys",
+    "uid": "btYm8FKrt3EXqkhAqaobbc",
     "space": "personal",
     "includeInMemory": true,
     "allowDreaming": true,
     "status": "MEMORY_SOURCE_STATUS_ACTIVE",
-    "observedVersion": "1796224276",
-    "originalHash": "d943ec07…",
-    "sanitizedHash": "d943ec07…",
+    "observedVersion": "1796229725",
+    "originalHash": "beda73af…",
+    "sanitizedHash": "beda73af…",
     "detections": []
   },
-  "chunkCount": 1,
-  "versionCount": 1,
+  "chunkCount": 2,
+  "versionCount": 3,
   "detectedFields": 0,
   "storedAiText": "SANITIZED",
   "externalAiExposure": "SANITIZED",
   "derivedMemories": 0,
   "pendingJobs": 1,
-  "embeddingCount": 1
+  "embeddingCount": 2
 }
 ```
 
@@ -255,7 +257,7 @@ Exclude it from memory, then put it back:
 
 ```bash
 curl -s -X PATCH \
-  http://localhost:8081/api/memory/sources/MEMORY_SOURCE_KIND_MEMO/nhdudn9ARnJvt57LSemSys \
+  http://localhost:8081/api/memory/sources/MEMORY_SOURCE_KIND_MEMO/btYm8FKrt3EXqkhAqaobbc \
   -H "authorization: Bearer $TOKEN" \
   -H 'content-type: application/json' \
   -d '{"includeInMemory": false}'
@@ -264,17 +266,19 @@ curl -s -X PATCH \
 ```json
 {
   "kind": "MEMORY_SOURCE_KIND_MEMO",
-  "uid": "nhdudn9ARnJvt57LSemSys",
+  "uid": "btYm8FKrt3EXqkhAqaobbc",
   "includeInMemory": false,
   "allowDreaming": true,
   "status": "MEMORY_SOURCE_STATUS_EXCLUDED"
 }
 ```
 
-Excluding purges the stored AI text and the derived memories that depended on
-it. `{"includeInMemory": true}` reverses it; the next pass rebuilds the
-projection. `{"allowDreaming": false}` only stops consolidation from citing the
-source.
+Excluding purges the stored AI text. Memories that cited the source are not
+deleted: their evidence is re-checked, a memory with other usable evidence
+becomes `partial`, and an active memory with none left turns `stale`.
+`{"includeInMemory": true}` reverses it; the next pass rebuilds the projection
+and can restore the memory. `{"allowDreaming": false}` only stops consolidation
+from citing the source.
 
 ## 6. Memories
 
@@ -308,7 +312,7 @@ curl -s -X POST http://localhost:8081/api/memory/memories \
 ```json
 {
   "memory": {
-    "uid": "a7d77925-3553-471a-82d4-6de6585e59dc",
+    "uid": "7c57bf11-935f-4086-b527-9456b1841697",
     "space": "personal",
     "kind": "MEMORY_KIND_FACT",
     "title": "Package locker code",
@@ -316,6 +320,7 @@ curl -s -X POST http://localhost:8081/api/memory/memories \
     "status": "MEMORY_STATUS_ACTIVE",
     "reviewState": "MEMORY_REVIEW_STATE_APPROVED",
     "origin": "MEMORY_ORIGIN_MANUAL",
+    "evidenceState": "MEMORY_EVIDENCE_STATE_SUPPORTED",
     "version": "1",
     "confidence": 0.9
   },
@@ -353,9 +358,9 @@ curl -s -X DELETE \
   -H "authorization: Bearer $TOKEN"
 ```
 
-A memory exists in `PROPOSED` state only after a dream run; without a `dream`
-provider there is nothing to review, and `:review` on an active memory is not the
-way to edit it (use `PATCH`).
+A memory exists in `PROPOSED` state after extraction or a dream run; without an
+`extraction` or `dream` provider there is nothing to review, and `:review` on an
+active memory is not the way to edit it (use `PATCH`).
 
 ## 7. Timeline, jobs and audit
 
@@ -369,12 +374,22 @@ curl -s -G http://localhost:8081/api/memory/timeline \
 {
   "entries": [
     {
-      "kind": "memory",
-      "uid": "04e1595b-aad9-4cd9-bc8a-af4d50d479a3",
-      "title": "Reading list",
+      "kind": "source",
+      "uid": "btYm8FKrt3EXqkhAqaobbc",
+      "title": "memo btYm8FKrt3EXqkhAqaobbc",
       "space": "personal",
       "status": "active",
-      "time": "2026-12-02T15:29:22Z"
+      "detail": "memo",
+      "time": "2026-12-02T16:45:30Z"
+    },
+    {
+      "kind": "dream",
+      "uid": "8162dc9b-12ce-4f37-883d-bdfb5f9468a6",
+      "title": "Consolidation",
+      "space": "personal",
+      "status": "QUEUED",
+      "detail": "QUEUED",
+      "time": "2026-12-02T15:48:32Z"
     }
   ]
 }
@@ -454,13 +469,14 @@ curl -s http://localhost:8081/api/memory/export \
 ```json
 {
   "data": "eyJzY2hlbWFWZXJzaW9uIjoxLC…",
-  "filename": "memory-demo-20261202-153629.json",
+  "filename": "memory-demo-20261202-170300.json",
   "summary": {
-    "spaces": 1, "sources": 30, "sourceVersions": 30,
-    "memories": 11, "memoryVersions": 12, "provenance": 0,
-    "dreams": 0, "proposals": 0, "conflicts": 0,
-    "observations": 0, "mentalModels": 0, "auditEvents": 14,
-    "chunks": 0, "embeddings": 0, "hasVectors": false
+    "spaces": 1, "sources": 31, "sourceVersions": 33,
+    "memories": 12, "memoryVersions": 13, "provenance": 0,
+    "dreams": 1, "proposals": 0, "conflicts": 0,
+    "observations": 0, "mentalModels": 0, "cognitionVersions": 0,
+    "auditEvents": 17, "chunks": 0, "embeddings": 0,
+    "hasVectors": false, "hasSettings": false
   }
 }
 ```
@@ -468,8 +484,9 @@ curl -s http://localhost:8081/api/memory/export \
 `data` is the bundle itself, base64-encoded JSON — decode it to get the portable
 file. Add `?includeVectors=true` to carry chunks and vectors as well.
 
-Import accepts the bundle and three modes. Validate first (`validateOnly` reads
-the bundle, reports what it would write, and changes nothing):
+Import accepts the bundle; two modes change how a direct import is restored.
+Validate first (`validateOnly` reads the bundle, reports what it would write,
+and changes nothing):
 
 ```bash
 B64=$(jq -r .data memory-bundle.json)
@@ -487,7 +504,7 @@ curl -s -X POST http://localhost:8081/api/memory/import \
 
 ```json
 {
-  "summary": { "spaces": 1, "sources": 30, "memories": 11, "…": 0 },
+  "summary": { "spaces": 1, "sources": 31, "memories": 12, "…": 0 },
   "imported": false,
   "warnings": []
 }
@@ -501,7 +518,11 @@ data. The modes:
 | --- | --- |
 | `MEMORY_RESTORE_MODE_IMPORTANT` (default) | Memories, provenance, dreams, observations, audit; vectors are rebuilt |
 | `MEMORY_RESTORE_MODE_FULL` | Everything, including vectors that match the destination's embedding generation |
-| `MEMORY_RESTORE_MODE_NONE` | Ignores derived data; canonical memos come from the archive |
+
+`MEMORY_RESTORE_MODE_NONE` is the account archive's "Memos only, skip memory"
+choice: the archive import restores canonical memos and skips its memory bundle.
+A direct memory bundle has no canonical memos, so `/api/memory/import` treats
+`NONE` like `IMPORTANT`; use `IMPORTANT` or `FULL` explicitly.
 
 ## 10. Re-project everything
 
@@ -514,7 +535,7 @@ curl -s -X POST http://localhost:8081/api/memory:reconcile \
 ```
 
 ```json
-{"projectedCount": 30, "changedCount": 0, "deletedCount": 0, "failedCount": 0}
+{"projectedCount": 31, "changedCount": 0, "deletedCount": 0, "failedCount": 0}
 ```
 
 The server already reconciles on startup and on a five-minute safety pass; this

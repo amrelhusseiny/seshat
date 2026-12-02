@@ -58,9 +58,10 @@ so a boundary is never widened silently.
 
 The overview is the health page: eight counters and the dreaming panel. Sources
 are the canonical objects that have been projected; memories are the derived
-ones; vectors show how many chunks have embeddings; pending and failed jobs tell
-you whether the workers are keeping up; excluded sources are the ones you opted
-out; spaces counts the memory spaces in view.
+ones; awaiting review is the proposed backlog; vectors show how many chunks have
+embeddings; pending and failed jobs tell you whether the workers are keeping up;
+excluded sources are the ones you opted out; spaces counts the memory spaces that
+exist.
 
 The counters refresh with the page: if you exclude a memo on the **Sources** tab
 and come back, the numbers move.
@@ -102,9 +103,10 @@ You can also write a memory yourself: give it a title, choose a kind, and write
 the content. A memory you create is active immediately, has origin `manual`, and
 records you as the actor.
 
-Editing a memory writes a new version rather than overwriting the old one. The
-history shows what changed, who changed it, and when — through the UI, the API,
-an import or a dream.
+Editing a memory through the API or MCP writes a new version rather than
+overwriting the old one. The history shows what changed, who changed it, and
+when — whether the change came from the interface, the API, an import or a
+dream.
 
 ![Derived memories with status, kind and version history](assets/screenshots/memory-memories.png)
 
@@ -124,9 +126,12 @@ calendar event (tasks and events are memos in the `Task:` / `Event:` format, so
 each has a memo projection and a task or calendar projection). The tab lists
 them with two controls:
 
-- **Remove from memory** / **Include in memory** — the per-object switch.
-  Removing purges the stored AI text and the derived memories that depended on
-  it, immediately. Including it again rebuilds the projection on the next pass.
+- **Remove from memory** / **Include in memory** — the per-object control.
+  Removing purges the stored AI text and re-checks every memory that cited the
+  source: a memory with other usable evidence keeps its status but is marked
+  partial, and an active memory with no usable evidence left turns stale. The
+  memories themselves are kept. Including it again rebuilds the projection on the
+  next pass and can restore an approved memory to active.
 - **Inspect** — opens what is actually stored: chunk count, source versions,
   sensitive fields detected, the exact text stored for AI, whether it was
   exposed to an external provider, how many derived memories and vectors it
@@ -143,8 +148,10 @@ are reported as `N sensitive fields detected` on the source, and the text that
 is stored for retrieval is the sanitized copy, not your original.
 
 The source inspection is deliberately blunt: **Text stored for AI** shows either
-`NONE` or `SANITIZED`, and **Exposed to external AI** shows whether an external
-provider has seen it. With no provider enabled, nothing leaves the machine.
+`NONE` or `SANITIZED`, and **Exposed to external AI** records that a provider has
+seen the text. With no provider enabled, nothing leaves the machine; the
+in-process `fake` provider marks exposure even though it never leaves the
+process.
 
 ![What is stored for one source](assets/screenshots/memory-source-detail.png)
 
@@ -156,7 +163,7 @@ choose **Memory settings**.
 ![Per-memo memory settings](assets/screenshots/memo-memory-controls.png)
 
 - **Include in memory** — use this memo for retrieval and extraction. Turning
-  it off removes its chunks and derived memories.
+  it off removes its chunks and can mark the memories that cited it stale.
 - **Allow dreaming** — let consolidation cite this memo when it proposes
   updates, merges or observations. It is disabled automatically when the memo is
   not in memory.
@@ -180,8 +187,8 @@ mental models**. Two things make it safe:
 automatically: enable **Dream on a schedule** in Settings and choose the hour
 and the maximum number of memories per run.
 
-Dreaming needs a `dream` provider. With none enabled, the tab stays empty and a
-run has nothing to work with — that is a configuration state, not an error.
+Dreaming needs a `dream` provider. With none enabled, a run you queue stays
+queued and no proposals appear — that is a configuration state, not an error.
 
 ## Conflicts
 
@@ -243,25 +250,44 @@ Three roles can be configured independently:
 
 Each role has a provider, base URL, model, max concurrency and credential
 environment variable. The provider is a free-text field; the supported values
-are:
+for a role are:
 
 - `fake` — deterministic in-process embeddings and responses. Useful for demos
   and tests; it never leaves the process.
 - `openai_compatible` — any service that speaks the OpenAI embeddings and chat
   completions shape (OpenAI, Azure OpenAI, Ollama, LM Studio, vLLM, …).
-- `hindsight` — the optional external memory engine, selected at the engine
-  level with `MEMOS_MEMORY_ENGINE=hindsight`.
 
 Credentials are read from the environment when a call is made. The defaults are
 `MEMORY_EMBEDDING_API_KEY`, `MEMORY_EXTRACTION_API_KEY` and
 `MEMORY_DREAM_API_KEY`; the field is editable if your deployment uses another
 name. The key is never stored in `memory.db` and never appears in an export — the
-provider row shows only **Credential set** or **Credential missing**.
+provider row shows only **Credential set** or **Credential missing**. `fake`
+ignores the credential, but the badge still reports whether the named variable is
+present, so a working `fake` role can show **Credential missing**.
 
 A role is **disabled** until an administrator fills it in and enables it. Only
 administrators can change providers.
 
 ![Provider roles and the dream schedule](assets/screenshots/memory-settings.png)
+
+### External memory engine (optional)
+
+The three roles above configure the built-in engine. An instance can instead
+hand recall and reflection to an external Hindsight service by starting the
+server with `MEMOS_MEMORY_ENGINE=hindsight`. The selection is read at startup:
+
+| Variable | Meaning |
+| --- | --- |
+| `HINDSIGHT_BASE_URL` | Required; the service endpoint |
+| `HINDSIGHT_MODEL` | Optional model name, default `hindsight` |
+| `HINDSIGHT_CREDENTIAL_ENV` | Name of the variable that holds the key, default `HINDSIGHT_API_KEY`; that variable must be set |
+| `HINDSIGHT_TIMEOUT_SECONDS` | Optional request timeout, default `30` |
+
+The key itself is read from the named variable and is never stored. Calls still
+go through the provider gateway, so concurrency, retries, timeouts and health
+tracking behave the same. If the selection is incomplete or the service cannot
+be built, the server logs the error and keeps the built-in engine rather than
+starting without memory.
 
 ### Dream schedule
 
@@ -283,18 +309,25 @@ rebuild them from sources.
 ![Export and import modes](assets/screenshots/memory-portability.png)
 
 Import merges by identifier and never deletes anything that already exists. The
-three restore modes match the API enum:
+selector offers the same three values everywhere; for a standalone memory
+bundle, `IMPORTANT` and `FULL` are the meaningful choices:
 
 | Mode | Restores |
 | --- | --- |
 | **Derived memories but not vectors** (`IMPORTANT`, default) | Memories, provenance, dreams, observations, audit; vectors are rebuilt |
 | **Everything, including vectors** (`FULL`) | The above plus chunks and vectors that match the destination's embedding generation |
-| **Canonical memos only** (`NONE`) | Ignores the bundle's derived data; canonical memos come from the archive itself |
+| **Memos only, skip memory** (`NONE`) | Account archive only: restores the archive's canonical memos and skips its memory bundle. A standalone bundle contains no canonical memos, so a direct bundle import treats `NONE` like `IMPORTANT` |
+
+The account archive has canonical memos for `NONE` to restore; a standalone
+bundle does not, so restore it with one of the first two modes.
 
 The full-account ZIP export (**Settings → Export memos**, administrators) carries
 the canonical records *and* the memory bundle, so restoring an account archive
-restores both. If the destination has the memory subsystem disabled, the archive
-still imports its memos and the interface tells you memory was not restored.
+restores both. The archive's import review offers the same three memory choices
+— memories without vectors, everything including vectors, or memos only — and
+reports how many memories, observations and proposals were restored. If the
+destination has the memory subsystem disabled, the archive still imports its
+memos and the review says memory was not restored.
 
 ## Scopes and access
 
@@ -306,7 +339,7 @@ spaces.
 | --- | --- |
 | `memory:read` | Read sources, memories, observations, conflicts and the timeline |
 | `memory:write` | Create, edit, review and remove memories; change source controls |
-| `memory:reflect` | Read and write the cognition layer |
+| `memory:reflect` | Read observations and mental models; resolve or dismiss conflicts |
 | `dream:read` | Read dream runs and proposals |
 | `dream:execute` | Queue a dream run |
 | `dream:approve` | Apply or reject a proposal; resolve a conflict |
@@ -324,9 +357,10 @@ unlocks.
 ### Files
 
 `memory.db` sits next to the Memos database in the data directory. It is its own
-SQLite database (WAL, busy timeout, embedded migrations), so memory work never
-blocks ordinary memo serving and a memory migration failure never prevents the
-server from starting.
+SQLite database (WAL, busy timeout, embedded migrations), so memory writes do not
+contend with ordinary memo writes. It is opened and migrated during startup; if
+that fails, startup stops with a clear error rather than running with a
+half-initialized memory layer.
 
 ### Backup and restore
 
@@ -340,18 +374,19 @@ mode: import merges, and you delete what you no longer want.
 
 ### Rebuilding
 
-Deleting `memory.db` is always safe. On the next start Seshat recreates it,
-projects every canonical object, and rebuilds chunks and vectors. Derived
-memories, dreams and cognition are lost unless you exported a bundle first — they
-are derived, so nothing canonical is lost.
+Deleting `memory.db` is always safe. On the next start Seshat recreates it and
+projects every canonical object, rebuilding chunks and — once an embedding
+provider is enabled — their vectors. Derived memories, dreams and cognition are
+lost unless you exported a bundle first; they are derived, so nothing canonical
+is lost.
 
 ### Turning memory off
 
-Excluding a memo or event removes it from retrieval and purges its stored text.
-Disabling the providers stops all external calls. If you want no memory layer at
-all, delete `memory.db` and leave the providers disabled: the Sources tab will
-still show projections (they are local and cheap), but nothing is embedded,
-extracted or dreamed.
+Excluding a memo, task or event removes it from retrieval and purges its stored
+text. Disabling the providers stops all external calls. If you want no memory
+layer at all, stop the server, delete `memory.db` and leave the providers
+disabled: on the next start the Sources tab still shows local projections, but
+nothing is embedded, extracted or dreamed.
 
 ### Troubleshooting
 
@@ -360,7 +395,7 @@ extracted or dreamed.
 | Search says keyword-only | No `embedding` provider is enabled, or its credential is missing |
 | Sources grow but jobs stay pending | The role's provider is disabled or failing; see **Processing** for the error |
 | No dream proposals | The `dream` provider is disabled, or the schedule has not run |
-| A memory cites "not usable" evidence | Its source was excluded or deleted; the memory remains, the citation does not |
+| A memory cites "not usable" evidence | Its source was excluded or deleted; the memory remains, the citation is marked not usable |
 | `Credential missing` after setting the key | The variable is read from the server process environment — restart with the key exported |
 
 ## Limits

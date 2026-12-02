@@ -34,7 +34,7 @@ personal notebook. They live in [`assets/screenshots/`](assets/screenshots/).
 | `memory-timeline.png` | Dated records from every layer |
 | `memory-sources.png` | Projected sources and their inclusion state |
 | `memory-source-detail.png` | What is stored for one source, and its exposure |
-| `memo-memory-controls.png` | Per-memo include and dreaming switches |
+| `memo-memory-controls.png` | Per-memo include and dreaming checkboxes |
 | `memory-settings.png` | Provider roles, credentials and the dream schedule |
 | `memory-portability.png` | Export and import modes |
 
