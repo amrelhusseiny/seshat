@@ -239,6 +239,49 @@ also deletes every memo placed in the space.
 `OpenWorldHint` is `false` for all tools. Annotations are client hints; they do
 not replace API authorization.
 
+### Memory and dream tools
+
+The curated list also exposes the memory subsystem, so an agent can search and
+curate derived memories, but not configure providers:
+
+| OpenAPI operation | MCP tool |
+| --- | --- |
+| `MemoryService_GetMemoryOverview` | `memory_get_memory_overview` |
+| `MemoryService_ListMemorySpaces` | `memory_list_memory_spaces` |
+| `MemoryService_SearchMemory` | `memory_search_memory` |
+| `MemoryService_ListMemories` | `memory_list_memories` |
+| `MemoryService_GetMemory` | `memory_get_memory` |
+| `MemoryService_CreateMemory` | `memory_create_memory` |
+| `MemoryService_UpdateMemory` | `memory_update_memory` |
+| `MemoryService_DeleteMemory` | `memory_delete_memory` |
+| `MemoryService_ReviewMemory` | `memory_review_memory` |
+| `MemoryService_ListMemorySources` | `memory_list_memory_sources` |
+| `MemoryService_GetMemorySource` | `memory_get_memory_source` |
+| `MemoryService_UpdateMemorySourceControls` | `memory_update_memory_source_controls` |
+| `MemoryService_ListMemoryTimeline` | `memory_list_memory_timeline` |
+| `MemoryService_ListMemoryJobs` | `memory_list_memory_jobs` |
+| `MemoryService_RetryMemoryJob` | `memory_retry_memory_job` |
+| `MemoryService_ListMemoryAuditEvents` | `memory_list_memory_audit_events` |
+| `MemoryService_ListMemoryObservations` | `memory_list_memory_observations` |
+| `MemoryService_ListMemoryMentalModels` | `memory_list_memory_mental_models` |
+| `MemoryService_ListMemoryConflicts` | `memory_list_memory_conflicts` |
+| `MemoryService_ResolveMemoryConflict` | `memory_resolve_memory_conflict` |
+| `MemoryService_RunDream` | `memory_run_dream` |
+| `MemoryService_ListDreams` | `memory_list_dreams` |
+| `MemoryService_GetDream` | `memory_get_dream` |
+| `MemoryService_ListDreamProposals` | `memory_list_dream_proposals` |
+| `MemoryService_ReviewDreamProposal` | `memory_review_dream_proposal` |
+| `MemoryService_GetDreamConfig` | `memory_get_dream_config` |
+| `MemoryService_UpdateDreamConfig` | `memory_update_dream_config` |
+| `MemoryService_ExportMemory` | `memory_export_memory` |
+| `MemoryService_ImportMemory` | `memory_import_memory` |
+
+Provider configuration (`UpdateMemoryProviderConfig`, `TestMemoryProvider`) and
+reconciliation are deliberately not tools: they change instance-wide behaviour
+and stay in the administrator interface. Token scopes (`memory:read`,
+`memory:write`, `memory:reflect`, `dream:*`) are enforced by the in-process API
+call like every other tool.
+
 **Result shape.** Every successful result carries object-shaped `structuredContent`
 (`normalizeStructuredContent` in `result.go`):
 

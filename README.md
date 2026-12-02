@@ -3,11 +3,14 @@
   &nbsp;Seshat
 </h1>
 
-### A self-hosted notebook for your memos, tasks and calendar.
+### A self-hosted notebook for your memos, tasks and calendar — with a memory you can audit.
 
 Seshat is an open-source, self-hosted note-taking app: a personal timeline for
-everyday writing, with tasks and a calendar beside it. Your data stays on your
-own server, and you choose what to keep private or share.
+everyday writing, with tasks and a calendar beside it, and a long-term memory
+that derives facts and preferences from what you write — every one of them
+traceable back to the memo, task or event it came from.
+
+![The Seshat home timeline: calendar and views in the sidebar, memos in the centre](docs/assets/screenshots/home.png)
 
 > **Seshat is a fork of [Memos](https://github.com/usememos/memos)**, which is
 > MIT licensed. The engine, API, data directory and export format stay
@@ -24,8 +27,19 @@ own server, and you choose what to keep private or share.
   note anywhere, including on an upstream Memos instance.
 - **One search, three places.** A sentence or a regular expression across
   memos, tasks and calendar events, from a single field.
+- **Memory, on your terms.** Seshat indexes your own records into a separate
+  database, shows you exactly what it stored, and lets you exclude any memo,
+  approve or reject every derived memory, and export or erase the whole layer.
 - **Your own data.** Your record lives on your own server. Export everything as
   one ZIP whenever you want.
+
+| Tasks | Calendar |
+| --- | --- |
+| ![Task list with due dates, priorities and completion state](docs/assets/screenshots/tasks.png) | ![Month view with events, tasks and memos on the same grid](docs/assets/screenshots/calendar.png) |
+
+| Unified search | Memory |
+| --- | --- |
+| ![One search across memos, tasks and calendar events](docs/assets/screenshots/search.png) | ![The Memory overview: sources, memories, vectors and pending jobs](docs/assets/screenshots/memory-overview.png) |
 
 ## Search
 
@@ -47,12 +61,67 @@ locally against their full lists. A memo hit opens the memo, and a task or
 event hit opens its editor without leaving the results. The query and mode live
 in the URL (`/search?q=…&mode=regex`), so a search can be bookmarked or shared.
 
+## Memory
+
+Memory is this fork's own layer. It never edits your notes: it projects them —
+memos, tasks and calendar events — into a separate `memory.db` next to the Memos
+database, stores a sanitized copy for retrieval, and lets a model propose derived
+facts, preferences and connections.
+
+Everything the model writes waits for you:
+
+- **Sources** lists every projected memo, task and event with what memory holds
+  for it: chunk count, versions, detected sensitive fields, the exact text sent
+  to AI, and whether it was exposed to an external provider. One switch removes
+  a memo from memory and purges its text immediately.
+- **Memories** holds the derived facts and preferences. Each one shows its
+  status, kind, space, version history and the evidence it rests on. Nothing a
+  model proposes becomes active without approval.
+- **Dreaming** looks for merges, updates and contradictions across memories and
+  proposes them for review. It follows a schedule you set, and a proposal is
+  only a suggestion until you approve it.
+- **Conflicts, Cognition and Audit** record where derived claims disagree, what
+  observations and mental models were formed, and who changed what, through
+  which interface.
+- **Export & Import** writes a portable bundle of the derived layer; the account
+  archive from **Settings → Export memos** carries it alongside the canonical
+  records as one ZIP.
+
+| Memory search | Sources and what is stored for AI |
+| --- | --- |
+| ![Hybrid memory search with match reasons](docs/assets/screenshots/memory-search.png) | ![Source inspection with chunks, detections and exposure](docs/assets/screenshots/memory-source-detail.png) |
+
+| Per-memo controls | Export and import |
+| --- | --- |
+| ![Memory settings for a single memo: include in memory and allow dreaming](docs/assets/screenshots/memo-memory-controls.png) | ![Portable memory bundle with restore modes](docs/assets/screenshots/memory-portability.png) |
+
+Memory runs without a model provider, but semantic retrieval and extraction
+need one. Until an administrator enables a provider, search is keyword-only and
+the interface says so. Providers are configured in **Memory → Settings**;
+credentials come from the process environment and are never stored in the
+database or in an export.
+
+Read the full guide: **[Memory](docs/memory.md)** ·
+**[Memory API](docs/memory-api.md)**.
+
 ## Quick start
 
-The fork is built from source; no prebuilt Seshat image is published yet.
+The fork is built from source; no prebuilt Seshat image is published. The Go
+binary embeds the SPA at compile time, so build the frontend **before** the
+binary or the image — otherwise the embedded frontend is the placeholder page.
+
+### Docker
 
 ```bash
-docker build -t seshat .
+# 1. Build the SPA into server/frontend/dist, where go:embed picks it up.
+cd web && pnpm install && pnpm release && cd ..
+
+# 2. Build the image. VERSION is a required build arg; COMMIT is optional.
+docker build -t seshat \
+  --build-arg VERSION="$(bash scripts/release_version.sh development-version)" \
+  --build-arg COMMIT="$(git rev-parse HEAD)" .
+
+# 3. Run it.
 docker run -d \
   --name seshat \
   -p 5230:5230 \
@@ -63,19 +132,116 @@ docker run -d \
 Open http://localhost:5230 and create the first account. Everything Seshat keeps
 is in `~/.memos`, so back up that one folder.
 
-The data directory, the `MEMOS_*` environment variables, the API paths and the
-storage schema keep their original names: the product was renamed, the protocol
-was not. Binaries and images in this repository are built from the same engine as
-Memos, and the [Memos deployment guide](https://usememos.com/docs/deploy) applies
-unchanged.
+### From source
+
+Requires Go 1.27 and Node 24 with pnpm 11.
+
+```bash
+cd web && pnpm install && pnpm release && cd ..
+go build -o seshat ./cmd/memos
+./seshat --port 8081 --data ~/.seshat
+```
+
+Open http://localhost:8081. `go build` embeds the commit metadata; `go run`
+needs `-buildvcs=true` to do the same.
+
+### Development
+
+Run the API and Vite side by side; Vite proxies `/api` to the backend.
+
+```bash
+# terminal 1
+go run -buildvcs=true ./cmd/memos --port 8081 --data ./.devdata
+
+# terminal 2
+cd web && pnpm install && pnpm dev
+```
+
+Open http://localhost:3001. Details, tests and release steps are in
+[docs/development.md](docs/development.md).
+
+## Configuration
+
+Flags map to `MEMOS_*` environment variables with dashes replaced by
+underscores, so `--log-level` is `MEMOS_LOG_LEVEL`.
+
+| Flag | Environment | Default | Meaning |
+| --- | --- | --- | --- |
+| `--port` | `MEMOS_PORT` | `8081` | HTTP port |
+| `--data` | `MEMOS_DATA` | `/var/opt/memos` if writable, else the working directory | Data directory |
+| `--driver` | `MEMOS_DRIVER` | `sqlite` | `sqlite`, `mysql` or `postgres` |
+| `--dsn` | `MEMOS_DSN` | `<data>/memos_prod.db` | Database source name |
+| `--demo` | `MEMOS_DEMO` | `false` | Demo mode; uses `memos_demo.db` and a fixed secret |
+| `--instance-url` | `MEMOS_INSTANCE_URL` | empty | Canonical external URL, used in links and MCP origin checks |
+| `--log-level` | `MEMOS_LOG_LEVEL` | `info` | `debug`, `info`, `warn` or `error` |
+| `--rate-limit` | `MEMOS_RATE_LIMIT` | `true` | Request rate limiting |
+
+The AI provider credentials are read from the environment at call time, not
+stored: `MEMORY_EMBEDDING_API_KEY`, `MEMORY_EXTRACTION_API_KEY` and
+`MEMORY_DREAM_API_KEY`. Set the one that matches the provider role you enable
+in **Memory → Settings**.
+
+## Data and backup
+
+The data directory holds the canonical Memos database and the derived memory
+database:
+
+| File | Contents | Recoverable |
+| --- | --- | --- |
+| `memos_prod.db` | Memos, users, tasks, events and settings | Back this up |
+| `memory.db` | Projections, derived memories, dreams, audit trail | Rebuilt from sources, or restored from a bundle |
+
+Stop the server, copy the directory, and you have a complete backup. Attachments
+are stored in the database by default; if the instance uses external object
+storage, back that up separately. While the server runs, an administrator can
+use **Settings → Export memos** for a consistent account archive: it carries the
+canonical records **and** the portable memory bundle, so an import restores both.
+Memory → **Export & Import** writes the derived layer alone, with three restore
+modes: derived memories without vectors, everything including vectors, or
+canonical memos only.
+
+## API and MCP
+
+Every feature in the interface is an API call, and the memory layer is scoped
+separately so a token can read memories without being able to write them.
+
+- **[API guide](docs/memory-api.md)** — authenticate, create a scoped personal
+  access token, and call the memory endpoints with `curl`.
+- **[MCP guide](docs/mcp.md)** — point an MCP client at `/mcp` and give an agent
+  the memory tools it needs.
+
+```bash
+# A token with read-only memory access
+curl -s -X POST http://localhost:8081/api/users/demo/personalAccessTokens \
+  -H "authorization: Bearer $ACCESS_TOKEN" \
+  -H 'content-type: application/json' \
+  -d '{"description":"read only","expiresInDays":30,"scopes":["memory:read"]}'
+```
+
+## Documentation
+
+| Document | What it covers |
+| --- | --- |
+| [docs/README.md](docs/README.md) | Index of every guide |
+| [Memory](docs/memory.md) | The twelve tabs, privacy controls, providers, backup and restore |
+| [Memory API](docs/memory-api.md) | REST endpoints, scoped tokens, verified examples |
+| [MCP](docs/mcp.md) | Client setup, tool names, scopes and examples |
+| [Development](docs/development.md) | Build, test, lint, regenerate protos, release |
+| [Archive format](docs/design/memos-export-format.md) | The account ZIP, including the memory bundle |
+| [Memory implementation](docs/design/memory-implementation-tracker.md) | Phase-by-phase record of the memory subsystem |
 
 ## Upgrading
 
 Releases are tagged `YY.MM.N`, with release candidates as `YY.MM.N-rc.K` and no
-`v` prefix. The Docker tag `stable` follows stable releases and `canary` follows
-development builds. Coming from a release before v0.31.0, run
+`v` prefix. Coming from a release before v0.31.0, run
 [v0.31.0](https://github.com/usememos/memos/releases/tag/v0.31.0) once first; see
 the [upgrade requirements](store/migration/README.md).
+
+The memory database migrates itself on startup and is separate from the Memos
+schema, so a failed memory migration never blocks serving memos. Deleting
+`memory.db` is always safe: the next reconciliation rebuilds projections from
+your canonical data (derived memories and dreams are lost unless you exported a
+bundle first).
 
 ## Around Seshat
 
@@ -110,5 +276,5 @@ Memos name belong to their authors; this fork does not claim them.
 Questions and bugs for this fork go to
 [this repository's issues](https://github.com/amrelhusseiny/seshat/issues).
 Engine documentation lives in the [Memos docs](https://usememos.com/docs); code
-changes start with the
-[contributing guide](https://usememos.com/docs/development/contributing).
+changes start with the [development guide](docs/development.md) and
+[AGENTS.md](AGENTS.md).
