@@ -250,10 +250,33 @@ Legend: `[x]` done and tested, `[~]` partially done, `[ ]` not started,
 
 ## Phase 7 — portable export/import
 
-- [ ] Versioned bundle with canonical, derived-important and
-      derived-rebuildable sections.
-- [ ] Full, memory-without-vectors, and canonical-only restore modes.
-- [ ] Provider config exported without credentials; round-trip test.
+- [x] Versioned bundle (`memos-memory-bundle` 1.0) with canonical,
+      derived-important and derived-rebuildable sections. Records are keyed by
+      uid and source reference, never by a numeric id, so a bundle restores
+      into any account; a uid owned by someone else becomes a stable derived
+      copy instead of an overwrite.
+- [x] The bundle travels inside the existing Memos archive as one JSON entry.
+      The manifest says which sections it carries, and the import plan and
+      report expose the memory counts before and after the restore.
+- [x] Full, memory-without-vectors and canonical-only restore modes. Vectors
+      restore only when they match the destination embedding generation and are
+      otherwise reported as skipped and rebuilt by the workers.
+- [x] Provider settings export only through the admin settings section and
+      never carry a credential: the credential environment variable name is
+      removed on export and not overwritten on import.
+- [x] One Memory page in the existing visual language: overview, search,
+      memories with versions and evidence, timeline, sources with per-source
+      inclusion, dreams and proposals, conflicts, observations and mental
+      models, jobs, audit, provider and dream settings, and portability.
+- [x] Per-memo "Include in Memory" and "Allow Dreaming" controls in the memo
+      action menu change only the projection in `memory.db`.
+- [x] Token creation offers the memory scopes and a space allowlist.
+- [x] Curated MCP catalog carries the timeline, export and import operations
+      too, under the same scope checks.
+- [x] Tests: bundle round trip into another account, idempotent re-import,
+      vectors on request, no credential on export, foreign format rejected,
+      timeline merge, archive plan/report with memory, canonical-only restore,
+      space-limited tokens refused, and the Memory route behind authentication.
 
 ## Phase 8 — optional engine and hardening
 
@@ -271,3 +294,4 @@ Legend: `[x]` done and tested, `[~]` partially done, `[ ]` not started,
 | 4 | `38b2236ef` | Extraction, memories, versions, provenance, review, evidence reconciliation, partial success and the memory API. |
 | 5 | `fa9b63192` | Dreaming: durable runs, deterministic candidates, verified proposals, review and version guards, conflicts, observations and mental models, nightly schedule, dream API. |
 | 6 | `da0bcfd52` | Scoped MCP: capability PATs with memory-space allowlists, one authorization path for GUI/REST/MCP, curated memory and dream tools, MCP audit, token lifecycle audit. |
+| 7 | `be3fcb8d6` | Portable memory bundle in the Memos archive, restore modes, Memory page, per-memo memory controls, scoped token dialog, timeline/export/import over MCP. |
