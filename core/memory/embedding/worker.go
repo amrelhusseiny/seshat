@@ -39,6 +39,13 @@ type Worker struct {
 	lastPrune time.Time
 }
 
+// cachedVector pairs the embedding row for one chunk with the cache key that
+// supplied its vector.
+type cachedVector struct {
+	embedding memory.Embedding
+	key       memory.EmbeddingKey
+}
+
 // New builds a worker for an enabled gateway.
 func New(db *memory.Database, gateway *provider.Gateway) *Worker {
 	return &Worker{db: db, gateway: gateway, logger: slog.Default()}
@@ -135,6 +142,7 @@ func (w *Worker) ProcessJob(ctx context.Context, job *memory.Job) error {
 	settings := w.gateway.Settings()
 	misses := make([]*memory.Chunk, 0, len(chunks))
 	texts := make([]string, 0, len(chunks))
+	cached := make([]cachedVector, 0, len(chunks))
 	for _, piece := range chunks {
 		key := memory.EmbeddingKey{
 			TextHash:   piece.Hash,
@@ -143,15 +151,37 @@ func (w *Worker) ProcessJob(ctx context.Context, job *memory.Job) error {
 			Model:      settings.Model,
 			Dimensions: settings.Dimensions,
 		}
-		_, cached, err := w.db.LookupCachedVector(ctx, key)
+		vector, hit, err := w.db.LookupCachedVector(ctx, key)
 		if err != nil {
 			return w.retryOrFail(ctx, job, err)
 		}
-		if cached {
+		if hit && len(vector) > 0 {
+			// A cache hit still needs its own embedding row. Chunk vectors are
+			// looked up by chunk id during search, so reusing the cache without
+			// attaching the vector would leave this chunk keyword-only even
+			// though the job finished.
+			cached = append(cached, cachedVector{
+				embedding: memory.Embedding{
+					ChunkID:    piece.ID,
+					SourceID:   piece.SourceID,
+					Generation: settings.Generation,
+					Provider:   settings.Provider,
+					Model:      settings.Model,
+					Dimensions: len(vector),
+					Vector:     vector,
+				},
+				key: key,
+			})
 			continue
 		}
 		misses = append(misses, piece)
 		texts = append(texts, piece.Text)
+	}
+
+	for _, hit := range cached {
+		if err := w.db.PutEmbedding(ctx, hit.embedding, hit.key); err != nil {
+			return w.retryOrFail(ctx, job, err)
+		}
 	}
 
 	if len(texts) > 0 {

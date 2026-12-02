@@ -562,6 +562,7 @@ func (s *APIService) ReconcileMemorySources(ctx context.Context, _ *apipb.Reconc
 			"changed":   result.Changed,
 			"deleted":   result.Deleted,
 			"failed":    result.Failed,
+			"repaired":  result.Repaired,
 		},
 	}); err != nil {
 		return nil, err

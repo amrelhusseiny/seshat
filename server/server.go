@@ -268,12 +268,13 @@ func (s *Server) reconcileMemory(ctx context.Context) {
 			}
 			return
 		}
-		if result.Changed > 0 || result.Deleted > 0 || result.Failed > 0 {
+		if result.Changed > 0 || result.Deleted > 0 || result.Failed > 0 || result.Repaired > 0 {
 			slog.Info("memory reconciliation finished",
 				slog.Int("projected", result.Projected),
 				slog.Int("changed", result.Changed),
 				slog.Int("deleted", result.Deleted),
-				slog.Int("failed", result.Failed))
+				slog.Int("failed", result.Failed),
+				slog.Int("repaired", result.Repaired))
 		}
 	}
 	run()

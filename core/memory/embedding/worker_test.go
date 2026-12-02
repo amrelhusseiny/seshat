@@ -121,15 +121,16 @@ func TestWorkerEmbedsChunksAndCommitsGeneration(t *testing.T) {
 func TestWorkerReusesCacheAcrossSources(t *testing.T) {
 	t.Parallel()
 	f := newFixture(t)
-	f.project(t, "memo-1", "identical text", "100")
-	f.project(t, "memo-2", "identical text", "100")
+	ctx := context.Background()
+	first := f.project(t, "memo-1", "identical text", "100")
+	second := f.project(t, "memo-2", "identical text", "100")
 	for range 2 {
 		job := f.claim(t)
-		if err := f.worker.ProcessJob(context.Background(), job); err != nil {
+		if err := f.worker.ProcessJob(ctx, job); err != nil {
 			t.Fatalf("process: %v", err)
 		}
 	}
-	summary, err := f.db.GetUsageSummary(context.Background(), timeAtZero())
+	summary, err := f.db.GetUsageSummary(ctx, timeAtZero())
 	if err != nil {
 		t.Fatalf("usage summary: %v", err)
 	}
@@ -138,6 +139,66 @@ func TestWorkerReusesCacheAcrossSources(t *testing.T) {
 	}
 	if summary.InputUnits == 0 {
 		t.Fatal("provider usage did not record input units")
+	}
+	generation := f.gateway.Settings().Generation
+	for _, result := range []*memory.ProjectionResult{first, second} {
+		embeddings, err := f.db.CountSourceEmbeddings(ctx, result.Source.ID)
+		if err != nil {
+			t.Fatalf("count embeddings for %s: %v", result.Source.SourceUID, err)
+		}
+		if embeddings != 1 {
+			t.Fatalf("%s embeddings = %d, want 1 even on a cache hit", result.Source.SourceUID, embeddings)
+		}
+		current, err := f.db.HasCurrentEmbeddings(ctx, result.Source.ID, generation)
+		if err != nil || !current {
+			t.Fatalf("%s current embeddings = %v, err = %v", result.Source.SourceUID, current, err)
+		}
+	}
+	overview, err := f.db.GetOverview(ctx)
+	if err != nil {
+		t.Fatalf("overview: %v", err)
+	}
+	if overview.Embeddings != 2 || overview.CachedVectors != 1 {
+		t.Fatalf("overview embeddings/cached = %d/%d, want 2/1", overview.Embeddings, overview.CachedVectors)
+	}
+}
+
+// TestWorkerAttachesCachedVectorToNewChunks covers a source that mixes one
+// paragraph already in the cache with one new paragraph. Every chunk must end
+// up with an embedding row, while only the new paragraph spends a request.
+func TestWorkerAttachesCachedVectorToNewChunks(t *testing.T) {
+	t.Parallel()
+	f := newFixture(t)
+	ctx := context.Background()
+	f.project(t, "memo-1", "alpha alpha alpha alpha", "100")
+	if err := f.worker.ProcessJob(ctx, f.claim(t)); err != nil {
+		t.Fatalf("process first: %v", err)
+	}
+	mixed := f.project(t, "memo-2", "alpha alpha alpha alpha\n\nbeta beta beta", "100")
+	if err := f.worker.ProcessJob(ctx, f.claim(t)); err != nil {
+		t.Fatalf("process mixed: %v", err)
+	}
+	embeddings, err := f.db.CountSourceEmbeddings(ctx, mixed.Source.ID)
+	if err != nil {
+		t.Fatalf("count embeddings: %v", err)
+	}
+	chunks, err := f.db.CountSourceChunks(ctx, mixed.Source.ID)
+	if err != nil {
+		t.Fatalf("count chunks: %v", err)
+	}
+	if embeddings != chunks {
+		t.Fatalf("embeddings = %d, chunks = %d; a cache hit must still attach a vector", embeddings, chunks)
+	}
+	current, err := f.db.HasCurrentEmbeddings(ctx, mixed.Source.ID, f.gateway.Settings().Generation)
+	if err != nil || !current {
+		t.Fatalf("current embeddings = %v, err = %v", current, err)
+	}
+	summary, err := f.db.GetUsageSummary(ctx, timeAtZero())
+	if err != nil {
+		t.Fatalf("usage: %v", err)
+	}
+	if summary.Requests != 2 {
+		t.Fatalf("provider requests = %d, want one per distinct paragraph", summary.Requests)
 	}
 }
 

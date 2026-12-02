@@ -190,6 +190,83 @@ SELECT (SELECT COUNT(*) FROM chunk WHERE source_id = ?),
 	return chunks > 0 && chunks == vectors, nil
 }
 
+// EnqueueMissingEmbeddingJobs queues embedding work for active sources that
+// have a chunk without a vector in the current generation. A job that finished
+// through the embedding cache used to leave its chunk without a vector, so this
+// pass repairs an install that ran the older worker. Failed jobs are left
+// visible for an operator instead of being retried forever.
+func (d *Database) EnqueueMissingEmbeddingJobs(ctx context.Context) (int, error) {
+	tx, err := d.db.BeginTx(ctx, nil)
+	if err != nil {
+		return 0, errors.Wrap(err, "begin missing embedding scan")
+	}
+	defer func() { _ = tx.Rollback() }()
+
+	config, err := getProviderConfigTx(ctx, tx, ProviderKindEmbedding)
+	if err != nil {
+		return 0, err
+	}
+	if config == nil || !config.Enabled {
+		return 0, nil
+	}
+
+	rows, err := tx.QueryContext(ctx, `
+SELECT s.id, s.observed_version, s.sanitized_hash
+FROM source s
+WHERE s.status = 'active' AND s.include_in_memory = 1
+  AND EXISTS (
+    SELECT 1 FROM chunk c
+    WHERE c.source_id = s.id
+      AND NOT EXISTS (
+        SELECT 1 FROM embedding e
+        WHERE e.chunk_id = c.id AND e.generation = ?
+      )
+  )
+  AND NOT EXISTS (
+    SELECT 1 FROM job j
+    WHERE j.source_id = s.id AND j.kind = 'embed'
+      AND j.state IN ('QUEUED', 'RUNNING', 'RETRY_WAIT', 'FAILED')
+  )`, config.Generation)
+	if err != nil {
+		return 0, errors.Wrap(err, "select sources missing embeddings")
+	}
+	type target struct {
+		id      int64
+		version string
+	}
+	targets := make([]target, 0, 16)
+	for rows.Next() {
+		var id int64
+		var observed, hash string
+		if err := rows.Scan(&id, &observed, &hash); err != nil {
+			_ = rows.Close()
+			return 0, errors.Wrap(err, "scan source missing embeddings")
+		}
+		targets = append(targets, target{id: id, version: versionKeyFor(observed, hash)})
+	}
+	if err := rows.Err(); err != nil {
+		_ = rows.Close()
+		return 0, errors.Wrap(err, "read sources missing embeddings")
+	}
+	_ = rows.Close()
+
+	now := d.now().Unix()
+	for _, target := range targets {
+		sourceID := target.id
+		if _, err := d.enqueueJobTx(ctx, tx, now, EnqueueJob{
+			Kind:          JobKindEmbed,
+			SourceID:      &sourceID,
+			SourceVersion: target.version,
+		}); err != nil {
+			return 0, err
+		}
+	}
+	if err := tx.Commit(); err != nil {
+		return 0, errors.Wrap(err, "commit missing embedding repair")
+	}
+	return len(targets), nil
+}
+
 // MarkVersionProcessing records the terminal processing state of a version.
 func (d *Database) MarkVersionProcessing(ctx context.Context, sourceID int64, version, state string) error {
 	if _, err := d.db.ExecContext(ctx, `
