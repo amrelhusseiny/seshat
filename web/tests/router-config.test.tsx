@@ -64,6 +64,12 @@ describe("router configuration", () => {
     expect(matches?.map(({ route }) => elementType(route))).not.toContain(SpaceRoute);
   });
 
+  it("gates the memory page with authentication inside the main layout", () => {
+    expect(findByPath(routeConfig, ROUTES.MEMORY)).toBeDefined();
+    expect(hasAncestorOfType(routeConfig, ROUTES.MEMORY, RequireAuthRoute)).toBe(true);
+    expect(hasAncestorOfType(routeConfig, ROUTES.MEMORY, MainLayout)).toBe(true);
+  });
+
   it("keeps /auth/callback outside the guest-only guard", () => {
     // Regression guard for issue #5846 follow-up: an authenticated tab elsewhere
     // must not short-circuit the OAuth callback via RequireGuestRoute.

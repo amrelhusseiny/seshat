@@ -10,6 +10,8 @@ import (
 	"time"
 
 	"github.com/pkg/errors"
+
+	"github.com/usememos/memos/core/memory/bundle"
 )
 
 // Writer streams a Memos export file to an io.Writer. Entries are written in the
@@ -164,4 +166,21 @@ func (w *Writer) create(name string, method uint16) (io.Writer, error) {
 		return nil, errors.Wrapf(err, "failed to create entry %q", name)
 	}
 	return entry, nil
+}
+
+// WriteMemoryBundle writes a portable memory bundle at the conventional entry.
+// It is written after the canonical records so a reader never sees memory that
+// points at evidence the archive does not also contain.
+func (w *Writer) WriteMemoryBundle(b *bundle.Bundle) error {
+	if b == nil {
+		return errors.New("memory bundle is required")
+	}
+	if err := bundle.Validate(b); err != nil {
+		return err
+	}
+	encoded, err := json.Marshal(b)
+	if err != nil {
+		return errors.Wrap(err, "encode memory bundle")
+	}
+	return w.writeJSON(MemoryEntry, json.RawMessage(encoded))
 }

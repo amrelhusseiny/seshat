@@ -3947,7 +3947,11 @@ type ImportMemosRequest struct {
 	// Optional. On a finishing call, validate the archive and return the plan
 	// without importing. The upload stays staged so a later finishing call can
 	// import it.
-	ValidateOnly  bool `protobuf:"varint,8,opt,name=validate_only,json=validateOnly,proto3" json:"validate_only,omitempty"`
+	ValidateOnly bool `protobuf:"varint,8,opt,name=validate_only,json=validateOnly,proto3" json:"validate_only,omitempty"`
+	// Optional. Read on the finishing call that imports. It says what to do with
+	// the memory bundle the archive may carry. Unspecified means IMPORTANT, so a
+	// restore keeps derived memories and lets the workers rebuild vectors.
+	MemoryMode    MemoryRestoreMode `protobuf:"varint,9,opt,name=memory_mode,json=memoryMode,proto3,enum=memos.api.MemoryRestoreMode" json:"memory_mode,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -4047,6 +4051,13 @@ func (x *ImportMemosRequest) GetValidateOnly() bool {
 		return x.ValidateOnly
 	}
 	return false
+}
+
+func (x *ImportMemosRequest) GetMemoryMode() MemoryRestoreMode {
+	if x != nil {
+		return x.MemoryMode
+	}
+	return MemoryRestoreMode_MEMORY_RESTORE_MODE_UNSPECIFIED
 }
 
 type isImportMemosRequest_Upload interface {
@@ -4252,8 +4263,12 @@ type ImportMemosPlan struct {
 	TaskCount int32 `protobuf:"varint,10,opt,name=task_count,json=taskCount,proto3" json:"task_count,omitempty"`
 	// Number of calendar event records in the archive.
 	CalendarEventCount int32 `protobuf:"varint,11,opt,name=calendar_event_count,json=calendarEventCount,proto3" json:"calendar_event_count,omitempty"`
-	unknownFields      protoimpl.UnknownFields
-	sizeCache          protoimpl.SizeCache
+	// Whether the archive carries a memory bundle.
+	HasMemory bool `protobuf:"varint,12,opt,name=has_memory,json=hasMemory,proto3" json:"has_memory,omitempty"`
+	// What the memory bundle carries, when present.
+	Memory        *MemoryBundleSummary `protobuf:"bytes,13,opt,name=memory,proto3" json:"memory,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *ImportMemosPlan) Reset() {
@@ -4363,6 +4378,20 @@ func (x *ImportMemosPlan) GetCalendarEventCount() int32 {
 	return 0
 }
 
+func (x *ImportMemosPlan) GetHasMemory() bool {
+	if x != nil {
+		return x.HasMemory
+	}
+	return false
+}
+
+func (x *ImportMemosPlan) GetMemory() *MemoryBundleSummary {
+	if x != nil {
+		return x.Memory
+	}
+	return nil
+}
+
 // ImportMemosReport is the outcome of an import.
 type ImportMemosReport struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -4394,8 +4423,12 @@ type ImportMemosReport struct {
 	CalendarEventsSkipped int32 `protobuf:"varint,13,opt,name=calendar_events_skipped,json=calendarEventsSkipped,proto3" json:"calendar_events_skipped,omitempty"`
 	// Number of calendar events that could not be imported.
 	CalendarEventsFailed int32 `protobuf:"varint,14,opt,name=calendar_events_failed,json=calendarEventsFailed,proto3" json:"calendar_events_failed,omitempty"`
-	unknownFields        protoimpl.UnknownFields
-	sizeCache            protoimpl.SizeCache
+	// What the memory bundle carried, when present.
+	Memory *MemoryBundleSummary `protobuf:"bytes,15,opt,name=memory,proto3" json:"memory,omitempty"`
+	// What the memory restore wrote, when the archive carried memory.
+	MemoryReport  *ImportMemoryReport `protobuf:"bytes,16,opt,name=memory_report,json=memoryReport,proto3" json:"memory_report,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *ImportMemosReport) Reset() {
@@ -4524,6 +4557,20 @@ func (x *ImportMemosReport) GetCalendarEventsFailed() int32 {
 		return x.CalendarEventsFailed
 	}
 	return 0
+}
+
+func (x *ImportMemosReport) GetMemory() *MemoryBundleSummary {
+	if x != nil {
+		return x.Memory
+	}
+	return nil
+}
+
+func (x *ImportMemosReport) GetMemoryReport() *ImportMemoryReport {
+	if x != nil {
+		return x.MemoryReport
+	}
+	return nil
 }
 
 // ImportMemosIssue is one warning or failure of an import, tied to the memo
@@ -5326,7 +5373,7 @@ var File_api_user_service_proto protoreflect.FileDescriptor
 
 const file_api_user_service_proto_rawDesc = "" +
 	"\n" +
-	"\x16api/user_service.proto\x12\tmemos.api\x1a\x10api/common.proto\x1a\x17api/space_service.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x17google/type/color.proto\"\xb2\x04\n" +
+	"\x16api/user_service.proto\x12\tmemos.api\x1a\x10api/common.proto\x1a\x18api/memory_service.proto\x1a\x17api/space_service.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x17google/type/color.proto\"\xb2\x04\n" +
 	"\x04User\x12\x17\n" +
 	"\x04name\x18\x01 \x01(\tB\x03\xe0A\bR\x04name\x12\x1f\n" +
 	"\busername\x18\x02 \x01(\tB\x03\xe0A\x02R\busername\x12&\n" +
@@ -5687,7 +5734,7 @@ const file_api_user_service_proto_rawDesc = "" +
 	"\x05token\x18\x02 \x01(\tR\x05token\"]\n" +
 	" DeletePersonalAccessTokenRequest\x129\n" +
 	"\x04name\x18\x01 \x01(\tB%\xe0A\x02\xfaA\x1f\n" +
-	"\x1dmemos.api/PersonalAccessTokenR\x04name\"\xe3\x03\n" +
+	"\x1dmemos.api/PersonalAccessTokenR\x04name\"\xa7\x04\n" +
 	"\x12ImportMemosRequest\x12*\n" +
 	"\x04name\x18\x01 \x01(\tB\x16\xe0A\x02\xfaA\x10\n" +
 	"\x0ememos.api/UserR\x04name\x120\n" +
@@ -5697,7 +5744,9 @@ const file_api_user_service_proto_rawDesc = "" +
 	"\x04data\x18\x05 \x01(\fB\x03\xe0A\x01R\x04data\x12&\n" +
 	"\ffinish_write\x18\x06 \x01(\bB\x03\xe0A\x01R\vfinishWrite\x12Z\n" +
 	"\x0fconflict_policy\x18\a \x01(\x0e2,.memos.api.ImportMemosRequest.ConflictPolicyB\x03\xe0A\x01R\x0econflictPolicy\x12(\n" +
-	"\rvalidate_only\x18\b \x01(\bB\x03\xe0A\x01R\fvalidateOnly\"W\n" +
+	"\rvalidate_only\x18\b \x01(\bB\x03\xe0A\x01R\fvalidateOnly\x12B\n" +
+	"\vmemory_mode\x18\t \x01(\x0e2\x1c.memos.api.MemoryRestoreModeB\x03\xe0A\x01R\n" +
+	"memoryMode\"W\n" +
 	"\x0eConflictPolicy\x12\x1f\n" +
 	"\x1bCONFLICT_POLICY_UNSPECIFIED\x10\x00\x12\b\n" +
 	"\x04SKIP\x10\x01\x12\v\n" +
@@ -5713,7 +5762,7 @@ const file_api_user_service_proto_rawDesc = "" +
 	"\x06result\"5\n" +
 	"\x0fImportMemosSpec\x12\"\n" +
 	"\n" +
-	"total_size\x18\x01 \x01(\x03B\x03\xe0A\x01R\ttotalSize\"\xa4\x03\n" +
+	"total_size\x18\x01 \x01(\x03B\x03\xe0A\x01R\ttotalSize\"\xfb\x03\n" +
 	"\x0fImportMemosPlan\x12;\n" +
 	"\vexport_time\x18\x01 \x01(\v2\x1a.google.protobuf.TimestampR\n" +
 	"exportTime\x12\x1a\n" +
@@ -5729,7 +5778,10 @@ const file_api_user_service_proto_rawDesc = "" +
 	"\n" +
 	"task_count\x18\n" +
 	" \x01(\x05R\ttaskCount\x120\n" +
-	"\x14calendar_event_count\x18\v \x01(\x05R\x12calendarEventCount\"\xdb\x04\n" +
+	"\x14calendar_event_count\x18\v \x01(\x05R\x12calendarEventCount\x12\x1d\n" +
+	"\n" +
+	"has_memory\x18\f \x01(\bR\thasMemory\x126\n" +
+	"\x06memory\x18\r \x01(\v2\x1e.memos.api.MemoryBundleSummaryR\x06memory\"\xd7\x05\n" +
 	"\x11ImportMemosReport\x12\x18\n" +
 	"\acreated\x18\x01 \x01(\x05R\acreated\x12\x18\n" +
 	"\aupdated\x18\x02 \x01(\x05R\aupdated\x12\x18\n" +
@@ -5745,7 +5797,9 @@ const file_api_user_service_proto_rawDesc = "" +
 	"\x17calendar_events_created\x18\v \x01(\x05R\x15calendarEventsCreated\x126\n" +
 	"\x17calendar_events_updated\x18\f \x01(\x05R\x15calendarEventsUpdated\x126\n" +
 	"\x17calendar_events_skipped\x18\r \x01(\x05R\x15calendarEventsSkipped\x124\n" +
-	"\x16calendar_events_failed\x18\x0e \x01(\x05R\x14calendarEventsFailed\"j\n" +
+	"\x16calendar_events_failed\x18\x0e \x01(\x05R\x14calendarEventsFailed\x126\n" +
+	"\x06memory\x18\x0f \x01(\v2\x1e.memos.api.MemoryBundleSummaryR\x06memory\x12B\n" +
+	"\rmemory_report\x18\x10 \x01(\v2\x1d.memos.api.ImportMemoryReportR\fmemoryReport\"j\n" +
 	"\x10ImportMemosIssue\x12\x19\n" +
 	"\bmemo_uid\x18\x01 \x01(\tR\amemoUid\x12\x18\n" +
 	"\amessage\x18\x02 \x01(\tR\amessage\x12!\n" +
@@ -5892,10 +5946,13 @@ var file_api_user_service_proto_goTypes = []any{
 	(State)(0),                    // 81: memos.api.State
 	(*timestamppb.Timestamp)(nil), // 82: google.protobuf.Timestamp
 	(*fieldmaskpb.FieldMask)(nil), // 83: google.protobuf.FieldMask
-	(*color.Color)(nil),           // 84: google.type.Color
-	(*Space)(nil),                 // 85: memos.api.Space
-	(SpaceMember_Role)(0),         // 86: memos.api.SpaceMember.Role
-	(*emptypb.Empty)(nil),         // 87: google.protobuf.Empty
+	(MemoryRestoreMode)(0),        // 84: memos.api.MemoryRestoreMode
+	(*MemoryBundleSummary)(nil),   // 85: memos.api.MemoryBundleSummary
+	(*ImportMemoryReport)(nil),    // 86: memos.api.ImportMemoryReport
+	(*color.Color)(nil),           // 87: google.type.Color
+	(*Space)(nil),                 // 88: memos.api.Space
+	(SpaceMember_Role)(0),         // 89: memos.api.SpaceMember.Role
+	(*emptypb.Empty)(nil),         // 90: google.protobuf.Empty
 }
 var file_api_user_service_proto_depIdxs = []int32{
 	0,   // 0: memos.api.User.role:type_name -> memos.api.User.Role
@@ -5954,92 +6011,96 @@ var file_api_user_service_proto_depIdxs = []int32{
 	54,  // 53: memos.api.CreatePersonalAccessTokenResponse.personal_access_token:type_name -> memos.api.PersonalAccessToken
 	62,  // 54: memos.api.ImportMemosRequest.spec:type_name -> memos.api.ImportMemosSpec
 	5,   // 55: memos.api.ImportMemosRequest.conflict_policy:type_name -> memos.api.ImportMemosRequest.ConflictPolicy
-	63,  // 56: memos.api.ImportMemosResponse.plan:type_name -> memos.api.ImportMemosPlan
-	64,  // 57: memos.api.ImportMemosResponse.report:type_name -> memos.api.ImportMemosReport
-	82,  // 58: memos.api.ImportMemosPlan.export_time:type_name -> google.protobuf.Timestamp
-	65,  // 59: memos.api.ImportMemosPlan.warnings:type_name -> memos.api.ImportMemosIssue
-	65,  // 60: memos.api.ImportMemosReport.warnings:type_name -> memos.api.ImportMemosIssue
-	65,  // 61: memos.api.ImportMemosReport.failures:type_name -> memos.api.ImportMemosIssue
-	40,  // 62: memos.api.UserSetting.WebhooksSetting.webhooks:type_name -> memos.api.UserWebhook
-	71,  // 63: memos.api.UserSetting.TagsSetting.tags:type_name -> memos.api.UserSetting.TagsSetting.TagsEntry
-	84,  // 64: memos.api.UserSetting.TagMetadata.background_color:type_name -> google.type.Color
-	69,  // 65: memos.api.UserSetting.TagsSetting.TagsEntry.value:type_name -> memos.api.UserSetting.TagMetadata
-	85,  // 66: memos.api.UserNotification.SpaceInvitationPayload.space:type_name -> memos.api.Space
-	86,  // 67: memos.api.UserNotification.SpaceInvitationPayload.role:type_name -> memos.api.SpaceMember.Role
-	4,   // 68: memos.api.UserNotification.SpaceInvitationPayload.state:type_name -> memos.api.UserNotification.SpaceInvitationPayload.InvitationState
-	7,   // 69: memos.api.UserService.ListUsers:input_type -> memos.api.ListUsersRequest
-	9,   // 70: memos.api.UserService.GetUser:input_type -> memos.api.GetUserRequest
-	10,  // 71: memos.api.UserService.BatchGetUsers:input_type -> memos.api.BatchGetUsersRequest
-	12,  // 72: memos.api.UserService.CreateUser:input_type -> memos.api.CreateUserRequest
-	13,  // 73: memos.api.UserService.UpdateUser:input_type -> memos.api.UpdateUserRequest
-	14,  // 74: memos.api.UserService.DeleteUser:input_type -> memos.api.DeleteUserRequest
-	16,  // 75: memos.api.UserService.ListUserSettings:input_type -> memos.api.ListUserSettingsRequest
-	18,  // 76: memos.api.UserService.GetUserSetting:input_type -> memos.api.GetUserSettingRequest
-	19,  // 77: memos.api.UserService.UpdateUserSetting:input_type -> memos.api.UpdateUserSettingRequest
-	21,  // 78: memos.api.UserService.ListUserStats:input_type -> memos.api.ListUserStatsRequest
-	23,  // 79: memos.api.UserService.GetUserStats:input_type -> memos.api.GetUserStatsRequest
-	25,  // 80: memos.api.UserService.GetUserUsage:input_type -> memos.api.GetUserUsageRequest
-	27,  // 81: memos.api.UserService.ListMemoViews:input_type -> memos.api.ListMemoViewsRequest
-	29,  // 82: memos.api.UserService.GetMemoView:input_type -> memos.api.GetMemoViewRequest
-	30,  // 83: memos.api.UserService.CreateMemoView:input_type -> memos.api.CreateMemoViewRequest
-	31,  // 84: memos.api.UserService.UpdateMemoView:input_type -> memos.api.UpdateMemoViewRequest
-	32,  // 85: memos.api.UserService.DeleteMemoView:input_type -> memos.api.DeleteMemoViewRequest
-	33,  // 86: memos.api.UserService.ReorderMemoViews:input_type -> memos.api.ReorderMemoViewsRequest
-	36,  // 87: memos.api.UserService.ListUserNotifications:input_type -> memos.api.ListUserNotificationsRequest
-	38,  // 88: memos.api.UserService.UpdateUserNotification:input_type -> memos.api.UpdateUserNotificationRequest
-	39,  // 89: memos.api.UserService.DeleteUserNotification:input_type -> memos.api.DeleteUserNotificationRequest
-	41,  // 90: memos.api.UserService.ListUserWebhooks:input_type -> memos.api.ListUserWebhooksRequest
-	43,  // 91: memos.api.UserService.CreateUserWebhook:input_type -> memos.api.CreateUserWebhookRequest
-	44,  // 92: memos.api.UserService.UpdateUserWebhook:input_type -> memos.api.UpdateUserWebhookRequest
-	45,  // 93: memos.api.UserService.DeleteUserWebhook:input_type -> memos.api.DeleteUserWebhookRequest
-	46,  // 94: memos.api.UserService.GetUserWebhookSigningSecret:input_type -> memos.api.GetUserWebhookSigningSecretRequest
-	49,  // 95: memos.api.UserService.ListLinkedIdentities:input_type -> memos.api.ListLinkedIdentitiesRequest
-	51,  // 96: memos.api.UserService.GetLinkedIdentity:input_type -> memos.api.GetLinkedIdentityRequest
-	52,  // 97: memos.api.UserService.CreateLinkedIdentity:input_type -> memos.api.CreateLinkedIdentityRequest
-	53,  // 98: memos.api.UserService.DeleteLinkedIdentity:input_type -> memos.api.DeleteLinkedIdentityRequest
-	55,  // 99: memos.api.UserService.ListPersonalAccessTokens:input_type -> memos.api.ListPersonalAccessTokensRequest
-	57,  // 100: memos.api.UserService.CreatePersonalAccessToken:input_type -> memos.api.CreatePersonalAccessTokenRequest
-	59,  // 101: memos.api.UserService.DeletePersonalAccessToken:input_type -> memos.api.DeletePersonalAccessTokenRequest
-	60,  // 102: memos.api.UserService.ImportMemos:input_type -> memos.api.ImportMemosRequest
-	8,   // 103: memos.api.UserService.ListUsers:output_type -> memos.api.ListUsersResponse
-	6,   // 104: memos.api.UserService.GetUser:output_type -> memos.api.User
-	11,  // 105: memos.api.UserService.BatchGetUsers:output_type -> memos.api.BatchGetUsersResponse
-	6,   // 106: memos.api.UserService.CreateUser:output_type -> memos.api.User
-	6,   // 107: memos.api.UserService.UpdateUser:output_type -> memos.api.User
-	87,  // 108: memos.api.UserService.DeleteUser:output_type -> google.protobuf.Empty
-	17,  // 109: memos.api.UserService.ListUserSettings:output_type -> memos.api.ListUserSettingsResponse
-	15,  // 110: memos.api.UserService.GetUserSetting:output_type -> memos.api.UserSetting
-	15,  // 111: memos.api.UserService.UpdateUserSetting:output_type -> memos.api.UserSetting
-	22,  // 112: memos.api.UserService.ListUserStats:output_type -> memos.api.ListUserStatsResponse
-	20,  // 113: memos.api.UserService.GetUserStats:output_type -> memos.api.UserStats
-	24,  // 114: memos.api.UserService.GetUserUsage:output_type -> memos.api.UserUsage
-	28,  // 115: memos.api.UserService.ListMemoViews:output_type -> memos.api.ListMemoViewsResponse
-	26,  // 116: memos.api.UserService.GetMemoView:output_type -> memos.api.MemoView
-	26,  // 117: memos.api.UserService.CreateMemoView:output_type -> memos.api.MemoView
-	26,  // 118: memos.api.UserService.UpdateMemoView:output_type -> memos.api.MemoView
-	87,  // 119: memos.api.UserService.DeleteMemoView:output_type -> google.protobuf.Empty
-	34,  // 120: memos.api.UserService.ReorderMemoViews:output_type -> memos.api.ReorderMemoViewsResponse
-	37,  // 121: memos.api.UserService.ListUserNotifications:output_type -> memos.api.ListUserNotificationsResponse
-	35,  // 122: memos.api.UserService.UpdateUserNotification:output_type -> memos.api.UserNotification
-	87,  // 123: memos.api.UserService.DeleteUserNotification:output_type -> google.protobuf.Empty
-	42,  // 124: memos.api.UserService.ListUserWebhooks:output_type -> memos.api.ListUserWebhooksResponse
-	40,  // 125: memos.api.UserService.CreateUserWebhook:output_type -> memos.api.UserWebhook
-	40,  // 126: memos.api.UserService.UpdateUserWebhook:output_type -> memos.api.UserWebhook
-	87,  // 127: memos.api.UserService.DeleteUserWebhook:output_type -> google.protobuf.Empty
-	47,  // 128: memos.api.UserService.GetUserWebhookSigningSecret:output_type -> memos.api.GetUserWebhookSigningSecretResponse
-	50,  // 129: memos.api.UserService.ListLinkedIdentities:output_type -> memos.api.ListLinkedIdentitiesResponse
-	48,  // 130: memos.api.UserService.GetLinkedIdentity:output_type -> memos.api.LinkedIdentity
-	48,  // 131: memos.api.UserService.CreateLinkedIdentity:output_type -> memos.api.LinkedIdentity
-	87,  // 132: memos.api.UserService.DeleteLinkedIdentity:output_type -> google.protobuf.Empty
-	56,  // 133: memos.api.UserService.ListPersonalAccessTokens:output_type -> memos.api.ListPersonalAccessTokensResponse
-	58,  // 134: memos.api.UserService.CreatePersonalAccessToken:output_type -> memos.api.CreatePersonalAccessTokenResponse
-	87,  // 135: memos.api.UserService.DeletePersonalAccessToken:output_type -> google.protobuf.Empty
-	61,  // 136: memos.api.UserService.ImportMemos:output_type -> memos.api.ImportMemosResponse
-	103, // [103:137] is the sub-list for method output_type
-	69,  // [69:103] is the sub-list for method input_type
-	69,  // [69:69] is the sub-list for extension type_name
-	69,  // [69:69] is the sub-list for extension extendee
-	0,   // [0:69] is the sub-list for field type_name
+	84,  // 56: memos.api.ImportMemosRequest.memory_mode:type_name -> memos.api.MemoryRestoreMode
+	63,  // 57: memos.api.ImportMemosResponse.plan:type_name -> memos.api.ImportMemosPlan
+	64,  // 58: memos.api.ImportMemosResponse.report:type_name -> memos.api.ImportMemosReport
+	82,  // 59: memos.api.ImportMemosPlan.export_time:type_name -> google.protobuf.Timestamp
+	65,  // 60: memos.api.ImportMemosPlan.warnings:type_name -> memos.api.ImportMemosIssue
+	85,  // 61: memos.api.ImportMemosPlan.memory:type_name -> memos.api.MemoryBundleSummary
+	65,  // 62: memos.api.ImportMemosReport.warnings:type_name -> memos.api.ImportMemosIssue
+	65,  // 63: memos.api.ImportMemosReport.failures:type_name -> memos.api.ImportMemosIssue
+	85,  // 64: memos.api.ImportMemosReport.memory:type_name -> memos.api.MemoryBundleSummary
+	86,  // 65: memos.api.ImportMemosReport.memory_report:type_name -> memos.api.ImportMemoryReport
+	40,  // 66: memos.api.UserSetting.WebhooksSetting.webhooks:type_name -> memos.api.UserWebhook
+	71,  // 67: memos.api.UserSetting.TagsSetting.tags:type_name -> memos.api.UserSetting.TagsSetting.TagsEntry
+	87,  // 68: memos.api.UserSetting.TagMetadata.background_color:type_name -> google.type.Color
+	69,  // 69: memos.api.UserSetting.TagsSetting.TagsEntry.value:type_name -> memos.api.UserSetting.TagMetadata
+	88,  // 70: memos.api.UserNotification.SpaceInvitationPayload.space:type_name -> memos.api.Space
+	89,  // 71: memos.api.UserNotification.SpaceInvitationPayload.role:type_name -> memos.api.SpaceMember.Role
+	4,   // 72: memos.api.UserNotification.SpaceInvitationPayload.state:type_name -> memos.api.UserNotification.SpaceInvitationPayload.InvitationState
+	7,   // 73: memos.api.UserService.ListUsers:input_type -> memos.api.ListUsersRequest
+	9,   // 74: memos.api.UserService.GetUser:input_type -> memos.api.GetUserRequest
+	10,  // 75: memos.api.UserService.BatchGetUsers:input_type -> memos.api.BatchGetUsersRequest
+	12,  // 76: memos.api.UserService.CreateUser:input_type -> memos.api.CreateUserRequest
+	13,  // 77: memos.api.UserService.UpdateUser:input_type -> memos.api.UpdateUserRequest
+	14,  // 78: memos.api.UserService.DeleteUser:input_type -> memos.api.DeleteUserRequest
+	16,  // 79: memos.api.UserService.ListUserSettings:input_type -> memos.api.ListUserSettingsRequest
+	18,  // 80: memos.api.UserService.GetUserSetting:input_type -> memos.api.GetUserSettingRequest
+	19,  // 81: memos.api.UserService.UpdateUserSetting:input_type -> memos.api.UpdateUserSettingRequest
+	21,  // 82: memos.api.UserService.ListUserStats:input_type -> memos.api.ListUserStatsRequest
+	23,  // 83: memos.api.UserService.GetUserStats:input_type -> memos.api.GetUserStatsRequest
+	25,  // 84: memos.api.UserService.GetUserUsage:input_type -> memos.api.GetUserUsageRequest
+	27,  // 85: memos.api.UserService.ListMemoViews:input_type -> memos.api.ListMemoViewsRequest
+	29,  // 86: memos.api.UserService.GetMemoView:input_type -> memos.api.GetMemoViewRequest
+	30,  // 87: memos.api.UserService.CreateMemoView:input_type -> memos.api.CreateMemoViewRequest
+	31,  // 88: memos.api.UserService.UpdateMemoView:input_type -> memos.api.UpdateMemoViewRequest
+	32,  // 89: memos.api.UserService.DeleteMemoView:input_type -> memos.api.DeleteMemoViewRequest
+	33,  // 90: memos.api.UserService.ReorderMemoViews:input_type -> memos.api.ReorderMemoViewsRequest
+	36,  // 91: memos.api.UserService.ListUserNotifications:input_type -> memos.api.ListUserNotificationsRequest
+	38,  // 92: memos.api.UserService.UpdateUserNotification:input_type -> memos.api.UpdateUserNotificationRequest
+	39,  // 93: memos.api.UserService.DeleteUserNotification:input_type -> memos.api.DeleteUserNotificationRequest
+	41,  // 94: memos.api.UserService.ListUserWebhooks:input_type -> memos.api.ListUserWebhooksRequest
+	43,  // 95: memos.api.UserService.CreateUserWebhook:input_type -> memos.api.CreateUserWebhookRequest
+	44,  // 96: memos.api.UserService.UpdateUserWebhook:input_type -> memos.api.UpdateUserWebhookRequest
+	45,  // 97: memos.api.UserService.DeleteUserWebhook:input_type -> memos.api.DeleteUserWebhookRequest
+	46,  // 98: memos.api.UserService.GetUserWebhookSigningSecret:input_type -> memos.api.GetUserWebhookSigningSecretRequest
+	49,  // 99: memos.api.UserService.ListLinkedIdentities:input_type -> memos.api.ListLinkedIdentitiesRequest
+	51,  // 100: memos.api.UserService.GetLinkedIdentity:input_type -> memos.api.GetLinkedIdentityRequest
+	52,  // 101: memos.api.UserService.CreateLinkedIdentity:input_type -> memos.api.CreateLinkedIdentityRequest
+	53,  // 102: memos.api.UserService.DeleteLinkedIdentity:input_type -> memos.api.DeleteLinkedIdentityRequest
+	55,  // 103: memos.api.UserService.ListPersonalAccessTokens:input_type -> memos.api.ListPersonalAccessTokensRequest
+	57,  // 104: memos.api.UserService.CreatePersonalAccessToken:input_type -> memos.api.CreatePersonalAccessTokenRequest
+	59,  // 105: memos.api.UserService.DeletePersonalAccessToken:input_type -> memos.api.DeletePersonalAccessTokenRequest
+	60,  // 106: memos.api.UserService.ImportMemos:input_type -> memos.api.ImportMemosRequest
+	8,   // 107: memos.api.UserService.ListUsers:output_type -> memos.api.ListUsersResponse
+	6,   // 108: memos.api.UserService.GetUser:output_type -> memos.api.User
+	11,  // 109: memos.api.UserService.BatchGetUsers:output_type -> memos.api.BatchGetUsersResponse
+	6,   // 110: memos.api.UserService.CreateUser:output_type -> memos.api.User
+	6,   // 111: memos.api.UserService.UpdateUser:output_type -> memos.api.User
+	90,  // 112: memos.api.UserService.DeleteUser:output_type -> google.protobuf.Empty
+	17,  // 113: memos.api.UserService.ListUserSettings:output_type -> memos.api.ListUserSettingsResponse
+	15,  // 114: memos.api.UserService.GetUserSetting:output_type -> memos.api.UserSetting
+	15,  // 115: memos.api.UserService.UpdateUserSetting:output_type -> memos.api.UserSetting
+	22,  // 116: memos.api.UserService.ListUserStats:output_type -> memos.api.ListUserStatsResponse
+	20,  // 117: memos.api.UserService.GetUserStats:output_type -> memos.api.UserStats
+	24,  // 118: memos.api.UserService.GetUserUsage:output_type -> memos.api.UserUsage
+	28,  // 119: memos.api.UserService.ListMemoViews:output_type -> memos.api.ListMemoViewsResponse
+	26,  // 120: memos.api.UserService.GetMemoView:output_type -> memos.api.MemoView
+	26,  // 121: memos.api.UserService.CreateMemoView:output_type -> memos.api.MemoView
+	26,  // 122: memos.api.UserService.UpdateMemoView:output_type -> memos.api.MemoView
+	90,  // 123: memos.api.UserService.DeleteMemoView:output_type -> google.protobuf.Empty
+	34,  // 124: memos.api.UserService.ReorderMemoViews:output_type -> memos.api.ReorderMemoViewsResponse
+	37,  // 125: memos.api.UserService.ListUserNotifications:output_type -> memos.api.ListUserNotificationsResponse
+	35,  // 126: memos.api.UserService.UpdateUserNotification:output_type -> memos.api.UserNotification
+	90,  // 127: memos.api.UserService.DeleteUserNotification:output_type -> google.protobuf.Empty
+	42,  // 128: memos.api.UserService.ListUserWebhooks:output_type -> memos.api.ListUserWebhooksResponse
+	40,  // 129: memos.api.UserService.CreateUserWebhook:output_type -> memos.api.UserWebhook
+	40,  // 130: memos.api.UserService.UpdateUserWebhook:output_type -> memos.api.UserWebhook
+	90,  // 131: memos.api.UserService.DeleteUserWebhook:output_type -> google.protobuf.Empty
+	47,  // 132: memos.api.UserService.GetUserWebhookSigningSecret:output_type -> memos.api.GetUserWebhookSigningSecretResponse
+	50,  // 133: memos.api.UserService.ListLinkedIdentities:output_type -> memos.api.ListLinkedIdentitiesResponse
+	48,  // 134: memos.api.UserService.GetLinkedIdentity:output_type -> memos.api.LinkedIdentity
+	48,  // 135: memos.api.UserService.CreateLinkedIdentity:output_type -> memos.api.LinkedIdentity
+	90,  // 136: memos.api.UserService.DeleteLinkedIdentity:output_type -> google.protobuf.Empty
+	56,  // 137: memos.api.UserService.ListPersonalAccessTokens:output_type -> memos.api.ListPersonalAccessTokensResponse
+	58,  // 138: memos.api.UserService.CreatePersonalAccessToken:output_type -> memos.api.CreatePersonalAccessTokenResponse
+	90,  // 139: memos.api.UserService.DeletePersonalAccessToken:output_type -> google.protobuf.Empty
+	61,  // 140: memos.api.UserService.ImportMemos:output_type -> memos.api.ImportMemosResponse
+	107, // [107:141] is the sub-list for method output_type
+	73,  // [73:107] is the sub-list for method input_type
+	73,  // [73:73] is the sub-list for extension type_name
+	73,  // [73:73] is the sub-list for extension extendee
+	0,   // [0:73] is the sub-list for field type_name
 }
 
 func init() { file_api_user_service_proto_init() }
@@ -6048,6 +6109,7 @@ func file_api_user_service_proto_init() {
 		return
 	}
 	file_api_common_proto_init()
+	file_api_memory_service_proto_init()
 	file_api_space_service_proto_init()
 	file_api_user_service_proto_msgTypes[9].OneofWrappers = []any{
 		(*UserSetting_GeneralSetting_)(nil),

@@ -134,7 +134,7 @@ func (s *APIService) finishMemoImport(ctx context.Context, user *store.User, upl
 		response.Result = &apipb.ImportMemosResponse_Plan{Plan: plan}
 		return nil
 	}
-	report, err := s.ImportMemoExport(ctx, user, archive, request.ConflictPolicy)
+	report, err := s.ImportMemoExport(ctx, user, archive, request.ConflictPolicy, request.MemoryMode)
 	if err != nil {
 		slog.Error("memo import failed", slog.Int("user", int(user.ID)), slog.Any("error", err))
 		return status.Error(codes.Internal, "failed to import memos")

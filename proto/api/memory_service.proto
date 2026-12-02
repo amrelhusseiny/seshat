@@ -277,6 +277,32 @@ service MemoryService {
     };
     option (google.api.method_signature) = "";
   }
+
+  // ListMemoryTimeline returns dated derived memories, sources and dreams.
+  // Timeline is a reading of existing records, not a separate history.
+  rpc ListMemoryTimeline(ListMemoryTimelineRequest) returns (ListMemoryTimelineResponse) {
+    option (google.api.http) = {get: "/api/memory/timeline"};
+    option (google.api.method_signature) = "";
+  }
+
+  // ExportMemory returns the caller's portable memory bundle as JSON. The
+  // bundle carries provenance, versions, dreams and audit; vectors are only
+  // included when the caller asks for them, because they are rebuildable and
+  // tied to one embedding provider.
+  rpc ExportMemory(ExportMemoryRequest) returns (ExportMemoryResponse) {
+    option (google.api.http) = {get: "/api/memory/export"};
+    option (google.api.method_signature) = "";
+  }
+
+  // ImportMemory restores a portable memory bundle into the caller's account.
+  // It never enables an AI provider and never rewrites canonical Memos data.
+  rpc ImportMemory(ImportMemoryRequest) returns (ImportMemoryResponse) {
+    option (google.api.http) = {
+      post: "/api/memory/import"
+      body: "*"
+    };
+    option (google.api.method_signature) = "";
+  }
 }
 
 // MemorySourceKind names the authoritative object a source projects.
@@ -1342,4 +1368,135 @@ message UpdateDreamConfigRequest {
 
   // Optional. Fields to change. Empty means every field is applied.
   string update_mask = 2;
+}
+
+// MemoryTimelineEntry is one dated event in the memory timeline.
+message MemoryTimelineEntry {
+  // memory, observation, mental_model, dream or source.
+  string kind = 1;
+
+  // The uid of the record, so the entry can open it.
+  string uid = 2;
+
+  string title = 3;
+
+  string space = 4;
+
+  string status = 5;
+
+  // A short, non-sensitive description.
+  string detail = 6;
+
+  google.protobuf.Timestamp time = 7 [(google.api.field_behavior) = OUTPUT_ONLY];
+}
+
+message ListMemoryTimelineRequest {
+  // Optional. Restrict to one memory space uid.
+  string space = 1;
+
+  // Optional. Maximum number of entries. Defaults to 50.
+  int32 page_size = 2;
+
+  // Optional. Opaque page token from a previous response.
+  string page_token = 3;
+}
+
+message ListMemoryTimelineResponse {
+  repeated MemoryTimelineEntry entries = 1;
+  string next_page_token = 2;
+}
+
+// MemoryRestoreMode says how much of a bundle to restore.
+enum MemoryRestoreMode {
+  MEMORY_RESTORE_MODE_UNSPECIFIED = 0;
+  // Restore derived memories, provenance, dreams and audit without vectors.
+  // Retrieval is rebuilt by the workers.
+  MEMORY_RESTORE_MODE_IMPORTANT = 1;
+  // Restore everything the bundle carries, including vectors that match the
+  // destination's embedding generation.
+  MEMORY_RESTORE_MODE_FULL = 2;
+  // Restore only canonical Memos data; ignore the bundle. Derived memories can
+  // be rebuilt from the canonical sources by the workers.
+  MEMORY_RESTORE_MODE_NONE = 3;
+}
+
+message ExportMemoryRequest {
+  // Optional. Include chunks and vectors. They are rebuildable and only
+  // usable when the destination uses the same embedding provider and model.
+  bool include_vectors = 1;
+}
+
+message ExportMemoryResponse {
+  // The bundle as JSON. It never contains a credential.
+  bytes data = 1;
+
+  // A suggested download name.
+  string filename = 2;
+
+  // Counts of what the bundle carries.
+  MemoryBundleSummary summary = 3;
+}
+
+message MemoryBundleSummary {
+  int32 spaces = 1;
+  int32 sources = 2;
+  int32 source_versions = 3;
+  int32 memories = 4;
+  int32 memory_versions = 5;
+  int32 provenance = 6;
+  int32 dreams = 7;
+  int32 proposals = 8;
+  int32 conflicts = 9;
+  int32 observations = 10;
+  int32 mental_models = 11;
+  int32 cognition_versions = 12;
+  int32 audit_events = 13;
+  int32 chunks = 14;
+  int32 embeddings = 15;
+  bool has_vectors = 16;
+  bool has_settings = 17;
+}
+
+message ImportMemoryRequest {
+  // Required. The bundle as JSON, as produced by ExportMemory.
+  bytes data = 1 [(google.api.field_behavior) = REQUIRED];
+
+  // Optional. How much to restore. Defaults to IMPORTANT.
+  MemoryRestoreMode mode = 2;
+
+  // Optional. Validate and report without writing anything.
+  bool validate_only = 3;
+}
+
+message ImportMemoryResponse {
+  MemoryBundleSummary summary = 1;
+
+  // What the import actually wrote. Zero for a validate-only call.
+  ImportMemoryReport report = 2;
+
+  // Whether this call wrote anything.
+  bool imported = 3;
+
+  // Deviations the importer corrected or tolerated.
+  repeated string warnings = 4;
+}
+
+message ImportMemoryReport {
+  int32 spaces = 1;
+  int32 sources = 2;
+  int32 source_versions = 3;
+  int32 memories = 4;
+  int32 memory_versions = 5;
+  int32 provenance = 6;
+  int32 dreams = 7;
+  int32 proposals = 8;
+  int32 conflicts = 9;
+  int32 observations = 10;
+  int32 mental_models = 11;
+  int32 cognition_versions = 12;
+  int32 audit_events = 13;
+  int32 chunks = 14;
+  int32 embeddings = 15;
+  // Why vectors were not restored, when they were requested and skipped.
+  string vectors_skipped = 16;
 }

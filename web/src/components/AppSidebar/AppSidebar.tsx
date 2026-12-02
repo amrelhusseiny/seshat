@@ -2,6 +2,7 @@ import { Button, Drawer, Tooltip } from "@usememos/ui";
 import {
   ArchiveIcon,
   BellIcon,
+  BrainIcon,
   CalendarDaysIcon,
   FileAudioIcon,
   FileTextIcon,
@@ -263,6 +264,14 @@ const NAV_DESTINATIONS = [
     labelKey: "common.tasks",
     pathname: ROUTES.TASKS,
     icon: ListChecksIcon,
+    signedInOnly: true,
+    personal: true,
+  },
+  {
+    kind: "memory",
+    labelKey: "memory.title",
+    pathname: ROUTES.MEMORY,
+    icon: BrainIcon,
     signedInOnly: true,
     personal: true,
   },

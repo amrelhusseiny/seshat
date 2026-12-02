@@ -18,6 +18,7 @@ import (
 
 	"github.com/usememos/memos/core/memoexport"
 	"github.com/usememos/memos/core/memopayload"
+	"github.com/usememos/memos/core/memory"
 	"github.com/usememos/memos/core/usagelimit"
 	"github.com/usememos/memos/internal/ratelimit"
 	apipb "github.com/usememos/memos/proto/gen/api"
@@ -42,6 +43,10 @@ func (s *APIService) PlanMemoImport(ctx context.Context, user *store.User, archi
 		TaskCount:          int32(len(archive.Tasks)),
 		CalendarEventCount: int32(len(archive.CalendarEvents)),
 		Warnings:           archiveIssues(archive.Warnings),
+	}
+	if archive.Memory != nil {
+		plan.HasMemory = true
+		plan.Memory = bundleSummary(archive.Memory)
 	}
 	if archive.Manifest.Scope.User != nil {
 		plan.Exporter = archive.Manifest.Scope.User.Username
@@ -131,7 +136,7 @@ type memoImporter struct {
 // ImportMemoExport applies an opened archive to the importing user's memos
 // following the documented import semantics. The user in ctx must be the
 // same as user.
-func (s *APIService) ImportMemoExport(ctx context.Context, user *store.User, archive *memoexport.File, policy apipb.ImportMemosRequest_ConflictPolicy) (*apipb.ImportMemosReport, error) {
+func (s *APIService) ImportMemoExport(ctx context.Context, user *store.User, archive *memoexport.File, policy apipb.ImportMemosRequest_ConflictPolicy, restoreModes ...apipb.MemoryRestoreMode) (*apipb.ImportMemosReport, error) {
 	if user == nil || archive == nil {
 		return nil, errors.New("user and archive are required")
 	}
@@ -180,10 +185,62 @@ func (s *APIService) ImportMemoExport(ctx context.Context, user *store.User, arc
 		}
 	}
 	s.importPersonalRecords(ctx, user, archive, policy, importer.report)
+	s.importArchiveMemory(ctx, user, archive, restoreModes, importer.report)
 	if importer.report.Created > 0 || importer.report.Updated > 0 {
 		s.SSEHub.publishMemoChanged()
 	}
 	return importer.report, nil
+}
+
+// importArchiveMemory restores the bundle an archive may carry. A failure is
+// a warning on the report, never a rollback of the canonical import: the
+// memos are already written, and the person must be told memory is missing.
+func (s *APIService) importArchiveMemory(ctx context.Context, user *store.User, archive *memoexport.File, modes []apipb.MemoryRestoreMode, report *apipb.ImportMemosReport) {
+	if archive.Memory == nil {
+		return
+	}
+	if s.Memory == nil {
+		report.Warnings = append(report.Warnings, &apipb.ImportMemosIssue{
+			Message: "the archive carries memory, but the memory subsystem is disabled on this instance; memory was not restored",
+		})
+		return
+	}
+	mode := apipb.MemoryRestoreMode_MEMORY_RESTORE_MODE_IMPORTANT
+	if len(modes) > 0 {
+		mode = modes[0]
+	}
+	report.Memory = bundleSummary(archive.Memory)
+	if mode == apipb.MemoryRestoreMode_MEMORY_RESTORE_MODE_NONE {
+		return
+	}
+	restored, err := s.Memory.ImportBundle(ctx, archive.Memory, memory.ImportBundleOptions{
+		CreatorID:      user.ID,
+		IncludeVectors: mode == apipb.MemoryRestoreMode_MEMORY_RESTORE_MODE_FULL,
+		AllowSettings:  false,
+		Actor: memory.AuditEntry{
+			ActorKind:  memory.ActorUser,
+			ActorID:    userIDString(user),
+			Interface:  memory.InterfaceImport,
+			Action:     "memory.imported",
+			TargetKind: "user",
+			TargetID:   userIDString(user),
+			Detail:     map[string]any{"source": "archive", "mode": mode.String()},
+		},
+	})
+	if err != nil {
+		slog.Warn("memory restore from archive failed", slog.Int("user", int(user.ID)), slog.Any("error", err))
+		report.Warnings = append(report.Warnings, &apipb.ImportMemosIssue{
+			Message: "memory was not restored: " + err.Error(),
+		})
+		return
+	}
+	report.MemoryReport = importReport(restored)
+	if restored.VectorsSkipped != "" {
+		report.Warnings = append(report.Warnings, &apipb.ImportMemosIssue{Message: restored.VectorsSkipped})
+	}
+	for _, warning := range restored.Warnings {
+		report.Warnings = append(report.Warnings, &apipb.ImportMemosIssue{Message: warning})
+	}
 }
 
 func (i *memoImporter) warn(uid, message string) {

@@ -8,6 +8,7 @@ import useCurrentUser from "@/hooks/useCurrentUser";
 import { getErrorMessage } from "@/lib/error";
 import { importStagedMemos, type StagedMemoImport, stageMemoImport } from "@/lib/memo-export";
 import { showErrorToast, toast } from "@/lib/toast";
+import { MemoryRestoreMode } from "@/types/proto/api/memory_service_pb";
 import type { ImportMemosIssue, ImportMemosReport } from "@/types/proto/api/user_service_pb";
 import { ImportMemosRequest_ConflictPolicy, User_Role } from "@/types/proto/api/user_service_pb";
 import { useTranslate } from "@/utils/i18n";
@@ -34,12 +35,30 @@ const POLICIES = [
   },
 ] as const;
 
+const MEMORY_MODES = [
+  {
+    value: MemoryRestoreMode.IMPORTANT,
+    label: "setting.memo-export.memory-restore-important",
+    description: "setting.memo-export.memory-restore-important-description",
+  },
+  {
+    value: MemoryRestoreMode.FULL,
+    label: "setting.memo-export.memory-restore-full",
+    description: "setting.memo-export.memory-restore-full-description",
+  },
+  {
+    value: MemoryRestoreMode.NONE,
+    label: "setting.memo-export.memory-restore-none",
+    description: "setting.memo-export.memory-restore-none-description",
+  },
+] as const;
+
 // The import walks through three stages: pick a file, review what the server
 // says the archive would do, then read the report. The conflict policy is only
 // asked for in the review stage, and only when some memos already exist.
 type ImportStage =
   | { kind: "idle" }
-  | { kind: "review"; file: File; staged: StagedMemoImport; policy: ImportMemosRequest_ConflictPolicy }
+  | { kind: "review"; file: File; staged: StagedMemoImport; policy: ImportMemosRequest_ConflictPolicy; memoryMode: MemoryRestoreMode }
   | { kind: "done"; report: ImportMemosReport };
 
 const IssueList = ({ issues, tone }: { issues: ImportMemosIssue[]; tone: "warning" | "failure" }) => {
@@ -69,7 +88,7 @@ const MemoExportSection = () => {
     setBusy(true);
     try {
       const staged = await stageMemoImport(user.name, file);
-      setStage({ kind: "review", file, staged, policy: ImportMemosRequest_ConflictPolicy.SKIP });
+      setStage({ kind: "review", file, staged, policy: ImportMemosRequest_ConflictPolicy.SKIP, memoryMode: MemoryRestoreMode.IMPORTANT });
     } catch (error) {
       showErrorToast(getErrorMessage(error, t("setting.memo-export.import-failed")));
     } finally {
@@ -81,7 +100,7 @@ const MemoExportSection = () => {
     if (stage.kind !== "review" || !user) return;
     setBusy(true);
     try {
-      const report = await importStagedMemos(user.name, stage.staged, stage.policy);
+      const report = await importStagedMemos(user.name, stage.staged, stage.policy, stage.memoryMode);
       setStage({ kind: "done", report });
       toast.add({ title: t("setting.memo-export.import-success", { created: report.created, updated: report.updated }), type: "success" });
     } catch (error) {
@@ -153,7 +172,45 @@ const MemoExportSection = () => {
               <StatRow label={t("setting.memo-export.review-attachments")} value={String(stage.staged.plan.attachmentCount)} />
               <StatRow label={t("setting.memo-export.review-new")} value={String(stage.staged.plan.new + stage.staged.plan.renamed)} />
               <StatRow label={t("setting.memo-export.review-existing")} value={String(stage.staged.plan.existing)} />
+              {stage.staged.plan.hasMemory && stage.staged.plan.memory && (
+                <>
+                  <StatRow label={t("setting.memo-export.memory-in-archive")} value={String(stage.staged.plan.memory.memories)} />
+                  <StatRow label={t("setting.memo-export.memory-provenance")} value={String(stage.staged.plan.memory.provenance)} />
+                  <StatRow label={t("setting.memo-export.memory-observations")} value={String(stage.staged.plan.memory.observations)} />
+                  <StatRow label={t("setting.memo-export.memory-proposals")} value={String(stage.staged.plan.memory.proposals)} />
+                  <StatRow
+                    label={t("setting.memo-export.memory-vectors")}
+                    value={stage.staged.plan.memory.hasVectors ? t("memory.yes") : t("memory.no")}
+                  />
+                </>
+              )}
             </SettingList>
+
+            {stage.staged.plan.hasMemory && (
+              <Field.Root>
+                <Fieldset.Root
+                  render={
+                    <RadioGroup
+                      value={String(stage.memoryMode)}
+                      onValueChange={(value) => setStage({ ...stage, memoryMode: Number(value) as MemoryRestoreMode })}
+                    />
+                  }
+                >
+                  <Fieldset.Legend>{t("setting.memo-export.memory-restore")}</Fieldset.Legend>
+                  {MEMORY_MODES.map((option) => (
+                    <Field.Item key={option.value}>
+                      <Field.Label className="items-start">
+                        <Radio value={String(option.value)} className="mt-0.5" />
+                        <span className="flex flex-col gap-1 leading-5">
+                          <span className="mu-body text-mu-text">{t(option.label)}</span>
+                          <span className="mu-caption text-mu-text-secondary">{t(option.description)}</span>
+                        </span>
+                      </Field.Label>
+                    </Field.Item>
+                  ))}
+                </Fieldset.Root>
+              </Field.Root>
+            )}
 
             {stage.staged.plan.existing > 0 && (
               <Field.Root>
@@ -230,6 +287,16 @@ const MemoExportSection = () => {
                     value={`${stage.report.calendarEventsSkipped} · ${t("setting.memo-export.report-calendar-events-failed")} ${stage.report.calendarEventsFailed}`}
                   />
                 </>
+              )}
+              {stage.report.memoryReport && (
+                <StatRow
+                  label={t("setting.memo-export.memory-report")}
+                  value={t("setting.memo-export.memory-report-detail", {
+                    memories: stage.report.memoryReport.memories,
+                    observations: stage.report.memoryReport.observations,
+                    proposals: stage.report.memoryReport.proposals,
+                  })}
+                />
               )}
             </SettingList>
             <IssueList issues={stage.report.failures} tone="failure" />

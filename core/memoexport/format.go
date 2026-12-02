@@ -31,6 +31,9 @@ const (
 	// CalendarEventsDir holds one record per calendar event at
 	// calendar-events/<uid>.json.
 	CalendarEventsDir = "calendar-events/"
+	// MemoryEntry holds a portable memory bundle. It is optional: an archive
+	// with canonical data only is a canonical-only export.
+	MemoryEntry = "memory/bundle.json"
 
 	// ScopeKindUser is the only scope kind written in 1.0.
 	ScopeKindUser = "USER"
@@ -47,6 +50,27 @@ type Manifest struct {
 	ExportTime    string    `json:"exportTime"`
 	Scope         Scope     `json:"scope"`
 	Counts        *Counts   `json:"counts,omitempty"`
+	// Sections says which layers the archive carries. A reader can decide
+	// what to restore without opening every entry.
+	Sections *Sections `json:"sections,omitempty"`
+}
+
+// Sections describes the three layers a complete export separates.
+type Sections struct {
+	// Canonical is memos, tasks, calendar events and attachments.
+	Canonical bool `json:"canonical"`
+	// DerivedImportant is memories, provenance, dreams, cognition and audit.
+	DerivedImportant bool `json:"derivedImportant"`
+	// DerivedRebuildable is chunks, vectors and search indexes.
+	DerivedRebuildable bool `json:"derivedRebuildable"`
+}
+
+// ExportOptions controls the optional sections of an archive.
+type ExportOptions struct {
+	// IncludeMemoryVectors adds chunks and vectors to the memory bundle. They
+	// are rebuildable, so this is off unless the caller asks for a complete
+	// index to restore without reprocessing.
+	IncludeMemoryVectors bool
 }
 
 // Generator names the software that wrote the archive.

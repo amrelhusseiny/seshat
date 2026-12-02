@@ -1104,3 +1104,27 @@ func (s *ConnectServiceHandler) UpdateDreamConfig(ctx context.Context, req *conn
 	}
 	return connect.NewResponse(resp), nil
 }
+
+func (s *ConnectServiceHandler) ListMemoryTimeline(ctx context.Context, req *connect.Request[apipb.ListMemoryTimelineRequest]) (*connect.Response[apipb.ListMemoryTimelineResponse], error) {
+	resp, err := s.APIService.ListMemoryTimeline(ctx, req.Msg)
+	if err != nil {
+		return nil, convertGRPCError(err)
+	}
+	return connect.NewResponse(resp), nil
+}
+
+func (s *ConnectServiceHandler) ExportMemory(ctx context.Context, req *connect.Request[apipb.ExportMemoryRequest]) (*connect.Response[apipb.ExportMemoryResponse], error) {
+	resp, err := s.APIService.ExportMemory(ctx, req.Msg)
+	if err != nil {
+		return nil, convertGRPCError(err)
+	}
+	return connect.NewResponse(resp), nil
+}
+
+func (s *ConnectServiceHandler) ImportMemory(ctx context.Context, req *connect.Request[apipb.ImportMemoryRequest]) (*connect.Response[apipb.ImportMemoryResponse], error) {
+	resp, err := s.APIService.ImportMemory(ctx, req.Msg)
+	if err != nil {
+		return nil, convertGRPCError(err)
+	}
+	return connect.NewResponse(resp), nil
+}

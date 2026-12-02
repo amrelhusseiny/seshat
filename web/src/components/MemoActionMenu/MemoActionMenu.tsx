@@ -6,6 +6,7 @@ import {
   ArrowUpRightIcon,
   BookmarkMinusIcon,
   BookmarkPlusIcon,
+  BrainIcon,
   CheckCheckIcon,
   CopyIcon,
   Edit3Icon,
@@ -18,6 +19,8 @@ import {
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import ConfirmDialog from "@/components/ConfirmDialog";
+import { getMemoViewId } from "@/lib/memo-views";
+import MemoMemoryDialog from "@/components/Memory/MemoMemoryDialog";
 import { State } from "@/types/proto/api/common_pb";
 import { useTranslate } from "@/utils/i18n";
 import { createMemoNavigationState } from "../MemoView/navigation";
@@ -42,6 +45,7 @@ const MemoActionMenu = (props: MemoActionMenuProps) => {
 
   // Dialog state
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [memoryDialogOpen, setMemoryDialogOpen] = useState(false);
 
   // Derived state
   const isComment = Boolean(memo.parent);
@@ -157,6 +161,11 @@ const MemoActionMenu = (props: MemoActionMenuProps) => {
         <Menu.Separator />
         {openItem}
         {copySubmenu}
+        {!isComment && (
+          <Menu.Item onClick={() => setMemoryDialogOpen(true)} icon={<BrainIcon />}>
+            {t("memory.memo-settings")}
+          </Menu.Item>
+        )}
 
         <Menu.Separator />
         {deleteItem}
@@ -187,6 +196,10 @@ const MemoActionMenu = (props: MemoActionMenuProps) => {
         onConfirm={confirmDeleteMemo}
         confirmVariant="danger"
       />
+
+      {memoryDialogOpen && (
+        <MemoMemoryDialog memoUid={getMemoViewId(memo.name)} open onOpenChange={setMemoryDialogOpen} />
+      )}
     </Menu.Root>
   );
 };

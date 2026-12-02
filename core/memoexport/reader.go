@@ -14,6 +14,8 @@ import (
 	"strings"
 
 	"github.com/pkg/errors"
+
+	"github.com/usememos/memos/core/memory/bundle"
 )
 
 const (
@@ -32,6 +34,9 @@ const (
 	// container that claims to expand further is a decompression bomb.
 	maxExpansionRatio = 64
 	maxExpansionSlack = 64 << 20
+	// maxMemoryBundleBytes bounds memory/bundle.json. A bundle is derived data,
+	// not media; a larger entry is a sign of a malformed archive.
+	maxMemoryBundleBytes = 512 << 20
 )
 
 // File is a validated, opened Memos export file. Memos are ordered so that a
@@ -43,6 +48,8 @@ type File struct {
 	Tasks []*Task
 	// CalendarEvents holds every calendar event record of the archive.
 	CalendarEvents []*CalendarEvent
+	// Memory is the portable memory bundle, when the archive carries one.
+	Memory *bundle.Bundle
 	// Warnings lists every soft deviation the reader corrected.
 	Warnings []Warning
 
@@ -100,6 +107,9 @@ func Read(r io.ReaderAt, size int64) (*File, error) {
 	if err := archive.readCalendarEvents(); err != nil {
 		return nil, err
 	}
+	if err := archive.readMemory(); err != nil {
+		return nil, err
+	}
 	return archive, nil
 }
 
@@ -130,6 +140,26 @@ func (a *File) ReadAttachment(attachment *Attachment) ([]byte, error) {
 		return nil, errors.Errorf("attachment %s: SHA-256 digest does not match the record", attachment.UID)
 	}
 	return content, nil
+}
+
+// readMemory loads the optional memory bundle.
+func (a *File) readMemory() error {
+	if _, ok := a.entries[MemoryEntry]; !ok {
+		return nil
+	}
+	content, err := a.readEntry(MemoryEntry, maxMemoryBundleBytes)
+	if err != nil {
+		return err
+	}
+	parsed := &bundle.Bundle{}
+	if err := json.Unmarshal(content, parsed); err != nil {
+		return errors.Wrap(err, "decode memory bundle")
+	}
+	if err := bundle.Validate(parsed); err != nil {
+		return errors.Wrap(err, "invalid memory bundle")
+	}
+	a.Memory = parsed
+	return nil
 }
 
 func (a *File) readManifest() (*Manifest, error) {

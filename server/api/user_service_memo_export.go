@@ -11,6 +11,8 @@ import (
 	"google.golang.org/protobuf/encoding/protojson"
 
 	"github.com/usememos/memos/core/memoexport"
+	"github.com/usememos/memos/core/memory"
+	"github.com/usememos/memos/core/memory/bundle"
 	storepb "github.com/usememos/memos/proto/gen/store"
 	"github.com/usememos/memos/store"
 )
@@ -38,17 +40,45 @@ type memoExportData struct {
 // memo row the archive needs is loaded before the first byte is written, so a
 // failure loading them surfaces before the response is committed. Attachment
 // content is read while writing; a failure there truncates the archive.
-func (s *APIService) WriteMemoExport(ctx context.Context, user *store.User, w io.Writer, exportTime time.Time) error {
+//
+// When the memory subsystem is enabled, the archive also carries the user's
+// portable memory bundle after the canonical records. Memory is derived; its
+// absence never makes the archive invalid.
+func (s *APIService) WriteMemoExport(ctx context.Context, user *store.User, w io.Writer, exportTime time.Time, options ...memoexport.ExportOptions) error {
 	if user == nil {
 		return errors.New("user is required")
+	}
+	opts := memoexport.ExportOptions{}
+	if len(options) > 0 {
+		opts = options[0]
 	}
 	export, err := s.loadMemoExportData(ctx, user)
 	if err != nil {
 		return err
 	}
 
+	var memoryBundle *bundle.Bundle
+	if s.Memory != nil {
+		memoryBundle, err = s.Memory.ExportBundle(ctx, memory.ExportBundleOptions{
+			CreatorID:        user.ID,
+			CreatorUsername:  user.Username,
+			IncludeVectors:   opts.IncludeMemoryVectors,
+			GeneratorName:    "memos",
+			GeneratorVersion: s.Profile.Version,
+			Now:              exportTime,
+		})
+		if err != nil {
+			return errors.Wrap(err, "failed to export memory")
+		}
+	}
+
 	exportTime = exportTime.UTC().Truncate(time.Second)
 	writer := memoexport.NewWriter(w, exportTime)
+	sections := &memoexport.Sections{Canonical: true}
+	if memoryBundle != nil {
+		sections.DerivedImportant = true
+		sections.DerivedRebuildable = opts.IncludeMemoryVectors
+	}
 	if err := writer.WriteManifest(&memoexport.Manifest{
 		Generator:  memoexport.Generator{Name: "memos", Version: s.Profile.Version},
 		ExportTime: memoexport.FormatTime(exportTime.Unix()),
@@ -60,6 +90,7 @@ func (s *APIService) WriteMemoExport(ctx context.Context, user *store.User, w io
 			Memos:       len(export.memos),
 			Attachments: export.attachmentsCount,
 		},
+		Sections: sections,
 	}); err != nil {
 		return err
 	}
@@ -70,6 +101,11 @@ func (s *APIService) WriteMemoExport(ctx context.Context, user *store.User, w io
 			return err
 		}
 		if err := writer.WriteMemo(record, []byte(memo.Content)); err != nil {
+			return err
+		}
+	}
+	if memoryBundle != nil {
+		if err := writer.WriteMemoryBundle(memoryBundle); err != nil {
 			return err
 		}
 	}

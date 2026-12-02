@@ -1167,6 +1167,64 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/Status'
+    /api/memory/export:
+        get:
+            tags:
+                - MemoryService
+            description: |-
+                ExportMemory returns the caller's portable memory bundle as JSON. The
+                 bundle carries provenance, versions, dreams and audit; vectors are only
+                 included when the caller asks for them, because they are rebuildable and
+                 tied to one embedding provider.
+            operationId: MemoryService_ExportMemory
+            parameters:
+                - name: includeVectors
+                  in: query
+                  description: |-
+                    Optional. Include chunks and vectors. They are rebuildable and only
+                     usable when the destination uses the same embedding provider and model.
+                  schema:
+                    type: boolean
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ExportMemoryResponse'
+                default:
+                    description: Default error response
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Status'
+    /api/memory/import:
+        post:
+            tags:
+                - MemoryService
+            description: |-
+                ImportMemory restores a portable memory bundle into the caller's account.
+                 It never enables an AI provider and never rewrites canonical Memos data.
+            operationId: MemoryService_ImportMemory
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/ImportMemoryRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ImportMemoryResponse'
+                default:
+                    description: Default error response
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Status'
     /api/memory/jobs:
         get:
             tags:
@@ -2015,6 +2073,44 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/MemorySpace'
+                default:
+                    description: Default error response
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Status'
+    /api/memory/timeline:
+        get:
+            tags:
+                - MemoryService
+            description: |-
+                ListMemoryTimeline returns dated derived memories, sources and dreams.
+                 Timeline is a reading of existing records, not a separate history.
+            operationId: MemoryService_ListMemoryTimeline
+            parameters:
+                - name: space
+                  in: query
+                  description: Optional. Restrict to one memory space uid.
+                  schema:
+                    type: string
+                - name: pageSize
+                  in: query
+                  description: Optional. Maximum number of entries. Defaults to 50.
+                  schema:
+                    type: integer
+                    format: int32
+                - name: pageToken
+                  in: query
+                  description: Optional. Opaque page token from a previous response.
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ListMemoryTimelineResponse'
                 default:
                     description: Default error response
                     content:
@@ -5438,6 +5534,20 @@ components:
             description: |-
                 DreamProposal is one verified suggestion. It cites only evidence that was in
                  the dream's batch.
+        ExportMemoryResponse:
+            type: object
+            properties:
+                data:
+                    type: string
+                    description: The bundle as JSON. It never contains a credential.
+                    format: bytes
+                filename:
+                    type: string
+                    description: A suggested download name.
+                summary:
+                    allOf:
+                        - $ref: '#/components/schemas/MemoryBundleSummary'
+                    description: Counts of what the bundle carries.
         FieldMapping:
             type: object
             properties:
@@ -5530,6 +5640,95 @@ components:
                         - $ref: '#/components/schemas/OAuth2Config'
                     description: The configuration of an OAuth2 identity provider.
             description: IdentityProviderConfig is the type-specific configuration of an identity provider.
+        ImportMemoryReport:
+            type: object
+            properties:
+                spaces:
+                    type: integer
+                    format: int32
+                sources:
+                    type: integer
+                    format: int32
+                sourceVersions:
+                    type: integer
+                    format: int32
+                memories:
+                    type: integer
+                    format: int32
+                memoryVersions:
+                    type: integer
+                    format: int32
+                provenance:
+                    type: integer
+                    format: int32
+                dreams:
+                    type: integer
+                    format: int32
+                proposals:
+                    type: integer
+                    format: int32
+                conflicts:
+                    type: integer
+                    format: int32
+                observations:
+                    type: integer
+                    format: int32
+                mentalModels:
+                    type: integer
+                    format: int32
+                cognitionVersions:
+                    type: integer
+                    format: int32
+                auditEvents:
+                    type: integer
+                    format: int32
+                chunks:
+                    type: integer
+                    format: int32
+                embeddings:
+                    type: integer
+                    format: int32
+                vectorsSkipped:
+                    type: string
+                    description: Why vectors were not restored, when they were requested and skipped.
+        ImportMemoryRequest:
+            required:
+                - data
+            type: object
+            properties:
+                data:
+                    type: string
+                    description: Required. The bundle as JSON, as produced by ExportMemory.
+                    format: bytes
+                mode:
+                    enum:
+                        - MEMORY_RESTORE_MODE_UNSPECIFIED
+                        - MEMORY_RESTORE_MODE_IMPORTANT
+                        - MEMORY_RESTORE_MODE_FULL
+                        - MEMORY_RESTORE_MODE_NONE
+                    type: string
+                    description: Optional. How much to restore. Defaults to IMPORTANT.
+                    format: enum
+                validateOnly:
+                    type: boolean
+                    description: Optional. Validate and report without writing anything.
+        ImportMemoryResponse:
+            type: object
+            properties:
+                summary:
+                    $ref: '#/components/schemas/MemoryBundleSummary'
+                report:
+                    allOf:
+                        - $ref: '#/components/schemas/ImportMemoryReport'
+                    description: What the import actually wrote. Zero for a validate-only call.
+                imported:
+                    type: boolean
+                    description: Whether this call wrote anything.
+                warnings:
+                    type: array
+                    items:
+                        type: string
+                    description: Deviations the importer corrected or tolerated.
         ImportMemosIssue:
             type: object
             properties:
@@ -5591,6 +5790,13 @@ components:
                     type: integer
                     description: Number of calendar event records in the archive.
                     format: int32
+                hasMemory:
+                    type: boolean
+                    description: Whether the archive carries a memory bundle.
+                memory:
+                    allOf:
+                        - $ref: '#/components/schemas/MemoryBundleSummary'
+                    description: What the memory bundle carries, when present.
             description: ImportMemosPlan describes what importing a staged archive would do.
         ImportMemosReport:
             type: object
@@ -5653,6 +5859,14 @@ components:
                     type: integer
                     description: Number of calendar events that could not be imported.
                     format: int32
+                memory:
+                    allOf:
+                        - $ref: '#/components/schemas/MemoryBundleSummary'
+                    description: What the memory bundle carried, when present.
+                memoryReport:
+                    allOf:
+                        - $ref: '#/components/schemas/ImportMemoryReport'
+                    description: What the memory restore wrote, when the archive carried memory.
             description: ImportMemosReport is the outcome of an import.
         ImportMemosRequest:
             required:
@@ -5707,6 +5921,18 @@ components:
                         Optional. On a finishing call, validate the archive and return the plan
                          without importing. The upload stays staged so a later finishing call can
                          import it.
+                memoryMode:
+                    enum:
+                        - MEMORY_RESTORE_MODE_UNSPECIFIED
+                        - MEMORY_RESTORE_MODE_IMPORTANT
+                        - MEMORY_RESTORE_MODE_FULL
+                        - MEMORY_RESTORE_MODE_NONE
+                    type: string
+                    description: |-
+                        Optional. Read on the finishing call that imports. It says what to do with
+                         the memory bundle the archive may carry. Unspecified means IMPORTANT, so a
+                         restore keeps derived memories and lets the workers rebuild vectors.
+                    format: enum
             description: Request message for UserService.ImportMemos.
         ImportMemosResponse:
             type: object
@@ -6225,6 +6451,15 @@ components:
                     type: array
                     items:
                         $ref: '#/components/schemas/MemorySpace'
+        ListMemoryTimelineResponse:
+            type: object
+            properties:
+                entries:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/MemoryTimelineEntry'
+                nextPageToken:
+                    type: string
         ListMemosResponse:
             type: object
             properties:
@@ -6799,6 +7034,58 @@ components:
                     type: string
                     description: Correlates several events from one operation.
             description: MemoryAuditEvent is one append-only record.
+        MemoryBundleSummary:
+            type: object
+            properties:
+                spaces:
+                    type: integer
+                    format: int32
+                sources:
+                    type: integer
+                    format: int32
+                sourceVersions:
+                    type: integer
+                    format: int32
+                memories:
+                    type: integer
+                    format: int32
+                memoryVersions:
+                    type: integer
+                    format: int32
+                provenance:
+                    type: integer
+                    format: int32
+                dreams:
+                    type: integer
+                    format: int32
+                proposals:
+                    type: integer
+                    format: int32
+                conflicts:
+                    type: integer
+                    format: int32
+                observations:
+                    type: integer
+                    format: int32
+                mentalModels:
+                    type: integer
+                    format: int32
+                cognitionVersions:
+                    type: integer
+                    format: int32
+                auditEvents:
+                    type: integer
+                    format: int32
+                chunks:
+                    type: integer
+                    format: int32
+                embeddings:
+                    type: integer
+                    format: int32
+                hasVectors:
+                    type: boolean
+                hasSettings:
+                    type: boolean
         MemoryConflict:
             type: object
             properties:
@@ -7400,6 +7687,29 @@ components:
                     description: Output only. When the space was last changed.
                     format: date-time
             description: MemorySpace is a logical namespace for sources and, later, memories.
+        MemoryTimelineEntry:
+            type: object
+            properties:
+                kind:
+                    type: string
+                    description: memory, observation, mental_model, dream or source.
+                uid:
+                    type: string
+                    description: The uid of the record, so the entry can open it.
+                title:
+                    type: string
+                space:
+                    type: string
+                status:
+                    type: string
+                detail:
+                    type: string
+                    description: A short, non-sensitive description.
+                time:
+                    readOnly: true
+                    type: string
+                    format: date-time
+            description: MemoryTimelineEntry is one dated event in the memory timeline.
         MemoryVersion:
             type: object
             properties:

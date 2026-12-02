@@ -19,15 +19,28 @@ interface Props {
 interface State {
   description: string;
   expiration: number;
+  scopes: string[];
+  memorySpaces: string;
 }
+
+const MEMORY_SCOPES = [
+  { value: "memory:read", label: "setting.access-token.create-dialog.scope-memory-read" },
+  { value: "memory:write", label: "setting.access-token.create-dialog.scope-memory-write" },
+  { value: "memory:reflect", label: "setting.access-token.create-dialog.scope-memory-reflect" },
+  { value: "dream:read", label: "setting.access-token.create-dialog.scope-dream-read" },
+  { value: "dream:execute", label: "setting.access-token.create-dialog.scope-dream-execute" },
+  { value: "dream:approve", label: "setting.access-token.create-dialog.scope-dream-approve" },
+] as const;
 
 function CreateAccessTokenDialog({ open, onOpenChange, onSuccess }: Props) {
   const t = useTranslate();
   const fieldErrors = useFieldErrors<"description">();
   const currentUser = useCurrentUser();
-  const [state, setState] = useState({
+  const [state, setState] = useState<State>({
     description: "",
     expiration: 0, // Default: never expires
+    scopes: [],
+    memorySpaces: "",
   });
   const [createdToken, setCreatedToken] = useState<string | null>(null);
   const requestState = useLoading(false);
@@ -74,6 +87,11 @@ function CreateAccessTokenDialog({ open, onOpenChange, onSuccess }: Props) {
         parent: currentUser?.name,
         description: state.description,
         expiresInDays: state.expiration,
+        scopes: state.scopes,
+        memorySpaces: state.memorySpaces
+          .split(",")
+          .map((space) => space.trim())
+          .filter(Boolean),
       });
 
       requestState.setFinish();
@@ -102,6 +120,8 @@ function CreateAccessTokenDialog({ open, onOpenChange, onSuccess }: Props) {
     setState({
       description: "",
       expiration: 0,
+      scopes: [],
+      memorySpaces: "",
     });
     setCreatedToken(null);
   }, [open]);
@@ -152,6 +172,39 @@ function CreateAccessTokenDialog({ open, onOpenChange, onSuccess }: Props) {
                   ))}
                 </Select.Popup>
               </Select.Root>
+            </Field.Root>
+            <Field.Root>
+              <Field.Label>{t("setting.access-token.create-dialog.memory-scopes")}</Field.Label>
+              <div className="flex flex-col gap-2">
+                <p className="mu-caption text-mu-text-secondary">{t("setting.access-token.create-dialog.memory-scopes-description")}</p>
+                {MEMORY_SCOPES.map((scope) => (
+                  <label key={scope.value} className="flex items-center gap-2 mu-body text-mu-text">
+                    <input
+                      type="checkbox"
+                      checked={state.scopes.includes(scope.value)}
+                      onChange={(event) =>
+                        setState({
+                          ...state,
+                          scopes: event.target.checked
+                            ? [...state.scopes, scope.value]
+                            : state.scopes.filter((value) => value !== scope.value),
+                        })
+                      }
+                    />
+                    <span>{t(scope.label)}</span>
+                  </label>
+                ))}
+              </div>
+            </Field.Root>
+            <Field.Root>
+              <Field.Label>{t("setting.access-token.create-dialog.memory-spaces")}</Field.Label>
+              <Input
+                type="text"
+                placeholder={t("setting.access-token.create-dialog.memory-spaces-placeholder")}
+                value={state.memorySpaces}
+                onChange={(event) => setPartialState({ memorySpaces: event.target.value })}
+              />
+              <p className="mu-caption text-mu-text-secondary">{t("setting.access-token.create-dialog.memory-spaces-description")}</p>
             </Field.Root>
           </div>
         )}

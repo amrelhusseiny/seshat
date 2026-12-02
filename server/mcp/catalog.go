@@ -67,6 +67,7 @@ var curatedOperationIDs = []string{
 	// it.
 	"MemoryService_GetMemoryOverview",
 	"MemoryService_ListMemorySpaces",
+	"MemoryService_ListMemoryTimeline",
 	"MemoryService_ListMemorySources",
 	"MemoryService_GetMemorySource",
 	"MemoryService_UpdateMemorySourceControls",
@@ -93,6 +94,9 @@ var curatedOperationIDs = []string{
 	"MemoryService_ReviewDreamProposal",
 	"MemoryService_GetDreamConfig",
 	"MemoryService_UpdateDreamConfig",
+	// Portability: the same bundle the GUI exports, scoped to the token.
+	"MemoryService_ExportMemory",
+	"MemoryService_ImportMemory",
 }
 
 type registeredOperation struct {

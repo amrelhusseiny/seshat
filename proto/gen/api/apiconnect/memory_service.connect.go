@@ -129,6 +129,15 @@ const (
 	// MemoryServiceUpdateDreamConfigProcedure is the fully-qualified name of the MemoryService's
 	// UpdateDreamConfig RPC.
 	MemoryServiceUpdateDreamConfigProcedure = "/memos.api.MemoryService/UpdateDreamConfig"
+	// MemoryServiceListMemoryTimelineProcedure is the fully-qualified name of the MemoryService's
+	// ListMemoryTimeline RPC.
+	MemoryServiceListMemoryTimelineProcedure = "/memos.api.MemoryService/ListMemoryTimeline"
+	// MemoryServiceExportMemoryProcedure is the fully-qualified name of the MemoryService's
+	// ExportMemory RPC.
+	MemoryServiceExportMemoryProcedure = "/memos.api.MemoryService/ExportMemory"
+	// MemoryServiceImportMemoryProcedure is the fully-qualified name of the MemoryService's
+	// ImportMemory RPC.
+	MemoryServiceImportMemoryProcedure = "/memos.api.MemoryService/ImportMemory"
 )
 
 // MemoryServiceClient is a client for the memos.api.MemoryService service.
@@ -221,6 +230,17 @@ type MemoryServiceClient interface {
 	GetDreamConfig(context.Context, *connect.Request[api.GetDreamConfigRequest]) (*connect.Response[api.DreamConfig], error)
 	// UpdateDreamConfig changes the nightly schedule. It never starts a dream.
 	UpdateDreamConfig(context.Context, *connect.Request[api.UpdateDreamConfigRequest]) (*connect.Response[api.DreamConfig], error)
+	// ListMemoryTimeline returns dated derived memories, sources and dreams.
+	// Timeline is a reading of existing records, not a separate history.
+	ListMemoryTimeline(context.Context, *connect.Request[api.ListMemoryTimelineRequest]) (*connect.Response[api.ListMemoryTimelineResponse], error)
+	// ExportMemory returns the caller's portable memory bundle as JSON. The
+	// bundle carries provenance, versions, dreams and audit; vectors are only
+	// included when the caller asks for them, because they are rebuildable and
+	// tied to one embedding provider.
+	ExportMemory(context.Context, *connect.Request[api.ExportMemoryRequest]) (*connect.Response[api.ExportMemoryResponse], error)
+	// ImportMemory restores a portable memory bundle into the caller's account.
+	// It never enables an AI provider and never rewrites canonical Memos data.
+	ImportMemory(context.Context, *connect.Request[api.ImportMemoryRequest]) (*connect.Response[api.ImportMemoryResponse], error)
 }
 
 // NewMemoryServiceClient constructs a client for the memos.api.MemoryService service. By default,
@@ -432,6 +452,24 @@ func NewMemoryServiceClient(httpClient connect.HTTPClient, baseURL string, opts 
 			connect.WithSchema(memoryServiceMethods.ByName("UpdateDreamConfig")),
 			connect.WithClientOptions(opts...),
 		),
+		listMemoryTimeline: connect.NewClient[api.ListMemoryTimelineRequest, api.ListMemoryTimelineResponse](
+			httpClient,
+			baseURL+MemoryServiceListMemoryTimelineProcedure,
+			connect.WithSchema(memoryServiceMethods.ByName("ListMemoryTimeline")),
+			connect.WithClientOptions(opts...),
+		),
+		exportMemory: connect.NewClient[api.ExportMemoryRequest, api.ExportMemoryResponse](
+			httpClient,
+			baseURL+MemoryServiceExportMemoryProcedure,
+			connect.WithSchema(memoryServiceMethods.ByName("ExportMemory")),
+			connect.WithClientOptions(opts...),
+		),
+		importMemory: connect.NewClient[api.ImportMemoryRequest, api.ImportMemoryResponse](
+			httpClient,
+			baseURL+MemoryServiceImportMemoryProcedure,
+			connect.WithSchema(memoryServiceMethods.ByName("ImportMemory")),
+			connect.WithClientOptions(opts...),
+		),
 	}
 }
 
@@ -470,6 +508,9 @@ type memoryServiceClient struct {
 	listMemoryMentalModels     *connect.Client[api.ListMemoryMentalModelsRequest, api.ListMemoryMentalModelsResponse]
 	getDreamConfig             *connect.Client[api.GetDreamConfigRequest, api.DreamConfig]
 	updateDreamConfig          *connect.Client[api.UpdateDreamConfigRequest, api.DreamConfig]
+	listMemoryTimeline         *connect.Client[api.ListMemoryTimelineRequest, api.ListMemoryTimelineResponse]
+	exportMemory               *connect.Client[api.ExportMemoryRequest, api.ExportMemoryResponse]
+	importMemory               *connect.Client[api.ImportMemoryRequest, api.ImportMemoryResponse]
 }
 
 // GetMemoryOverview calls memos.api.MemoryService.GetMemoryOverview.
@@ -637,6 +678,21 @@ func (c *memoryServiceClient) UpdateDreamConfig(ctx context.Context, req *connec
 	return c.updateDreamConfig.CallUnary(ctx, req)
 }
 
+// ListMemoryTimeline calls memos.api.MemoryService.ListMemoryTimeline.
+func (c *memoryServiceClient) ListMemoryTimeline(ctx context.Context, req *connect.Request[api.ListMemoryTimelineRequest]) (*connect.Response[api.ListMemoryTimelineResponse], error) {
+	return c.listMemoryTimeline.CallUnary(ctx, req)
+}
+
+// ExportMemory calls memos.api.MemoryService.ExportMemory.
+func (c *memoryServiceClient) ExportMemory(ctx context.Context, req *connect.Request[api.ExportMemoryRequest]) (*connect.Response[api.ExportMemoryResponse], error) {
+	return c.exportMemory.CallUnary(ctx, req)
+}
+
+// ImportMemory calls memos.api.MemoryService.ImportMemory.
+func (c *memoryServiceClient) ImportMemory(ctx context.Context, req *connect.Request[api.ImportMemoryRequest]) (*connect.Response[api.ImportMemoryResponse], error) {
+	return c.importMemory.CallUnary(ctx, req)
+}
+
 // MemoryServiceHandler is an implementation of the memos.api.MemoryService service.
 type MemoryServiceHandler interface {
 	// GetMemoryOverview returns counts and queue health for the overview screen.
@@ -727,6 +783,17 @@ type MemoryServiceHandler interface {
 	GetDreamConfig(context.Context, *connect.Request[api.GetDreamConfigRequest]) (*connect.Response[api.DreamConfig], error)
 	// UpdateDreamConfig changes the nightly schedule. It never starts a dream.
 	UpdateDreamConfig(context.Context, *connect.Request[api.UpdateDreamConfigRequest]) (*connect.Response[api.DreamConfig], error)
+	// ListMemoryTimeline returns dated derived memories, sources and dreams.
+	// Timeline is a reading of existing records, not a separate history.
+	ListMemoryTimeline(context.Context, *connect.Request[api.ListMemoryTimelineRequest]) (*connect.Response[api.ListMemoryTimelineResponse], error)
+	// ExportMemory returns the caller's portable memory bundle as JSON. The
+	// bundle carries provenance, versions, dreams and audit; vectors are only
+	// included when the caller asks for them, because they are rebuildable and
+	// tied to one embedding provider.
+	ExportMemory(context.Context, *connect.Request[api.ExportMemoryRequest]) (*connect.Response[api.ExportMemoryResponse], error)
+	// ImportMemory restores a portable memory bundle into the caller's account.
+	// It never enables an AI provider and never rewrites canonical Memos data.
+	ImportMemory(context.Context, *connect.Request[api.ImportMemoryRequest]) (*connect.Response[api.ImportMemoryResponse], error)
 }
 
 // NewMemoryServiceHandler builds an HTTP handler from the service implementation. It returns the
@@ -934,6 +1001,24 @@ func NewMemoryServiceHandler(svc MemoryServiceHandler, opts ...connect.HandlerOp
 		connect.WithSchema(memoryServiceMethods.ByName("UpdateDreamConfig")),
 		connect.WithHandlerOptions(opts...),
 	)
+	memoryServiceListMemoryTimelineHandler := connect.NewUnaryHandler(
+		MemoryServiceListMemoryTimelineProcedure,
+		svc.ListMemoryTimeline,
+		connect.WithSchema(memoryServiceMethods.ByName("ListMemoryTimeline")),
+		connect.WithHandlerOptions(opts...),
+	)
+	memoryServiceExportMemoryHandler := connect.NewUnaryHandler(
+		MemoryServiceExportMemoryProcedure,
+		svc.ExportMemory,
+		connect.WithSchema(memoryServiceMethods.ByName("ExportMemory")),
+		connect.WithHandlerOptions(opts...),
+	)
+	memoryServiceImportMemoryHandler := connect.NewUnaryHandler(
+		MemoryServiceImportMemoryProcedure,
+		svc.ImportMemory,
+		connect.WithSchema(memoryServiceMethods.ByName("ImportMemory")),
+		connect.WithHandlerOptions(opts...),
+	)
 	return "/memos.api.MemoryService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case MemoryServiceGetMemoryOverviewProcedure:
@@ -1002,6 +1087,12 @@ func NewMemoryServiceHandler(svc MemoryServiceHandler, opts ...connect.HandlerOp
 			memoryServiceGetDreamConfigHandler.ServeHTTP(w, r)
 		case MemoryServiceUpdateDreamConfigProcedure:
 			memoryServiceUpdateDreamConfigHandler.ServeHTTP(w, r)
+		case MemoryServiceListMemoryTimelineProcedure:
+			memoryServiceListMemoryTimelineHandler.ServeHTTP(w, r)
+		case MemoryServiceExportMemoryProcedure:
+			memoryServiceExportMemoryHandler.ServeHTTP(w, r)
+		case MemoryServiceImportMemoryProcedure:
+			memoryServiceImportMemoryHandler.ServeHTTP(w, r)
 		default:
 			http.NotFound(w, r)
 		}
@@ -1141,4 +1232,16 @@ func (UnimplementedMemoryServiceHandler) GetDreamConfig(context.Context, *connec
 
 func (UnimplementedMemoryServiceHandler) UpdateDreamConfig(context.Context, *connect.Request[api.UpdateDreamConfigRequest]) (*connect.Response[api.DreamConfig], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("memos.api.MemoryService.UpdateDreamConfig is not implemented"))
+}
+
+func (UnimplementedMemoryServiceHandler) ListMemoryTimeline(context.Context, *connect.Request[api.ListMemoryTimelineRequest]) (*connect.Response[api.ListMemoryTimelineResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("memos.api.MemoryService.ListMemoryTimeline is not implemented"))
+}
+
+func (UnimplementedMemoryServiceHandler) ExportMemory(context.Context, *connect.Request[api.ExportMemoryRequest]) (*connect.Response[api.ExportMemoryResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("memos.api.MemoryService.ExportMemory is not implemented"))
+}
+
+func (UnimplementedMemoryServiceHandler) ImportMemory(context.Context, *connect.Request[api.ImportMemoryRequest]) (*connect.Response[api.ImportMemoryResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("memos.api.MemoryService.ImportMemory is not implemented"))
 }

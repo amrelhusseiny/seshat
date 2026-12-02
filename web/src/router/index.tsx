@@ -20,6 +20,7 @@ const MemoMap = lazyWithReload(() => import("@/pages/Map"));
 const Calendar = lazyWithReload(() => import("@/pages/Calendar"));
 const CalendarEvents = lazyWithReload(() => import("@/pages/CalendarEvents"));
 const Tasks = lazyWithReload(() => import("@/pages/Tasks"));
+const Memory = lazyWithReload(() => import("@/pages/Memory"));
 const Home = lazyWithReload(() => import("@/pages/Home"));
 // A signed-in user's Home composes at once, so the page's code arrives together with the
 // editing session's and the composer renders with the page, never after it.
@@ -120,6 +121,7 @@ export const routeConfig: RouteObject[] = [
                   { path: Routes.ARCHIVED, element: <Archived /> },
                   // Personal plans: tasks and the events calendar need a signed-in caller.
                   { path: Routes.TASKS, element: <Tasks /> },
+                  { path: Routes.MEMORY, element: <Memory /> },
                   { path: Routes.CALENDAR, element: <CalendarEvents /> },
                   {
                     element: <RequireFullInitializationRoute />,

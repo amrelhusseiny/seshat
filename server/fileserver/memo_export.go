@@ -25,13 +25,17 @@ const memoExportRoute = "/file/users/{identifier}/export"
 // implements it; the file server owns the HTTP side of an export so the
 // archive streams to the client instead of being held in memory.
 type MemoExporter interface {
-	WriteMemoExport(ctx context.Context, user *store.User, w io.Writer, exportTime time.Time) error
+	WriteMemoExport(ctx context.Context, user *store.User, w io.Writer, exportTime time.Time, options ...memoexport.ExportOptions) error
 }
 
-// serveMemoExport streams a user's Memos export file to an instance
-// administrator. Only one export runs at a time; a second request is refused
-// with 429. HEAD runs every check and answers with the headers alone, so a
-// client can learn about a refusal before the browser starts a download.
+// serveMemoExport streams a user's Memos export file to that user or to an
+// instance administrator. Only one export runs at a time; a second request is
+// refused with 429. HEAD runs every check and answers with the headers alone,
+// so a client can learn about a refusal before the browser starts a download.
+//
+// An archive carries the user's memory bundle too. The optional vectors=1
+// query adds chunks and vectors, which are rebuildable and only usable when
+// the destination uses the same embedding provider.
 func (s *FileServerService) serveMemoExport(w http.ResponseWriter, r *http.Request) error {
 	ctx := r.Context()
 	if s.MemoExporter == nil {
@@ -47,10 +51,6 @@ func (s *FileServerService) serveMemoExport(w http.ResponseWriter, r *http.Reque
 	if caller == nil {
 		return &httphandler.Error{Code: http.StatusUnauthorized, Message: "unauthorized access"}
 	}
-	if !access.IsInstanceAdmin(caller) {
-		return &httphandler.Error{Code: http.StatusForbidden, Message: "forbidden access"}
-	}
-
 	identifier := r.PathValue("identifier")
 	user, err := s.Store.GetUser(ctx, &store.FindUser{Username: &identifier})
 	if err != nil {
@@ -58,6 +58,12 @@ func (s *FileServerService) serveMemoExport(w http.ResponseWriter, r *http.Reque
 	}
 	if user == nil {
 		return &httphandler.Error{Code: http.StatusNotFound, Message: "user not found"}
+	}
+	// Exporting someone else's account is an administrator's recovery
+	// operation. Exporting your own is portability, and every person may do
+	// it without an administrator.
+	if caller.ID != user.ID && !access.IsInstanceAdmin(caller) {
+		return &httphandler.Error{Code: http.StatusForbidden, Message: "forbidden access"}
 	}
 
 	preflight := r.Method == http.MethodHead
@@ -77,7 +83,8 @@ func (s *FileServerService) serveMemoExport(w http.ResponseWriter, r *http.Reque
 	}
 
 	body := &commitOnWrite{ResponseWriter: w}
-	if err := s.MemoExporter.WriteMemoExport(ctx, user, body, exportTime); err != nil {
+	options := memoexport.ExportOptions{IncludeMemoryVectors: r.URL.Query().Get("vectors") == "1"}
+	if err := s.MemoExporter.WriteMemoExport(ctx, user, body, exportTime, options); err != nil {
 		// Before the first byte this becomes a JSON 500, which the handler
 		// wrapper logs and strips the archive headers from. After it, the
 		// response is already committed and the client receives a truncated

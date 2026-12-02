@@ -52,6 +52,9 @@ const (
 	MemoryService_ListMemoryMentalModels_FullMethodName     = "/memos.api.MemoryService/ListMemoryMentalModels"
 	MemoryService_GetDreamConfig_FullMethodName             = "/memos.api.MemoryService/GetDreamConfig"
 	MemoryService_UpdateDreamConfig_FullMethodName          = "/memos.api.MemoryService/UpdateDreamConfig"
+	MemoryService_ListMemoryTimeline_FullMethodName         = "/memos.api.MemoryService/ListMemoryTimeline"
+	MemoryService_ExportMemory_FullMethodName               = "/memos.api.MemoryService/ExportMemory"
+	MemoryService_ImportMemory_FullMethodName               = "/memos.api.MemoryService/ImportMemory"
 )
 
 // MemoryServiceClient is the client API for MemoryService service.
@@ -153,6 +156,17 @@ type MemoryServiceClient interface {
 	GetDreamConfig(ctx context.Context, in *GetDreamConfigRequest, opts ...grpc.CallOption) (*DreamConfig, error)
 	// UpdateDreamConfig changes the nightly schedule. It never starts a dream.
 	UpdateDreamConfig(ctx context.Context, in *UpdateDreamConfigRequest, opts ...grpc.CallOption) (*DreamConfig, error)
+	// ListMemoryTimeline returns dated derived memories, sources and dreams.
+	// Timeline is a reading of existing records, not a separate history.
+	ListMemoryTimeline(ctx context.Context, in *ListMemoryTimelineRequest, opts ...grpc.CallOption) (*ListMemoryTimelineResponse, error)
+	// ExportMemory returns the caller's portable memory bundle as JSON. The
+	// bundle carries provenance, versions, dreams and audit; vectors are only
+	// included when the caller asks for them, because they are rebuildable and
+	// tied to one embedding provider.
+	ExportMemory(ctx context.Context, in *ExportMemoryRequest, opts ...grpc.CallOption) (*ExportMemoryResponse, error)
+	// ImportMemory restores a portable memory bundle into the caller's account.
+	// It never enables an AI provider and never rewrites canonical Memos data.
+	ImportMemory(ctx context.Context, in *ImportMemoryRequest, opts ...grpc.CallOption) (*ImportMemoryResponse, error)
 }
 
 type memoryServiceClient struct {
@@ -493,6 +507,36 @@ func (c *memoryServiceClient) UpdateDreamConfig(ctx context.Context, in *UpdateD
 	return out, nil
 }
 
+func (c *memoryServiceClient) ListMemoryTimeline(ctx context.Context, in *ListMemoryTimelineRequest, opts ...grpc.CallOption) (*ListMemoryTimelineResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ListMemoryTimelineResponse)
+	err := c.cc.Invoke(ctx, MemoryService_ListMemoryTimeline_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *memoryServiceClient) ExportMemory(ctx context.Context, in *ExportMemoryRequest, opts ...grpc.CallOption) (*ExportMemoryResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ExportMemoryResponse)
+	err := c.cc.Invoke(ctx, MemoryService_ExportMemory_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *memoryServiceClient) ImportMemory(ctx context.Context, in *ImportMemoryRequest, opts ...grpc.CallOption) (*ImportMemoryResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ImportMemoryResponse)
+	err := c.cc.Invoke(ctx, MemoryService_ImportMemory_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // MemoryServiceServer is the server API for MemoryService service.
 // All implementations must embed UnimplementedMemoryServiceServer
 // for forward compatibility.
@@ -592,6 +636,17 @@ type MemoryServiceServer interface {
 	GetDreamConfig(context.Context, *GetDreamConfigRequest) (*DreamConfig, error)
 	// UpdateDreamConfig changes the nightly schedule. It never starts a dream.
 	UpdateDreamConfig(context.Context, *UpdateDreamConfigRequest) (*DreamConfig, error)
+	// ListMemoryTimeline returns dated derived memories, sources and dreams.
+	// Timeline is a reading of existing records, not a separate history.
+	ListMemoryTimeline(context.Context, *ListMemoryTimelineRequest) (*ListMemoryTimelineResponse, error)
+	// ExportMemory returns the caller's portable memory bundle as JSON. The
+	// bundle carries provenance, versions, dreams and audit; vectors are only
+	// included when the caller asks for them, because they are rebuildable and
+	// tied to one embedding provider.
+	ExportMemory(context.Context, *ExportMemoryRequest) (*ExportMemoryResponse, error)
+	// ImportMemory restores a portable memory bundle into the caller's account.
+	// It never enables an AI provider and never rewrites canonical Memos data.
+	ImportMemory(context.Context, *ImportMemoryRequest) (*ImportMemoryResponse, error)
 	mustEmbedUnimplementedMemoryServiceServer()
 }
 
@@ -700,6 +755,15 @@ func (UnimplementedMemoryServiceServer) GetDreamConfig(context.Context, *GetDrea
 }
 func (UnimplementedMemoryServiceServer) UpdateDreamConfig(context.Context, *UpdateDreamConfigRequest) (*DreamConfig, error) {
 	return nil, status.Error(codes.Unimplemented, "method UpdateDreamConfig not implemented")
+}
+func (UnimplementedMemoryServiceServer) ListMemoryTimeline(context.Context, *ListMemoryTimelineRequest) (*ListMemoryTimelineResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ListMemoryTimeline not implemented")
+}
+func (UnimplementedMemoryServiceServer) ExportMemory(context.Context, *ExportMemoryRequest) (*ExportMemoryResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ExportMemory not implemented")
+}
+func (UnimplementedMemoryServiceServer) ImportMemory(context.Context, *ImportMemoryRequest) (*ImportMemoryResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ImportMemory not implemented")
 }
 func (UnimplementedMemoryServiceServer) mustEmbedUnimplementedMemoryServiceServer() {}
 func (UnimplementedMemoryServiceServer) testEmbeddedByValue()                       {}
@@ -1316,6 +1380,60 @@ func _MemoryService_UpdateDreamConfig_Handler(srv interface{}, ctx context.Conte
 	return interceptor(ctx, in, info, handler)
 }
 
+func _MemoryService_ListMemoryTimeline_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListMemoryTimelineRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MemoryServiceServer).ListMemoryTimeline(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: MemoryService_ListMemoryTimeline_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MemoryServiceServer).ListMemoryTimeline(ctx, req.(*ListMemoryTimelineRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _MemoryService_ExportMemory_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ExportMemoryRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MemoryServiceServer).ExportMemory(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: MemoryService_ExportMemory_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MemoryServiceServer).ExportMemory(ctx, req.(*ExportMemoryRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _MemoryService_ImportMemory_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ImportMemoryRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MemoryServiceServer).ImportMemory(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: MemoryService_ImportMemory_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MemoryServiceServer).ImportMemory(ctx, req.(*ImportMemoryRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // MemoryService_ServiceDesc is the grpc.ServiceDesc for MemoryService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -1454,6 +1572,18 @@ var MemoryService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "UpdateDreamConfig",
 			Handler:    _MemoryService_UpdateDreamConfig_Handler,
+		},
+		{
+			MethodName: "ListMemoryTimeline",
+			Handler:    _MemoryService_ListMemoryTimeline_Handler,
+		},
+		{
+			MethodName: "ExportMemory",
+			Handler:    _MemoryService_ExportMemory_Handler,
+		},
+		{
+			MethodName: "ImportMemory",
+			Handler:    _MemoryService_ImportMemory_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

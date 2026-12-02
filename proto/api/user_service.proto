@@ -3,6 +3,7 @@ syntax = "proto3";
 package memos.api;
 
 import "api/common.proto";
+import "api/memory_service.proto";
 import "api/space_service.proto";
 import "google/api/annotations.proto";
 import "google/api/client.proto";
@@ -1428,6 +1429,11 @@ message ImportMemosRequest {
   // import it.
   bool validate_only = 8 [(google.api.field_behavior) = OPTIONAL];
 
+  // Optional. Read on the finishing call that imports. It says what to do with
+  // the memory bundle the archive may carry. Unspecified means IMPORTANT, so a
+  // restore keeps derived memories and lets the workers rebuild vectors.
+  MemoryRestoreMode memory_mode = 9 [(google.api.field_behavior) = OPTIONAL];
+
   // ConflictPolicy says what the importer does with a memo whose UID the user
   // already holds.
   enum ConflictPolicy {
@@ -1502,6 +1508,12 @@ message ImportMemosPlan {
 
   // Number of calendar event records in the archive.
   int32 calendar_event_count = 11;
+
+  // Whether the archive carries a memory bundle.
+  bool has_memory = 12;
+
+  // What the memory bundle carries, when present.
+  MemoryBundleSummary memory = 13;
 }
 
 // ImportMemosReport is the outcome of an import.
@@ -1547,6 +1559,12 @@ message ImportMemosReport {
 
   // Number of calendar events that could not be imported.
   int32 calendar_events_failed = 14;
+
+  // What the memory bundle carried, when present.
+  MemoryBundleSummary memory = 15;
+
+  // What the memory restore wrote, when the archive carried memory.
+  ImportMemoryReport memory_report = 16;
 }
 
 // ImportMemosIssue is one warning or failure of an import, tied to the memo

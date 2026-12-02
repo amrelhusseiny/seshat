@@ -95,18 +95,20 @@ func TestServeMemoExport_AdminStreamsAnotherUsersArchive(t *testing.T) {
 	require.Equal(t, "export-admin", ownArchive.Manifest.Scope.User.Username)
 }
 
-func TestServeMemoExport_RefusesMembersAndAnonymous(t *testing.T) {
+func TestServeMemoExport_RefusesOtherMembersAndAnonymous(t *testing.T) {
 	ctx := context.Background()
 	f, cleanup := newMemoExportFixture(ctx, t)
 	defer cleanup()
 
-	require.Equal(t, http.StatusForbidden, f.request(ctx, t, http.MethodGet, f.member.Username, f.member).Code)
+	// Every person may export their own archive; another member's is an
+	// administrator's recovery operation.
+	require.Equal(t, http.StatusOK, f.request(ctx, t, http.MethodGet, f.member.Username, f.member).Code)
 	require.Equal(t, http.StatusForbidden, f.request(ctx, t, http.MethodGet, f.admin.Username, f.member).Code)
 	require.Equal(t, http.StatusUnauthorized, f.request(ctx, t, http.MethodGet, f.member.Username, nil).Code)
 	require.Equal(t, http.StatusNotFound, f.request(ctx, t, http.MethodGet, "nobody", f.admin).Code)
 
 	// The error envelope is JSON; nothing of the archive leaks.
-	forbidden := f.request(ctx, t, http.MethodGet, f.member.Username, f.member)
+	forbidden := f.request(ctx, t, http.MethodGet, f.admin.Username, f.member)
 	require.Equal(t, "application/json", forbidden.Header().Get("Content-Type"))
 	require.Contains(t, forbidden.Body.String(), "forbidden access")
 }
@@ -122,7 +124,7 @@ func TestServeMemoExport_HeadPreflightChecksWithoutExporting(t *testing.T) {
 	require.Regexp(t, `^attachment; filename=memos-export-export-member-`, head.Header().Get("Content-Disposition"))
 	require.Zero(t, head.Body.Len())
 
-	require.Equal(t, http.StatusForbidden, f.request(ctx, t, http.MethodHead, f.member.Username, f.member).Code)
+	require.Equal(t, http.StatusOK, f.request(ctx, t, http.MethodHead, f.member.Username, f.member).Code)
 	require.Equal(t, http.StatusUnauthorized, f.request(ctx, t, http.MethodHead, f.member.Username, nil).Code)
 
 	// A preflight charges nothing: the full hourly budget is still available.
@@ -148,7 +150,7 @@ type stubExporter struct {
 	err     error
 }
 
-func (e *stubExporter) WriteMemoExport(ctx context.Context, _ *store.User, w io.Writer, _ time.Time) error {
+func (e *stubExporter) WriteMemoExport(ctx context.Context, _ *store.User, w io.Writer, _ time.Time, _ ...memoexport.ExportOptions) error {
 	if e.err != nil {
 		return e.err
 	}

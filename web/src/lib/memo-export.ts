@@ -4,6 +4,7 @@ import { userServiceClient } from "@/connect";
 import { downloadFileFromUrl } from "@/lib/browser";
 import type { ImportMemosPlan, ImportMemosReport, ImportMemosRequest } from "@/types/proto/api/user_service_pb";
 import { ImportMemosRequest_ConflictPolicy, ImportMemosSpecSchema } from "@/types/proto/api/user_service_pb";
+import { MemoryRestoreMode } from "@/types/proto/api/memory_service_pb";
 
 const DEFAULT_CHUNK_SIZE = 2 * 1024 * 1024;
 
@@ -98,6 +99,7 @@ export async function importStagedMemos(
   userName: string,
   staged: StagedMemoImport,
   conflictPolicy: ImportMemosRequest_ConflictPolicy,
+  memoryMode: MemoryRestoreMode = MemoryRestoreMode.IMPORTANT,
 ): Promise<ImportMemosReport> {
   const response = await userServiceClient.importMemos({
     name: userName,
@@ -105,6 +107,7 @@ export async function importStagedMemos(
     writeOffset: BigInt(staged.size),
     finishWrite: true,
     conflictPolicy,
+    memoryMode,
   });
   if (response.result.case !== "report") throw new Error("Import finished without a report");
   return response.result.value;
