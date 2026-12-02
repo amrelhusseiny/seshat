@@ -105,8 +105,7 @@ records you as the actor.
 
 Editing a memory through the API or MCP writes a new version rather than
 overwriting the old one. The history shows what changed, who changed it, and
-when — whether the change came from the interface, the API, an import or a
-dream.
+when — whether the change came from the API, an import or a dream.
 
 ![Derived memories with status, kind and version history](assets/screenshots/memory-memories.png)
 
