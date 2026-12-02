@@ -320,4 +320,4 @@ Legend: `[x]` done and tested, `[~]` partially done, `[ ]` not started,
 | 5 | `fa9b63192` | Dreaming: durable runs, deterministic candidates, verified proposals, review and version guards, conflicts, observations and mental models, nightly schedule, dream API. |
 | 6 | `da0bcfd52` | Scoped MCP: capability PATs with memory-space allowlists, one authorization path for GUI/REST/MCP, curated memory and dream tools, MCP audit, token lifecycle audit. |
 | 7 | `be3fcb8d6` | Portable memory bundle in the Memos archive, restore modes, Memory page, per-memo memory controls, scoped token dialog, timeline/export/import over MCP. |
-| 8 | pending | MemoryEngine interface and built-in engine, optional Hindsight adapter through the provider gateway, local fallbacks, migration and performance validation. |
+| 8 | `f1101e3f7` | MemoryEngine interface and built-in engine, optional Hindsight adapter through the provider gateway, local fallbacks, migration and performance validation. |
