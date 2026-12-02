@@ -1708,7 +1708,7 @@
     "memo-settings-description": "These settings only affect what Seshat derives from this memo. The memo itself never changes.",
     "memo-not-projected": "This memo has not been processed for memory yet. It is added when the instance indexes it.",
     "open-memory": "Open Memory",
-    "include-in-memory-description": "Use this memo for retrieval and extraction. Turning it off removes its chunks and derived memories.",
+    "include-in-memory-description": "Use this memo for retrieval and extraction. Turning it off removes its chunks and can mark the memories that cited it stale.",
     "allow-dreaming": "Allow dreaming",
     "allow-dreaming-description": "Let dreaming cite this memo when it proposes updates, merges or observations.",
     "inspect-source": "See exactly what AI stores for this memo",
