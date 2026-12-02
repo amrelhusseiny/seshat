@@ -1276,47 +1276,91 @@ func (s *APIService) SearchMemory(ctx context.Context, req *apipb.SearchMemoryRe
 		creatorID := user.ID
 		request.CreatorID = &creatorID
 	}
-	gateway, err := db.BuildGateway(ctx, memory.ProviderKindEmbedding)
-	if err != nil {
-		// A broken provider must not break search; only the vector signal is
-		// lost, and the reason is reported.
-		slog.Warn("memory search could not build the embedding gateway", slog.String("error", err.Error()))
-		gateway = nil
+	var result memory.RecallResult
+	engineFailed := false
+	if s.MemoryEngine != nil {
+		result, err = s.MemoryEngine.Recall(ctx, memory.RecallRequest{
+			Query:     request.Query,
+			SpaceUID:  request.SpaceUID,
+			Kinds:     request.Kinds,
+			CreatorID: request.CreatorID,
+			Limit:     request.Limit,
+			Offset:    request.Offset,
+		})
+		if err != nil {
+			// An external engine is an accelerator, never the only copy. A failed
+			// call degrades to the local index and reports no embedding signal.
+			slog.Warn("memory engine recall failed; using the local index", slog.String("engine", s.MemoryEngine.Name()), slog.String("error", err.Error()))
+			engineFailed = true
+			result = memory.RecallResult{}
+		}
 	}
-	searcher := retrieval.New(db, gateway)
-	result, err := searcher.Search(ctx, request)
-	if err != nil {
-		return nil, status.Errorf(codes.Internal, "failed to search memory: %v", err)
+	if s.MemoryEngine == nil || engineFailed {
+		gateway, gatewayErr := db.BuildGateway(ctx, memory.ProviderKindEmbedding)
+		if gatewayErr != nil {
+			// A broken provider must not break search; only the vector signal is
+			// lost, and the reason is reported.
+			slog.Warn("memory search could not build the embedding gateway", slog.String("error", gatewayErr.Error()))
+			gateway = nil
+		}
+		local, searchErr := retrieval.New(db, gateway).Search(ctx, request)
+		if searchErr != nil {
+			return nil, status.Errorf(codes.Internal, "failed to search memory: %v", searchErr)
+		}
+		result = memory.RecallResult{
+			Total:              local.Total,
+			EmbeddingUsed:      local.EmbeddingUsed,
+			EmbeddingErrorCode: local.EmbeddingErrorCode,
+		}
+		for _, hit := range local.Hits {
+			result.Hits = append(result.Hits, memory.RecallHit{
+				SourceKind: hit.SourceKind,
+				SourceUID:  hit.SourceUID,
+				SpaceUID:   hit.SpaceUID,
+				CreatorID:  hit.CreatorID,
+				Snippet:    hit.Snippet,
+				Score:      hit.Score,
+				MatchedBy:  hit.MatchedBy,
+				UpdatedTs:  hit.UpdatedTs,
+			})
+		}
+	}
+	hits := make([]*apipb.MemorySearchHit, 0, len(result.Hits))
+	for _, hit := range result.Hits {
+		hits = append(hits, memorySearchHit(hit))
 	}
 	response := &apipb.SearchMemoryResponse{
-		Hits:               make([]*apipb.MemorySearchHit, 0, len(result.Hits)),
+		Hits:               hits,
 		TotalSize:          int32(result.Total),
 		EmbeddingUsed:      result.EmbeddingUsed,
 		EmbeddingErrorCode: result.EmbeddingErrorCode,
 	}
-	for _, hit := range result.Hits {
-		message := &apipb.MemorySearchHit{
-			SourceKind: convertMemorySourceKindFromStore(hit.SourceKind),
-			SourceUid:  hit.SourceUID,
-			Space:      hit.SpaceUID,
-			Creator:    formatUserID(hit.CreatorID),
-			Snippet:    hit.Snippet,
-			Score:      hit.Score,
-			MatchedBy:  hit.MatchedBy,
-		}
-		if hit.UpdatedTs > 0 {
-			message.UpdatedTime = timestamppb.New(time.Unix(hit.UpdatedTs, 0))
-		}
-		response.Hits = append(response.Hits, message)
-	}
-	if offset+len(result.Hits) < result.Total {
-		token, err := getPageToken(limit, offset+len(result.Hits))
+	hitCount := len(hits)
+	if offset+hitCount < result.Total {
+		token, err := getPageToken(limit, offset+hitCount)
 		if err != nil {
 			return nil, status.Errorf(codes.Internal, "failed to build page token: %v", err)
 		}
 		response.NextPageToken = token
 	}
 	return response, nil
+}
+
+// memorySearchHit converts one engine hit to the API shape.
+func memorySearchHit(hit memory.RecallHit) *apipb.MemorySearchHit {
+	message := &apipb.MemorySearchHit{
+		SourceKind: convertMemorySourceKindFromStore(hit.SourceKind),
+		SourceUid:  hit.SourceUID,
+		Space:      hit.SpaceUID,
+		Creator:    formatUserID(hit.CreatorID),
+		Snippet:    hit.Snippet,
+		Score:      hit.Score,
+		MatchedBy:  hit.MatchedBy,
+	}
+	if hit.UpdatedTs > 0 {
+		message.UpdatedTime = timestamppb.New(time.Unix(hit.UpdatedTs, 0))
+	}
+	return message
 }
 
 // ListMemories lists derived memories. A user sees their own; an administrator

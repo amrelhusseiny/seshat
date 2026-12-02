@@ -61,6 +61,10 @@ func (t *fakeTransport) vector(text string) []float32 {
 	return vector
 }
 
+func (t *fakeTransport) call(_ context.Context, operation string, _, _ any) error {
+	return newError(CodeInvalidRequest, "the fake provider does not implement "+operation+" calls", nil)
+}
+
 func (t *fakeTransport) complete(_ context.Context, request CompletionRequest) (CompletionResult, error) {
 	// The fake answer is a JSON object naming the model and the prompt's
 	// content hash, which is enough for tests to assert plumbing without

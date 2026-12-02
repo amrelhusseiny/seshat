@@ -17,4 +17,12 @@
 //
 // Nothing in this package contacts a provider. Provider calls happen in the
 // gateway, behind the job queue, and only for the text this package allows.
+//
+// The Engine interface is the seam between the application and the thing that
+// computes memory. The built-in engine (core/memory/engine) reads and writes
+// this database directly. An optional external engine (core/memory/hindsight)
+// implements the same retain/recall/reflect operations and is selected only by
+// MEMOS_MEMORY_ENGINE=hindsight; its calls still travel through the provider
+// gateway, its credentials still come from the environment, and a failure
+// falls back to the local index instead of taking search down.
 package memory

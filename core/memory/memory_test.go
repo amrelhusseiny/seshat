@@ -4,6 +4,7 @@ import (
 	"context"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/usememos/memos/core/memory/chunk"
@@ -375,3 +376,32 @@ func TestSpacesAreUniqueAndUpdatable(t *testing.T) {
 }
 
 func stringPtr(value string) *string { return &value }
+
+// TestMigrationsAreOrderedAndUnique guards the append-only rule: versions must
+// sort in the order they were written and a version may never be reused.
+func TestMigrationsAreOrderedAndUnique(t *testing.T) {
+	t.Parallel()
+	entries, err := migrationFS.ReadDir("migrations")
+	if err != nil {
+		t.Fatalf("read migrations: %v", err)
+	}
+	seenVersion := map[string]string{}
+	previous := ""
+	for _, entry := range entries {
+		version, name, ok := strings.Cut(strings.TrimSuffix(entry.Name(), ".sql"), "__")
+		if !ok {
+			t.Fatalf("migration %q does not follow <version>__<name>.sql", entry.Name())
+		}
+		if previous != "" && version <= previous {
+			t.Fatalf("migration %q is not after %q", entry.Name(), previous)
+		}
+		if other, exists := seenVersion[version]; exists {
+			t.Fatalf("version %q is used by %q and %q", version, other, name)
+		}
+		seenVersion[version] = name
+		previous = version
+	}
+	if len(seenVersion) == 0 {
+		t.Fatal("no migrations are embedded")
+	}
+}

@@ -280,9 +280,34 @@ Legend: `[x]` done and tested, `[~]` partially done, `[ ]` not started,
 
 ## Phase 8 — optional engine and hardening
 
-- [ ] `MemoryEngine` interface and internal implementation.
-- [ ] Hindsight adapter behind the interface, disabled by default.
-- [ ] Failure injection, migration and performance validation.
+- [x] `MemoryEngine` interface with three operations: retain a memory, recall a
+      page of hits, reflect for consolidation. It lives in `core/memory`; the
+      built-in implementation is `core/memory/engine`, and the API now reaches
+      search and dreaming through the interface.
+- [x] Hindsight adapter behind the interface, disabled by default. It is
+      selected only when `MEMOS_MEMORY_ENGINE=hindsight`, reads its base URL
+      from `HINDSIGHT_BASE_URL` and its credential from the variable named by
+      `HINDSIGHT_CREDENTIAL_ENV` (default `HINDSIGHT_API_KEY`), and validates
+      every answer: an empty uid or dream uid is a protocol error, never a
+      success.
+- [x] Every Hindsight request travels through the provider gateway's
+      concurrency budget, rate limit, timeout, retry policy and health tracking.
+      The gateway gained one JSON operation path for this; no engine opens its
+      own network path.
+- [x] Failure injection: a broken embedding provider loses only the vector
+      signal; a failing engine falls back to the local index and the local dream
+      queue; an authentication failure is classified and not retried.
+- [x] Migration validation: embedded migrations must be ordered and uniquely
+      versioned, reopening keeps the schema version, and retained memories and
+      evidence survive the reopen.
+- [x] Performance validation: `BenchmarkCoreRecall` over 500 projected memos
+      answers in about 6.5 ms per hybrid query on the development machine with
+      no vector provider; the benchmark is in `core/memory/engine`.
+- [x] Tests: engine retain/recall/reflect, provenance written with the memory,
+      recall with a broken provider, failing-engine API fallback, local dream
+      fallback, Hindsight request shape and auth header, incomplete answers
+      refused, provider failure classified, engine off by default, config
+      errors, and migration ordering.
 
 ## Phase log
 
@@ -295,3 +320,4 @@ Legend: `[x]` done and tested, `[~]` partially done, `[ ]` not started,
 | 5 | `fa9b63192` | Dreaming: durable runs, deterministic candidates, verified proposals, review and version guards, conflicts, observations and mental models, nightly schedule, dream API. |
 | 6 | `da0bcfd52` | Scoped MCP: capability PATs with memory-space allowlists, one authorization path for GUI/REST/MCP, curated memory and dream tools, MCP audit, token lifecycle audit. |
 | 7 | `be3fcb8d6` | Portable memory bundle in the Memos archive, restore modes, Memory page, per-memo memory controls, scoped token dialog, timeline/export/import over MCP. |
+| 8 | pending | MemoryEngine interface and built-in engine, optional Hindsight adapter through the provider gateway, local fallbacks, migration and performance validation. |

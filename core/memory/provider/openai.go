@@ -112,6 +112,10 @@ func (t *openAITransport) complete(ctx context.Context, request CompletionReques
 	}, nil
 }
 
+func (t *openAITransport) call(ctx context.Context, operation string, body, out any) error {
+	return t.post(ctx, "/"+strings.TrimPrefix(operation, "/"), body, out)
+}
+
 func (t *openAITransport) post(ctx context.Context, path string, body, out any) error {
 	encoded, err := json.Marshal(body)
 	if err != nil {

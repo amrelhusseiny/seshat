@@ -80,6 +80,9 @@ type APIService struct {
 	// Memory is the long-term memory database. It is nil when the subsystem
 	// was not opened, and every memory endpoint then returns Unavailable.
 	Memory *memory.Database
+	// MemoryEngine is the configured engine: the built-in one, or an optional
+	// external engine selected at startup. It is nil only when Memory is nil.
+	MemoryEngine memory.Engine
 	// MemoryReconciler projects Memos objects into Memory. It is nil when
 	// Memory is nil.
 	MemoryReconciler *reconcile.Reconciler

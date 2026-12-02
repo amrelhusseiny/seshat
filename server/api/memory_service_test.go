@@ -11,6 +11,7 @@ import (
 
 	"github.com/usememos/memos/core/memory"
 	"github.com/usememos/memos/core/memory/chunk"
+	"github.com/usememos/memos/core/memory/engine"
 	"github.com/usememos/memos/core/memory/provider"
 	apipb "github.com/usememos/memos/proto/gen/api"
 	"github.com/usememos/memos/store"
@@ -26,6 +27,9 @@ func newMemoryTestService(t *testing.T) *APIService {
 	require.NoError(t, err)
 	require.NoError(t, db.EnsureProviderDefaults(context.Background()))
 	service.Memory = db
+	coreEngine, err := engine.New(db)
+	require.NoError(t, err)
+	service.MemoryEngine = coreEngine
 	return service
 }
 

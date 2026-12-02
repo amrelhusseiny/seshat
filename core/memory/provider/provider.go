@@ -20,6 +20,10 @@ const FakeProviderName = "fake"
 // embeddings and chat completions HTTP shape.
 const OpenAICompatibleProviderName = "openai_compatible"
 
+// HindsightProviderName is an optional external memory engine. It speaks a
+// small JSON API of its own and is disabled unless explicitly selected.
+const HindsightProviderName = "hindsight"
+
 // Settings is the fully resolved configuration for one provider kind. It is
 // built from the memory database by the caller; APIKey is resolved from the
 // environment at the same moment and is never persisted or exported.
@@ -48,7 +52,7 @@ func (s Settings) Validate() error {
 		if s.Model == "" {
 			return errors.New("provider model is required")
 		}
-	case OpenAICompatibleProviderName:
+	case OpenAICompatibleProviderName, HindsightProviderName:
 		if strings.TrimSpace(s.BaseURL) == "" {
 			return errors.New("provider base url is required")
 		}
@@ -129,6 +133,10 @@ type CompletionResult struct {
 type transport interface {
 	embed(ctx context.Context, texts []string) ([][]float32, int, error)
 	complete(ctx context.Context, request CompletionRequest) (CompletionResult, error)
+	// call performs one engine-specific JSON operation. It exists so an
+	// optional memory engine still travels through this gateway's budget,
+	// timeout, retries and health tracking instead of opening its own path.
+	call(ctx context.Context, operation string, body, out any) error
 }
 
 type attempt struct {
@@ -187,7 +195,7 @@ func NewGateway(settings Settings, usage UsageSink, health HealthSink) (*Gateway
 	switch settings.Provider {
 	case FakeProviderName:
 		g.transport = newFakeTransport(settings)
-	case OpenAICompatibleProviderName:
+	case OpenAICompatibleProviderName, HindsightProviderName:
 		g.transport = &openAITransport{
 			baseURL:    strings.TrimRight(settings.BaseURL, "/"),
 			apiKey:     settings.APIKey,
@@ -257,6 +265,21 @@ func (g *Gateway) Embed(ctx context.Context, texts []string) (*EmbedResult, erro
 		result.InputUnits += units
 	}
 	return result, nil
+}
+
+// Call performs one engine-specific JSON operation under the same concurrency
+// budget, rate limit, timeout and retry policy as embeddings and completions.
+// Only engines selected at startup use it.
+func (g *Gateway) Call(ctx context.Context, operation string, request, response any) error {
+	if strings.TrimSpace(operation) == "" {
+		return newError(CodeInvalidRequest, "engine operation is required", nil)
+	}
+	return g.do(ctx, operation, func(attemptCtx context.Context) (attempt, error) {
+		if err := g.transport.call(attemptCtx, operation, request, response); err != nil {
+			return attempt{}, err
+		}
+		return attempt{}, nil
+	})
 }
 
 // Complete runs one bounded completion. Callers pass sanitized prompts only.

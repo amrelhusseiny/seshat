@@ -2,6 +2,7 @@ package api
 
 import (
 	"context"
+	"log/slog"
 	"strings"
 	"time"
 
@@ -48,7 +49,7 @@ func (s *APIService) RunDream(ctx context.Context, req *apipb.RunDreamRequest) (
 	if len(req.MemoryUids) > 0 {
 		initiatedBy = memory.DreamInitiatedScoped
 	}
-	dream, err := db.CreateDream(ctx, memory.RunDreamInput{
+	run := memory.RunDreamInput{
 		SpaceUID:    spaceUID,
 		CreatorID:   user.ID,
 		MemoryUIDs:  req.MemoryUids,
@@ -58,9 +59,36 @@ func (s *APIService) RunDream(ctx context.Context, req *apipb.RunDreamRequest) (
 			ActorID:   userIDString(user),
 			Interface: s.memoryInterface(ctx),
 		},
-	})
-	if err != nil {
-		return nil, status.Errorf(codes.InvalidArgument, "failed to queue dream: %v", err)
+	}
+	var dream *memory.Dream
+	queuedExternally := false
+	if s.MemoryEngine != nil {
+		queued, reflectErr := s.MemoryEngine.Reflect(ctx, memory.ReflectRequest{
+			SpaceUID:    run.SpaceUID,
+			CreatorID:   run.CreatorID,
+			MemoryUIDs:  run.MemoryUIDs,
+			InitiatedBy: run.InitiatedBy,
+			Actor:       run.Actor,
+		})
+		if reflectErr != nil {
+			// A broken external engine must not stop the local run; the local
+			// worker can still consolidate what memory.db already holds.
+			slog.Warn("memory engine reflect failed; queueing locally", slog.String("engine", s.MemoryEngine.Name()), slog.String("error", reflectErr.Error()))
+		} else {
+			queuedExternally = true
+			var readErr error
+			dream, readErr = db.GetDreamRow(ctx, queued.DreamUID)
+			if readErr != nil {
+				return nil, status.Errorf(codes.Internal, "failed to read queued dream: %v", readErr)
+			}
+		}
+	}
+	if !queuedExternally {
+		var err error
+		dream, err = db.CreateDream(ctx, run)
+		if err != nil {
+			return nil, status.Errorf(codes.InvalidArgument, "failed to queue dream: %v", err)
+		}
 	}
 	return convertDreamFromStore(dream), nil
 }

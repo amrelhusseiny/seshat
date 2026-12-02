@@ -19,7 +19,9 @@ import (
 	"github.com/usememos/memos/core/memory"
 	"github.com/usememos/memos/core/memory/dreaming"
 	"github.com/usememos/memos/core/memory/embedding"
+	"github.com/usememos/memos/core/memory/engine"
 	"github.com/usememos/memos/core/memory/extraction"
+	"github.com/usememos/memos/core/memory/hindsight"
 	"github.com/usememos/memos/core/memory/provider"
 	"github.com/usememos/memos/core/memory/reconcile"
 	"github.com/usememos/memos/core/memory/workers"
@@ -130,6 +132,20 @@ func NewServer(ctx context.Context, profile *profile.Profile, store *store.Store
 	}
 	s.Memory = memoryDatabase
 	apiService.Memory = memoryDatabase
+	// The built-in engine is always available. An external engine is used only
+	// when this process selected it explicitly; a broken selection falls back
+	// to the built-in one instead of disabling memory altogether.
+	coreEngine, err := engine.New(memoryDatabase)
+	if err != nil {
+		return nil, errors.Wrap(err, "failed to build the memory engine")
+	}
+	apiService.MemoryEngine = coreEngine
+	if external, hindsightErr := hindsight.FromEnvironment(); hindsightErr != nil {
+		slog.Error("hindsight engine is selected but unusable; using the built-in engine", slog.String("error", hindsightErr.Error()))
+	} else if external != nil {
+		apiService.MemoryEngine = external
+		slog.Info("memory recall and reflection use the hindsight engine", slog.String("engine", external.Name()))
+	}
 	// Jobs are queued regardless of whether a provider is configured, so an
 	// install that turns AI on later processes what already exists.
 	apiService.MemoryReconciler = reconcile.New(store, memoryDatabase, reconcile.Options{CreateJobs: true})
