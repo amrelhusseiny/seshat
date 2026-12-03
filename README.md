@@ -183,11 +183,14 @@ underscores, so `--log-level` is `MEMOS_LOG_LEVEL`.
 | `--log-level` | `MEMOS_LOG_LEVEL` | `info` | `debug`, `info`, `warn` or `error` |
 | `--rate-limit` | `MEMOS_RATE_LIMIT` | `true` | Request rate limiting |
 
-The AI provider credentials are read from the environment at call time, not
-stored: `MEMORY_EMBEDDING_API_KEY`, `MEMORY_EXTRACTION_API_KEY` and
-`MEMORY_DREAM_API_KEY`. Set the one that matches the provider role you enable
-in **Memory → Settings**. The optional Hindsight engine is selected separately
-with `MEMOS_MEMORY_ENGINE=hindsight` and its own `HINDSIGHT_*` variables; see
+AI provider credentials can be managed entirely in **Memory → Settings**. A key
+pasted there is encrypted with a key file beside the memory database
+(`memory.db.key`); it is never returned by the API and never leaves in an
+export. The environment variables `MEMORY_EMBEDDING_API_KEY`,
+`MEMORY_EXTRACTION_API_KEY` and `MEMORY_DREAM_API_KEY` remain supported as a
+fallback when no key is saved in the interface. The optional Hindsight engine is
+selected separately with `MEMOS_MEMORY_ENGINE=hindsight` and its own
+`HINDSIGHT_*` variables; see
 [Memory → External engine](docs/memory.md#external-memory-engine-optional).
 
 ## Data and backup
@@ -199,6 +202,11 @@ database:
 | --- | --- | --- |
 | `memos_prod.db` | Memos, users, tasks, events and settings | Back this up |
 | `memory.db` | Projections, derived memories, dreams, audit trail | Rebuilt from sources, or restored from a bundle |
+| `memory.db.key` | Encrypts provider keys saved in the interface | Re-enter the keys if lost |
+
+Back up `memory.db.key` with the same care as the databases: without it, keys
+saved in **Memory → Settings** must be entered again. It is not in the database,
+so a copied or exported `memory.db` alone cannot disclose them.
 
 Stop the server, copy the directory, and you have a complete backup. Attachments
 are stored in the database by default; if the instance uses external object

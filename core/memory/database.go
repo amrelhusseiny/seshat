@@ -6,6 +6,7 @@ import (
 	"embed"
 	"fmt"
 	"io/fs"
+	"os"
 	"path"
 	"sort"
 	"strconv"
@@ -40,6 +41,14 @@ type Database struct {
 	// same provider would silently double the allowed concurrency.
 	gatewayMu sync.Mutex
 	gateways  map[ProviderKind]cachedGateway
+
+	// keyPath is the credential key file beside the database. The box is
+	// opened on first use so an instance that never stores a key still works
+	// on a read-only volume.
+	keyPath    string
+	secretOnce sync.Once
+	secretBox  *secretBox
+	secretErr  error
 }
 
 type cachedGateway struct {
@@ -59,10 +68,20 @@ func Open(dsn string) (*Database, error) {
 	if err != nil {
 		return nil, errors.Wrapf(err, "open memory database at %s", dsn)
 	}
-	database := &Database{db: db, now: time.Now, gateways: map[ProviderKind]cachedGateway{}}
+	database := &Database{
+		db:       db,
+		now:      time.Now,
+		gateways: map[ProviderKind]cachedGateway{},
+		keyPath:  secretKeyPath(dsn),
+	}
 	if err := database.migrate(context.Background()); err != nil {
 		_ = db.Close()
 		return nil, err
+	}
+	// The database holds every projection, chunk and vector. The data
+	// directory is group-restricted, and the file itself is owner-only.
+	if database.keyPath != "" {
+		_ = os.Chmod(dsn, 0o600)
 	}
 	return database, nil
 }

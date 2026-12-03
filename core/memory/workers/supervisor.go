@@ -144,6 +144,7 @@ func signatureOf(config *memory.ProviderConfig) string {
 		strconv.Itoa(config.MaxConcurrency), strconv.Itoa(config.RequestsPerMinute),
 		strconv.Itoa(config.BatchSize), strconv.Itoa(config.TimeoutSeconds),
 		strconv.Itoa(config.MaxRetries), strconv.FormatInt(config.Generation, 10),
+		strconv.FormatInt(config.CredentialVersion, 10),
 	} {
 		_, _ = hash.Write([]byte(field))
 		_, _ = hash.Write([]byte{0})

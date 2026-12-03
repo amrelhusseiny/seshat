@@ -142,7 +142,7 @@ func TestCoreSurvivesReopen(t *testing.T) {
 	defer reopened.Close()
 	version, err := reopened.SchemaVersion(context.Background())
 	require.NoError(t, err)
-	require.Equal(t, "04", version)
+	require.Equal(t, "05", version)
 	memories, err := reopened.ListMemories(context.Background(), memory.FindMemories{SpaceUID: memory.DefaultSpaceUID})
 	require.NoError(t, err)
 	require.Len(t, memories, 1)

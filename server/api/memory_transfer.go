@@ -17,9 +17,22 @@ import (
 	"github.com/usememos/memos/server/auth"
 )
 
-// maxMemoryImportBytes bounds one unary memory import. Vectors travel through
-// the archive import instead, where streaming already exists.
-const maxMemoryImportBytes = 32 << 20
+const (
+	// memoryImportProcedure is the unary bundle import. It carries no file
+	// bytes, but the bundle is base64-encoded in JSON, so it needs more room
+	// than the general request cap.
+	memoryImportProcedure = "/memos.api.MemoryService/ImportMemory"
+
+	// maxMemoryImportBytes bounds one decoded memory import. Vectors travel
+	// through the archive import instead, where streaming already exists.
+	maxMemoryImportBytes = 32 << 20
+
+	// maxMemoryImportRequestBytes bounds the encoded request that carries a
+	// bundle. JSON renders bytes as base64, which is four thirds of the
+	// bundle, plus the small request envelope. Without that headroom the
+	// transport cap would reject a bundle the handler accepts.
+	maxMemoryImportRequestBytes = maxMemoryImportBytes*4/3 + 64<<10
+)
 
 // ListMemoryTimeline returns dated records from every layer newest first.
 func (s *APIService) ListMemoryTimeline(ctx context.Context, req *apipb.ListMemoryTimelineRequest) (*apipb.ListMemoryTimelineResponse, error) {

@@ -11,6 +11,8 @@ coverage.out
 dist/
 
 # Local development files
+# Credential key file created beside a local memory database.
+*.db.key
 .env
 .env.*
 !.env.example

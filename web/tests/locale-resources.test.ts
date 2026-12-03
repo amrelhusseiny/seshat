@@ -34,6 +34,7 @@ const dynamicKeyParts: Record<string, readonly string[]> = {
   "editor.drawing.color-${}": ["blue", "gray", "green", "ink", "orange", "red", "teal", "violet"],
   "live-update.${}": ["connected", "connecting", "disconnected"],
   "memo.${}": ["layout-auto", "layout-columns", "layout-list"],
+  "memory.provider-role-${}": ["dream", "embedding", "extraction"],
   "memo.${}-description": ["layout-auto", "layout-columns", "layout-list"],
   "setting.notification.requirement-${}": ["gmail", "optional", "recommended", "required"],
   "space.icon.${}": ["emoji", "icons"],

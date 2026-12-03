@@ -2923,9 +2923,10 @@ func (x *ReconcileMemorySourcesResponse) GetFailedCount() int32 {
 	return 0
 }
 
-// MemoryProviderConfig is one AI role's runtime configuration. Credentials are
-// never returned or accepted here: credential_env names the environment
-// variable that holds the key, and credential_set reports whether it is set.
+// MemoryProviderConfig is one AI role's runtime configuration. Non-secret
+// settings are always visible to an administrator. A credential can be saved
+// for the instance here: it is encrypted at rest, never returned and never
+// exported.
 type MemoryProviderConfig struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The role: "embedding", "extraction" or "dream".
@@ -2939,9 +2940,10 @@ type MemoryProviderConfig struct {
 	// The expected vector dimensions for an embedding provider. Zero accepts the
 	// model's own size.
 	Dimensions int32 `protobuf:"varint,5,opt,name=dimensions,proto3" json:"dimensions,omitempty"`
-	// The name of the environment variable that holds the credential.
+	// The name of the environment variable that holds the credential. It is the
+	// fallback when no credential is stored in the interface.
 	CredentialEnv string `protobuf:"bytes,6,opt,name=credential_env,json=credentialEnv,proto3" json:"credential_env,omitempty"`
-	// Output only. Whether that environment variable currently has a value.
+	// Output only. Whether a credential is available, from either source.
 	CredentialSet bool `protobuf:"varint,7,opt,name=credential_set,json=credentialSet,proto3" json:"credential_set,omitempty"`
 	// The authoritative limit on simultaneous provider calls.
 	MaxConcurrency int32 `protobuf:"varint,8,opt,name=max_concurrency,json=maxConcurrency,proto3" json:"max_concurrency,omitempty"`
@@ -2963,9 +2965,19 @@ type MemoryProviderConfig struct {
 	// or dimensions change, and old vectors are never mixed with new ones.
 	Generation int64 `protobuf:"varint,15,opt,name=generation,proto3" json:"generation,omitempty"`
 	// Output only. The last known health of this role.
-	Status        *MemoryProviderStatus `protobuf:"bytes,16,opt,name=status,proto3" json:"status,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	Status *MemoryProviderStatus `protobuf:"bytes,16,opt,name=status,proto3" json:"status,omitempty"`
+	// Input only. A credential to save for this role. It is encrypted at rest,
+	// never returned by this API and never included in an export. Empty means
+	// "keep the stored credential"; set clear_api_key to remove it.
+	ApiKey string `protobuf:"bytes,20,opt,name=api_key,json=apiKey,proto3" json:"api_key,omitempty"`
+	// Input only. Remove the stored credential. The environment variable named
+	// by credential_env can still supply one.
+	ClearApiKey bool `protobuf:"varint,21,opt,name=clear_api_key,json=clearApiKey,proto3" json:"clear_api_key,omitempty"`
+	// Output only. Where the effective credential comes from: "stored",
+	// "environment" or "none".
+	CredentialSource string `protobuf:"bytes,22,opt,name=credential_source,json=credentialSource,proto3" json:"credential_source,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
 }
 
 func (x *MemoryProviderConfig) Reset() {
@@ -3108,6 +3120,27 @@ func (x *MemoryProviderConfig) GetStatus() *MemoryProviderStatus {
 		return x.Status
 	}
 	return nil
+}
+
+func (x *MemoryProviderConfig) GetApiKey() string {
+	if x != nil {
+		return x.ApiKey
+	}
+	return ""
+}
+
+func (x *MemoryProviderConfig) GetClearApiKey() bool {
+	if x != nil {
+		return x.ClearApiKey
+	}
+	return false
+}
+
+func (x *MemoryProviderConfig) GetCredentialSource() string {
+	if x != nil {
+		return x.CredentialSource
+	}
+	return ""
 }
 
 // MemoryProviderStatus is the last known health of one provider role.
@@ -7293,7 +7326,7 @@ const file_api_memory_service_proto_rawDesc = "" +
 	"\x0fprojected_count\x18\x01 \x01(\x05R\x0eprojectedCount\x12#\n" +
 	"\rchanged_count\x18\x02 \x01(\x05R\fchangedCount\x12#\n" +
 	"\rdeleted_count\x18\x03 \x01(\x05R\fdeletedCount\x12!\n" +
-	"\ffailed_count\x18\x04 \x01(\x05R\vfailedCount\"\xd1\x04\n" +
+	"\ffailed_count\x18\x04 \x01(\x05R\vfailedCount\"\xc0\x05\n" +
 	"\x14MemoryProviderConfig\x12\x17\n" +
 	"\x04kind\x18\x01 \x01(\tB\x03\xe0A\bR\x04kind\x12\x1a\n" +
 	"\bprovider\x18\x02 \x01(\tR\bprovider\x12\x19\n" +
@@ -7317,7 +7350,10 @@ const file_api_memory_service_proto_rawDesc = "" +
 	"\n" +
 	"generation\x18\x0f \x01(\x03B\x03\xe0A\x03R\n" +
 	"generation\x12<\n" +
-	"\x06status\x18\x10 \x01(\v2\x1f.memos.api.MemoryProviderStatusB\x03\xe0A\x03R\x06status\"\xc5\x02\n" +
+	"\x06status\x18\x10 \x01(\v2\x1f.memos.api.MemoryProviderStatusB\x03\xe0A\x03R\x06status\x12\x17\n" +
+	"\aapi_key\x18\x14 \x01(\tR\x06apiKey\x12\"\n" +
+	"\rclear_api_key\x18\x15 \x01(\bR\vclearApiKey\x120\n" +
+	"\x11credential_source\x18\x16 \x01(\tB\x03\xe0A\x03R\x10credentialSource\"\xc5\x02\n" +
 	"\x14MemoryProviderStatus\x12\x18\n" +
 	"\ahealthy\x18\x01 \x01(\bR\ahealthy\x121\n" +
 	"\x14consecutive_failures\x18\x02 \x01(\x05R\x13consecutiveFailures\x12F\n" +

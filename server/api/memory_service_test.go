@@ -8,6 +8,7 @@ import (
 	"github.com/stretchr/testify/require"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
+	"google.golang.org/protobuf/proto"
 
 	"github.com/usememos/memos/core/memory"
 	"github.com/usememos/memos/core/memory/chunk"
@@ -64,6 +65,13 @@ func TestMemoryProviderSettingsRequireAdminAndNeverReturnCredentials(t *testing.
 	})
 	require.Equal(t, codes.PermissionDenied, status.Code(err))
 
+	// A member cannot read the instance's provider endpoints or credential
+	// variable names through the API either.
+	_, err = service.ListMemoryProviderConfigs(userCtx(ctx, member.ID), &apipb.ListMemoryProviderConfigsRequest{})
+	require.Equal(t, codes.PermissionDenied, status.Code(err))
+	_, err = service.GetMemoryProviderConfig(userCtx(ctx, member.ID), &apipb.GetMemoryProviderConfigRequest{Kind: "embedding"})
+	require.Equal(t, codes.PermissionDenied, status.Code(err))
+
 	updated, err := service.UpdateMemoryProviderConfig(userCtx(ctx, admin.ID), &apipb.UpdateMemoryProviderConfigRequest{
 		ProviderConfig: &apipb.MemoryProviderConfig{
 			Kind:           "embedding",
@@ -94,6 +102,52 @@ func TestMemoryProviderSettingsRequireAdminAndNeverReturnCredentials(t *testing.
 	require.NoError(t, err)
 	require.Equal(t, int32(0), overview.EmbeddingCount)
 	require.Equal(t, int32(1), overview.SpaceCount)
+}
+
+func TestMemoryProviderRejectsInvalidSettingsWithoutChangingCredential(t *testing.T) {
+	service := newMemoryTestService(t)
+	ctx := context.Background()
+	admin := createSpaceTestUser(ctx, t, service, "memory-credential-admin", store.RoleAdmin)
+	base := &apipb.MemoryProviderConfig{
+		Kind:           "embedding",
+		Provider:       provider.OpenAICompatibleProviderName,
+		BaseUrl:        "https://example.invalid/v1",
+		Model:          "embed-small",
+		CredentialEnv:  "MEMORY_EMBEDDING_API_KEY",
+		MaxConcurrency: 1,
+		BatchSize:      4,
+		TimeoutSeconds: 30,
+		MaxRetries:     2,
+		WorkerCount:    1,
+		Enabled:        true,
+		ApiKey:         "sk-first-key",
+	}
+	_, err := service.UpdateMemoryProviderConfig(userCtx(ctx, admin.ID), &apipb.UpdateMemoryProviderConfigRequest{
+		ProviderConfig: base,
+	})
+	require.NoError(t, err)
+
+	// A form the server rejects must not replace the key that is already in
+	// use, or the next worker call would authenticate with the wrong one.
+	broken := proto.Clone(base).(*apipb.MemoryProviderConfig)
+	broken.BaseUrl = "ftp://example.invalid/v1"
+	broken.ApiKey = "sk-second-key"
+	_, err = service.UpdateMemoryProviderConfig(userCtx(ctx, admin.ID), &apipb.UpdateMemoryProviderConfigRequest{
+		ProviderConfig: broken,
+	})
+	require.Equal(t, codes.InvalidArgument, status.Code(err))
+
+	settings, err := service.Memory.ProviderSettings(ctx, memory.ProviderKindEmbedding)
+	require.NoError(t, err)
+	require.Equal(t, "sk-first-key", settings.APIKey)
+
+	// The read path reports that a key exists and where it came from, never
+	// the key itself.
+	read, err := service.GetMemoryProviderConfig(userCtx(ctx, admin.ID), &apipb.GetMemoryProviderConfigRequest{Kind: "embedding"})
+	require.NoError(t, err)
+	require.Empty(t, read.ApiKey)
+	require.Equal(t, memory.CredentialSourceStored, read.CredentialSource)
+	require.True(t, read.CredentialSet)
 }
 
 func TestMemoryProviderTestReportsDisabled(t *testing.T) {

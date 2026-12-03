@@ -256,16 +256,16 @@ for a role are:
 - `openai_compatible` — any service that speaks the OpenAI embeddings and chat
   completions shape (OpenAI, Azure OpenAI, Ollama, LM Studio, vLLM, …).
 
-Credentials are read from the environment when a call is made. The defaults are
+Credentials can be entered directly in **Memory → Settings**. A saved key is
+encrypted at rest with `memory.db.key` in the data directory, never returned by
+the API and never included in an export. The environment variables
 `MEMORY_EMBEDDING_API_KEY`, `MEMORY_EXTRACTION_API_KEY` and
-`MEMORY_DREAM_API_KEY`; the field is editable if your deployment uses another
-name. The key is never stored in `memory.db` and never appears in an export — the
-provider row shows only **Credential set** or **Credential missing**. `fake`
-ignores the credential, but the badge still reports whether the named variable is
-present, so a working `fake` role can show **Credential missing**.
+`MEMORY_DREAM_API_KEY` remain as a fallback for deployments that inject secrets;
+the provider row reports whether the effective key is **stored**, **from
+environment** or **missing**. A saved key wins over the environment variable.
 
 A role is **disabled** until an administrator fills it in and enables it. Only
-administrators can change providers.
+administrators can read or change provider settings.
 
 ![Provider roles and the dream schedule](assets/screenshots/memory-settings.png)
 
@@ -319,6 +319,11 @@ bundle, `IMPORTANT` and `FULL` are the meaningful choices:
 
 The account archive has canonical memos for `NONE` to restore; a standalone
 bundle does not, so restore it with one of the first two modes.
+
+A bundle is untrusted input. Restored audit rows keep their timestamps and
+targets, but they are attributed to the importer and marked as imported rather
+than preserving an actor name from the file, so a crafted bundle cannot forge
+history in someone else's name.
 
 The full-account ZIP export (**Settings → Export memos**, administrators) carries
 the canonical records *and* the memory bundle, so restoring an account archive

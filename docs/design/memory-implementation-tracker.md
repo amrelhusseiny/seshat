@@ -103,10 +103,12 @@ Legend: `[x]` done and tested, `[~]` partially done, `[ ]` not started,
 
 ### Phase 2 deviations, recorded
 
-- Credentials are not encrypted in `memory.db`; they are not in it at all. The
-  configuration stores `credential_env`, and the gateway resolves the value
-  from the process environment at call time. Export therefore has nothing to
-  redact, and rotating a key needs no database write.
+- Credentials can now be saved from **Memory → Settings**. They are encrypted
+  with AES-256-GCM under `memory.db.key`, a separate owner-only key file beside
+  the database, so a database copy or export carries no usable secret. The
+  `credential_env` variable remains as a fallback, and a saved key wins. Renaming
+  the key file or losing it makes saved keys undecryptable; the interface asks
+  for them again instead of silently calling a provider unauthenticated.
 - Pause and resume are the `enabled` flag. Disabling stops worker dispatch while
   queued jobs stay durable; re-enabling starts the supervisor again and
   backfills sources whose chunks have no vector in the current generation.

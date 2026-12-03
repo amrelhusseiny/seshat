@@ -50,6 +50,7 @@ import {
   useReviewMemory,
   useReviewProposal,
   useRunDream,
+  useTestMemoryProvider,
   useUpdateDreamConfig,
   useUpdateProviderConfig,
   useUpdateSourceControls,
@@ -65,6 +66,7 @@ import {
   DreamProposalState,
   MemoryKind,
   type MemoryProviderConfig,
+  type MemoryProviderTestResult,
   MemoryRestoreMode,
   MemoryReviewState,
   type MemorySource,
@@ -921,60 +923,253 @@ const AuditSection = () => {
 const ProviderRow = ({ config }: { config: MemoryProviderConfig }) => {
   const t = useTranslate();
   const update = useUpdateProviderConfig();
+  const test = useTestMemoryProvider();
   const [draft, setDraft] = useState(config);
-  const save = async () => {
+  const [preset, setPreset] = useState("");
+  const [testResult, setTestResult] = useState<MemoryProviderTestResult | undefined>();
+  const isEmbedding = config.kind === "embedding";
+  const usesKey = draft.provider === "openai_compatible";
+  const busy = update.isPending || test.isPending;
+
+  const presetValues = (value: string) => {
+    if (value === "openai") {
+      setDraft({
+        ...draft,
+        provider: "openai_compatible",
+        baseUrl: "https://api.openai.com/v1",
+        model: isEmbedding ? "text-embedding-3-small" : "gpt-4o-mini",
+        dimensions: isEmbedding ? 1536 : 0,
+      });
+    } else if (value === "ollama") {
+      setDraft({
+        ...draft,
+        provider: "openai_compatible",
+        baseUrl: "http://localhost:11434/v1",
+        model: isEmbedding ? "nomic-embed-text" : "llama3.1",
+        dimensions: 0,
+      });
+    }
+  };
+
+  const save = async (andTest: boolean) => {
+    setTestResult(undefined);
     try {
-      await update.mutateAsync(draft);
-      notifySuccess(t("common.save"));
+      const saved = await update.mutateAsync({ ...draft, clearApiKey: false });
+      setDraft(saved);
+      if (!andTest) {
+        notifySuccess(t("common.save"));
+        return;
+      }
+      const result = await test.mutateAsync(config.kind);
+      setTestResult(result);
     } catch (error) {
       showErrorToast(getErrorMessage(error, t("memory.provider-save-failed")));
     }
   };
+
+  const removeStoredKey = async () => {
+    try {
+      const saved = await update.mutateAsync({ ...draft, apiKey: "", clearApiKey: true });
+      setDraft(saved);
+      setTestResult(undefined);
+      notifySuccess(t("memory.provider-key-removed"));
+    } catch (error) {
+      showErrorToast(getErrorMessage(error, t("memory.provider-save-failed")));
+    }
+  };
+
+  const savedKey = config.credentialSource === "stored";
+  const envKey = config.credentialSource === "environment";
+
   return (
-    <div className="flex flex-col gap-2 rounded-mu-md border border-mu-line p-3">
+    <div className="flex flex-col gap-3 rounded-mu-md border border-mu-line p-3">
       <div className="flex flex-wrap items-center gap-2">
-        <span className="mu-body font-medium text-mu-text">{config.kind}</span>
+        <span className="mu-body font-medium text-mu-text">{t(`memory.provider-role-${config.kind}` as Translations)}</span>
         <Badge size="xs" tone={config.enabled ? "neutral" : "warning"}>
           {config.enabled ? t("memory.enabled") : t("memory.disabled")}
         </Badge>
         <Badge size="xs" tone={config.credentialSet ? "neutral" : "warning"}>
-          {config.credentialSet ? t("memory.credential-set") : t("memory.credential-missing")}
+          {savedKey ? t("memory.credential-stored") : envKey ? t("memory.credential-environment") : t("memory.credential-none")}
         </Badge>
       </div>
+
       <div className="grid gap-2 sm:grid-cols-2">
         <label className="flex flex-col gap-1 mu-caption text-mu-text-secondary">
+          {t("memory.provider-preset")}
+          <select
+            className="mu-body rounded-mu-sm border border-mu-line bg-mu-surface px-2 py-1 text-mu-text"
+            value={preset}
+            onChange={(event) => {
+              setPreset(event.target.value);
+              presetValues(event.target.value);
+            }}
+          >
+            <option value="">{t("memory.provider-preset-custom")}</option>
+            <option value="openai">OpenAI</option>
+            <option value="ollama">Ollama (local)</option>
+          </select>
+        </label>
+        <label className="flex flex-col gap-1 mu-caption text-mu-text-secondary">
           {t("memory.provider")}
-          <Input value={draft.provider} onChange={(event) => setDraft({ ...draft, provider: event.target.value })} />
+          <select
+            className="mu-body rounded-mu-sm border border-mu-line bg-mu-surface px-2 py-1 text-mu-text"
+            value={draft.provider}
+            onChange={(event) => setDraft({ ...draft, provider: event.target.value })}
+          >
+            <option value="">{t("memory.provider-none")}</option>
+            <option value="openai_compatible">{t("memory.provider-openai")}</option>
+            <option value="fake">{t("memory.provider-fake")}</option>
+          </select>
         </label>
         <label className="flex flex-col gap-1 mu-caption text-mu-text-secondary">
           {t("memory.provider-model")}
-          <Input value={draft.model} onChange={(event) => setDraft({ ...draft, model: event.target.value })} />
+          <Input
+            value={draft.model}
+            placeholder={isEmbedding ? "text-embedding-3-small" : "gpt-4o-mini"}
+            onChange={(event) => setDraft({ ...draft, model: event.target.value })}
+          />
         </label>
-        <label className="flex flex-col gap-1 mu-caption text-mu-text-secondary">
-          {t("memory.provider-base-url")}
-          <Input value={draft.baseUrl} onChange={(event) => setDraft({ ...draft, baseUrl: event.target.value })} />
-        </label>
-        <label className="flex flex-col gap-1 mu-caption text-mu-text-secondary">
-          {t("memory.provider-credential-env")}
-          <Input value={draft.credentialEnv} onChange={(event) => setDraft({ ...draft, credentialEnv: event.target.value })} />
-        </label>
+        {usesKey && (
+          <label className="flex flex-col gap-1 mu-caption text-mu-text-secondary">
+            {t("memory.provider-base-url")}
+            <Input
+              value={draft.baseUrl}
+              placeholder="https://api.openai.com/v1"
+              onChange={(event) => setDraft({ ...draft, baseUrl: event.target.value })}
+            />
+          </label>
+        )}
+        {usesKey && (
+          <label className="flex flex-col gap-1 mu-caption text-mu-text-secondary sm:col-span-2">
+            {t("memory.provider-api-key")}
+            <Input
+              type="password"
+              autoComplete="new-password"
+              value={draft.apiKey}
+              placeholder={savedKey ? t("memory.provider-api-key-saved-placeholder") : t("memory.provider-api-key-placeholder")}
+              onChange={(event) => setDraft({ ...draft, apiKey: event.target.value })}
+            />
+            <span className="mu-caption text-mu-text-secondary">
+              {savedKey ? t("memory.provider-api-key-saved") : t("memory.provider-api-key-hint")}
+            </span>
+            {savedKey && (
+              <button type="button" className="w-fit mu-caption text-mu-accent underline" onClick={removeStoredKey} disabled={busy}>
+                {t("memory.provider-remove-key")}
+              </button>
+            )}
+          </label>
+        )}
+        {isEmbedding && (
+          <label className="flex flex-col gap-1 mu-caption text-mu-text-secondary">
+            {t("memory.provider-dimensions")}
+            <Input
+              type="number"
+              value={String(draft.dimensions)}
+              onChange={(event) => setDraft({ ...draft, dimensions: Number(event.target.value) })}
+            />
+            <span className="mu-caption text-mu-text-secondary">{t("memory.provider-dimensions-hint")}</span>
+          </label>
+        )}
       </div>
+
+      <details className="rounded-mu-sm border border-mu-line px-3 py-2">
+        <summary className="cursor-pointer mu-caption text-mu-text-secondary">{t("memory.provider-advanced")}</summary>
+        <div className="mt-2 grid gap-2 sm:grid-cols-2">
+          <label className="flex flex-col gap-1 mu-caption text-mu-text-secondary">
+            {t("memory.provider-credential-env")}
+            <Input value={draft.credentialEnv} onChange={(event) => setDraft({ ...draft, credentialEnv: event.target.value })} />
+          </label>
+          <label className="flex flex-col gap-1 mu-caption text-mu-text-secondary">
+            {t("memory.max-concurrency")}
+            <Input
+              type="number"
+              min={1}
+              max={32}
+              value={String(draft.maxConcurrency)}
+              onChange={(event) => setDraft({ ...draft, maxConcurrency: Number(event.target.value) })}
+            />
+          </label>
+          <label className="flex flex-col gap-1 mu-caption text-mu-text-secondary">
+            {t("memory.provider-requests-per-minute")}
+            <Input
+              type="number"
+              min={0}
+              value={String(draft.requestsPerMinute)}
+              onChange={(event) => setDraft({ ...draft, requestsPerMinute: Number(event.target.value) })}
+            />
+          </label>
+          <label className="flex flex-col gap-1 mu-caption text-mu-text-secondary">
+            {t("memory.provider-batch-size")}
+            <Input
+              type="number"
+              min={1}
+              max={256}
+              value={String(draft.batchSize)}
+              onChange={(event) => setDraft({ ...draft, batchSize: Number(event.target.value) })}
+            />
+          </label>
+          <label className="flex flex-col gap-1 mu-caption text-mu-text-secondary">
+            {t("memory.provider-timeout")}
+            <Input
+              type="number"
+              min={1}
+              max={600}
+              value={String(draft.timeoutSeconds)}
+              onChange={(event) => setDraft({ ...draft, timeoutSeconds: Number(event.target.value) })}
+            />
+          </label>
+          <label className="flex flex-col gap-1 mu-caption text-mu-text-secondary">
+            {t("memory.provider-retries")}
+            <Input
+              type="number"
+              min={0}
+              max={10}
+              value={String(draft.maxRetries)}
+              onChange={(event) => setDraft({ ...draft, maxRetries: Number(event.target.value) })}
+            />
+          </label>
+          <label className="flex flex-col gap-1 mu-caption text-mu-text-secondary">
+            {t("memory.provider-workers")}
+            <Input
+              type="number"
+              min={1}
+              max={8}
+              value={String(draft.workerCount)}
+              onChange={(event) => setDraft({ ...draft, workerCount: Number(event.target.value) })}
+            />
+          </label>
+        </div>
+      </details>
+
+      {isEmbedding && <p className="mu-caption text-mu-text-secondary">{t("memory.provider-embedding-change-hint")}</p>}
+
+      {testResult && (
+        <p className={cn("mu-caption", testResult.ok ? "text-mu-text-secondary" : "text-mu-danger")}>
+          {testResult.ok
+            ? t("memory.provider-test-ok", {
+                latency: Number(testResult.latencyMs),
+                dimensions: testResult.dimensions > 0 ? t("memory.provider-test-dimensions", { dimensions: testResult.dimensions }) : "",
+              })
+            : t("memory.provider-test-failed", {
+                code: testResult.errorCode || "ERROR",
+                message: testResult.errorMessage,
+              })}
+        </p>
+      )}
+
       <div className="flex flex-wrap items-center gap-3">
         <label className="flex items-center gap-2 mu-caption text-mu-text-secondary">
           <input type="checkbox" checked={draft.enabled} onChange={(event) => setDraft({ ...draft, enabled: event.target.checked })} />
           {t("memory.enabled")}
         </label>
-        <label className="flex items-center gap-2 mu-caption text-mu-text-secondary">
-          {t("memory.max-concurrency")}
-          <Input
-            type="number"
-            value={String(draft.maxConcurrency)}
-            onChange={(event) => setDraft({ ...draft, maxConcurrency: Number(event.target.value) })}
-          />
-        </label>
-        <Button variant="neutral" size="sm" className="ml-auto" onClick={save} disabled={update.isPending}>
-          {t("common.save")}
-        </Button>
+        <div className="ml-auto flex items-center gap-2">
+          <Button variant="neutral" size="sm" onClick={() => save(false)} disabled={busy}>
+            {t("common.save")}
+          </Button>
+          <Button size="sm" onClick={() => save(true)} disabled={busy}>
+            {t("memory.provider-save-test")}
+          </Button>
+        </div>
       </div>
     </div>
   );

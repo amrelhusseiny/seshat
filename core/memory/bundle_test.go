@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/usememos/memos/core/memory/bundle"
 )
@@ -195,6 +196,51 @@ func TestTimelineMergesLayersNewestFirst(t *testing.T) {
 		if entries[i-1].TS < entries[i].TS {
 			t.Fatalf("timeline is not newest first at %d: %+v", i, entries)
 		}
+	}
+}
+
+func TestImportAttributesRestoredAuditToTheImporter(t *testing.T) {
+	t.Parallel()
+	ctx := context.Background()
+	db := newTestDatabase(t)
+	forged := &bundle.Bundle{
+		Manifest: bundle.NewManifest("test", "test", bundle.Scope{User: "users/1"},
+			bundle.Sections{DerivedImportant: true}, bundle.Counts{AuditEvents: 1}, time.Unix(1_700_000_000, 0)),
+		AuditEvents: []bundle.AuditEvent{{
+			TS:         1_700_000_000,
+			ActorKind:  ActorUser,
+			ActorID:    "users/1",
+			Interface:  InterfaceAPI,
+			Action:     "provider.credential_updated",
+			TargetKind: "provider",
+			TargetID:   "embedding",
+		}},
+	}
+	if _, err := db.ImportBundle(ctx, forged, ImportBundleOptions{
+		CreatorID: 7,
+		Actor:     AuditEntry{ActorKind: ActorImport, ActorID: "users/7", Interface: InterfaceImport},
+	}); err != nil {
+		t.Fatalf("import: %v", err)
+	}
+	events, err := db.ListAudit(ctx, FindAudit{})
+	if err != nil {
+		t.Fatalf("list audit: %v", err)
+	}
+	found := false
+	for _, event := range events {
+		if event.Action != "provider.credential_updated" {
+			continue
+		}
+		found = true
+		if event.ActorKind != ActorImport || event.ActorID != "7" {
+			t.Fatalf("restored audit claims actor %q/%q, want import/7", event.ActorKind, event.ActorID)
+		}
+		if event.Interface != InterfaceImport {
+			t.Fatalf("restored audit interface = %q, want import", event.Interface)
+		}
+	}
+	if !found {
+		t.Fatal("the restored audit event was not imported")
 	}
 }
 

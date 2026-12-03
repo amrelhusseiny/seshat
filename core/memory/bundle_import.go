@@ -548,10 +548,11 @@ ON CONFLICT(layer, object_id, version) DO NOTHING`,
 	}
 
 	for _, event := range b.AuditEvents {
-		actorID := event.ActorID
-		if b.Manifest.Scope.User != "" && actorID == b.Manifest.Scope.User {
-			actorID = strconv.Itoa(int(opts.CreatorID))
-		}
+		// A bundle is untrusted input, so its audit rows may claim to be any
+		// actor. Attribute restored history to the importer instead of letting
+		// a file forge entries in another person's name.
+		actorKind := ActorImport
+		actorID := strconv.Itoa(int(opts.CreatorID))
 		res, err := tx.ExecContext(ctx, `
 INSERT INTO audit_event (ts, actor_kind, actor_id, interface, action, target_kind,
   target_id, before_hash, after_hash, detail, correlation_id)
@@ -559,8 +560,8 @@ SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
 WHERE NOT EXISTS (
   SELECT 1 FROM audit_event WHERE ts = ? AND action = ? AND target_kind = ?
     AND target_id = ? AND actor_id = ?)`,
-			event.TS, defaultString(event.ActorKind, "import"), actorID,
-			defaultString(event.Interface, "import"), event.Action, event.TargetKind,
+			event.TS, actorKind, actorID,
+			InterfaceImport, event.Action, event.TargetKind,
 			event.TargetID, event.BeforeHash, event.AfterHash, jsonText(event.Detail, "{}"),
 			event.CorrelationID, event.TS, event.Action, event.TargetKind, event.TargetID, actorID)
 		if err != nil {

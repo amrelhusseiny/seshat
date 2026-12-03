@@ -36,6 +36,7 @@ import {
   ReviewDreamProposalRequestSchema,
   ReviewMemoryRequestSchema,
   RunDreamRequestSchema,
+  TestMemoryProviderRequestSchema,
   UpdateDreamConfigRequestSchema,
   UpdateMemoryProviderConfigRequestSchema,
   UpdateMemoryRequestSchema,
@@ -309,6 +310,12 @@ export function useUpdateProviderConfig() {
     mutationFn: async (config: MemoryProviderConfig) =>
       memoryServiceClient.updateMemoryProviderConfig(create(UpdateMemoryProviderConfigRequestSchema, { providerConfig: config })),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: memoryKeys.all }),
+  });
+}
+
+export function useTestMemoryProvider() {
+  return useMutation({
+    mutationFn: async (kind: string) => memoryServiceClient.testMemoryProvider(create(TestMemoryProviderRequestSchema, { kind })),
   });
 }
 

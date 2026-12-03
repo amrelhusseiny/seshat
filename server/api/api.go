@@ -52,6 +52,11 @@ func requestBodyLimit(procedure string) int64 {
 	if procedure == attachmentUploadProcedure || procedure == importMemosProcedure {
 		return uploadRequestLimit
 	}
+	if procedure == memoryImportProcedure {
+		// The handler bounds the decoded bundle; the transport only has to
+		// leave room for base64 expansion.
+		return maxMemoryImportRequestBytes
+	}
 	if _, ok := inlineContentProcedures[procedure]; ok {
 		return MaxAPIRequestBytes
 	}

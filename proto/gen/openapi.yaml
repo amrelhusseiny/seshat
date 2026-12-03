@@ -7403,11 +7403,13 @@ components:
                     format: int32
                 credentialEnv:
                     type: string
-                    description: The name of the environment variable that holds the credential.
+                    description: |-
+                        The name of the environment variable that holds the credential. It is the
+                         fallback when no credential is stored in the interface.
                 credentialSet:
                     readOnly: true
                     type: boolean
-                    description: Output only. Whether that environment variable currently has a value.
+                    description: Output only. Whether a credential is available, from either source.
                 maxConcurrency:
                     type: integer
                     description: The authoritative limit on simultaneous provider calls.
@@ -7450,10 +7452,28 @@ components:
                     allOf:
                         - $ref: '#/components/schemas/MemoryProviderStatus'
                     description: Output only. The last known health of this role.
+                apiKey:
+                    type: string
+                    description: |-
+                        Input only. A credential to save for this role. It is encrypted at rest,
+                         never returned by this API and never included in an export. Empty means
+                         "keep the stored credential"; set clear_api_key to remove it.
+                clearApiKey:
+                    type: boolean
+                    description: |-
+                        Input only. Remove the stored credential. The environment variable named
+                         by credential_env can still supply one.
+                credentialSource:
+                    readOnly: true
+                    type: string
+                    description: |-
+                        Output only. Where the effective credential comes from: "stored",
+                         "environment" or "none".
             description: |-
-                MemoryProviderConfig is one AI role's runtime configuration. Credentials are
-                 never returned or accepted here: credential_env names the environment
-                 variable that holds the key, and credential_set reports whether it is set.
+                MemoryProviderConfig is one AI role's runtime configuration. Non-secret
+                 settings are always visible to an administrator. A credential can be saved
+                 for the instance here: it is encrypted at rest, never returned and never
+                 exported.
         MemoryProviderStatus:
             type: object
             properties:

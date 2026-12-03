@@ -61,7 +61,7 @@ all), and an unknown scope is rejected rather than silently ignored.
 
 | Scope | Allows |
 | --- | --- |
-| `memory:read` | Overview, spaces, sources, search, memories, timeline, jobs, audit, provider config (read), export |
+| `memory:read` | Overview, spaces, sources, search, memories, timeline, jobs, audit, export |
 | `memory:write` | Create, update, review and delete memories; source controls; retry jobs; reconcile; import |
 | `memory:reflect` | Read observations and mental models; resolve or dismiss conflicts |
 | `dream:read` | Dream runs, proposals and the dream schedule |
@@ -116,8 +116,8 @@ may omit `space` from a request; a token limited to several must name one:
 | `POST` | `/api/memory/dream-proposals/{uid}:review` | approve | Apply or reject a proposal |
 | `GET` | `/api/memory/dream-config` | dream read | Schedule |
 | `PATCH` | `/api/memory/dream-config` | execute | Change the schedule |
-| `GET` | `/api/memory/providers` | read | Provider roles and health |
-| `GET` | `/api/memory/providers/{kind}` | read | One role |
+| `GET` | `/api/memory/providers` | read (admin) | Provider roles and health |
+| `GET` | `/api/memory/providers/{kind}` | read (admin) | One role |
 | `PATCH` | `/api/memory/providers/{kind}` | write (admin) | Configure a role |
 | `POST` | `/api/memory/providers/{kind}:test` | write (admin) | Test a role |
 | `POST` | `/api/memory:reconcile` | write | Re-project every canonical object |

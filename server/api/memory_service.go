@@ -3,7 +3,6 @@ package api
 import (
 	"context"
 	"log/slog"
-	"os"
 	"slices"
 	"strings"
 	"time"
@@ -674,6 +673,20 @@ func updateMaskFields(mask string) []string {
 	return fields
 }
 
+// maskIncludes reports whether a field is part of an update. An empty mask
+// means the caller sends the full configuration.
+func maskIncludes(fields []string, field string) bool {
+	if len(fields) == 0 {
+		return true
+	}
+	for _, candidate := range fields {
+		if candidate == field {
+			return true
+		}
+	}
+	return false
+}
+
 // projectMemoryBestEffort schedules a projection after a write. It runs off the
 // request path with a bounded timeout, never returns an error, and drops work
 // rather than delaying the user. The periodic reconciler is the safety net.
@@ -920,8 +933,14 @@ func (s *APIService) ListMemoryProviderConfigs(ctx context.Context, _ *apipb.Lis
 	if err != nil {
 		return nil, err
 	}
-	if _, err := s.requireAuthenticatedUser(ctx); err != nil {
+	user, err := s.requireAuthenticatedUser(ctx)
+	if err != nil {
 		return nil, err
+	}
+	// Provider settings describe instance-wide infrastructure: an endpoint a
+	// regular member has no reason to know, and a credential variable name.
+	if !s.canSeeAllMemory(user) {
+		return nil, status.Error(codes.PermissionDenied, "only an administrator can read provider settings")
 	}
 	configs, err := db.ListProviderConfigs(ctx)
 	if err != nil {
@@ -939,7 +958,7 @@ func (s *APIService) ListMemoryProviderConfigs(ctx context.Context, _ *apipb.Lis
 		ProviderConfigs: make([]*apipb.MemoryProviderConfig, 0, len(configs)),
 	}
 	for _, config := range configs {
-		response.ProviderConfigs = append(response.ProviderConfigs, convertMemoryProviderConfigFromStore(config, byKind[config.Kind]))
+		response.ProviderConfigs = append(response.ProviderConfigs, convertMemoryProviderConfigFromStore(ctx, db, config, byKind[config.Kind]))
 	}
 	return response, nil
 }
@@ -953,8 +972,12 @@ func (s *APIService) GetMemoryProviderConfig(ctx context.Context, req *apipb.Get
 	if err != nil {
 		return nil, err
 	}
-	if _, err := s.requireAuthenticatedUser(ctx); err != nil {
+	user, err := s.requireAuthenticatedUser(ctx)
+	if err != nil {
 		return nil, err
+	}
+	if !s.canSeeAllMemory(user) {
+		return nil, status.Error(codes.PermissionDenied, "only an administrator can read provider settings")
 	}
 	kind, err := parseProviderKind(req.Kind)
 	if err != nil {
@@ -977,7 +1000,7 @@ func (s *APIService) GetMemoryProviderConfig(ctx context.Context, req *apipb.Get
 			status = candidate
 		}
 	}
-	return convertMemoryProviderConfigFromStore(config, status), nil
+	return convertMemoryProviderConfigFromStore(ctx, db, config, status), nil
 }
 
 // UpdateMemoryProviderConfig saves one role's non-secret settings.
@@ -1011,12 +1034,30 @@ func (s *APIService) UpdateMemoryProviderConfig(ctx context.Context, req *apipb.
 		return nil, status.Error(codes.NotFound, "provider config not found")
 	}
 	updated := *existing
-	applyProviderConfigFields(&updated, req.ProviderConfig, updateMaskFields(req.UpdateMask))
-	if _, err := db.UpdateProviderConfig(ctx, updated, memory.AuditEntry{
+	fields := updateMaskFields(req.UpdateMask)
+	audit := memory.AuditEntry{
 		ActorKind: memory.ActorUser,
 		ActorID:   userIDString(user),
 		Interface: s.memoryInterface(ctx),
-	}); err != nil {
+	}
+	applyProviderConfigFields(&updated, req.ProviderConfig, fields)
+	// Reject an invalid form before touching the credential: otherwise a
+	// failed save would still replace the key the running provider uses.
+	if err := memory.ValidateProviderConfig(updated); err != nil {
+		return nil, status.Errorf(codes.InvalidArgument, "failed to update provider config: %v", err)
+	}
+	// Save the credential before enabling or reconfiguring the role: workers
+	// start as soon as the configuration commits and must find it in place.
+	if maskIncludes(fields, "api_key") && strings.TrimSpace(req.ProviderConfig.ApiKey) != "" {
+		if err := db.SetProviderSecret(ctx, kind, req.ProviderConfig.ApiKey, audit); err != nil {
+			return nil, status.Errorf(codes.InvalidArgument, "failed to save the credential: %v", err)
+		}
+	} else if maskIncludes(fields, "clear_api_key") && req.ProviderConfig.ClearApiKey {
+		if err := db.ClearProviderSecret(ctx, kind, audit); err != nil {
+			return nil, status.Errorf(codes.Internal, "failed to remove the credential: %v", err)
+		}
+	}
+	if _, err := db.UpdateProviderConfig(ctx, updated, audit); err != nil {
 		return nil, status.Errorf(codes.InvalidArgument, "failed to update provider config: %v", err)
 	}
 	saved, err := db.GetProviderConfig(ctx, kind)
@@ -1033,7 +1074,7 @@ func (s *APIService) UpdateMemoryProviderConfig(ctx context.Context, req *apipb.
 			status = candidate
 		}
 	}
-	return convertMemoryProviderConfigFromStore(saved, status), nil
+	return convertMemoryProviderConfigFromStore(ctx, db, saved, status), nil
 }
 
 // TestMemoryProvider proves a configuration with one small request.
@@ -1172,10 +1213,12 @@ func applyProviderConfigFields(target *memory.ProviderConfig, source *apipb.Memo
 	}
 }
 
-func convertMemoryProviderConfigFromStore(config *memory.ProviderConfig, status *memory.ProviderStatus) *apipb.MemoryProviderConfig {
-	credentialSet := false
-	if config.CredentialEnv != "" {
-		credentialSet = os.Getenv(config.CredentialEnv) != ""
+func convertMemoryProviderConfigFromStore(ctx context.Context, db *memory.Database, config *memory.ProviderConfig, status *memory.ProviderStatus) *apipb.MemoryProviderConfig {
+	credentialSource, err := db.CredentialSource(ctx, config.Kind)
+	if err != nil {
+		// The role is still readable; the interface will simply not claim a
+		// credential it could not check.
+		credentialSource = memory.CredentialSourceNone
 	}
 	return &apipb.MemoryProviderConfig{
 		Kind:              string(config.Kind),
@@ -1184,7 +1227,7 @@ func convertMemoryProviderConfigFromStore(config *memory.ProviderConfig, status 
 		Model:             config.Model,
 		Dimensions:        int32(config.Dimensions),
 		CredentialEnv:     config.CredentialEnv,
-		CredentialSet:     credentialSet,
+		CredentialSet:     credentialSource != memory.CredentialSourceNone,
 		MaxConcurrency:    int32(config.MaxConcurrency),
 		RequestsPerMinute: int32(config.RequestsPerMinute),
 		BatchSize:         int32(config.BatchSize),
@@ -1194,6 +1237,7 @@ func convertMemoryProviderConfigFromStore(config *memory.ProviderConfig, status 
 		Enabled:           config.Enabled,
 		Generation:        config.Generation,
 		Status:            convertMemoryProviderStatusFromStore(status),
+		CredentialSource:  credentialSource,
 	}
 }
 

@@ -93,6 +93,12 @@ func TestHTTPCompatibility(t *testing.T) {
 				require.JSONEq(t, want.Body, got.Body)
 				want.Body, got.Body = "", ""
 			}
+			// Global hardening headers are asserted in TestSecurityHeaders;
+			// these snapshots predate them.
+			for _, name := range globalSecurityHeaderNames {
+				want.Header.Del(name)
+				got.Header.Del(name)
+			}
 			require.Equal(t, want, got)
 		})
 	}

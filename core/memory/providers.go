@@ -5,6 +5,7 @@ import (
 	"crypto/sha256"
 	"database/sql"
 	"encoding/hex"
+	"net/url"
 	"os"
 	"strconv"
 	"strings"
@@ -56,6 +57,9 @@ type ProviderConfig struct {
 	Enabled           bool
 	Generation        int64
 	UpdatedTs         int64
+	// CredentialVersion changes whenever the stored credential changes. It is
+	// not exposed; it lets a running worker notice a new key without a restart.
+	CredentialVersion int64
 }
 
 // ProviderStatus is the last known health of a provider role.
@@ -72,7 +76,8 @@ type ProviderStatus struct {
 const providerConfigSelect = `
 SELECT kind, provider, base_url, model, dimensions, credential_env, max_concurrency,
   requests_per_minute, batch_size, timeout_seconds, max_retries, worker_count,
-  enabled, generation, updated_ts
+  enabled, generation, updated_ts,
+  COALESCE((SELECT updated_ts FROM provider_secret WHERE provider_secret.kind = provider_config.kind), 0)
 FROM provider_config`
 
 // EnsureProviderDefaults inserts a disabled row for every provider role. AI is
@@ -142,7 +147,7 @@ func scanProviderConfig(row rowScanner) (*ProviderConfig, error) {
 	if err := row.Scan(&kind, &config.Provider, &config.BaseURL, &config.Model, &config.Dimensions,
 		&config.CredentialEnv, &config.MaxConcurrency, &config.RequestsPerMinute, &config.BatchSize,
 		&config.TimeoutSeconds, &config.MaxRetries, &config.WorkerCount, &enabled,
-		&config.Generation, &config.UpdatedTs); err != nil {
+		&config.Generation, &config.UpdatedTs, &config.CredentialVersion); err != nil {
 		return nil, err
 	}
 	config.Kind = ProviderKind(kind)
@@ -243,6 +248,14 @@ WHERE kind = ?`,
 	return updated, nil
 }
 
+// ValidateProviderConfig reports whether a provider configuration is
+// internally consistent. Callers that must write another row first, such as
+// the credential a configuration depends on, validate here before they touch
+// anything, so a rejected form cannot change half its state.
+func ValidateProviderConfig(config ProviderConfig) error {
+	return validateProviderConfig(config)
+}
+
 func validateProviderConfig(config ProviderConfig) error {
 	switch config.Provider {
 	case "", provider.FakeProviderName, provider.OpenAICompatibleProviderName:
@@ -253,8 +266,13 @@ func validateProviderConfig(config ProviderConfig) error {
 		if config.Provider == "" || config.Model == "" {
 			return errors.New("an enabled provider needs a provider type and a model")
 		}
-		if config.Provider == provider.OpenAICompatibleProviderName && config.BaseURL == "" {
-			return errors.New("an enabled openai compatible provider needs a base url")
+		if config.Provider == provider.OpenAICompatibleProviderName {
+			if config.BaseURL == "" {
+				return errors.New("an enabled openai compatible provider needs a base url")
+			}
+			if err := validateProviderBaseURL(config.BaseURL); err != nil {
+				return err
+			}
 		}
 	}
 	if config.MaxConcurrency < 1 || config.MaxConcurrency > 32 {
@@ -280,6 +298,26 @@ func validateProviderConfig(config ProviderConfig) error {
 	}
 	if len(config.CredentialEnv) > 128 {
 		return errors.New("credential environment variable name is too long")
+	}
+	return nil
+}
+
+func validateProviderBaseURL(raw string) error {
+	parsed, err := url.Parse(raw)
+	if err != nil {
+		return errors.New("base url is not a valid URL")
+	}
+	if parsed.Scheme != "http" && parsed.Scheme != "https" {
+		return errors.New("base url must start with http:// or https://")
+	}
+	if parsed.Host == "" {
+		return errors.New("base url needs a host")
+	}
+	if parsed.User != nil {
+		return errors.New("base url must not embed a username or password; use the API key field")
+	}
+	if parsed.Fragment != "" {
+		return errors.New("base url must not contain a fragment")
 	}
 	return nil
 }
@@ -339,8 +377,9 @@ WHERE s.status = 'active' AND s.include_in_memory = 1`)
 	return nil
 }
 
-// ProviderSettings resolves non-secret configuration and the credential from
-// the environment into provider settings.
+// ProviderSettings resolves non-secret configuration and the credential into
+// provider settings. A credential saved in the interface wins over the
+// environment variable named by credential_env.
 func (d *Database) ProviderSettings(ctx context.Context, kind ProviderKind) (*provider.Settings, error) {
 	config, err := d.GetProviderConfig(ctx, kind)
 	if err != nil {
@@ -352,8 +391,11 @@ func (d *Database) ProviderSettings(ctx context.Context, kind ProviderKind) (*pr
 	if !config.Enabled {
 		return nil, nil
 	}
-	apiKey := ""
-	if config.CredentialEnv != "" {
+	apiKey, err := d.providerSecret(ctx, kind)
+	if err != nil {
+		return nil, errors.Wrapf(err, "resolve credential for %s", kind)
+	}
+	if apiKey == "" && config.CredentialEnv != "" {
 		apiKey = os.Getenv(config.CredentialEnv)
 	}
 	return &provider.Settings{

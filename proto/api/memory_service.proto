@@ -776,9 +776,10 @@ message ReconcileMemorySourcesResponse {
   int32 failed_count = 4;
 }
 
-// MemoryProviderConfig is one AI role's runtime configuration. Credentials are
-// never returned or accepted here: credential_env names the environment
-// variable that holds the key, and credential_set reports whether it is set.
+// MemoryProviderConfig is one AI role's runtime configuration. Non-secret
+// settings are always visible to an administrator. A credential can be saved
+// for the instance here: it is encrypted at rest, never returned and never
+// exported.
 message MemoryProviderConfig {
   // The role: "embedding", "extraction" or "dream".
   string kind = 1 [(google.api.field_behavior) = IDENTIFIER];
@@ -796,10 +797,11 @@ message MemoryProviderConfig {
   // model's own size.
   int32 dimensions = 5;
 
-  // The name of the environment variable that holds the credential.
+  // The name of the environment variable that holds the credential. It is the
+  // fallback when no credential is stored in the interface.
   string credential_env = 6;
 
-  // Output only. Whether that environment variable currently has a value.
+  // Output only. Whether a credential is available, from either source.
   bool credential_set = 7 [(google.api.field_behavior) = OUTPUT_ONLY];
 
   // The authoritative limit on simultaneous provider calls.
@@ -831,6 +833,19 @@ message MemoryProviderConfig {
 
   // Output only. The last known health of this role.
   MemoryProviderStatus status = 16 [(google.api.field_behavior) = OUTPUT_ONLY];
+
+  // Input only. A credential to save for this role. It is encrypted at rest,
+  // never returned by this API and never included in an export. Empty means
+  // "keep the stored credential"; set clear_api_key to remove it.
+  string api_key = 20;
+
+  // Input only. Remove the stored credential. The environment variable named
+  // by credential_env can still supply one.
+  bool clear_api_key = 21;
+
+  // Output only. Where the effective credential comes from: "stored",
+  // "environment" or "none".
+  string credential_source = 22 [(google.api.field_behavior) = OUTPUT_ONLY];
 }
 
 // MemoryProviderStatus is the last known health of one provider role.
