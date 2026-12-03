@@ -20,7 +20,7 @@ import { userKeys } from "@/hooks/useUserQueries";
 import { buildMemoCommentsFilter, buildMemoNamesFilter } from "@/lib/cel-filter";
 import { DEFAULT_LIST_MEMOS_PAGE_SIZE } from "@/lib/constants";
 import { shouldRetry } from "@/lib/query-client";
-import type { ListMemosRequest, ListMemosResponse, Memo, Reaction } from "@/types/proto/api/memo_service_pb";
+import type { ListMemosRequest, ListMemosResponse, Memo } from "@/types/proto/api/memo_service_pb";
 import { ListMemosRequestSchema, MemoSchema } from "@/types/proto/api/memo_service_pb";
 
 // Query keys factory for consistent cache management
@@ -193,19 +193,6 @@ function patchMemoInCollectionQueries(queryClient: QueryClient, update: MemoPatc
   queryClient.setQueriesData<unknown>({ queryKey: memoKeys.all }, (data: unknown) =>
     isMemo(data) ? data : mapMemoCollection(data, (memos) => patchMemos(memos, update)),
   );
-}
-
-/** Updates reactions wherever a memo is cached without replacing its other fields. */
-export function updateMemoReactions(queryClient: QueryClient, name: string, update: (reactions: Reaction[]) => Reaction[]) {
-  const current = findMemoRecord(queryClient, name);
-  if (!current) return;
-  const reactions = update(current.reactions);
-  const patch = (memo: Memo) => (memo.name === name ? { ...memo, reactions } : memo);
-  for (const root of MEMO_QUERY_ROOTS) {
-    queryClient.setQueriesData<unknown>({ queryKey: root }, (data: unknown) =>
-      isMemo(data) ? patch(data) : mapMemoCollection(data, (memos) => memos.map(patch)),
-    );
-  }
 }
 
 /**

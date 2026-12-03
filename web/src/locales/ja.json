@@ -453,8 +453,6 @@
     "connections": "接続",
     "on-this-memo": "このメモについて",
     "parent-memo": "親メモ",
-    "add-reaction": "リアクションを追加",
-    "remove-reaction": "反応を取り除く",
     "full-width": "全幅表示",
     "full-width-auto-hint": "自動レイアウトでは常に幅いっぱいに表示します。",
     "include-comments": "コメントを含める",

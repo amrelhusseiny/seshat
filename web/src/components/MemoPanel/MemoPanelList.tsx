@@ -40,9 +40,9 @@ export interface MemoPanelListProps {
 }
 
 /**
- * A selection's memos as the ordinary memo cards, so editing, reactions and comments behave
- * exactly as on Home, ending with a quiet "new memo" row that expands into the editor in place,
- * the way journals append at the end of a day.
+ * A selection's memos as the ordinary memo cards, so editing and comments behave exactly as on
+ * Home, ending with a quiet "new memo" row that expands into the editor in place, the way
+ * journals append at the end of a day.
  */
 export function MemoPanelList({ memos, selectionKey, timeDisplay, emptyText, compose }: MemoPanelListProps) {
   const t = useTranslate();
@@ -58,15 +58,9 @@ export function MemoPanelList({ memos, selectionKey, timeDisplay, emptyText, com
   }, [composing, onComposingChange]);
 
   const contents = useMemo(() => memos.map((memo) => memo.content), [memos]);
-  // A mixed-author selection shows each card's creator; resolve them with the reactors in one batch.
+  // A mixed-author selection shows each card's creator; resolve them in one batch.
   const showCreator = !creatorUsername;
-  const userNames = useMemo(
-    () =>
-      Array.from(
-        new Set(memos.flatMap((memo) => [...(showCreator ? [memo.creator] : []), ...memo.reactions.map((reaction) => reaction.creator)])),
-      ),
-    [memos, showCreator],
-  );
+  const userNames = useMemo(() => Array.from(new Set(memos.flatMap((memo) => (showCreator ? [memo.creator] : [])))), [memos, showCreator]);
 
   return (
     <NewMemoProvider>

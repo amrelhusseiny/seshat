@@ -98,7 +98,7 @@ When text generation is configured, the `#` picker also offers **Suggest tags wi
 
 ### Presentation: in a card, inline, hosted
 
-- **In a card** (`frameless`): the card is the frame, so the session has no background, border or padding of its own outside focus mode. `MemoView` flips its body into the session by name and keeps its header, frame and reactions mounted.
+- **In a card** (`frameless`): the card is the frame, so the session has no background, border or padding of its own outside focus mode. `MemoView` flips its body into the session by name and keeps its header and frame mounted.
 - **Inline** (Home, panels): the session brings its own frame. The ＋ menu offers focus mode, which expands it over the page; the exit button minimizes it back.
 - **Hosted** (`onFocusModeExit`): a host presents the session full-screen and owns that frame (`contexts/GlobalMemoEditorContext.tsx`). It mounts straight into focus mode and exits by calling back to dismiss the host.
 - **Asked to start expanded** (`initialFocusMode`): a card's Focus Mode action mounts the same inline session already in focus mode; the exit button still minimizes it back into the card, so no host is involved.

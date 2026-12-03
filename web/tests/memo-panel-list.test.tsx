@@ -31,7 +31,7 @@ vi.mock("@/hooks/useDevicePreferences", () => ({ useDevicePreferences: () => ({ 
 vi.mock("@/utils/i18n", () => ({ useTranslate: () => (key: string) => key }));
 
 const memos = [
-  create(MemoSchema, { name: "memos/a", creator: "users/alice", pinned: true, reactions: [{ creator: "users/carol" }] }),
+  create(MemoSchema, { name: "memos/a", creator: "users/alice", pinned: true }),
   create(MemoSchema, { name: "memos/b", creator: "users/bob" }),
 ];
 
@@ -45,7 +45,7 @@ describe("memo panel list", () => {
     mocks.creatorUsername = undefined;
     render(<MemoPanelList memos={memos} selectionKey="2026-09-24" />);
     expect(mocks.cards.map((card) => card.showCreator)).toEqual([true, true]);
-    expect(mocks.userNames).toEqual(["users/alice", "users/carol", "users/bob"]);
+    expect(mocks.userNames).toEqual(["users/alice", "users/bob"]);
   });
 
   it("does not honor other people's pins in a mixed-author selection", () => {
@@ -61,7 +61,7 @@ describe("memo panel list", () => {
       [false, true],
       [false, true],
     ]);
-    expect(mocks.userNames).toEqual(["users/carol"]);
+    expect(mocks.userNames).toEqual([]);
   });
 
   it("says the selection is empty instead of showing a blank panel", () => {

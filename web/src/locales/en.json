@@ -668,9 +668,7 @@
       "public-description": "Anyone, even signed out",
       "space": "Members",
       "space-description": "Everyone in {{space}}"
-    },
-    "add-reaction": "Add reaction",
-    "remove-reaction": "Remove reaction"
+    }
   },
   "message": {
     "archived-successfully": "Archived successfully",

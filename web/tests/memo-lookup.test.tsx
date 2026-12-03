@@ -10,7 +10,7 @@ vi.mock("@/connect", () => ({ memoServiceClient: api }));
 
 import { memoKeys, useMemoLookup } from "@/hooks/useMemoQueries";
 
-const memo = (name: string) => ({ name, content: name, relations: [], reactions: [] });
+const memo = (name: string) => ({ name, content: name, relations: [] });
 
 const setup = () => {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });

@@ -556,8 +556,6 @@
       "space": "Medlemer",
       "space-description": "Alle i {{space}}"
     },
-    "add-reaction": "Legg til reaksjon",
-    "remove-reaction": "Fjern reaksjon",
     "full-width": "Full breidd",
     "full-width-auto-hint": "Automatisk oppsett brukar alltid heile breidda.",
     "include-comments": "Inkluder kommentarar",

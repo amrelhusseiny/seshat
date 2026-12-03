@@ -33,7 +33,6 @@ const ATTACHMENT_SECTION_GAP = 8;
 const AUDIO_ATTACHMENT_ROW_HEIGHT = 92;
 const DOCUMENT_ATTACHMENT_ROW_HEIGHT = 64;
 
-const REACTION_ROW_HEIGHT = 28;
 const COMMENT_PREVIEW_HEADER_HEIGHT = 20;
 const COMMENT_PREVIEW_ROW_HEIGHT = 44;
 const COMMENT_PREVIEW_VERTICAL_PADDING = 20;
@@ -105,14 +104,6 @@ export const estimateMemoCardHeight = (memo: Memo, { columnWidth, commentsCollap
   const attachmentHeight = estimateAttachmentSectionHeight(filterInlineManagedAttachments(content, memo.attachments ?? []), columnWidth);
   const bodyHeight = contentHeight + attachmentHeight + (contentHeight > 0 && attachmentHeight > 0 ? CARD_SECTION_GAP : 0);
   const compactBodyHeight = bodyHeight > CLAMP_TRIGGER_HEIGHT_PX ? CLAMP_PREVIEW_HEIGHT_PX + SHOW_MORE_BUTTON_HEIGHT : bodyHeight;
-  const reactionHeight = (memo.reactions ?? []).length > 0 ? CARD_SECTION_GAP + REACTION_ROW_HEIGHT : 0;
 
-  return (
-    CARD_VERTICAL_PADDING +
-    CARD_HEADER_HEIGHT +
-    CARD_SECTION_GAP +
-    compactBodyHeight +
-    reactionHeight +
-    estimateStripHeight(memo, commentsCollapsed)
-  );
+  return CARD_VERTICAL_PADDING + CARD_HEADER_HEIGHT + CARD_SECTION_GAP + compactBodyHeight + estimateStripHeight(memo, commentsCollapsed);
 };

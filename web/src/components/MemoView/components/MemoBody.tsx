@@ -11,7 +11,6 @@ import { cn } from "@/lib/utils";
 import { useTranslate } from "@/utils/i18n";
 import { filterInlineManagedAttachments } from "@/utils/managed-attachment";
 import { canManageMemo } from "@/utils/user";
-import { MemoReactionListView } from "../../MemoReactionListView";
 import { useMemoHandlers } from "../hooks";
 import { useMemoViewContext } from "../MemoViewContext";
 import type { MemoBodyProps } from "../types";
@@ -58,9 +57,9 @@ const MemoBody: React.FC<MemoBodyProps> = ({ compact, showCreator }) => {
   const { visual, audio, docs } = useMemo(() => separateAttachments(attachmentOnlyItems), [attachmentOnlyItems]);
 
   // Editing takes the body's place inside the card's own frame: the session brings its
-  // attachments, metadata and toolbar, so the read-only rows and reactions step aside.
-  // Its timestamp row stands in for the header, leading with the creator when the
-  // header would have shown one.
+  // attachments, metadata and toolbar, so the read-only rows step aside. Its timestamp
+  // row stands in for the header, leading with the creator when the header would have
+  // shown one.
   if (isEditing) {
     return (
       <div data-slot="memo-body" className="w-full">
@@ -88,8 +87,7 @@ const MemoBody: React.FC<MemoBodyProps> = ({ compact, showCreator }) => {
             blurred && !showBlurredContent && "blur-lg transition-all duration-200",
           )}
         >
-          {/* Compact bounds the whole body — attachments included — behind one Show more.
-              Reactions stay outside so they never hide under the fade. */}
+          {/* Compact bounds the whole body — attachments included — behind one Show more. */}
           <ClampedSection enabled={Boolean(compact)}>
             {/* A memo of attachments alone has no text: an empty editor would still take a line and a gap. */}
             {hasText && (
@@ -119,8 +117,6 @@ const MemoBody: React.FC<MemoBodyProps> = ({ compact, showCreator }) => {
 
         {blurred && !showBlurredContent && <BlurOverlay onClick={toggleBlurVisibility} />}
       </div>
-
-      <MemoReactionListView memo={memo} reactions={memo.reactions} />
     </div>
   );
 };

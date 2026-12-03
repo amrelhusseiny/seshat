@@ -9,14 +9,12 @@ const mockState = vi.hoisted(() => ({
     content: "",
     relations: [],
     attachments: [],
-    reactions: [] as Array<{ reactionType: string; creator: string }>,
   },
   blurred: false,
   showBlurredContent: false,
   isEditing: false,
   editorFocusMode: false,
   toggleBlurVisibility: vi.fn(),
-  reactionClick: vi.fn(),
 }));
 
 vi.mock("@/utils/i18n", () => ({
@@ -47,15 +45,6 @@ vi.mock("@/components/MemoMetadata", () => ({
   MemoMetadataRows: () => null,
 }));
 
-vi.mock("@/components/MemoReactionListView", () => ({
-  MemoReactionListView: ({ memo }: { memo: { reactions: unknown[] } }) =>
-    memo.reactions.length > 0 ? (
-      <button type="button" aria-label="memo-reaction" onClick={mockState.reactionClick}>
-        Reaction
-      </button>
-    ) : null,
-}));
-
 vi.mock("@/components/MemoView/hooks", () => ({
   useMemoHandlers: () => ({
     handleMemoContentClick: vi.fn(),
@@ -78,12 +67,11 @@ vi.mock("@/components/MemoView/MemoViewContext", () => ({
   }),
 }));
 
-const createMemo = (content: string, reactions: Array<{ reactionType: string; creator: string }> = []) => ({
+const createMemo = (content: string) => ({
   name: "memos/1",
   content,
   relations: [],
   attachments: [],
-  reactions,
 });
 
 afterEach(() => {
@@ -92,7 +80,6 @@ afterEach(() => {
   mockState.isEditing = false;
   mockState.editorFocusMode = false;
   mockState.toggleBlurVisibility.mockReset();
-  mockState.reactionClick.mockReset();
   vi.restoreAllMocks();
 });
 
@@ -175,22 +162,5 @@ describe("<MemoBody /> compact body clamp", () => {
 
     expect(memoBody).not.toBeNull();
     expect(memoBody).toHaveClass("relative", "w-full");
-  });
-
-  it("keeps reactions interactive while sensitive content is blurred", () => {
-    mockState.blurred = true;
-    mockState.memo = createMemo("sensitive content", [{ reactionType: "👍", creator: "users/alice" }]);
-
-    render(<MemoBody compact={false} />);
-
-    const reaction = screen.getByRole("button", { name: "memo-reaction" });
-    const blurredContent = screen.getByText("sensitive content").closest(".blur-lg");
-
-    expect(blurredContent).not.toBeNull();
-    expect(blurredContent).not.toContainElement(reaction);
-    expect(reaction.closest('[data-slot="memo-body"]')).toBeNull();
-
-    fireEvent.click(reaction);
-    expect(mockState.reactionClick).toHaveBeenCalledOnce();
   });
 });

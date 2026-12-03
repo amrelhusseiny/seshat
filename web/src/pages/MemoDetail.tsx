@@ -230,9 +230,7 @@ const MemoDetail = () => {
   const contentHidden = isMemoBlurred(displayMemo, userTagsSetting) && !showBlurredContent;
   const parentBlurred = !!parentMemo && isMemoBlurred(parentMemo, userTagsSetting);
   const mentionResolutionContents = [displayMemo.content, ...comments.map((comment) => comment.content)];
-  const userResolutionNames = Array.from(
-    new Set([displayMemo, ...comments].flatMap((item) => [item.creator, ...(item.reactions ?? []).map((reaction) => reaction.creator)])),
-  );
+  const userResolutionNames = Array.from(new Set([displayMemo, ...comments].map((item) => item.creator)));
   return (
     <div className="mx-auto w-full max-w-2xl">
       <MentionResolutionProvider contents={mentionResolutionContents} userNames={userResolutionNames}>

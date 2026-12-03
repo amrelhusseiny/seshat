@@ -265,15 +265,7 @@ const PagedMemoList = (props: Props) => {
   // Stable reference so MentionResolutionProvider's memo (keyed on the array) actually holds.
   const contents = useMemo(() => displayMemoList.map((memo) => memo.content), [displayMemoList]);
   const userNames = useMemo(
-    () =>
-      Array.from(
-        new Set(
-          displayMemoList.flatMap((memo) => [
-            ...(props.showCreator ? [memo.creator] : []),
-            ...(memo.reactions ?? []).map((reaction) => reaction.creator),
-          ]),
-        ),
-      ),
+    () => Array.from(new Set(displayMemoList.flatMap((memo) => (props.showCreator ? [memo.creator] : [])))),
     [props.showCreator, displayMemoList],
   );
 

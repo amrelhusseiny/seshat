@@ -1,5 +1,5 @@
 import { Badge, Button, buttonClasses, Popover, Tooltip } from "@usememos/ui";
-import { Edit3Icon, Maximize2Icon, SmilePlusIcon } from "lucide-react";
+import { Edit3Icon, Maximize2Icon } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 import RelativeTime from "@/components/RelativeTime";
 import { useNewMemo } from "@/contexts/NewMemoContext";
@@ -11,7 +11,6 @@ import type { User } from "@/types/proto/api/user_service_pb";
 import { useTranslate } from "@/utils/i18n";
 import { getVisibilityOption } from "@/utils/memo";
 import MemoActionMenu from "../../MemoActionMenu";
-import { ReactionSelector } from "../../MemoReactionListView";
 import UserAvatar from "../../UserAvatar";
 import VisibilityIcon from "../../VisibilityIcon";
 import { MEMO_TIME_CONTROL_CLASSES } from "../constants";
@@ -26,7 +25,7 @@ const MEMO_HEADER_ACTION_CLASSES = buttonClasses({ variant: "ghost", size: "sm",
 const MemoHeader: React.FC<MemoHeaderProps> = ({ cardRef, timeDisplay = "relative", showCreator, showVisibility, showSpace }) => {
   const t = useTranslate();
 
-  const { memo, creator, currentUser, parentPage, isArchived, readonly, isEditing, openEditor } = useMemoViewContext();
+  const { memo, creator, parentPage, isArchived, readonly, isEditing, openEditor } = useMemoViewContext();
   const location = useLocation();
   const { createTime, updateTime, displayTime: memoDisplayTime, isDisplayingUpdatedTime, relativeTimeFormat } = useMemoViewDerived();
   const { newMemoName } = useNewMemo();
@@ -59,9 +58,9 @@ const MemoHeader: React.FC<MemoHeaderProps> = ({ cardRef, timeDisplay = "relativ
 
   // While the card edits in place, the session's timestamp row is the header: the body
   // hands it the identity (`CreatorDisplay`) to lead with, and the time, visibility and
-  // Space show once, in their editable form. Reacting or opening the action menu makes no
-  // sense mid-edit, and the "new" mark is for finding the memo in the list, not for the
-  // person editing it.
+  // Space show once, in their editable form. Opening the action menu makes no sense
+  // mid-edit, and the "new" mark is for finding the memo in the list, not for the person
+  // editing it.
   if (isEditing) return null;
 
   return (
@@ -111,13 +110,6 @@ const MemoHeader: React.FC<MemoHeaderProps> = ({ cardRef, timeDisplay = "relativ
               <Tooltip.Popup>{t("editor.focus-mode")}</Tooltip.Popup>
             </Tooltip.Root>
           </>
-        )}
-
-        {currentUser && !isArchived && (
-          // On desktop the picker's trigger shows only while the card is engaged or the picker is open.
-          <span className="flex sm:hidden sm:group-hover:flex sm:group-focus-within:flex sm:has-[[data-popup-open]]:flex">
-            <ReactionSelector memo={memo} trigger={<Button variant="ghost" size="sm" icon={<SmilePlusIcon />} />} />
-          </span>
         )}
 
         {showVisibility && memo.visibility !== Visibility.PRIVATE && (

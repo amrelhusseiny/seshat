@@ -559,9 +559,7 @@
       "public-description": "যে কেউ, সাইন-আউট অবস্থাতেও",
       "space": "সদস্য",
       "space-description": "{{space}}-এর সবাই"
-    },
-    "add-reaction": "প্রতিক্রিয়া যোগ করুন",
-    "remove-reaction": "প্রতিক্রিয়া সরান"
+    }
   },
   "message": {
     "archived-successfully": "সফলভাবে আর্কাইভ করা হয়েছে",
