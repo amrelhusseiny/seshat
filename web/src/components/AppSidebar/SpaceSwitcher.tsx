@@ -99,7 +99,16 @@ const PlaceGlyph = ({ icon }: { icon?: Space_Icon }) => (
  * Explore (everyone's), then your Spaces. A selected creator or Space names the title instead.
  * The account lives in the sidebar's footer.
  */
-function SpaceSwitcher({ className, size = "md" }: { className?: string; size?: "md" | "header" }) {
+function SpaceSwitcher({
+  className,
+  size = "md",
+  compact = false,
+}: {
+  className?: string;
+  size?: "md" | "header";
+  /** The minimized rail's square mark: the places menu is intact, the name and chevron are not. */
+  compact?: boolean;
+}) {
   const t = useTranslate();
   const location = useLocation();
   const currentUser = useCurrentUser();
@@ -158,6 +167,8 @@ function SpaceSwitcher({ className, size = "md" }: { className?: string; size?: 
     setOpen(next);
     if (!next) return;
     void preloadCreateSpaceDialog();
+    // The minimized rail is narrower than the panel; its menu keeps the panel's own width.
+    if (compact) return;
     const width = measureSidebarPanelWidth(triggerRef.current);
     if (width) setMenuWidth(width);
   };
@@ -171,11 +182,21 @@ function SpaceSwitcher({ className, size = "md" }: { className?: string; size?: 
           title={triggerLabel}
           className={cn(
             "seshat-brand-trigger text-start transition-colors hover:bg-mu-hover/65 border border-transparent mu-focus focus-visible:border-mu-focus",
-            sidebarSurfaceVariants({ role: size === "header" ? "headerBrand" : "mobileBrand" }),
+            sidebarSurfaceVariants({
+              role: compact ? "minimizedBrand" : size === "header" ? "headerBrand" : "mobileBrand",
+            }),
             className,
           )}
         >
-          {showBrand ? (
+          {compact ? (
+            showBrand ? (
+              <SeshatLogo size="header" collapsed />
+            ) : creatorUsername && !selectedSpaceName ? (
+              <CreatorAvatar avatarUrl={selectedCreator?.avatarUrl} name={creatorLabel} size="header" />
+            ) : (
+              <PlaceGlyph icon={selectedSpace?.icon} />
+            )
+          ) : showBrand ? (
             <SeshatLogo size={size} />
           ) : (
             <IdentityLabel
@@ -211,10 +232,12 @@ function SpaceSwitcher({ className, size = "md" }: { className?: string; size?: 
               }
             />
           )}
-          <ChevronsUpDownIcon
-            aria-hidden="true"
-            className={cn(size === "header" ? "mu-icon-xs" : "mu-icon-sm", "shrink-0 text-mu-text-secondary/70")}
-          />
+          {!compact && (
+            <ChevronsUpDownIcon
+              aria-hidden="true"
+              className={cn(size === "header" ? "mu-icon-xs" : "mu-icon-sm", "shrink-0 text-mu-text-secondary/70")}
+            />
+          )}
         </Popover.Trigger>
         {/* One plain list at the sidebar's 28px row height. It has no scroll area of its own: a long
             list of Spaces grows the panel, and only a short window scrolls the whole of it. */}

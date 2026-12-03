@@ -1,3 +1,4 @@
+import { useDirection } from "@base-ui/react/direction-provider";
 import { Button, Drawer, Tooltip } from "@usememos/ui";
 import {
   ArchiveIcon,
@@ -13,6 +14,8 @@ import {
   type LucideIcon,
   MapIcon,
   MenuIcon,
+  PanelLeftCloseIcon,
+  PanelLeftOpenIcon,
   PaperclipIcon,
   SearchIcon,
   SquarePenIcon,
@@ -411,32 +414,202 @@ const GlobalNavigation = () => {
   );
 };
 
-const AppSidebar = ({ className }: { className?: string }) => {
-  const { canOpen: canCompose, openEditor } = useGlobalMemoEditor();
+type TooltipSide = "left" | "right";
+
+interface MiniNavPillProps {
+  label: string;
+  icon: LucideIcon;
+  to?: string;
+  onClick?: () => void;
+  active?: boolean;
+  side: TooltipSide;
+}
+
+/**
+ * A single destination in the minimized rail: the same 28px pill as the open navigator, with its
+ * label in a tooltip instead of a growing text track.
+ */
+const MiniNavPill = ({ label, icon: Icon, to, onClick, active = false, side }: MiniNavPillProps) => {
+  const props = {
+    onClick,
+    "aria-label": label,
+    "aria-current": active ? ("page" as const) : undefined,
+    className: cn(
+      sidebarSurfaceVariants({ role: "navPill" }),
+      "h-(--mu-row-height) w-(--mu-row-height) justify-center rounded-(--mu-row-radius) border border-transparent px-0 mu-focus focus-visible:border-mu-focus",
+      sidebarRowStateClasses(active ? "current" : "idle"),
+    ),
+  };
   return (
-    <aside className={cn("mu-compact flex h-full w-full select-none flex-col bg-mu-canvas text-mu-text-secondary", className)}>
-      <div data-sidebar-header className={cn("flex h-13 shrink-0 items-center justify-between gap-2", SIDEBAR_RAIL_CLASSES)}>
-        <SpaceSwitcher className="min-w-0" size="header" />
-        {canCompose && <NewMemoAction onClick={openEditor} />}
-      </div>
-      <GlobalNavigation />
-      <div className="mx-3 mt-2 border-t border-mu-line/70" />
-      {/* The account row is the scroller's own sticky foot, not a layer over it: the scrollbar stays
-          above it and a wheel or drag on the row still scrolls the list. The scroll padding keeps a
-          focused row clear of it. */}
-      <div
-        data-sidebar-scroller
-        className={cn(
-          "flex min-h-0 flex-1 flex-col overflow-y-auto overflow-x-hidden pt-2 scroll-pb-16 [scrollbar-width:thin]",
-          SIDEBAR_RAIL_CLASSES,
-        )}
-      >
-        {/* The end padding lets the last row stop clear of the account row's soft edge. */}
-        <div className="shrink-0 grow pb-5">
-          <RouteSidebarContent />
+    <Tooltip.Root>
+      <Tooltip.Trigger render={to ? <Link to={to} {...props} /> : <button type="button" {...props} />}>
+        <Icon className="mu-icon" />
+      </Tooltip.Trigger>
+      <Tooltip.Popup side={side}>{label}</Tooltip.Popup>
+    </Tooltip.Root>
+  );
+};
+
+const MinimizedNavigation = () => {
+  const t = useTranslate();
+  const location = useLocation();
+  const currentUser = useCurrentUser();
+  const { setQuickFindOpen } = useAppSidebar();
+  const direction = useDirection();
+  const side: TooltipSide = direction === "rtl" ? "left" : "right";
+  const routeKind = getSidebarRouteKind(location.pathname);
+  const timelineActive = routeKind === "home" || routeKind === "explore";
+  const destinations = NAV_DESTINATIONS.filter((destination) => currentUser || !destination.signedInOnly);
+  const navigationPath = (pathname: string, personal?: boolean) =>
+    personal ? pathname : collectionNavigationPath(pathname, location, currentUser?.username);
+
+  return (
+    <Tooltip.Provider>
+      <nav aria-label={t("common.primary-navigation")} className="flex w-full flex-col items-center gap-1">
+        <MiniNavPill to={navigationPath(ROUTES.HOME)} label={t("common.timeline")} icon={LibraryIcon} active={timelineActive} side={side} />
+        {destinations.map((destination) => (
+          <MiniNavPill
+            key={destination.kind}
+            to={navigationPath(destination.pathname, destination.personal)}
+            label={t(destination.labelKey)}
+            icon={destination.icon}
+            active={destination.kind === routeKind}
+            side={side}
+          />
+        ))}
+        <div aria-hidden="true" className="my-1 w-5 border-t border-mu-line/70" />
+        <MiniNavPill label={t("common.search")} icon={SearchIcon} onClick={() => setQuickFindOpen(true)} side={side} />
+      </nav>
+    </Tooltip.Provider>
+  );
+};
+
+const MinimizedComposeAction = ({ onClick, side }: { onClick: () => void; side: TooltipSide }) => {
+  const t = useTranslate();
+  const label = t("editor.new-memo");
+
+  return (
+    <Tooltip.Root>
+      <Tooltip.Trigger
+        render={<Button variant="primary" onClick={onClick} aria-label={label} icon={<SquarePenIcon />} data-minimized-compose />}
+      />
+      <Tooltip.Popup side={side}>{label}</Tooltip.Popup>
+    </Tooltip.Root>
+  );
+};
+
+const SidebarMinimizeAction = ({ onMinimize }: { onMinimize: () => void }) => {
+  const t = useTranslate();
+  const label = t("common.minimize-sidebar");
+
+  return (
+    <Tooltip.Root>
+      <Tooltip.Trigger
+        render={
+          <Button
+            variant="ghost"
+            onClick={onMinimize}
+            aria-label={label}
+            data-sidebar-minimize
+            icon={<PanelLeftCloseIcon className="rtl:-scale-x-100" />}
+          />
+        }
+      />
+      <Tooltip.Popup side="bottom">{label}</Tooltip.Popup>
+    </Tooltip.Root>
+  );
+};
+
+const SidebarExpandAction = ({ onExpand, side }: { onExpand: () => void; side: TooltipSide }) => {
+  const t = useTranslate();
+  const label = t("common.expand-sidebar");
+
+  return (
+    <Tooltip.Root>
+      <Tooltip.Trigger
+        render={
+          <Button
+            variant="ghost"
+            onClick={onExpand}
+            aria-label={label}
+            data-sidebar-expand
+            icon={<PanelLeftOpenIcon className="rtl:-scale-x-100" />}
+          />
+        }
+      />
+      <Tooltip.Popup side={side}>{label}</Tooltip.Popup>
+    </Tooltip.Root>
+  );
+};
+
+interface AppSidebarProps {
+  className?: string;
+  /** The desktop rail can fold down to the icon column; the mobile drawer always opens whole. */
+  collapsed?: boolean;
+  onToggleCollapsed?: () => void;
+}
+
+const AppSidebar = ({ className, collapsed = false, onToggleCollapsed }: AppSidebarProps) => {
+  const { canOpen: canCompose, openEditor } = useGlobalMemoEditor();
+  const direction = useDirection();
+  const tooltipSide: TooltipSide = direction === "rtl" ? "left" : "right";
+
+  return (
+    <aside
+      className={cn("mu-compact flex h-full w-full select-none flex-col bg-mu-canvas text-mu-text-secondary", className)}
+      data-sidebar-collapsed={collapsed ? "" : undefined}
+    >
+      {collapsed ? (
+        <div className="flex h-full min-h-0 animate-[sidebar-swap-in_180ms_ease-out] flex-col items-center motion-reduce:animate-none">
+          <div data-sidebar-header className="flex h-13 shrink-0 items-center justify-center">
+            <SpaceSwitcher compact />
+          </div>
+          {canCompose && (
+            <div className="flex shrink-0 items-center justify-center pb-1">
+              <MinimizedComposeAction onClick={openEditor} side={tooltipSide} />
+            </div>
+          )}
+          <div aria-hidden="true" className="my-1 w-5 border-t border-mu-line/70" />
+          {/* The destination column is the only scrolling part, so the brand, compose and account stay put. */}
+          <div className="flex min-h-0 w-full flex-1 flex-col items-center overflow-y-auto overflow-x-hidden pt-1 scroll-pb-2 [scrollbar-width:thin]">
+            <MinimizedNavigation />
+          </div>
+          {onToggleCollapsed && (
+            <div className="flex shrink-0 items-center justify-center pb-2">
+              <SidebarExpandAction onExpand={onToggleCollapsed} side={tooltipSide} />
+            </div>
+          )}
+          <SidebarAccount compact />
         </div>
-        <SidebarAccount />
-      </div>
+      ) : (
+        <div className="flex h-full min-h-0 animate-[sidebar-swap-in_180ms_ease-out] flex-col motion-reduce:animate-none">
+          <div data-sidebar-header className={cn("flex h-13 shrink-0 items-center justify-between gap-2", SIDEBAR_RAIL_CLASSES)}>
+            <SpaceSwitcher className="min-w-0" size="header" />
+            <div className="flex shrink-0 items-center gap-1">
+              {canCompose && <NewMemoAction onClick={openEditor} />}
+              {onToggleCollapsed && <SidebarMinimizeAction onMinimize={onToggleCollapsed} />}
+            </div>
+          </div>
+          <GlobalNavigation />
+          <div className="mx-3 mt-2 border-t border-mu-line/70" />
+          {/* The account row is the scroller's own sticky foot, not a layer over it: the scrollbar stays
+              above it and a wheel or drag on the row still scrolls the list. The scroll padding keeps a
+              focused row clear of it. */}
+          <div
+            data-sidebar-scroller
+            className={cn(
+              "flex min-h-0 flex-1 flex-col overflow-y-auto overflow-x-hidden pt-2 scroll-pb-16 [scrollbar-width:thin]",
+              SIDEBAR_RAIL_CLASSES,
+            )}
+          >
+            {/* The end padding lets the last row stop clear of the account row's soft edge. */}
+            <div className="shrink-0 grow pb-5">
+              <RouteSidebarContent />
+            </div>
+            <SidebarAccount />
+          </div>
+        </div>
+      )}
     </aside>
   );
 };

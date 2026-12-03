@@ -742,6 +742,26 @@ describe("App sidebar logo", () => {
     expect(screen.queryByRole("button", { name: "common.explore" })).not.toBeInTheDocument();
   });
 
+  it("folds to an icon rail while keeping places, destinations and the account reachable", () => {
+    const onToggleCollapsed = vi.fn();
+    render(
+      <MemoryRouter initialEntries={["/attachments"]}>
+        <AppSidebar collapsed onToggleCollapsed={onToggleCollapsed} />
+      </MemoryRouter>,
+    );
+
+    expect(screen.getByRole("button", { name: "space.switch: Seshat" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "editor.new-memo" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "common.timeline" })).toHaveAttribute("href", "/explore");
+    expect(screen.getByRole("link", { name: "common.attachments" })).toHaveAttribute("aria-current", "page");
+    // The contextual sections only return with the open rail.
+    expect(screen.queryByRole("heading", { name: "common.attachments", level: 2 })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "setting.sso.account: common.profile" })).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "common.expand-sidebar" }));
+    expect(onToggleCollapsed).toHaveBeenCalledOnce();
+  });
+
   it("keeps the mobile header limited to navigation and context", () => {
     render(
       <MemoryRouter initialEntries={["/about"]}>

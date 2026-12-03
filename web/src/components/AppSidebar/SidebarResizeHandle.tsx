@@ -111,6 +111,9 @@ const SidebarResizeHandle = ({
       if (draggingRef.current) {
         targetRef.current?.style.setProperty(cssVariable, `${originRef.current.width}px`);
       }
+      // The shell's collapse transition must not lag a drag; the flag also has to go if the
+      // handle unmounts mid-gesture.
+      targetRef.current?.removeAttribute("data-resizing");
     },
     [stopPreview, targetRef, cssVariable],
   );
@@ -137,6 +140,7 @@ const SidebarResizeHandle = ({
     originRef.current = { x: event.clientX, width };
     pendingRef.current = width;
     draggingRef.current = true;
+    targetRef.current?.setAttribute("data-resizing", "");
     setDragging(true);
   };
 
@@ -155,6 +159,7 @@ const SidebarResizeHandle = ({
     }
     stopPreview();
     draggingRef.current = false;
+    targetRef.current?.removeAttribute("data-resizing");
     setDragging(false);
     onWidthChange(pendingRef.current);
   };

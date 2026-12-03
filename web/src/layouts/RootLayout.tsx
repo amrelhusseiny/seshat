@@ -9,6 +9,7 @@ import AppSidebar, {
   SidebarResizeHandle,
   useSidebarWidth,
 } from "@/components/AppSidebar";
+import { SIDEBAR_MINIMIZED_WIDTH, useSidebarCollapsed } from "@/components/AppSidebar/useSidebarCollapsed";
 import { AppSidebarProvider } from "@/contexts/AppSidebarContext";
 import { GlobalMemoEditorProvider } from "@/contexts/GlobalMemoEditorContext";
 import { useInstance } from "@/contexts/InstanceContext";
@@ -57,6 +58,10 @@ const RootLayoutContent = () => {
   const prevPathnameRef = useRef<string | undefined>(undefined);
   const shellRef = useRef<HTMLDivElement>(null);
   const { width: sidebarWidth, minWidth, maxWidth, setWidth: setSidebarWidth } = useSidebarWidth();
+  const { collapsed: sidebarCollapsed, toggle: toggleSidebarCollapsed } = useSidebarCollapsed();
+  // The minimized rail keeps one artwork column; the shell publishes whichever width the page
+  // should clear, so the rail and the content transition together.
+  const sidebarLayoutWidth = sidebarCollapsed ? SIDEBAR_MINIMIZED_WIDTH : sidebarWidth;
 
   useEffect(() => {
     const prevPathname = prevPathnameRef.current;
@@ -86,23 +91,36 @@ const RootLayoutContent = () => {
     <div
       ref={shellRef}
       className={cn("w-full bg-mu-canvas", fullBleed ? "h-dvh overflow-hidden" : "min-h-full")}
-      style={{ [SIDEBAR_WIDTH_VAR]: `${sidebarWidth}px` } as CSSProperties}
+      style={{ [SIDEBAR_WIDTH_VAR]: `${sidebarLayoutWidth}px` } as CSSProperties}
     >
       {md && (
-        <div className="fixed inset-y-0 start-0 z-30 w-(--app-sidebar-width) border-e border-mu-line/70">
-          <AppSidebar />
-          <SidebarResizeHandle
-            width={sidebarWidth}
-            minWidth={minWidth}
-            maxWidth={maxWidth}
-            onWidthChange={setSidebarWidth}
-            targetRef={shellRef}
-          />
+        <div
+          data-sidebar-rail
+          className="fixed inset-y-0 start-0 z-30 w-(--app-sidebar-width) border-e border-mu-line/70 transition-[width] duration-300 ease-out motion-reduce:transition-none"
+        >
+          {/* The inner wrapper clips the rail while the shell's width animates; the resize handle
+              stays its sibling so a drag is never cut off. */}
+          <div className="h-full w-full overflow-hidden">
+            <AppSidebar collapsed={sidebarCollapsed} onToggleCollapsed={toggleSidebarCollapsed} />
+          </div>
+          {!sidebarCollapsed && (
+            <SidebarResizeHandle
+              width={sidebarWidth}
+              minWidth={minWidth}
+              maxWidth={maxWidth}
+              onWidthChange={setSidebarWidth}
+              targetRef={shellRef}
+            />
+          )}
         </div>
       )}
       <MobileAppSidebar />
       <main
-        className={cn("flex w-full min-w-0 flex-col items-center md:ps-(--app-sidebar-width)", fullBleed ? "h-full min-h-0" : "min-h-full")}
+        data-sidebar-content
+        className={cn(
+          "flex w-full min-w-0 flex-col items-center transition-[padding] duration-300 ease-out motion-reduce:transition-none md:ps-(--app-sidebar-width)",
+          fullBleed ? "h-full min-h-0" : "min-h-full",
+        )}
       >
         <MobileAppHeader />
         {profile.demo && <DemoBanner />}

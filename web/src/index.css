@@ -97,6 +97,12 @@
     cursor: pointer;
   }
 
+  /* A resize drag previews through the width variable, so the fold's transition must stand aside. */
+  [data-resizing] [data-sidebar-rail],
+  [data-resizing] [data-sidebar-content] {
+    transition: none !important;
+  }
+
   /* Mermaid diagrams drawn by Pele take the theme's colors; a new scheme recolors them live. */
   .pele {
     --pele-bg: var(--mu-surface);
@@ -148,6 +154,18 @@
     border-radius: 0.125rem;
     outline: 2px solid var(--mu-focus);
     outline-offset: 1px;
+  }
+}
+
+/* The sidebar's two layouts are swapped, not crossfaded: a short lift keeps the change from cutting. */
+@keyframes sidebar-swap-in {
+  from {
+    opacity: 0;
+    transform: translateY(2px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
   }
 }
 

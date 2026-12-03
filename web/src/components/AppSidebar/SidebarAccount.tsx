@@ -46,7 +46,7 @@ const MORE_GLYPH_CLASSES = "mu-icon-sm text-mu-text-secondary/70 transition-colo
  * and the same ⋯ in the same place. There the row signs in and the ⋯ is its own control, opening
  * the menu cut down to preferences and About.
  */
-const SidebarAccount = () => {
+const SidebarAccount = ({ compact = false }: { compact?: boolean }) => {
   const t = useTranslate();
   const location = useLocation();
   const currentUser = useCurrentUser();
@@ -63,10 +63,74 @@ const SidebarAccount = () => {
 
   const handleOpenChange = (next: boolean) => {
     setOpen(next);
-    if (!next) return;
+    if (!next || compact) return;
     const width = measureSidebarPanelWidth(rowRef.current);
     if (width) setMenuWidth(width);
   };
+
+  // The minimized rail has no room for a name or a ⋯, so the avatar is the whole row. It opens
+  // the same account menu, and an unread Inbox stays a dot on the avatar rather than a second control.
+  if (compact) {
+    return (
+      <footer className="relative flex shrink-0 justify-center pb-3">
+        <Popover.Root open={open} onOpenChange={handleOpenChange}>
+          <div
+            ref={rowRef}
+            className={cn(
+              "relative flex size-7 items-center justify-center rounded-(--mu-row-radius)",
+              sidebarRowStateClasses(open && currentUser ? "current" : "idle"),
+            )}
+          >
+            {currentUser ? (
+              <Popover.Trigger
+                aria-label={`${t("setting.sso.account")}: ${accountLabel}`}
+                aria-describedby={statusText ? statusId : undefined}
+                title={accountLabel}
+                className={cn("absolute -inset-1 rounded-(--mu-row-radius)", FOCUS_CLASSES)}
+              />
+            ) : (
+              <Link
+                to={ROUTES.AUTH}
+                aria-label={t("common.sign-in-to-memos")}
+                title={t("common.sign-in-to-memos")}
+                className={cn("absolute -inset-1 rounded-(--mu-row-radius)", FOCUS_CLASSES)}
+              />
+            )}
+            <span className="pointer-events-none relative flex size-5 items-center justify-center" aria-hidden="true">
+              <UserAvatar avatarUrl={currentUser?.avatarUrl} name={currentUser ? accountLabel : undefined} className="size-6" />
+              {statusText && (
+                <span
+                  className={cn(
+                    "absolute -bottom-0.5 -end-0.5 size-2.5 rounded-full border-2 border-mu-canvas",
+                    sseStatus === "connecting" ? "animate-pulse bg-mu-text-secondary motion-reduce:animate-none" : "bg-mu-danger-key",
+                  )}
+                />
+              )}
+            </span>
+            {currentUser && unread.count > 0 && (
+              <span aria-hidden="true" className="pointer-events-none absolute -top-0.5 -end-0.5 size-2 rounded-full bg-mu-primary" />
+            )}
+            {statusText && (
+              <span id={statusId} className="mu-visually-hidden">
+                {statusText}
+              </span>
+            )}
+          </div>
+          <Popover.Popup
+            variant="list"
+            side="top"
+            align="start"
+            anchor={rowRef}
+            positionMethod="fixed"
+            aria-label={currentUser ? t("setting.sso.account") : t("common.more")}
+            className="mu-compact w-[min(15rem,calc(100vw-1rem))] max-h-[calc(100dvh-5rem)] overflow-y-auto"
+          >
+            <UserMenu onClose={() => setOpen(false)} />
+          </Popover.Popup>
+        </Popover.Root>
+      </footer>
+    );
+  }
 
   return (
     <footer

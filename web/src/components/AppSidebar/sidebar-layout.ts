@@ -38,6 +38,7 @@ export const sidebarSurfaceVariants = cva("min-w-0 items-center", {
       row: "mu-s-md flex h-(--mu-row-height) w-full gap-1 rounded-(--mu-row-radius) px-2 mu-label-sm",
       navPill: "mu-s-md relative flex h-(--mu-row-height) shrink-0 rounded-(--mu-row-radius) px-[5px]",
       headerBrand: "relative flex h-7 max-w-full gap-1 rounded-mu-md px-[7px] before:absolute before:inset-x-0 before:-inset-y-1.5",
+      minimizedBrand: "relative flex size-(--mu-row-height) justify-center rounded-mu-md p-0",
       mobileBrand: "flex h-9 max-w-full gap-1.5 rounded-mu-md px-1",
     },
   },
