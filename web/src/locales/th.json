@@ -122,6 +122,7 @@
     "actions": "การดำเนินการ",
     "collapse-panel": "ยุบแผง",
     "empty-placeholder": "ว่างเปล่า",
+    "expand-diagram": "ขยายไดอะแกรม",
     "expand-panel": "ขยายแผง",
     "expand-sidebar": "ขยายแถบด้านข้าง",
     "month-navigation": "การนำทางรายเดือน",
@@ -454,6 +455,14 @@
     "full-width-auto-hint": "รูปแบบการจัดวางอัตโนมัติจะใช้ความกว้างทั้งหมดเสมอ",
     "include-comments": "รวมความคิดเห็น",
     "include-comments-hint": "แสดงความคิดเห็นร่วมกับบันทึกช่วยจำในรายการ"
+  },
+  "mermaid": {
+    "actual-size": "ขนาดจริง",
+    "fit": "พอดีหน้าจอ",
+    "hint": "ลากเพื่อเลื่อน · เลื่อนเพื่อซูม",
+    "title": "ไดอะแกรม Mermaid",
+    "zoom-in": "ซูมเข้า",
+    "zoom-out": "ซูมออก"
   },
   "message": {
     "archived-successfully": "เก็บถาวรเรียบร้อยแล้ว",

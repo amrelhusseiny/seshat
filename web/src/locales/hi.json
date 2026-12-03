@@ -122,6 +122,7 @@
     "actions": "एक्शन",
     "collapse-panel": "पैनल छोटा करें",
     "empty-placeholder": "खाली करें",
+    "expand-diagram": "आरेख बड़ा करें",
     "expand-panel": "पैनल बड़ा करें",
     "expand-sidebar": "साइडबार बड़ा करें",
     "month-navigation": "महीने का नेविगेशन",
@@ -454,6 +455,14 @@
     "full-width-auto-hint": "ऑटो लेआउट हमेशा पूरी चौड़ाई का उपयोग करता है।",
     "include-comments": "टिप्पणियाँ शामिल करें",
     "include-comments-hint": "सूचियों में मेमो के साथ टिप्पणियाँ दिखाएँ।"
+  },
+  "mermaid": {
+    "actual-size": "वास्तविक आकार",
+    "fit": "फ़िट करें",
+    "hint": "खींचकर घुमाएँ · ज़ूम के लिए स्क्रॉल करें",
+    "title": "Mermaid आरेख",
+    "zoom-in": "ज़ूम इन करें",
+    "zoom-out": "ज़ूम आउट करें"
   },
   "message": {
     "archived-successfully": "सफलतापूर्वक संग्रहीत किया गया",

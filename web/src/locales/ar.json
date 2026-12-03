@@ -122,6 +122,7 @@
     "actions": "الإجراءات",
     "collapse-panel": "طي اللوحة",
     "empty-placeholder": "فارغ",
+    "expand-diagram": "توسيع المخطط",
     "expand-panel": "توسيع اللوحة",
     "expand-sidebar": "توسيع الشريط الجانبي",
     "month-navigation": "التنقل الشهري",
@@ -458,6 +459,14 @@
     "full-width-auto-hint": "التخطيط التلقائي يستخدم العرض الكامل دائمًا.",
     "include-comments": "تضمين التعليقات",
     "include-comments-hint": "عرض التعليقات مع المذكرات في القوائم."
+  },
+  "mermaid": {
+    "actual-size": "الحجم الفعلي",
+    "fit": "ملاءمة",
+    "hint": "اسحب للتحريك · مرّر للتكبير",
+    "title": "مخطط Mermaid",
+    "zoom-in": "تكبير",
+    "zoom-out": "تصغير"
   },
   "message": {
     "archived-successfully": "تمت الأرشفة بنجاح",

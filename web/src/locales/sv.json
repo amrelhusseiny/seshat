@@ -123,6 +123,7 @@
     "unlink": "Ta bort länken",
     "actions": "Åtgärder",
     "collapse-panel": "Minimera panelen",
+    "expand-diagram": "Förstora diagram",
     "expand-panel": "Expandera panelen",
     "expand-sidebar": "Expandera sidofältet",
     "month-navigation": "Månadsnavigering",
@@ -459,6 +460,14 @@
     "full-width-auto-hint": "Automatisk layout använder alltid hela bredden.",
     "include-comments": "Inkludera kommentarer",
     "include-comments-hint": "Visa kommentarer tillsammans med anteckningar i listor."
+  },
+  "mermaid": {
+    "actual-size": "Faktisk storlek",
+    "fit": "Anpassa",
+    "hint": "Dra för att panorera · Rulla för att zooma",
+    "title": "Mermaid-diagram",
+    "zoom-in": "Zooma in",
+    "zoom-out": "Zooma ut"
   },
   "message": {
     "archived-successfully": "Arkiverad framgångsrikt",

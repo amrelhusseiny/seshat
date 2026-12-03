@@ -161,6 +161,7 @@
     "yourself": "Te",
     "actions": "Acțiuni",
     "collapse-panel": "Restrângeți panoul",
+    "expand-diagram": "Extinde diagrama",
     "expand-panel": "Extindeți panoul",
     "expand-sidebar": "Extinde bara laterală",
     "month-navigation": "Navigare lună",
@@ -498,6 +499,14 @@
     "full-width-auto-hint": "Aspectul automat folosește întotdeauna întreaga lățime.",
     "include-comments": "Include comentariile",
     "include-comments-hint": "Afișează comentariile împreună cu notele în liste."
+  },
+  "mermaid": {
+    "actual-size": "Dimensiune reală",
+    "fit": "Potrivire",
+    "hint": "Trageți pentru a deplasa · Derulați pentru a mări",
+    "title": "Diagramă Mermaid",
+    "zoom-in": "Mărire",
+    "zoom-out": "Micșorare"
   },
   "message": {
     "archived-successfully": "Arhivat cu succes",

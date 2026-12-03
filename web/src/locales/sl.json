@@ -123,6 +123,7 @@
     "unlink": "Prekini povezavo",
     "actions": "Dejanja",
     "collapse-panel": "Strni ploščo",
+    "expand-diagram": "Razširi diagram",
     "expand-panel": "Razširi ploščo",
     "expand-sidebar": "Razširi stransko vrstico",
     "month-navigation": "Navigacija po mesecih",
@@ -461,6 +462,14 @@
     "full-width-auto-hint": "Samodejna postavitev vedno uporabi celotno širino.",
     "include-comments": "Vključi komentarje",
     "include-comments-hint": "V seznamih prikaži komentarje skupaj z beležkami."
+  },
+  "mermaid": {
+    "actual-size": "Dejanska velikost",
+    "fit": "Prilagodi",
+    "hint": "Povlecite za premikanje · Pomaknite za povečavo",
+    "title": "Diagram Mermaid",
+    "zoom-in": "Povečaj",
+    "zoom-out": "Pomanjšaj"
   },
   "message": {
     "archived-successfully": "Uspešno arhivirano",

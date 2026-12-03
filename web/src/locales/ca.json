@@ -123,6 +123,7 @@
     "unlink": "Desenllaça",
     "actions": "Accions",
     "collapse-panel": "Replega el panell",
+    "expand-diagram": "Amplia el diagrama",
     "expand-panel": "Expandeix el panell",
     "expand-sidebar": "Amplia la barra lateral",
     "month-navigation": "Navegació per mes",
@@ -460,6 +461,14 @@
     "full-width-auto-hint": "El disseny automàtic sempre utilitza tota l'amplada.",
     "include-comments": "Inclou els comentaris",
     "include-comments-hint": "Mostra els comentaris juntament amb els memos a les llistes."
+  },
+  "mermaid": {
+    "actual-size": "Mida real",
+    "fit": "Ajusta",
+    "hint": "Arrossega per desplaçar · Desplaça per ampliar",
+    "title": "Diagrama de Mermaid",
+    "zoom-in": "Apropa",
+    "zoom-out": "Allunya"
   },
   "message": {
     "archived-successfully": "Arxivat correctament",

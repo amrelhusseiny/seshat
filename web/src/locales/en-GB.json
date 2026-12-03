@@ -123,6 +123,7 @@
     "unlink": "Unlink",
     "actions": "Actions",
     "collapse-panel": "Collapse panel",
+    "expand-diagram": "Expand diagram",
     "expand-panel": "Expand panel",
     "expand-sidebar": "Expand sidebar",
     "month-navigation": "Month navigation",
@@ -459,6 +460,14 @@
     "full-width-auto-hint": "The Auto layout always uses the full width.",
     "include-comments": "Include comments",
     "include-comments-hint": "Show comments alongside memos in lists."
+  },
+  "mermaid": {
+    "actual-size": "Actual size",
+    "fit": "Fit",
+    "hint": "Drag to pan · Scroll to zoom",
+    "title": "Mermaid diagram",
+    "zoom-in": "Zoom in",
+    "zoom-out": "Zoom out"
   },
   "message": {
     "archived-successfully": "Archived successfully",

@@ -161,6 +161,7 @@
     "yourself": "seba",
     "actions": "Akcie",
     "collapse-panel": "Zbaliť panel",
+    "expand-diagram": "Rozbaliť diagram",
     "expand-panel": "Rozbaliť panel",
     "expand-sidebar": "Rozbaliť bočný panel",
     "month-navigation": "Navigácia mesiaca",
@@ -499,6 +500,14 @@
     "full-width-auto-hint": "Automatické rozloženie vždy využíva celú šírku.",
     "include-comments": "Zahrnúť komentáre",
     "include-comments-hint": "Zobraziť komentáre v zoznamoch spolu s poznámkami."
+  },
+  "mermaid": {
+    "actual-size": "Skutočná veľkosť",
+    "fit": "Prispôsobiť",
+    "hint": "Potiahnutím posúvajte · Rolovaním približujte",
+    "title": "Diagram Mermaid",
+    "zoom-in": "Priblížiť",
+    "zoom-out": "Oddialiť"
   },
   "message": {
     "archived-successfully": "Úspešne archivované",

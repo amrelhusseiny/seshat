@@ -123,6 +123,7 @@
     "unlink": "Scollega",
     "actions": "Azioni",
     "collapse-panel": "Comprimi pannello",
+    "expand-diagram": "Ingrandisci il diagramma",
     "expand-panel": "Espandi pannello",
     "expand-sidebar": "Espandi la barra laterale",
     "month-navigation": "Navigazione mensile",
@@ -460,6 +461,14 @@
     "full-width-auto-hint": "Il layout automatico usa sempre tutta la larghezza.",
     "include-comments": "Includi commenti",
     "include-comments-hint": "Mostra i commenti insieme ai memo negli elenchi."
+  },
+  "mermaid": {
+    "actual-size": "Dimensione reale",
+    "fit": "Adatta",
+    "hint": "Trascina per spostare · Scorri per ingrandire",
+    "title": "Diagramma Mermaid",
+    "zoom-in": "Ingrandisci",
+    "zoom-out": "Riduci"
   },
   "message": {
     "archived-successfully": "Archiviato con successo",

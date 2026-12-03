@@ -122,6 +122,7 @@
     "actions": "Tindakan",
     "collapse-panel": "Ciutkan panel",
     "empty-placeholder": "Kosong",
+    "expand-diagram": "Perbesar diagram",
     "expand-panel": "Perluas panel",
     "expand-sidebar": "Perluas bilah sisi",
     "month-navigation": "Navigasi bulan",
@@ -454,6 +455,14 @@
     "full-width-auto-hint": "Tata letak otomatis selalu menggunakan seluruh lebar.",
     "include-comments": "Sertakan komentar",
     "include-comments-hint": "Tampilkan komentar bersama memo dalam daftar."
+  },
+  "mermaid": {
+    "actual-size": "Ukuran asli",
+    "fit": "Sesuaikan",
+    "hint": "Seret untuk menggeser · Gulir untuk memperbesar",
+    "title": "Diagram Mermaid",
+    "zoom-in": "Perbesar",
+    "zoom-out": "Perkecil"
   },
   "message": {
     "archived-successfully": "Berhasil diarsipkan",

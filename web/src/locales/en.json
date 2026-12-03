@@ -284,6 +284,7 @@
     "email": "Email",
     "empty-placeholder": "Empty",
     "expand": "Expand",
+    "expand-diagram": "Expand diagram",
     "expand-panel": "Expand panel",
     "expand-sidebar": "Expand sidebar",
     "explore": "Explore",
@@ -671,6 +672,14 @@
       "space": "Members",
       "space-description": "Everyone in {{space}}"
     }
+  },
+  "mermaid": {
+    "actual-size": "Actual size",
+    "fit": "Fit",
+    "hint": "Drag to pan · Scroll to zoom",
+    "title": "Mermaid diagram",
+    "zoom-in": "Zoom in",
+    "zoom-out": "Zoom out"
   },
   "message": {
     "archived-successfully": "Archived successfully",

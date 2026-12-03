@@ -122,6 +122,7 @@
     "actions": "اقدامات",
     "collapse-panel": "پنل جمع شونده",
     "empty-placeholder": "خالی",
+    "expand-diagram": "بزرگ کردن نمودار",
     "expand-panel": "پنل را باز کنید",
     "expand-sidebar": "بزرگ کردن نوار کناری",
     "month-navigation": "پیمایش ماه",
@@ -454,6 +455,14 @@
     "full-width-auto-hint": "طرح‌بندی خودکار همیشه از تمام عرض استفاده می‌کند.",
     "include-comments": "شامل نظرات",
     "include-comments-hint": "نمایش نظرات در کنار یادداشت‌ها در فهرست‌ها."
+  },
+  "mermaid": {
+    "actual-size": "اندازه واقعی",
+    "fit": "تناسب",
+    "hint": "برای جابه‌جایی بکشید · برای بزرگ‌نمایی اسکرول کنید",
+    "title": "نمودار Mermaid",
+    "zoom-in": "بزرگنمایی",
+    "zoom-out": "کوچک‌نمایی"
   },
   "message": {
     "archived-successfully": "با موفقیت آرشیو شد",

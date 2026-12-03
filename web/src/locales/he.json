@@ -199,6 +199,7 @@
     "views": "תצוגות",
     "yourself": "עצמך",
     "collapse-panel": "כווץ את הפאנל",
+    "expand-diagram": "הרחבת תרשים",
     "expand-panel": "הרחב את הפאנל",
     "expand-sidebar": "הרחבת סרגל הצד",
     "resize-panel": "שינוי גודל הפאנל",
@@ -531,6 +532,14 @@
     "full-width-auto-hint": "הפריסה האוטומטית משתמשת תמיד בכל הרוחב.",
     "include-comments": "הכללת תגובות",
     "include-comments-hint": "הצגת תגובות לצד פתקים ברשימות."
+  },
+  "mermaid": {
+    "actual-size": "גודל אמיתי",
+    "fit": "התאמה",
+    "hint": "גררו להזזה · גללו לשינוי גודל",
+    "title": "תרשים Mermaid",
+    "zoom-in": "הגדלה",
+    "zoom-out": "הקטנה"
   },
   "message": {
     "archived-successfully": "הועבר לארכיון בהצלחה",

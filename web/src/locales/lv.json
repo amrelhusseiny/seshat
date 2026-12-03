@@ -161,6 +161,7 @@
     "yourself": "sevi",
     "actions": "Darbības",
     "collapse-panel": "Sakļaut paneli",
+    "expand-diagram": "Izvērst diagrammu",
     "expand-panel": "Izvērst paneli",
     "expand-sidebar": "Izvērst sānjoslu",
     "month-navigation": "Mēneša navigācija",
@@ -498,6 +499,14 @@
     "full-width-auto-hint": "Automātiskais izkārtojums vienmēr izmanto visu platumu.",
     "include-comments": "Iekļaut komentārus",
     "include-comments-hint": "Sarakstos rādīt komentārus kopā ar piezīmēm."
+  },
+  "mermaid": {
+    "actual-size": "Īstais izmērs",
+    "fit": "Pielāgot",
+    "hint": "Velciet, lai pārvietotu · Ritiniet, lai tuvinātu",
+    "title": "Mermaid diagramma",
+    "zoom-in": "Tuvināt",
+    "zoom-out": "Tālināt"
   },
   "message": {
     "archived-successfully": "Veiksmīgi arhivēts",

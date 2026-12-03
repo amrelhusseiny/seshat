@@ -175,6 +175,7 @@
     "email": "E-poçt",
     "empty-placeholder": "Boş",
     "expand": "Aç",
+    "expand-diagram": "Diaqramı genişlət",
     "expand-panel": "Paneli genişləndir",
     "expand-sidebar": "Yan paneli genişlət",
     "explore": "Kəşf et",
@@ -562,6 +563,14 @@
     "full-width-auto-hint": "Avtomatik düzülüş həmişə tam endən istifadə edir.",
     "include-comments": "Şərhləri daxil et",
     "include-comments-hint": "Siyahılarda şərhləri qeydlərlə birlikdə göstər."
+  },
+  "mermaid": {
+    "actual-size": "Həqiqi ölçü",
+    "fit": "Sığdır",
+    "hint": "Sürükləyin · Scroll ilə yaxınlaşdırın",
+    "title": "Mermaid diaqramı",
+    "zoom-in": "Yaxınlaşdır",
+    "zoom-out": "Uzaqlaşdır"
   },
   "message": {
     "archived-successfully": "Uğurla arxivləndi",

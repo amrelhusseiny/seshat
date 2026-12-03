@@ -122,6 +122,7 @@
     "actions": "क्रिया",
     "collapse-panel": "पॅनल संकुचित करा",
     "empty-placeholder": "रिक्त",
+    "expand-diagram": "आकृती विस्तृत करा",
     "expand-panel": "पॅनल विस्तारित करा",
     "expand-sidebar": "साइडबार विस्तृत करा",
     "month-navigation": "महिना नेव्हिगेशन",
@@ -454,6 +455,14 @@
     "full-width-auto-hint": "ऑटो लेआउट नेहमी संपूर्ण रुंदी वापरतो.",
     "include-comments": "टिप्पण्या समाविष्ट करा",
     "include-comments-hint": "याद्यांमध्ये मेमोसोबत टिप्पण्या दाखवा."
+  },
+  "mermaid": {
+    "actual-size": "वास्तविक आकार",
+    "fit": "बसवा",
+    "hint": "हलवण्यासाठी ओढा · झूमसाठी स्क्रोल करा",
+    "title": "Mermaid आकृती",
+    "zoom-in": "झूम इन करा",
+    "zoom-out": "झूम आउट करा"
   },
   "message": {
     "archived-successfully": "यशस्वीरित्या संग्रहित केले",

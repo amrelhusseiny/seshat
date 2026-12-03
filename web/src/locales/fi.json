@@ -161,6 +161,7 @@
     "yourself": "itseäsi",
     "actions": "Toiminnot",
     "collapse-panel": "Pienennä paneeli",
+    "expand-diagram": "Laajenna kaavio",
     "expand-panel": "Laajenna paneeli",
     "expand-sidebar": "Laajenna sivupalkki",
     "month-navigation": "Kuukausinavigointi",
@@ -497,6 +498,14 @@
     "full-width-auto-hint": "Automaattinen asettelu käyttää aina koko leveyttä.",
     "include-comments": "Sisällytä kommentit",
     "include-comments-hint": "Näytä kommentit muistioiden rinnalla luetteloissa."
+  },
+  "mermaid": {
+    "actual-size": "Todellinen koko",
+    "fit": "Sovita",
+    "hint": "Vedä siirtääksesi · Vieritä zoomataksesi",
+    "title": "Mermaid-kaavio",
+    "zoom-in": "Lähennä",
+    "zoom-out": "Loitonna"
   },
   "message": {
     "archived-successfully": "Arkistointi onnistui",

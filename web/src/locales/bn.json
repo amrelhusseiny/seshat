@@ -175,6 +175,7 @@
     "email": "ইমেইল",
     "empty-placeholder": "খালি",
     "expand": "প্রসারিত করুন",
+    "expand-diagram": "ডায়াগ্রাম প্রসারিত করুন",
     "expand-panel": "প্যানেল প্রসারিত করুন",
     "expand-sidebar": "সাইডবার প্রসারিত করুন",
     "explore": "এক্সপ্লোর",
@@ -562,6 +563,14 @@
       "space": "সদস্য",
       "space-description": "{{space}}-এর সবাই"
     }
+  },
+  "mermaid": {
+    "actual-size": "প্রকৃত আকার",
+    "fit": "মানানসই",
+    "hint": "সরাতে টানুন · জুম করতে স্ক্রোল করুন",
+    "title": "Mermaid ডায়াগ্রাম",
+    "zoom-in": "জুম ইন করুন",
+    "zoom-out": "জুম আউট করুন"
   },
   "message": {
     "archived-successfully": "সফলভাবে আর্কাইভ করা হয়েছে",

@@ -103,6 +103,7 @@
     "edit": "Düzenle",
     "email": "E-posta",
     "expand": "Genişlet",
+    "expand-diagram": "Diyagramı genişlet",
     "expand-panel": "Paneli genişlet",
     "expand-sidebar": "Kenar çubuğunu genişlet",
     "explore": "Keşfet",
@@ -491,6 +492,14 @@
     "full-width-auto-hint": "Otomatik düzen her zaman tüm genişliği kullanır.",
     "include-comments": "Yorumları dahil et",
     "include-comments-hint": "Listelerde yorumları notlarla birlikte göster."
+  },
+  "mermaid": {
+    "actual-size": "Gerçek boyut",
+    "fit": "Sığdır",
+    "hint": "Kaydırmak için sürükleyin · Yakınlaştırmak için kaydırın",
+    "title": "Mermaid diyagramı",
+    "zoom-in": "Yakınlaştır",
+    "zoom-out": "Uzaklaştır"
   },
   "message": {
     "archived-successfully": "Arşivlendi",

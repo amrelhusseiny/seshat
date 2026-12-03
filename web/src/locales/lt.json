@@ -161,6 +161,7 @@
     "yourself": "save",
     "actions": "Veiksmai",
     "collapse-panel": "Sutraukti skydelį",
+    "expand-diagram": "Išplėsti diagramą",
     "expand-panel": "Išskleisti skydelį",
     "expand-sidebar": "Išplėsti šoninę juostą",
     "month-navigation": "Mėnesio navigacija",
@@ -499,6 +500,14 @@
     "full-width-auto-hint": "Automatinis išdėstymas visada naudoja visą plotį.",
     "include-comments": "Įtraukti komentarus",
     "include-comments-hint": "Sąrašuose rodyti komentarus kartu su atmintinėmis."
+  },
+  "mermaid": {
+    "actual-size": "Tikrasis dydis",
+    "fit": "Talpinti",
+    "hint": "Vilkite, kad perkeltumėte · Slinkite, kad padidintumėte",
+    "title": "Mermaid diagrama",
+    "zoom-in": "Priartinti",
+    "zoom-out": "Tolinti"
   },
   "message": {
     "archived-successfully": "Sėkmingai suarchyvuota",

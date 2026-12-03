@@ -147,6 +147,7 @@
     "email": "E-post",
     "empty-placeholder": "Tomt",
     "expand": "Fald ut",
+    "expand-diagram": "Utvid diagram",
     "expand-panel": "Fald ut panelet",
     "expand-sidebar": "Utvid sidepanelet",
     "explore": "Utforsk",
@@ -562,6 +563,14 @@
     "full-width-auto-hint": "Automatisk oppsett brukar alltid heile breidda.",
     "include-comments": "Inkluder kommentarar",
     "include-comments-hint": "Vis kommentarar saman med notat i lister."
+  },
+  "mermaid": {
+    "actual-size": "Faktisk storleik",
+    "fit": "Tilpass",
+    "hint": "Dra for å panorere · Rull for å zoome",
+    "title": "Mermaid-diagram",
+    "zoom-in": "Zoom inn",
+    "zoom-out": "Zoom ut"
   },
   "message": {
     "archived-successfully": "Arkivert",

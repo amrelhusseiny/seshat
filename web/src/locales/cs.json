@@ -123,6 +123,7 @@
     "unlink": "Odpojit",
     "actions": "Akce",
     "collapse-panel": "Sbalit panel",
+    "expand-diagram": "Rozbalit diagram",
     "expand-panel": "Rozbalit panel",
     "expand-sidebar": "Rozbalit postranní panel",
     "month-navigation": "Navigace měsíce",
@@ -461,6 +462,14 @@
     "full-width-auto-hint": "Automatické rozvržení vždy využívá celou šířku.",
     "include-comments": "Zahrnout komentáře",
     "include-comments-hint": "Zobrazit komentáře v seznamech spolu s poznámkami."
+  },
+  "mermaid": {
+    "actual-size": "Skutečná velikost",
+    "fit": "Přizpůsobit",
+    "hint": "Tažením posouvejte · Kolečkem přibližujte",
+    "title": "Diagram Mermaid",
+    "zoom-in": "Přiblížit",
+    "zoom-out": "Oddálit"
   },
   "message": {
     "archived-successfully": "Úspěšně archivováno",

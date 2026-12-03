@@ -208,6 +208,7 @@
     "views": "檢視",
     "yourself": "您自己",
     "collapse-panel": "折疊面板",
+    "expand-diagram": "放大圖表",
     "expand-panel": "展開面板",
     "expand-sidebar": "展開側邊欄",
     "resize-panel": "調整面板大小",
@@ -539,6 +540,14 @@
     "full-width-auto-hint": "自動版面配置一律使用完整寬度。",
     "include-comments": "包含評論",
     "include-comments-hint": "在列表中同時顯示評論與備忘錄。"
+  },
+  "mermaid": {
+    "actual-size": "實際大小",
+    "fit": "符合畫面",
+    "hint": "拖曳平移 · 捲動縮放",
+    "title": "Mermaid 圖表",
+    "zoom-in": "放大",
+    "zoom-out": "縮小"
   },
   "message": {
     "archived-successfully": "封存成功",

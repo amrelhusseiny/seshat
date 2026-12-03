@@ -123,6 +123,7 @@
     "unlink": "Prekini vezu",
     "actions": "Radnje",
     "collapse-panel": "Sažmi ploču",
+    "expand-diagram": "Proširi dijagram",
     "expand-panel": "Proširi ploču",
     "expand-sidebar": "Proširi bočnu traku",
     "month-navigation": "Navigacija po mjesecu",
@@ -460,6 +461,14 @@
     "full-width-auto-hint": "Automatski raspored uvijek koristi cijelu širinu.",
     "include-comments": "Uključi komentare",
     "include-comments-hint": "Prikaži komentare uz memoe na popisima."
+  },
+  "mermaid": {
+    "actual-size": "Stvarna veličina",
+    "fit": "Prilagodi",
+    "hint": "Povucite za pomicanje · Pomičite za povećanje",
+    "title": "Mermaid dijagram",
+    "zoom-in": "Povećaj",
+    "zoom-out": "Smanji"
   },
   "message": {
     "archived-successfully": "Uspješno arhivirano",

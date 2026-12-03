@@ -122,6 +122,7 @@
     "actions": "Hành động",
     "collapse-panel": "Thu gọn bảng điều khiển",
     "empty-placeholder": "Trống",
+    "expand-diagram": "Mở rộng sơ đồ",
     "expand-panel": "Mở rộng bảng điều khiển",
     "expand-sidebar": "Mở rộng thanh bên",
     "month-navigation": "Điều hướng tháng",
@@ -454,6 +455,14 @@
     "full-width-auto-hint": "Bố cục tự động luôn sử dụng toàn bộ chiều rộng.",
     "include-comments": "Bao gồm bình luận",
     "include-comments-hint": "Hiển thị bình luận cùng với ghi chú trong danh sách."
+  },
+  "mermaid": {
+    "actual-size": "Kích thước thật",
+    "fit": "Vừa màn hình",
+    "hint": "Kéo để di chuyển · Cuộn để thu phóng",
+    "title": "Sơ đồ Mermaid",
+    "zoom-in": "Phóng to",
+    "zoom-out": "Thu nhỏ"
   },
   "message": {
     "archived-successfully": "Lưu trữ thành công",

@@ -161,6 +161,7 @@
     "yourself": "Dig selv",
     "actions": "Handlinger",
     "collapse-panel": "Skjul panel",
+    "expand-diagram": "Udvid diagram",
     "expand-panel": "Udvid panel",
     "expand-sidebar": "Udvid sidebjælken",
     "month-navigation": "Månedsnavigation",
@@ -497,6 +498,14 @@
     "full-width-auto-hint": "Automatisk layout bruger altid hele bredden.",
     "include-comments": "Medtag kommentarer",
     "include-comments-hint": "Vis kommentarer sammen med memoer i lister."
+  },
+  "mermaid": {
+    "actual-size": "Faktisk størrelse",
+    "fit": "Tilpas",
+    "hint": "Træk for at panorere · Rul for at zoome",
+    "title": "Mermaid-diagram",
+    "zoom-in": "Zoom ind",
+    "zoom-out": "Zoom ud"
   },
   "message": {
     "archived-successfully": "Arkiveret",

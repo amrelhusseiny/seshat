@@ -123,6 +123,7 @@
     "unlink": "Ontkoppelen",
     "actions": "Acties",
     "collapse-panel": "Paneel inklappen",
+    "expand-diagram": "Diagram vergroten",
     "expand-panel": "Paneel uitklappen",
     "expand-sidebar": "Zijbalk uitvouwen",
     "month-navigation": "Maandnavigatie",
@@ -459,6 +460,14 @@
     "full-width-auto-hint": "De automatische indeling gebruikt altijd de volledige breedte.",
     "include-comments": "Opmerkingen opnemen",
     "include-comments-hint": "Toon opmerkingen samen met memo's in lijsten."
+  },
+  "mermaid": {
+    "actual-size": "Werkelijke grootte",
+    "fit": "Passend maken",
+    "hint": "Sleep om te verschuiven · Scroll om te zoomen",
+    "title": "Mermaid-diagram",
+    "zoom-in": "Inzoomen",
+    "zoom-out": "Uitzoomen"
   },
   "message": {
     "archived-successfully": "Succesvol gearchiveerd",

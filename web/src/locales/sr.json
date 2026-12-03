@@ -161,6 +161,7 @@
     "yourself": "Себе",
     "actions": "Акције",
     "collapse-panel": "Сакриј панел",
+    "expand-diagram": "Прошири дијаграм",
     "expand-panel": "Прошири панел",
     "expand-sidebar": "Прошири бочну траку",
     "month-navigation": "Навигација по месецу",
@@ -498,6 +499,14 @@
     "full-width-auto-hint": "Аутоматски распоред увек користи целу ширину.",
     "include-comments": "Укључи коментаре",
     "include-comments-hint": "Прикажи коментаре уз мемое на листама."
+  },
+  "mermaid": {
+    "actual-size": "Стварна величина",
+    "fit": "Прилагоди",
+    "hint": "Повуците за померање · Померите за увећање",
+    "title": "Mermaid дијаграм",
+    "zoom-in": "Увећај",
+    "zoom-out": "Умањи"
   },
   "message": {
     "archived-successfully": "Архивирано је успешно",

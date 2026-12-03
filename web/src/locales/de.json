@@ -123,6 +123,7 @@
     "unlink": "Verknüpfung aufheben",
     "actions": "Aktionen",
     "collapse-panel": "Bedienfeld ausblenden",
+    "expand-diagram": "Diagram vergrößern",
     "expand-panel": "Bedienfeld erweitern",
     "expand-sidebar": "Seitenleiste erweitern",
     "month-navigation": "Monatsnavigation",
@@ -459,6 +460,14 @@
     "full-width-auto-hint": "Das automatische Layout nutzt immer die gesamte Breite.",
     "include-comments": "Kommentare einbeziehen",
     "include-comments-hint": "Kommentare in Listen zusammen mit Notizen anzeigen."
+  },
+  "mermaid": {
+    "actual-size": "Originalgröße",
+    "fit": "Einpassen",
+    "hint": "Ziehen zum Verschieben · Scrollen zum Zoomen",
+    "title": "Mermaid-Diagramm",
+    "zoom-in": "Vergrößern",
+    "zoom-out": "Verkleinern"
   },
   "message": {
     "archived-successfully": "Erfolgreich archiviert",

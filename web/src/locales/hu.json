@@ -123,6 +123,7 @@
     "unlink": "Leválasztás",
     "actions": "Műveletek",
     "collapse-panel": "Panel összecsukása",
+    "expand-diagram": "Diagram nagyítása",
     "expand-panel": "Panel kibontása",
     "expand-sidebar": "Oldalsáv kiterjesztése",
     "month-navigation": "Havi navigáció",
@@ -459,6 +460,14 @@
     "full-width-auto-hint": "Az automatikus elrendezés mindig a teljes szélességet használja.",
     "include-comments": "Hozzászólások belefoglalása",
     "include-comments-hint": "A listákban a hozzászólások a jegyzetekkel együtt jelennek meg."
+  },
+  "mermaid": {
+    "actual-size": "Tényleges méret",
+    "fit": "Illesztés",
+    "hint": "Húzza a mozgatáshoz · Görgessen a nagyításhoz",
+    "title": "Mermaid-diagram",
+    "zoom-in": "Nagyítás",
+    "zoom-out": "Kicsinyítés"
   },
   "message": {
     "archived-successfully": "Sikeres archiválás",

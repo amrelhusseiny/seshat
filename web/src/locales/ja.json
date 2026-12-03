@@ -128,6 +128,7 @@
     "empty-placeholder": "空の",
     "unlink": "リンクを解除する",
     "collapse-panel": "パネルを折りたたむ",
+    "expand-diagram": "図を拡大",
     "expand-panel": "パネルを展開する",
     "expand-sidebar": "サイドバーを展開",
     "resize-panel": "パネルのサイズを変更する",
@@ -459,6 +460,14 @@
     "full-width-auto-hint": "自動レイアウトでは常に幅いっぱいに表示します。",
     "include-comments": "コメントを含める",
     "include-comments-hint": "一覧にメモと一緒にコメントを表示します。"
+  },
+  "mermaid": {
+    "actual-size": "実際のサイズ",
+    "fit": "画面に合わせる",
+    "hint": "ドラッグで移動 · スクロールで拡大縮小",
+    "title": "Mermaid 図",
+    "zoom-in": "拡大",
+    "zoom-out": "縮小"
   },
   "message": {
     "archived-successfully": "アーカイブが完了しました",

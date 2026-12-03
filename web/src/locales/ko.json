@@ -122,6 +122,7 @@
     "actions": "작업",
     "collapse-panel": "패널 접기",
     "empty-placeholder": "비어 있음",
+    "expand-diagram": "다이어그램 확대",
     "expand-panel": "패널 펼치기",
     "expand-sidebar": "사이드바 펼치기",
     "month-navigation": "월별 탐색",
@@ -454,6 +455,14 @@
     "full-width-auto-hint": "자동 레이아웃은 항상 전체 너비를 사용합니다.",
     "include-comments": "댓글 포함",
     "include-comments-hint": "목록에 메모와 함께 댓글을 표시합니다."
+  },
+  "mermaid": {
+    "actual-size": "실제 크기",
+    "fit": "화면에 맞추기",
+    "hint": "드래그하여 이동 · 스크롤하여 확대/축소",
+    "title": "Mermaid 다이어그램",
+    "zoom-in": "확대",
+    "zoom-out": "축소"
   },
   "message": {
     "archived-successfully": "성공적으로 보관되었습니다",

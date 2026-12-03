@@ -161,6 +161,7 @@
     "yourself": "iseennast",
     "actions": "Toimingud",
     "collapse-panel": "Paneeli ahenda",
+    "expand-diagram": "Laienda diagrammi",
     "expand-panel": "Paneeli laiendamine",
     "expand-sidebar": "Külgriba laiendamine",
     "month-navigation": "Kuu navigatsioon",
@@ -497,6 +498,14 @@
     "full-width-auto-hint": "Automaatne paigutus kasutab alati kogu laiust.",
     "include-comments": "Kaasa kommentaarid",
     "include-comments-hint": "Näita loendites kommentaare koos memodega."
+  },
+  "mermaid": {
+    "actual-size": "Tegelik suurus",
+    "fit": "Sobita",
+    "hint": "Lohista liigutamiseks · Keri suumimiseks",
+    "title": "Mermaid-diagramm",
+    "zoom-in": "Suumi sisse",
+    "zoom-out": "Suumi välja"
   },
   "message": {
     "archived-successfully": "Arhiveerimine õnnestus",

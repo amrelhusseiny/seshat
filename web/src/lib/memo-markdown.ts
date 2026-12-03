@@ -24,6 +24,7 @@ import { highlightLoadedCode, loadHighlighter } from "@/lib/code-highlight";
 import { colorToHex } from "@/lib/color";
 import { headingClasses, markdownStyles, mentionStyles, tagStyles } from "@/lib/markdownStyles";
 import { MEMO_MARKDOWN, MEMO_SYNTAX } from "@/lib/memo-ast";
+import { buildMermaidFigure, mermaidExpandLabel } from "@/lib/mermaid-diagram";
 import { findTagMetadata } from "@/lib/tag";
 import { isAllowedLinkUrl } from "@/lib/url-policy";
 import { cn } from "@/lib/utils";
@@ -94,6 +95,8 @@ const codeHighlight = (): Extension => ({
  * color scheme needs no redraw, and the layout adapts to the memo's width. The code
  * shows until the diagram is drawn, and stays if it fails. The view's element is not
  * in the page while it is drawn, so the font and the width are the editor root's.
+ * The finished diagram keeps a small key that opens it at full screen, where it can be
+ * panned and zoomed; the memo column is too narrow for a large graph to stay readable.
  */
 const renderDiagram: SyntaxView = (source, element, _kind, { editor }) => {
   const pre = document.createElement("pre");
@@ -112,7 +115,7 @@ const renderDiagram: SyntaxView = (source, element, _kind, { editor }) => {
         autoDirection: false,
         idPrefix: `diagram-${Math.random().toString(36).slice(2)}`,
       });
-      element.innerHTML = svg;
+      element.replaceChildren(buildMermaidFigure(source, svg, await mermaidExpandLabel()));
     } catch (error) {
       if (!(error instanceof PeleError)) throw error;
       return false;

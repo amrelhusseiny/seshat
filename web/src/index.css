@@ -194,4 +194,75 @@
     letter-spacing: 0;
     text-transform: none;
   }
+
+  /*
+   * A Mermaid block is a diagram, not a code panel: the SVG keeps the memo's width,
+   * and one quiet key below it opens the full-screen view. The key sits outside the
+   * drawing, so it never covers a node, and strengthens on hover or keyboard focus.
+   */
+  .mermaid-figure {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+  }
+
+  .mermaid-canvas {
+    max-width: 100%;
+  }
+
+  .mermaid-canvas svg {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    margin-inline: auto;
+  }
+
+  .mermaid-expand {
+    align-self: flex-end;
+    gap: 0.375rem;
+    margin-block-start: 0.125rem;
+    padding-inline: 0.375rem;
+    color: var(--mu-text-secondary);
+    opacity: 0.78;
+  }
+
+  .mermaid-figure:hover .mermaid-expand,
+  .mermaid-figure:focus-within .mermaid-expand,
+  .mermaid-expand:hover {
+    color: var(--mu-text);
+    opacity: 1;
+  }
+
+  @media (hover: none) {
+    .mermaid-expand {
+      opacity: 1;
+    }
+  }
+
+  /* A shared image or any other static copy of the memo keeps the drawing, not its controls. */
+  [data-memo-static] .mermaid-expand {
+    display: none;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .mermaid-expand {
+      transition:
+        opacity 120ms ease-out,
+        color 120ms ease-out,
+        background-color 120ms ease-out;
+    }
+  }
+
+  /* The reader's stage: a quiet dot field, so a drag and a zoom have a ground to move over. */
+  .mermaid-surface {
+    background-image: radial-gradient(color-mix(in oklab, var(--mu-text-secondary) 24%, transparent) 1px, transparent 1.2px);
+    background-size: 16px 16px;
+  }
+
+  .mermaid-stage svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
 }

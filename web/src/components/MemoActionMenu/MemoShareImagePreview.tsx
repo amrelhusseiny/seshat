@@ -40,7 +40,7 @@ const MemoShareImagePreview = forwardRef<HTMLDivElement, { width: number }>(({ w
         </div>
 
         <div className="mt-4">
-          <div className={cn("pointer-events-none", blurred && !showBlurredContent && "blur-lg")}>
+          <div data-memo-static className={cn("pointer-events-none", blurred && !showBlurredContent && "blur-lg")}>
             <MemoContentView
               content={memo.content}
               attachments={memo.attachments}

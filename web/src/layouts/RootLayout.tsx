@@ -10,6 +10,7 @@ import AppSidebar, {
   useSidebarWidth,
 } from "@/components/AppSidebar";
 import { SIDEBAR_MINIMIZED_WIDTH, useSidebarCollapsed } from "@/components/AppSidebar/useSidebarCollapsed";
+import MermaidViewer from "@/components/MermaidViewer";
 import { AppSidebarProvider } from "@/contexts/AppSidebarContext";
 import { GlobalMemoEditorProvider } from "@/contexts/GlobalMemoEditorContext";
 import { useInstance } from "@/contexts/InstanceContext";
@@ -127,6 +128,7 @@ const RootLayoutContent = () => {
         <Outlet />
       </main>
       <QuickFindDialog />
+      <MermaidViewer />
     </div>
   );
 };
