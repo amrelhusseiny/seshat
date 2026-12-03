@@ -11,8 +11,6 @@
     "powered-by": "Poganja Memos",
     "project": "Projekt",
     "project-links": "Povezave do projektov",
-    "sponsor": "Podprite Memos",
-    "sponsor-note": "Podprite projekt na GitHubu",
     "web-clipper": "Web Clipper",
     "web-clipper-platforms": "Chrome + Firefox"
   },
@@ -632,9 +630,7 @@
       "theme-system-short": "Sistemska",
       "theme-light": "Svetla",
       "theme-dark": "Temna",
-      "theme-paper": "Papir",
-      "theme-seshat": "Seshat",
-      "theme-seshat-dark": "Seshat Dark"
+      "theme-paper": "Papir"
     },
     "editor": {
       "label": "Urejevalnik",

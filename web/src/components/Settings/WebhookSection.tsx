@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import ConfirmDialog from "@/components/ConfirmDialog";
 import { userServiceClient } from "@/connect";
 import useCurrentUser from "@/hooks/useCurrentUser";
+import { WEBHOOK_DOCUMENTATION_URL } from "@/lib/constants";
 import { toast } from "@/lib/toast";
 import { UserWebhook } from "@/types/proto/api/user_service_pb";
 import { useTranslate } from "@/utils/i18n";
@@ -68,7 +69,7 @@ const WebhookSection = () => {
       title={
         <div className="flex items-center gap-2">
           <span>{t("setting.webhook.title")}</span>
-          <LearnMore url="https://usememos.com/docs/integrations/webhooks" />
+          <LearnMore url={WEBHOOK_DOCUMENTATION_URL} />
         </div>
       }
       actions={

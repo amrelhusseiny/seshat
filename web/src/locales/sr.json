@@ -11,8 +11,6 @@
     "powered-by": "Покреће Memos",
     "project": "Пројекат",
     "project-links": "Линкови пројекта",
-    "sponsor": "Подржите Memos",
-    "sponsor-note": "Подржите пројекат на GitHub-у",
     "web-clipper": "Web Clipper",
     "web-clipper-platforms": "Chrome + Firefox"
   },
@@ -704,9 +702,7 @@
       "theme-system-short": "Системска",
       "theme-light": "Светла",
       "theme-dark": "Тамна",
-      "theme-paper": "Папир",
-      "theme-seshat": "Seshat",
-      "theme-seshat-dark": "Seshat Dark"
+      "theme-paper": "Папир"
     },
     "editor": {
       "label": "Уређивач",

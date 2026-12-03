@@ -100,8 +100,9 @@ Everything the model writes waits for you:
 Memory runs without a model provider, but semantic retrieval and extraction
 need one. Until an administrator enables a provider, search is keyword-only and
 the interface says so. Providers are configured in **Memory → Settings**;
-credentials come from the process environment and are never stored in the
-database or in an export.
+credentials pasted there are encrypted at rest, never returned by the API and
+never included in an export. Environment variables remain a fallback for
+deployments that inject secrets.
 
 Read the full guide: **[Memory](docs/memory.md)** ·
 **[Memory API](docs/memory-api.md)**.
@@ -241,6 +242,12 @@ curl -s -X POST http://localhost:8081/api/users/demo/personalAccessTokens \
 | Document | What it covers |
 | --- | --- |
 | [docs/README.md](docs/README.md) | Index of every guide |
+| [Deploy](docs/deploy.md) | Docker, source builds, configuration, backups and upgrades |
+| [API](docs/api.md) | HTTP authentication, tokens, errors and the endpoint index |
+| [Filter expressions](docs/usage/filter-expressions.md) | Search and saved-view expressions |
+| [Webhooks](docs/integrations/webhooks.md) | Events, payloads and signature verification |
+| [Single sign-on](docs/integrations/sso.md) | OAuth2 providers and account linking |
+| [Web Clipper](docs/integrations/web-clipper.md) | Installing and connecting the browser extension |
 | [Memory](docs/memory.md) | The twelve tabs, privacy controls, providers, backup and restore |
 | [Memory API](docs/memory-api.md) | REST endpoints, scoped tokens, verified examples |
 | [MCP](docs/mcp.md) | Client setup, tool names, scopes and examples |
@@ -263,24 +270,23 @@ and dreams are lost unless you exported a bundle first.
 
 ## Around Seshat
 
-- [Web Clipper](https://usememos.com/web-clipper) for
-  [Chrome](https://chromewebstore.google.com/detail/memos-web-clipper/nebaoebnljalfegiidibihhkebeiklbl)
-  and [Firefox](https://addons.mozilla.org/en-US/firefox/addon/memos-web-clipper/)
-  saves pages, selections, and images to your memos as Markdown with a link to
-  the source.
-- [Memogram](https://github.com/usememos/telegram-integration) is a Telegram bot
-  that saves your messages and images to your instance.
-- The [API](https://usememos.com/docs/api/latest) and
-  [MCP server](https://usememos.com/docs/integrations/mcp) connect Seshat to your
-  own scripts and AI tools.
+- [Web Clipper](docs/integrations/web-clipper.md) saves pages, selections and
+  images to your memos as Markdown with a link to the source.
+- [Webhooks](docs/integrations/webhooks.md) deliver memo activity to your own
+  service, signed with a per-hook secret.
+- The [API](docs/api.md) and [MCP server](docs/mcp.md) connect Seshat to your own
+  scripts and AI tools.
 
 ## Design
 
 Seshat uses the Paper Terminal design language: paper on a desk, ink hairlines,
-sharp corners and hard offset shadows. It ships as the **Seshat** and **Seshat
-Dark** themes, with Light, Dark and Paper still selectable. The whole system is
-built on the [`@usememos/ui`](web/node_modules/@usememos/ui) tokens, so the
-engine and its components are unchanged.
+sharp corners and hard offset shadows. It ships as **Light** and **Dark** — the
+Seshat and Seshat Dark palettes — plus **Paper**, a warm light appearance. Light
+and Dark share the same shapes, spacing and component tokens; a saved selection
+of the old upstream Light or Dark palette resolves to the matching Seshat
+palette. The whole system is built on the
+[`@usememos/ui`](web/node_modules/@usememos/ui) tokens, so the engine and its
+components are unchanged.
 
 ## Credits
 
@@ -293,6 +299,8 @@ Memos name belong to their authors; this fork does not claim them.
 
 Questions and bugs for this fork go to
 [this repository's issues](https://github.com/amrelhusseiny/seshat/issues).
-Engine documentation lives in the [Memos docs](https://usememos.com/docs); code
-changes start with the [development guide](docs/development.md) and
-[AGENTS.md](AGENTS.md).
+The guides start at [docs/README.md](docs/README.md); code changes start with
+the [development guide](docs/development.md) and [AGENTS.md](AGENTS.md).
+Upstream Memos documentation describes the shared engine, but the fork's own
+surface — memory, providers, themes and the pages in this repository — is
+documented here.

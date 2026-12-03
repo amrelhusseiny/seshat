@@ -11,8 +11,6 @@
     "powered-by": "Drivs av Memos",
     "project": "Projekt",
     "project-links": "Projektlänkar",
-    "sponsor": "Stöd Memos",
-    "sponsor-note": "Stöd projektet på GitHub",
     "web-clipper": "Web Clipper",
     "web-clipper-platforms": "Chrome + Firefox"
   },
@@ -630,9 +628,7 @@
       "theme-system-short": "System",
       "theme-light": "Ljust",
       "theme-dark": "Mörkt",
-      "theme-paper": "Papper",
-      "theme-seshat": "Seshat",
-      "theme-seshat-dark": "Seshat Dark"
+      "theme-paper": "Papper"
     },
     "editor": {
       "label": "Redigerare",

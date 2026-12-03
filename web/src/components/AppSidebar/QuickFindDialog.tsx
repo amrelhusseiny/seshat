@@ -7,6 +7,7 @@ import { getFilterSearch, isSearchFilter, type MemoFilter, useMemoFilterContext 
 import { useSpaceContext } from "@/contexts/SpaceContext";
 import useCurrentUser from "@/hooks/useCurrentUser";
 import { useMemoViews } from "@/hooks/useUserQueries";
+import { FILTER_DOCUMENTATION_URL } from "@/lib/constants";
 import { getMemoViewId, isMemoCollectionRoute } from "@/lib/memo-views";
 import { isSearchMode, type SearchMode } from "@/lib/search";
 import { extractSpaceUidFromName, formatSpaceUidForDisplay } from "@/lib/space-display";
@@ -256,7 +257,7 @@ const QuickFindDialog = () => {
                 <div className="min-w-0 space-y-1 mu-caption text-mu-text-secondary">
                   <p id={hintId}>{t("search.keyboard-hint")}</p>
                   <a
-                    href="https://usememos.com/docs/usage/shortcuts#filter-expression-syntax"
+                    href={FILTER_DOCUMENTATION_URL}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-block underline underline-offset-2 hover:text-mu-text"

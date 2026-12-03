@@ -16,13 +16,12 @@ import { MemoFilterProvider, useMemoFilterContext } from "@/contexts/MemoFilterC
 import { SpaceProvider } from "@/contexts/SpaceContext";
 import useCurrentUser from "@/hooks/useCurrentUser";
 import useMediaQuery from "@/hooks/useMediaQuery";
+import { DEPLOY_DOCUMENTATION_URL } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 import { ROUTES, resolveCollectionRoute } from "@/router/routes";
 import { InstanceAccessMode } from "@/types/proto/api/instance_service_pb";
 import { buildAuthRoute, shouldGatePrivateInstance } from "@/utils/auth-redirect";
 import { useTranslate } from "@/utils/i18n";
-
-const MEMOS_DEPLOY_URL = "https://usememos.com/docs/deploy";
 
 const DemoBanner = () => {
   const t = useTranslate();
@@ -34,7 +33,7 @@ const DemoBanner = () => {
         <span>{t("demo.banner-description")}</span>
         <a
           className="font-medium text-mu-accent underline-offset-4 hover:underline"
-          href={MEMOS_DEPLOY_URL}
+          href={DEPLOY_DOCUMENTATION_URL}
           target="_blank"
           rel="noreferrer"
         >

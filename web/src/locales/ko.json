@@ -11,8 +11,6 @@
     "powered-by": "Memos 제공",
     "project": "프로젝트",
     "project-links": "프로젝트 링크",
-    "sponsor": "Memos 후원하기",
-    "sponsor-note": "GitHub에서 프로젝트 후원하기",
     "web-clipper": "웹 클리퍼",
     "web-clipper-platforms": "Chrome + Firefox"
   },
@@ -538,9 +536,7 @@
       "theme-system-short": "시스템",
       "theme-light": "라이트",
       "theme-dark": "다크",
-      "theme-paper": "페이퍼",
-      "theme-seshat": "Seshat",
-      "theme-seshat-dark": "Seshat Dark"
+      "theme-paper": "페이퍼"
     },
     "editor": {
       "label": "편집기",

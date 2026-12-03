@@ -34,8 +34,6 @@
     "powered-by": "由 Memos 提供支持",
     "project": "项目",
     "project-links": "项目链接",
-    "sponsor": "赞助 Memos",
-    "sponsor-note": "在 GitHub 上支持项目",
     "web-clipper": "网页剪藏器",
     "web-clipper-platforms": "Chrome + Firefox"
   },
@@ -575,9 +573,7 @@
       "theme-system-short": "系统",
       "theme-light": "浅色",
       "theme-dark": "深色",
-      "theme-paper": "纸张",
-      "theme-seshat": "Seshat",
-      "theme-seshat-dark": "Seshat Dark"
+      "theme-paper": "纸张"
     },
     "editor": {
       "label": "编辑器",

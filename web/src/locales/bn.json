@@ -34,8 +34,6 @@
     "powered-by": "Memos দ্বারা চালিত",
     "project": "প্রজেক্ট",
     "project-links": "প্রজেক্টের লিংক",
-    "sponsor": "Memos-কে স্পনসর করুন",
-    "sponsor-note": "GitHub-এ প্রজেক্টটিকে সমর্থন করুন",
     "web-clipper": "Web Clipper",
     "web-clipper-platforms": "Chrome + Firefox"
   },
@@ -946,9 +944,7 @@
       "theme-system-short": "সিস্টেম",
       "theme-light": "হালকা",
       "theme-dark": "গাঢ়",
-      "theme-paper": "কাগজ",
-      "theme-seshat": "Seshat",
-      "theme-seshat-dark": "Seshat Dark"
+      "theme-paper": "কাগজ"
     },
     "editor": {
       "label": "এডিটর",

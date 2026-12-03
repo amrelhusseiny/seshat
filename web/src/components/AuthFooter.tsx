@@ -10,8 +10,8 @@ import { LocalePickerButton } from "./LocalePicker";
 
 const THEMES: { value: Theme; icon: React.ReactElement; labelKey: Translations }[] = [
   { value: "system", icon: <MonitorIcon />, labelKey: "setting.preference.theme-system-short" },
-  { value: "seshat", icon: <StarIcon />, labelKey: "setting.preference.theme-seshat" },
-  { value: "seshat-dark", icon: <MoonStarIcon />, labelKey: "setting.preference.theme-seshat-dark" },
+  { value: "seshat", icon: <StarIcon />, labelKey: "setting.preference.theme-light" },
+  { value: "seshat-dark", icon: <MoonStarIcon />, labelKey: "setting.preference.theme-dark" },
 ];
 
 interface Props {

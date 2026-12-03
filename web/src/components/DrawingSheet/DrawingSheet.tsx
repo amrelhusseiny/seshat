@@ -385,7 +385,7 @@ const DrawingSheet = ({
     </>
   );
   const cancelButton = (
-    <div className="flex items-center gap-1" data-theme="light">
+    <div className="flex items-center gap-1" data-theme="seshat">
       <Tooltip.Root>
         <Tooltip.Trigger
           render={
@@ -405,7 +405,7 @@ const DrawingSheet = ({
   );
   const exception = prepareFailed || commitError;
   const doneButton = (
-    <div className="flex items-center gap-1" data-theme="light">
+    <div className="flex items-center gap-1" data-theme="seshat">
       {exception && (
         <IconAction
           size={size}
@@ -533,7 +533,7 @@ const DrawingSheet = ({
                 >
                   {Math.round(zoom * 100)}%
                 </Menu.Trigger>
-                <Menu.Popup side="top" align="start" data-theme="light" aria-label={t("editor.drawing.zoom")}>
+                <Menu.Popup side="top" align="start" data-theme="seshat" aria-label={t("editor.drawing.zoom")}>
                   <Menu.Item icon={<PlusIcon />} disabled={zoom >= MAX_ZOOM} onClick={() => changeZoom(1.2)}>
                     {t("map.zoom-in")}
                   </Menu.Item>

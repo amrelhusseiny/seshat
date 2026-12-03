@@ -116,7 +116,7 @@ const MediaMetadataDetails = ({ id, item, onClose, className }: MediaMetadataDet
     <aside
       id={id}
       aria-label={t("attachment-details.title")}
-      data-theme="dark"
+      data-theme="seshat-dark"
       className={cn(
         "absolute inset-x-0 bottom-0 z-40 flex max-h-[72vh] flex-col overflow-hidden rounded-t-mu-2xl border-t border-mu-line bg-mu-surface/96 text-mu-text backdrop-blur-xl lg:inset-y-0 lg:left-auto lg:w-[22rem] lg:max-h-none lg:rounded-none lg:border-l lg:border-t-0 lg:bg-mu-surface/85",
         className,

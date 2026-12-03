@@ -47,7 +47,7 @@ export const FloatingRow = ({ edge, className, children }: { edge: "top" | "bott
  * theme, like the paper under it.
  */
 export const FloatingAction = ({ children }: { children: ReactNode }) => (
-  <div data-theme="light" className="pointer-events-auto">
+  <div data-theme="seshat" className="pointer-events-auto">
     {children}
   </div>
 );
@@ -58,7 +58,7 @@ export const FloatingAction = ({ children }: { children: ReactNode }) => (
  */
 export const FloatingBar = ({ className, children }: { className?: string; children: ReactNode }) => (
   <div
-    data-theme="light"
+    data-theme="seshat"
     className={cn("pointer-events-auto flex items-center gap-0.5 rounded-mu-lg border border-mu-edge bg-mu-surface p-1", className)}
   >
     {children}

@@ -11,8 +11,6 @@
     "powered-by": "مدعوم من Memos",
     "project": "المشروع",
     "project-links": "روابط المشروع",
-    "sponsor": "ادعم Memos",
-    "sponsor-note": "ادعم المشروع على GitHub",
     "web-clipper": "أداة قص الويب",
     "web-clipper-platforms": "Chrome + Firefox"
   },
@@ -542,9 +540,7 @@
       "theme-system-short": "النظام",
       "theme-light": "فاتح",
       "theme-dark": "داكن",
-      "theme-paper": "ورقي",
-      "theme-seshat": "Seshat",
-      "theme-seshat-dark": "Seshat Dark"
+      "theme-paper": "ورقي"
     },
     "editor": {
       "label": "المحرر",

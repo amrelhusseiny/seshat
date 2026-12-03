@@ -11,8 +11,6 @@
     "powered-by": "Didukung oleh Memos",
     "project": "Proyek",
     "project-links": "Tautan proyek",
-    "sponsor": "Sponsori Memos",
-    "sponsor-note": "Dukung proyek ini di GitHub",
     "web-clipper": "Web Clipper",
     "web-clipper-platforms": "Chrome + Firefox"
   },
@@ -538,9 +536,7 @@
       "theme-system-short": "Sistem",
       "theme-light": "Terang",
       "theme-dark": "Gelap",
-      "theme-paper": "Kertas",
-      "theme-seshat": "Seshat",
-      "theme-seshat-dark": "Seshat Dark"
+      "theme-paper": "Kertas"
     },
     "editor": {
       "label": "Editor",

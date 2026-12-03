@@ -11,8 +11,6 @@
     "powered-by": "طراحی شده توسط Memos",
     "project": "پروژه",
     "project-links": "لینک‌های پروژه",
-    "sponsor": "حمایت مالی از Memos",
-    "sponsor-note": "از پروژه در GitHub حمایت کنید",
     "web-clipper": "وب کلیپر",
     "web-clipper-platforms": "کروم + فایرفاکس"
   },
@@ -538,9 +536,7 @@
       "theme-system-short": "سیستم",
       "theme-light": "روشن",
       "theme-dark": "تیره",
-      "theme-paper": "کاغذی",
-      "theme-seshat": "Seshat",
-      "theme-seshat-dark": "Seshat Dark"
+      "theme-paper": "کاغذی"
     },
     "editor": {
       "label": "ویرایشگر",

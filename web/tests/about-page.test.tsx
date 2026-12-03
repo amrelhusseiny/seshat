@@ -23,7 +23,6 @@ vi.mock("@/utils/i18n", () => ({
       ({
         "common.version": "Version",
         "about.powered-by": "A fork of Memos",
-        "about.sponsor": "Sponsor Memos",
       }) as Record<string, string>
     )[key] ?? key,
 }));
@@ -77,12 +76,21 @@ describe("<About>", () => {
     expect(screen.queryByRole("heading", { name: "about.build" })).not.toBeInTheDocument();
   });
 
-  it("links to the docs, API docs, GitHub, and Web Clipper", () => {
+  it("links to this repository's docs, API docs, GitHub, and Web Clipper guide", () => {
     renderAbout();
 
-    expect(screen.getByRole("link", { name: /about\.documents/ })).toHaveAttribute("href", "https://usememos.com/docs");
-    expect(screen.getByRole("link", { name: /about\.api-docs/ })).toHaveAttribute("href", "https://usememos.com/docs/api");
-    expect(screen.getByRole("link", { name: /about\.web-clipper/ })).toHaveAttribute("href", "https://github.com/usememos/web-clipper");
+    expect(screen.getByRole("link", { name: /about\.documents/ })).toHaveAttribute(
+      "href",
+      "https://github.com/amrelhusseiny/seshat/blob/main/docs/README.md",
+    );
+    expect(screen.getByRole("link", { name: /about\.api-docs/ })).toHaveAttribute(
+      "href",
+      "https://github.com/amrelhusseiny/seshat/blob/main/docs/api.md",
+    );
+    expect(screen.getByRole("link", { name: /about\.web-clipper/ })).toHaveAttribute(
+      "href",
+      "https://github.com/amrelhusseiny/seshat/blob/main/docs/integrations/web-clipper.md",
+    );
     expect(screen.getByRole("link", { name: /about\.github-repository/ })).toHaveAttribute(
       "href",
       "https://github.com/amrelhusseiny/seshat",
@@ -99,21 +107,25 @@ describe("<About>", () => {
     expect(screen.queryByTestId("about-bird-sprite")).not.toBeInTheDocument();
   });
 
-  it("offers a single sponsorship link to the Memos project, including on custom instances", () => {
+  it("keeps the project links inside this repository, including on custom instances", () => {
     mockInstance.generalSetting = {
       customProfile: { title: "Team Notes", description: "Our shared scratchpad.", logoUrl: "/custom-logo.png" },
     };
 
     renderAbout();
 
-    const links = screen.getAllByRole("link", { name: /Sponsor Memos/ });
-    expect(links).toHaveLength(1);
-    expect(within(screen.getByRole("navigation", { name: "about.project-links" })).getByRole("link", { name: /Sponsor Memos/ })).toBe(
-      links[0],
-    );
-    expect(links[0]).toHaveAttribute("href", "https://github.com/sponsors/usememos");
-    expect(links[0]).toHaveAttribute("target", "_blank");
-    expect(links[0]).toHaveAttribute("rel", "noreferrer");
+    const links = within(screen.getByRole("navigation", { name: "about.project-links" })).getAllByRole("link");
+    for (const link of links) {
+      expect(link.getAttribute("href")).not.toContain("usememos.com");
+      expect(link).toHaveAttribute("target", "_blank");
+      expect(link).toHaveAttribute("rel", "noreferrer");
+    }
+    expect(links.map((link) => link.getAttribute("href"))).toEqual([
+      "https://github.com/amrelhusseiny/seshat/blob/main/docs/README.md",
+      "https://github.com/amrelhusseiny/seshat/blob/main/docs/api.md",
+      "https://github.com/amrelhusseiny/seshat",
+      "https://github.com/amrelhusseiny/seshat/blob/main/docs/integrations/web-clipper.md",
+    ]);
   });
 
   it("shows a plain version chip and no commit chip on dev builds", () => {

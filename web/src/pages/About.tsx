@@ -1,10 +1,10 @@
 import { Badge } from "@usememos/ui";
-import { BookOpenIcon, CodeXmlIcon, ExternalLinkIcon, GitForkIcon, HeartIcon, ScissorsIcon, SparklesIcon } from "lucide-react";
+import { BookOpenIcon, CodeXmlIcon, ExternalLinkIcon, GitForkIcon, ScissorsIcon, SparklesIcon } from "lucide-react";
 import { useState } from "react";
 import SeshatLogo from "@/components/SeshatLogo";
 import { WelcomeGuideDialog } from "@/components/WelcomeGuide";
 import { useInstance } from "@/contexts/InstanceContext";
-import { MEMOS_API_DOCUMENTATION_URL, MEMOS_DOCUMENTATION_URL, MEMOS_GITHUB_URL, WEB_CLIPPER_URL } from "@/lib/constants";
+import { API_DOCUMENTATION_URL, DOCUMENTATION_URL, GITHUB_URL, WEB_CLIPPER_URL } from "@/lib/constants";
 import { getReleaseTag } from "@/lib/release-version";
 import { useTranslate } from "@/utils/i18n";
 
@@ -52,16 +52,15 @@ const About = () => {
   const [guideOpen, setGuideOpen] = useState(false);
 
   const projectLinks = [
-    { label: t("about.documents"), note: t("about.documents-note"), href: MEMOS_DOCUMENTATION_URL, icon: BookOpenIcon },
-    { label: t("about.api-docs"), note: t("about.api-docs-note"), href: MEMOS_API_DOCUMENTATION_URL, icon: CodeXmlIcon },
+    { label: t("about.documents"), note: t("about.documents-note"), href: DOCUMENTATION_URL, icon: BookOpenIcon },
+    { label: t("about.api-docs"), note: t("about.api-docs-note"), href: API_DOCUMENTATION_URL, icon: CodeXmlIcon },
     {
       label: t("about.github-repository"),
       note: t("about.github-repository-note"),
-      href: MEMOS_GITHUB_URL,
+      href: GITHUB_URL,
       icon: GitForkIcon,
     },
     { label: t("about.web-clipper"), note: t("about.web-clipper-platforms"), href: WEB_CLIPPER_URL, icon: ScissorsIcon },
-    { label: t("about.sponsor"), note: t("about.sponsor-note"), href: "https://github.com/sponsors/usememos", icon: HeartIcon },
   ];
 
   return (

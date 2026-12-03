@@ -4,5 +4,5 @@ contact_links:
     url: https://github.com/amrelhusseiny/seshat/issues
     about: Ask questions or get help in GitHub Discussions — please don't open issues for questions
   - name: Documentation
-    url: https://www.usememos.com/docs
+    url: https://github.com/amrelhusseiny/seshat/blob/main/docs/README.md
     about: Check the documentation before opening an issue

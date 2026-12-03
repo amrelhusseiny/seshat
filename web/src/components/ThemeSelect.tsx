@@ -1,8 +1,8 @@
 import { Select } from "@usememos/ui";
-import { Monitor, Moon, MoonStar, Palette, Star, Sun } from "lucide-react";
+import { Monitor, MoonStar, Palette, Sun } from "lucide-react";
 import type { ReactElement } from "react";
 import { useTranslate } from "@/utils/i18n";
-import { loadTheme, THEME_OPTIONS } from "@/utils/theme";
+import { loadTheme, normalizeTheme, THEME_OPTIONS } from "@/utils/theme";
 
 interface ThemeSelectProps {
   value?: string;
@@ -13,16 +13,14 @@ interface ThemeSelectProps {
 
 const THEME_ICONS: Record<string, ReactElement> = {
   system: <Monitor className="mu-icon" />,
-  seshat: <Star className="mu-icon" />,
+  seshat: <Sun className="mu-icon" />,
   "seshat-dark": <MoonStar className="mu-icon" />,
-  default: <Sun className="mu-icon" />,
-  "default-dark": <Moon className="mu-icon" />,
   paper: <Palette className="mu-icon" />,
 };
 
 const ThemeSelect = ({ value, onValueChange, className, compact = false }: ThemeSelectProps = {}) => {
   const t = useTranslate();
-  const currentTheme = value || "system";
+  const currentTheme = value ? normalizeTheme(value) : "system";
   const options = THEME_OPTIONS.map((option) => ({ value: option.value, label: t(option.labelKey) }));
   const triggerLabel =
     currentTheme === "system" ? t("setting.preference.theme-system-short") : options.find((option) => option.value === currentTheme)?.label;

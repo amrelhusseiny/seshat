@@ -37,6 +37,7 @@ import { useMemoFilterContext } from "@/contexts/MemoFilterContext";
 import useCurrentUser from "@/hooks/useCurrentUser";
 import useLoading from "@/hooks/useLoading";
 import { useMemoViews, userKeys } from "@/hooks/useUserQueries";
+import { FILTER_DOCUMENTATION_URL } from "@/lib/constants";
 import { handleError } from "@/lib/error";
 import { getMemoViewId } from "@/lib/memo-views";
 import { showErrorToast, toast } from "@/lib/toast";
@@ -556,7 +557,7 @@ const MemoViews = () => {
                 </div>
                 <a
                   className="inline-flex items-center gap-1 mu-label text-mu-accent hover:underline"
-                  href="https://www.usememos.com/docs"
+                  href={FILTER_DOCUMENTATION_URL}
                   target="_blank"
                   rel="noopener noreferrer"
                 >

@@ -11,8 +11,6 @@
     "powered-by": "Obsługiwane przez Memos",
     "project": "Projekt",
     "project-links": "Linki do projektu",
-    "sponsor": "Wesprzyj Memos",
-    "sponsor-note": "Wesprzyj projekt na GitHubie",
     "web-clipper": "Web Clipper",
     "web-clipper-platforms": "Chrome + Firefox"
   },
@@ -632,9 +630,7 @@
       "theme-system-short": "Systemowy",
       "theme-light": "Jasny",
       "theme-dark": "Ciemny",
-      "theme-paper": "Papier",
-      "theme-seshat": "Seshat",
-      "theme-seshat-dark": "Seshat Dark"
+      "theme-paper": "Papier"
     },
     "editor": {
       "label": "Edytor",

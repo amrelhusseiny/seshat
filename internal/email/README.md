@@ -492,8 +492,8 @@ This package follows the Memos contribution guidelines. Please ensure:
 
 For issues and questions:
 
-- Memos GitHub Issues: https://github.com/usememos/memos/issues
-- Memos Documentation: https://usememos.com/docs
+- Seshat GitHub Issues: https://github.com/amrelhusseiny/seshat/issues
+- Seshat Documentation: https://github.com/amrelhusseiny/seshat/tree/main/docs
 
 ## Roadmap
 

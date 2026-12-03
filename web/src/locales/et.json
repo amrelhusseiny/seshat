@@ -11,8 +11,6 @@
     "powered-by": "Põhineb Memosel",
     "project": "Projekt",
     "project-links": "Projekti lingid",
-    "sponsor": "Toeta Memost",
-    "sponsor-note": "Toeta projekti GitHubis",
     "web-clipper": "Web Clipper",
     "web-clipper-platforms": "Chrome + Firefox"
   },
@@ -703,9 +701,7 @@
       "theme-system-short": "Süsteem",
       "theme-light": "Hele",
       "theme-dark": "Tume",
-      "theme-paper": "Paber",
-      "theme-seshat": "Seshat",
-      "theme-seshat-dark": "Seshat Dark"
+      "theme-paper": "Paber"
     },
     "editor": {
       "label": "Redaktor",

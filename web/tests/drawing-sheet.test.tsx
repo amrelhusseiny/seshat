@@ -86,7 +86,7 @@ describe("DrawingSheet", () => {
 
     expect(screen.getByRole("dialog")).toHaveClass("w-[calc(100vw-48px)]", "h-[calc(100dvh-48px)]");
     for (const name of ["common.close", "editor.drawing.tool-pen", "editor.drawing.undo", "common.add"]) {
-      expect(screen.getByRole("button", { name }).closest("[data-theme]")).toHaveAttribute("data-theme", "light");
+      expect(screen.getByRole("button", { name }).closest("[data-theme]")).toHaveAttribute("data-theme", "seshat");
     }
     // One bordered surface per group: the tools share a bar, while Close and Add stand alone.
     expect(screen.getByRole("button", { name: "editor.drawing.tool-pen" }).closest(".border-mu-edge")).not.toBeNull();

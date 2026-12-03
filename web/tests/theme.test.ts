@@ -11,13 +11,20 @@ describe("theme-color meta tags update", () => {
   });
 
   it("updates meta tags to specific theme color when a non-system theme is loaded", () => {
-    loadTheme("default-dark");
+    loadTheme("seshat-dark");
 
     const lightMeta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"][media*="light"]');
     const darkMeta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"][media*="dark"]');
 
-    expect(lightMeta?.content).toBe("#0f0f0f");
-    expect(darkMeta?.content).toBe("#0f0f0f");
+    expect(lightMeta?.content).toBe("#000000");
+    expect(darkMeta?.content).toBe("#000000");
+  });
+
+  it("maps the legacy upstream dark selection to the app's dark palette", () => {
+    loadTheme("default-dark");
+
+    expect(document.documentElement).toHaveAttribute("data-theme", "seshat-dark");
+    expect(localStorage.getItem("memos-theme")).toBe("seshat-dark");
   });
 
   it("restores adaptive meta tags when system theme is loaded", () => {

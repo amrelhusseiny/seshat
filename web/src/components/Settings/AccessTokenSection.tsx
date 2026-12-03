@@ -8,7 +8,7 @@ import RelativeTime from "@/components/RelativeTime";
 import { userServiceClient } from "@/connect";
 import useCurrentUser from "@/hooks/useCurrentUser";
 import { useDialog } from "@/hooks/useDialog";
-import { WEB_CLIPPER_URL } from "@/lib/constants";
+import { ACCESS_TOKEN_DOCUMENTATION_URL, WEB_CLIPPER_URL } from "@/lib/constants";
 import { handleError } from "@/lib/error";
 import { showErrorToast, toast } from "@/lib/toast";
 import { CreatePersonalAccessTokenResponse, PersonalAccessToken } from "@/types/proto/api/user_service_pb";
@@ -91,7 +91,7 @@ const HowToUseDisclosure = () => {
             <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
               <a
                 className="inline-flex items-center gap-1 mu-caption text-mu-text-secondary underline-offset-4 hover:text-mu-accent hover:underline"
-                href="https://usememos.com/docs/security/access-tokens"
+                href={ACCESS_TOKEN_DOCUMENTATION_URL}
                 target="_blank"
                 rel="noreferrer"
               >

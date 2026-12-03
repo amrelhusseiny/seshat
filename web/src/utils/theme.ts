@@ -4,14 +4,18 @@ import type { Translations } from "@/utils/i18n";
 // Types and Constants
 // ============================================================================
 
-/** The saved preference: the account setting `theme` and localStorage keep these values. */
+/**
+ * The saved preference: the account setting `theme` and localStorage keep these values.
+ * `default` and `default-dark` are legacy identifiers from when the app offered the
+ * upstream Memos palettes; they now resolve to the app's own light and dark themes.
+ */
 const VALID_THEMES = ["system", "default", "default-dark", "paper", "seshat", "seshat-dark"] as const;
 
 export type Theme = (typeof VALID_THEMES)[number];
 export type ResolvedTheme = Exclude<Theme, "system">;
 
-/** The `data-theme` value on <html>: `light`/`dark` are @usememos/ui's themes, `paper` and `seshat` are the app's. */
-export type Appearance = "light" | "dark" | "paper" | "seshat" | "seshat-dark";
+/** The `data-theme` value on <html>: the app ships `seshat`, `seshat-dark` and `paper`. */
+export type Appearance = "paper" | "seshat" | "seshat-dark";
 
 export interface ThemeOption {
   value: string;
@@ -21,9 +25,11 @@ export interface ThemeOption {
 // A stored identifier, not a brand string: keeping it preserves every saved choice.
 const STORAGE_KEY = "memos-theme";
 
+// The legacy identifiers keep every saved choice working, but they select the
+// app's palettes: no route leads back to the upstream Memos colours.
 const APPEARANCES: Record<ResolvedTheme, Appearance> = {
-  default: "light",
-  "default-dark": "dark",
+  default: "seshat",
+  "default-dark": "seshat-dark",
   paper: "paper",
   seshat: "seshat",
   "seshat-dark": "seshat-dark",
@@ -31,19 +37,17 @@ const APPEARANCES: Record<ResolvedTheme, Appearance> = {
 
 /** Each theme's canvas, for the browser chrome on phones; the values in index.html match. */
 const THEME_COLORS: Record<Appearance, string> = {
-  light: "#fafafa",
-  dark: "#0f0f0f",
   paper: "#f5ede4",
   seshat: "#ececec",
   "seshat-dark": "#000000",
 };
 
+// Light and Dark are the two Seshat palettes, labelled with the generic names
+// people look for. Paper stays as the third, warm light appearance.
 export const THEME_OPTIONS: ThemeOption[] = [
   { value: "system", labelKey: "setting.preference.theme-system" },
-  { value: "seshat", labelKey: "setting.preference.theme-seshat" },
-  { value: "seshat-dark", labelKey: "setting.preference.theme-seshat-dark" },
-  { value: "default", labelKey: "setting.preference.theme-light" },
-  { value: "default-dark", labelKey: "setting.preference.theme-dark" },
+  { value: "seshat", labelKey: "setting.preference.theme-light" },
+  { value: "seshat-dark", labelKey: "setting.preference.theme-dark" },
   { value: "paper", labelKey: "setting.preference.theme-paper" },
 ];
 
@@ -52,12 +56,20 @@ export const THEME_OPTIONS: ThemeOption[] = [
 // ============================================================================
 
 /**
+ * Normalizes a saved theme to one the picker offers. The legacy `default` and
+ * `default-dark` identifiers map to the app's own light and dark palettes.
+ */
+export const normalizeTheme = (theme: string): Theme => {
+  if (theme === "default") return "seshat";
+  if (theme === "default-dark") return "seshat-dark";
+  return VALID_THEMES.includes(theme as Theme) ? (theme as Theme) : "seshat";
+};
+
+/**
  * Validates and normalizes a theme string to a valid theme.
  * Falls back to Seshat for unknown values.
  */
-const validateTheme = (theme: string): Theme => {
-  return VALID_THEMES.includes(theme as Theme) ? (theme as Theme) : "seshat";
-};
+const validateTheme = normalizeTheme;
 
 /**
  * Detects the system's preferred color scheme, in the app's own theme.
@@ -82,10 +94,7 @@ export const resolveTheme = (theme: string): ResolvedTheme => {
 /** The `data-theme` value a resolved theme selects. */
 const toAppearance = (theme: ResolvedTheme): Appearance => APPEARANCES[theme];
 
-export const isDarkTheme = (theme: ResolvedTheme): boolean => {
-  const appearance = toAppearance(theme);
-  return appearance === "dark" || appearance === "seshat-dark";
-};
+export const isDarkTheme = (theme: ResolvedTheme): boolean => toAppearance(theme) === "seshat-dark";
 
 // ============================================================================
 // LocalStorage Helpers
@@ -124,7 +133,8 @@ const setStoredTheme = (theme: Theme): void => {
  * Priority: localStorage -> system preference
  */
 export const getInitialTheme = (): Theme => {
-  return getStoredTheme() ?? "system";
+  const stored = getStoredTheme();
+  return stored ? normalizeTheme(stored) : "system";
 };
 
 /**
@@ -137,13 +147,13 @@ export const getInitialTheme = (): Theme => {
 export const getThemeWithFallback = (userTheme?: string): Theme => {
   // Priority 1: User setting
   if (userTheme && VALID_THEMES.includes(userTheme as Theme)) {
-    return userTheme as Theme;
+    return normalizeTheme(userTheme);
   }
 
   // Priority 2: localStorage
   const stored = getStoredTheme();
   if (stored) {
-    return stored;
+    return normalizeTheme(stored);
   }
 
   // Priority 3: System preference

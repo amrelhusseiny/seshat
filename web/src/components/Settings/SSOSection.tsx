@@ -12,6 +12,7 @@ import {
 import { identityProviderServiceClient } from "@/connect";
 import { findManagedResource, useConfigurationStatus } from "@/hooks/useConfigurationQueries";
 import { useDialog } from "@/hooks/useDialog";
+import { SSO_DOCUMENTATION_URL } from "@/lib/constants";
 import { handleError } from "@/lib/error";
 import { showErrorToast } from "@/lib/toast";
 import { IdentityProvider } from "@/types/proto/api/idp_service_pb";
@@ -112,7 +113,7 @@ const SSOSection = () => {
       title={
         <div className="flex items-center gap-2">
           <span>{t("setting.sso.sso-list")}</span>
-          <LearnMore url="https://usememos.com/docs/configuration/authentication" />
+          <LearnMore url={SSO_DOCUMENTATION_URL} />
         </div>
       }
       actions={

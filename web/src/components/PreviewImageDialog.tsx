@@ -355,7 +355,7 @@ function PreviewImageDialog({ open, onOpenChange, imgUrls = [], items, initialIn
             )}
           >
             <div className="flex items-start justify-between gap-3">
-              <div className="min-w-0 text-mu-text" data-theme="dark">
+              <div className="min-w-0 text-mu-text" data-theme="seshat-dark">
                 <div className="truncate mu-label">{currentItem.filename || t("attachment-preview.title")}</div>
                 {hasMultiple && (
                   <div className="mt-1 mu-caption text-mu-text-secondary">
@@ -364,7 +364,7 @@ function PreviewImageDialog({ open, onOpenChange, imgUrls = [], items, initialIn
                 )}
               </div>
 
-              <div className="flex shrink-0 items-center gap-1.5" data-theme="dark">
+              <div className="flex shrink-0 items-center gap-1.5" data-theme="seshat-dark">
                 {annotationSource && (
                   <Button icon={<PaletteIcon />} onClick={() => setAnnotation(annotationSource)}>
                     {t("editor.drawing.annotate")}
@@ -460,7 +460,10 @@ function PreviewImageDialog({ open, onOpenChange, imgUrls = [], items, initialIn
           {isImagePreview && (
             <div className={cn("absolute inset-x-0 bottom-0 z-30 px-3 pb-3 pt-6", showDetails && "hidden lg:block lg:pr-[22rem]")}>
               {/* The bar keeps its glass so the counter and zoom readout stay legible over the photo. */}
-              <div data-theme="dark" className="mx-auto flex w-fit items-center gap-1 rounded-full bg-black/60 px-2 py-2 backdrop-blur-sm">
+              <div
+                data-theme="seshat-dark"
+                className="mx-auto flex w-fit items-center gap-1 rounded-full bg-black/60 px-2 py-2 backdrop-blur-sm"
+              >
                 {hasMultiple && !sm && (
                   <>
                     <Button
@@ -508,7 +511,7 @@ function PreviewImageDialog({ open, onOpenChange, imgUrls = [], items, initialIn
           {hasMultiple && !sm && !isImagePreview && !showDetails && (
             <div className="absolute inset-x-0 bottom-0 z-20 px-3 pb-3 pt-6">
               <div
-                data-theme="dark"
+                data-theme="seshat-dark"
                 className="mx-auto flex max-w-xs items-center justify-between rounded-full bg-black/55 px-2 py-2 backdrop-blur-sm"
               >
                 <Button size="sm" onClick={handlePrevious} disabled={!canGoPrevious}>
@@ -556,7 +559,7 @@ interface NavButtonProps {
 /** Previous and next at the screen's sides; the wrapper places the key and makes it a dark key over the photo. */
 const NavButton = ({ side, disabled, label, onClick, icon, detailsOpen = false }: NavButtonProps) => (
   <div
-    data-theme="dark"
+    data-theme="seshat-dark"
     className={cn(
       "absolute top-1/2 z-20 -translate-y-1/2",
       side === "left" ? "left-4" : detailsOpen ? "right-4 lg:right-[23rem]" : "right-4",
