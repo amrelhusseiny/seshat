@@ -1,5 +1,5 @@
 import { Button, menuClasses, Popover, Spinner, Tooltip } from "@usememos/ui";
-import { ChevronsUpDownIcon, CompassIcon, HouseIcon, type LucideIcon, PlusIcon } from "lucide-react";
+import { ChevronsUpDownIcon, CompassIcon, HouseIcon, PlusIcon } from "lucide-react";
 import { type KeyboardEvent, type ReactNode, Suspense, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import IdentityLabel from "@/components/IdentityLabel";
@@ -85,19 +85,19 @@ const CreatorAvatar = ({ avatarUrl, name, size }: { avatarUrl?: string; name?: s
 );
 
 /**
- * The title's mark for a place: the bare 20px glyph with no tile behind it, like the wordmark's
- * star beside "Seshat". Home and Explore pass their symbol; a Space draws its own icon.
- * In the sidebar it fills a row's 20px artwork slot.
+ * A Space's mark in the title: the bare 20px glyph with no tile behind it, like the wordmark's
+ * star beside "Seshat". In the sidebar it fills a row's 20px artwork slot.
  */
-const PlaceGlyph = ({ icon, symbol: Glyph }: { icon?: Space_Icon; symbol?: LucideIcon }) => (
+const PlaceGlyph = ({ icon }: { icon?: Space_Icon }) => (
   <span aria-hidden="true" className="flex size-5 shrink-0 items-center justify-center">
-    {Glyph ? <Glyph className="mu-icon size-5 shrink-0" /> : <SpaceIcon icon={icon} size={20} />}
+    <SpaceIcon icon={icon} size={20} />
   </span>
 );
 
 /**
- * The sidebar's title names the place you are in and opens the list of places: Home (your own
- * memos), Explore (everyone's), then your Spaces. The account lives in the sidebar's footer.
+ * The sidebar's title keeps the brand and opens the list of places: Home (your own memos),
+ * Explore (everyone's), then your Spaces. A selected creator or Space names the title instead.
+ * The account lives in the sidebar's footer.
  */
 function SpaceSwitcher({ className, size = "md" }: { className?: string; size?: "md" | "header" }) {
   const t = useTranslate();
@@ -124,7 +124,7 @@ function SpaceSwitcher({ className, size = "md" }: { className?: string; size?: 
   const atHome = Boolean(creatorUsername && creatorUsername === currentUser?.username && !selectedSpaceName);
   // Pages outside the collections (Settings, Inbox, a memo) are in no place, so nothing is marked
   // there. Map and Attachments browse a collection but are tools rather than a timeline, so they
-  // keep the brand in the title instead of claiming Explore.
+  // do not claim Explore either.
   const collectionRoute = resolveCollectionRoute(location.pathname);
   const atExplore =
     collectionRoute.isCollection &&
@@ -132,12 +132,11 @@ function SpaceSwitcher({ className, size = "md" }: { className?: string; size?: 
     collectionRoute.pathname !== ROUTES.ATTACHMENTS &&
     !creatorUsername &&
     !selectedSpaceName;
-  // A signed-in user's Explore is one of their places and is named like Home. The brand stays where
-  // there is no place to name: for guests, whose only collection is the instance itself, and on
-  // pages outside the collections.
-  const placeLabel = atHome ? t("common.home") : currentUser && atExplore ? t("common.explore") : undefined;
-  const showBrand = !placeLabel && !creatorUsername && !selectedSpaceName;
-  const triggerLabel = showBrand ? PRODUCT_NAME : (placeLabel ?? contextLabel);
+  // The title is always the brand unless a Space or another creator gives it a name. Home and
+  // Explore are still marked in the place menu, but the header keeps the logo on every page.
+  const isOwnCreator = Boolean(creatorUsername && creatorUsername === currentUser?.username);
+  const showBrand = (!creatorUsername || isOwnCreator) && !selectedSpaceName;
+  const triggerLabel = showBrand ? PRODUCT_NAME : contextLabel;
   const close = () => setOpen(false);
   // A Space the user is viewing without being a member of still has its row.
   const spaceRows = [
@@ -184,11 +183,9 @@ function SpaceSwitcher({ className, size = "md" }: { className?: string; size?: 
               // starts on the label rail of the rows below it.
               className={cn(size === "header" && "gap-1")}
               size={size === "header" ? "sm" : "md"}
-              label={placeLabel ?? (creatorUsername && selectedSpaceName ? spaceLabel : contextLabel)}
+              label={creatorUsername && selectedSpaceName ? spaceLabel : contextLabel}
               mark={
-                placeLabel ? (
-                  <PlaceGlyph symbol={atHome ? HouseIcon : CompassIcon} />
-                ) : creatorUsername && selectedSpaceName ? (
+                creatorUsername && selectedSpaceName ? (
                   // With a Space selected, the creator recedes to its avatar (its name stays in the tooltip)
                   // so the Space title keeps the width.
                   <span className="flex shrink-0 items-center gap-1">
