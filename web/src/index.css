@@ -72,6 +72,31 @@
 }
 
 @layer components {
+  /*
+   * The package keeps the native arrow on plain buttons and menu rows. On the web a control
+   * that acts on click should say so; disabled controls keep their own not-allowed cursor.
+   * This lives above the package's layer so it also reaches its menu, select and option rows.
+   */
+  :where(
+    button,
+    input[type="button"],
+    input[type="submit"],
+    input[type="reset"],
+    a[href],
+    summary,
+    [role="button"],
+    [role="tab"],
+    [role="menuitem"],
+    [role="menuitemradio"],
+    [role="menuitemcheckbox"],
+    [role="option"],
+    [role="checkbox"],
+    [role="radio"],
+    [role="switch"]
+  ):not(:disabled):not([aria-disabled="true"]):not([data-disabled]) {
+    cursor: pointer;
+  }
+
   /* Mermaid diagrams drawn by Pele take the theme's colors; a new scheme recolors them live. */
   .pele {
     --pele-bg: var(--mu-surface);
