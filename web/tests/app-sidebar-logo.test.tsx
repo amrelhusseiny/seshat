@@ -225,24 +225,23 @@ describe("App sidebar logo", () => {
     expect(screen.getByRole("link", { name: "common.attachments" })).toHaveAttribute("href", `/spaces/product/attachments${search}`);
   });
 
-  it("shows the context switcher and opens the global memo editor", () => {
+  it.each(["/map", "/attachments"])("shows the brand switcher and opens the global memo editor on %s", (path) => {
     render(
-      <MemoryRouter initialEntries={["/attachments"]}>
+      <MemoryRouter initialEntries={[path]}>
         <AppSidebar />
       </MemoryRouter>,
     );
 
-    // Signed in with no creator chosen, every collection view is Explore, and the title says so.
-    const switcher = screen.getByRole("button", { name: "space.switch: common.explore" });
+    // Map and Attachments are tools, not a timeline, so the title keeps the brand like Settings.
+    const switcher = screen.getByRole("button", { name: "space.switch: Seshat" });
     const header = switcher.closest("[data-sidebar-header]");
     const compose = screen.getByRole("button", { name: "editor.new-memo" });
     const primaryNavigation = screen.getByRole("navigation", { name: "common.primary-navigation" });
     const search = within(primaryNavigation).getByRole("button", { name: "common.search" });
 
     expect(header).toHaveClass("h-13", "px-3");
-    expect(switcher).toHaveTextContent("common.explore");
-    expect(within(switcher).queryByText("Seshat logo")).not.toBeInTheDocument();
-    expect(switcher.querySelector(".lucide-compass")).toHaveClass("size-5");
+    expect(within(switcher).getByText("Seshat logo")).toHaveAttribute("data-logo-size", "header");
+    expect(switcher.querySelector(".lucide-compass")).toBeNull();
     expect(switcher).toHaveClass("min-w-0", "h-7", "gap-1", "px-[7px]");
     expect(switcher).not.toHaveClass("px-1");
     expect(switcher.firstElementChild).not.toHaveClass("flex-1");
@@ -282,7 +281,7 @@ describe("App sidebar logo", () => {
     },
   );
 
-  it.each(["/archived", "/inbox", "/setting", "/about", "/views", "/memos/123", "/memos/shares/token", "/404"])(
+  it.each(["/archived", "/inbox", "/setting", "/about", "/views", "/map", "/attachments", "/memos/123", "/memos/shares/token", "/404"])(
     "shows Seshat in the switcher on global page %s",
     (path) => {
       const product = { name: "spaces/product", title: "Product", description: "" };

@@ -12,7 +12,7 @@ import { useUser } from "@/hooks/useUserQueries";
 import { PRODUCT_NAME } from "@/lib/branding";
 import { extractSpaceUidFromName } from "@/lib/space-display";
 import { cn } from "@/lib/utils";
-import { getPlaceSwitchPath, getSpaceSwitchPath, resolveCollectionRoute } from "@/router/routes";
+import { getPlaceSwitchPath, getSpaceSwitchPath, ROUTES, resolveCollectionRoute } from "@/router/routes";
 import type { Space_Icon } from "@/types/proto/api/space_service_pb";
 import { useTranslate } from "@/utils/i18n";
 import { lazyWithReload, loadWithReload } from "@/utils/lazy";
@@ -122,8 +122,16 @@ function SpaceSwitcher({ className, size = "md" }: { className?: string; size?: 
   const contextLabel = creatorUsername ? `${creatorLabel}${selectedSpaceName ? ` / ${spaceLabel}` : ""}` : spaceLabel;
   // Home is the user's own memos outside every Space, in any collection view.
   const atHome = Boolean(creatorUsername && creatorUsername === currentUser?.username && !selectedSpaceName);
-  // Pages outside the collections (Settings, Inbox, a memo) are in no place, so nothing is marked there.
-  const atExplore = resolveCollectionRoute(location.pathname).isCollection && !creatorUsername && !selectedSpaceName;
+  // Pages outside the collections (Settings, Inbox, a memo) are in no place, so nothing is marked
+  // there. Map and Attachments browse a collection but are tools rather than a timeline, so they
+  // keep the brand in the title instead of claiming Explore.
+  const collectionRoute = resolveCollectionRoute(location.pathname);
+  const atExplore =
+    collectionRoute.isCollection &&
+    collectionRoute.pathname !== ROUTES.MAP &&
+    collectionRoute.pathname !== ROUTES.ATTACHMENTS &&
+    !creatorUsername &&
+    !selectedSpaceName;
   // A signed-in user's Explore is one of their places and is named like Home. The brand stays where
   // there is no place to name: for guests, whose only collection is the instance itself, and on
   // pages outside the collections.
