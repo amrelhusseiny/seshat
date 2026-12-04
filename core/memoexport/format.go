@@ -11,7 +11,7 @@ const (
 	// legacyFormat identifies exports written before the format was renamed.
 	legacyFormat = "memos-archive"
 	// FormatVersion is the newest version this package writes.
-	FormatVersion = "1.1"
+	FormatVersion = "1.2"
 	// FormatMajor is the major version this package reads.
 	FormatMajor = 1
 	// MediaType is the HTTP Content-Type of an export. It is deliberately not
@@ -35,8 +35,10 @@ const (
 	// with canonical data only is a canonical-only export.
 	MemoryEntry = "memory/bundle.json"
 
-	// ScopeKindUser is the only scope kind written in 1.0.
-	ScopeKindUser = "USER"
+	// ScopeKindUser is a whole account. ScopeKindSelection is a subset the
+	// user selected by UID or filter expression.
+	ScopeKindUser      = "USER"
+	ScopeKindSelection = "SELECTION"
 
 	// RelationReference is the only relation type written in 1.0.
 	RelationReference = "REFERENCE"
@@ -76,6 +78,22 @@ type ExportOptions struct {
 	// reader imports; only the files are absent. It is the text-only export
 	// for someone who wants their notes without the media.
 	ExcludeAttachments bool
+	// MemoUIDs limits the archive to these memos. An empty list means every
+	// memo the user created. UIDs that do not belong to the user are ignored,
+	// so a caller cannot use an export to read someone else's memo.
+	MemoUIDs []string
+	// Filter limits the archive to memos matching this filter expression, in
+	// the same language as the memo list. It is applied together with MemoUIDs
+	// and always within the exporting user's own memos.
+	Filter string
+}
+
+// SelectsSubset reports whether the options narrow the archive to a selection
+// rather than the whole account. A selection is a valid Memos export, but it
+// leaves out derived sections such as the memory bundle, which describe every
+// memo the user has.
+func (o ExportOptions) SelectsSubset() bool {
+	return len(o.MemoUIDs) > 0 || o.Filter != ""
 }
 
 // Generator names the software that wrote the archive.
@@ -86,8 +104,23 @@ type Generator struct {
 
 // Scope says whose memos the archive holds.
 type Scope struct {
-	Kind string     `json:"kind"`
-	User *ScopeUser `json:"user,omitempty"`
+	Kind string `json:"kind"`
+	// User is the account whose memos the archive holds. It is set for both a
+	// whole-account archive and a selection, because an importer needs to know
+	// whose archive it is restoring.
+	User      *ScopeUser      `json:"user,omitempty"`
+	Selection *ScopeSelection `json:"selection,omitempty"`
+}
+
+// ScopeSelection describes how a SELECTION archive was narrowed. It is
+// informational: the memos themselves are the authority, and an older reader
+// that does not know the member imports them all.
+type ScopeSelection struct {
+	// Filter is the expression the writer used, when it selected by filter.
+	Filter string `json:"filter,omitempty"`
+	// Memos is the number of memo records selected. Because counts is
+	// optional, this makes the partial nature visible on its own.
+	Memos int `json:"memos"`
 }
 
 // ScopeUser identifies the exporting user.

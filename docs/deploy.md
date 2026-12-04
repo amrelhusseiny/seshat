@@ -135,6 +135,14 @@ valid Memos export:
 | --- | --- |
 | `attachments=0` | Write memos, tasks, events and the memory bundle without attachment bytes. Records keep their metadata, so the archive still imports. |
 | `vectors=1` | Add memory chunks and vectors. They are rebuildable and only useful when the destination uses the same embedding provider; off by default. |
+| `ids=<uid>,<uid>` | Export only those memos. UIDs owned by another account are ignored; an empty `ids` is a `400`. |
+| `filter=<expression>` | Export only the user's memos matching a memo-list filter, for example `"work" in tags` or `space == "spaces/team"`. |
+| `ids` and `filter` | Combine as an intersection. A selected archive keeps the normal `memos/` and `attachments/` layout and imports into upstream Memos, but carries no memory bundle. |
+
+A selected archive is the small export for "just these notes": only the chosen
+memo records and their attachments are written, and `scope.kind` in the manifest
+is `SELECTION` with the filter that produced it. Older readers ignore that
+member and import the memos normally.
 
 The ZIP writer uses deflate's best level. In a synthetic 300-memo test the
 database fell from 864 KiB (plain rows) to 356 KiB after `db compact`, and an

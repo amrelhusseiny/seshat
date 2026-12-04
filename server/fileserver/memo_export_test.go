@@ -8,6 +8,7 @@ import (
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"net/url"
 	"testing"
 	"time"
 
@@ -59,7 +60,16 @@ func newMemoExportFixture(ctx context.Context, t *testing.T) (*memoExportFixture
 
 func (f *memoExportFixture) request(ctx context.Context, t *testing.T, method, username string, as *store.User) *httptest.ResponseRecorder {
 	t.Helper()
-	req := httptest.NewRequest(method, "/file/users/"+username+"/export", nil)
+	return f.requestQuery(ctx, t, method, username, as, "")
+}
+
+func (f *memoExportFixture) requestQuery(ctx context.Context, t *testing.T, method, username string, as *store.User, query string) *httptest.ResponseRecorder {
+	t.Helper()
+	path := "/file/users/" + username + "/export"
+	if query != "" {
+		path += "?" + query
+	}
+	req := httptest.NewRequest(method, path, nil)
 	if as != nil {
 		req.AddCookie(newRefreshTokenCookie(ctx, t, f.stores, as.ID, f.svc.Secret))
 	}
@@ -93,6 +103,59 @@ func TestServeMemoExport_AdminStreamsAnotherUsersArchive(t *testing.T) {
 	ownArchive, err := memoexport.Read(bytes.NewReader(own.Body.Bytes()), int64(own.Body.Len()))
 	require.NoError(t, err)
 	require.Equal(t, "export-admin", ownArchive.Manifest.Scope.User.Username)
+}
+
+func TestServeMemoExport_SelectionQueryNarrowsTheArchive(t *testing.T) {
+	ctx := context.Background()
+	f, cleanup := newMemoExportFixture(ctx, t)
+	defer cleanup()
+
+	memos, err := f.stores.ListMemos(ctx, &store.FindMemo{CreatorID: &f.member.ID})
+	require.NoError(t, err)
+	require.Len(t, memos, 2)
+
+	byUID := f.requestQuery(ctx, t, http.MethodGet, f.member.Username, f.member, url.Values{"ids": {memos[0].UID}}.Encode())
+	require.Equal(t, http.StatusOK, byUID.Code)
+	archive, err := memoexport.Read(bytes.NewReader(byUID.Body.Bytes()), int64(byUID.Body.Len()))
+	require.NoError(t, err)
+	require.Equal(t, memoexport.ScopeKindSelection, archive.Manifest.Scope.Kind)
+	require.Equal(t, 1, archive.Manifest.Scope.Selection.Memos)
+	require.Len(t, archive.Memos, 1)
+	require.Equal(t, memos[0].UID, archive.Memos[0].UID)
+
+	byFilter := f.requestQuery(ctx, t, http.MethodGet, f.member.Username, f.member, url.Values{"filter": {`content.contains("memo 1")`}}.Encode())
+	require.Equal(t, http.StatusOK, byFilter.Code)
+	archive, err = memoexport.Read(bytes.NewReader(byFilter.Body.Bytes()), int64(byFilter.Body.Len()))
+	require.NoError(t, err)
+	require.Equal(t, memoexport.ScopeKindSelection, archive.Manifest.Scope.Kind)
+	require.Equal(t, `content.contains("memo 1")`, archive.Manifest.Scope.Selection.Filter)
+	require.Len(t, archive.Memos, 1)
+	require.Equal(t, "export-member", archive.Memos[0].Creator)
+	content, err := archive.Content(archive.Memos[0])
+	require.NoError(t, err)
+	require.Contains(t, string(content), "memo 1")
+}
+
+func TestServeMemoExport_SelectionRejectsBadInputBeforeExporting(t *testing.T) {
+	ctx := context.Background()
+	f, cleanup := newMemoExportFixture(ctx, t)
+	defer cleanup()
+
+	empty := f.requestQuery(ctx, t, http.MethodGet, f.member.Username, f.member, "ids=")
+	require.Equal(t, http.StatusBadRequest, empty.Code)
+	require.Contains(t, empty.Body.String(), "ids must name at least one memo")
+
+	invalid := f.requestQuery(ctx, t, http.MethodGet, f.member.Username, f.member, url.Values{"filter": {`tag ==`}}.Encode())
+	require.Equal(t, http.StatusBadRequest, invalid.Code)
+	require.Contains(t, invalid.Body.String(), "invalid filter expression")
+
+	// A preflight validates the same query, so a client learns before download.
+	head := f.requestQuery(ctx, t, http.MethodHead, f.member.Username, f.member, url.Values{"filter": {`tag ==`}}.Encode())
+	require.Equal(t, http.StatusBadRequest, head.Code)
+
+	// The refused calls consumed no archive budget.
+	remaining := f.fs.RateLimiter.Allowed(ratelimit.ScopeArchiveUser, fmt.Sprint(f.member.ID), 1).Remaining
+	require.Equal(t, ratelimit.DefaultPolicy()[ratelimit.ScopeArchiveUser].Limit, remaining)
 }
 
 func TestServeMemoExport_RefusesOtherMembersAndAnonymous(t *testing.T) {

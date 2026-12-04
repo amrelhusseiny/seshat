@@ -215,7 +215,9 @@ are stored in the database by default; if the instance uses external object
 storage, back that up separately. While the server runs, an administrator can
 use **Settings → Export memos** for a consistent account archive: it carries the
 canonical records **and** the portable memory bundle, so an import can restore
-both.
+both. To export only some memos, add `?ids=<uid>,<uid>` or a memo-list
+`?filter=...` expression; the archive keeps the normal layout and imports into
+upstream Memos, but carries no derived memory bundle.
 Memory → **Export & Import** writes the derived layer alone, with two restore
 modes: derived memories without vectors, or everything including vectors. The
 account archive adds a third choice, which restores memos only and skips memory.

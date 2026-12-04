@@ -11,13 +11,37 @@ const DEFAULT_CHUNK_SIZE = 2 * 1024 * 1024;
 // MemoExportError is a refused export preflight, carrying the HTTP status so
 // the caller can tell a busy server (429) from a denied request.
 export class MemoExportError extends Error {
-  constructor(readonly status: number) {
-    super(`Export refused with status ${status}`);
+  constructor(
+    readonly status: number,
+    message?: string,
+  ) {
+    super(message ?? `Export refused with status ${status}`);
     this.name = "MemoExportError";
   }
 }
 
-export const memoExportUrl = (username: string) => `/file/users/${encodeURIComponent(username)}/export`;
+// MemoExportOptions narrows an archive to a selection. An empty or absent
+// filter and ids list means the whole account.
+export interface MemoExportOptions {
+  ids?: string[];
+  filter?: string;
+  // attachments defaults to true. false writes a text-only archive.
+  attachments?: boolean;
+  // vectors adds rebuildable memory vectors to a whole-account archive.
+  vectors?: boolean;
+}
+
+export const memoExportUrl = (username: string, options: MemoExportOptions = {}) => {
+  const params = new URLSearchParams();
+  const ids = (options.ids ?? []).map((uid) => uid.trim()).filter(Boolean);
+  if (ids.length > 0) params.set("ids", ids.join(","));
+  const filter = options.filter?.trim();
+  if (filter) params.set("filter", filter);
+  if (options.attachments === false) params.set("attachments", "0");
+  if (options.vectors) params.set("vectors", "1");
+  const query = params.toString();
+  return `/file/users/${encodeURIComponent(username)}/export${query ? `?${query}` : ""}`;
+};
 
 const filenameFromDisposition = (disposition: string | null): string | undefined => {
   const match = disposition?.match(/filename\*?=(?:UTF-8'')?"?([^";]+)"?/i);
@@ -34,11 +58,18 @@ const filenameFromDisposition = (disposition: string | null): string | undefined
 // the file server straight into the browser's download, so it is never held
 // in page memory. A HEAD preflight runs the server's checks first, so a
 // refusal arrives as an error instead of a downloaded error document.
-export async function exportMemos(username: string): Promise<void> {
-  const url = memoExportUrl(username);
+export async function exportMemos(username: string, options: MemoExportOptions = {}): Promise<void> {
+  const url = memoExportUrl(username, options);
   const response = await fetch(url, { method: "HEAD", credentials: "same-origin" });
   if (!response.ok) {
-    throw new MemoExportError(response.status);
+    let message: string | undefined;
+    try {
+      const body = await response.json();
+      if (typeof body?.message === "string") message = body.message;
+    } catch {
+      // A proxy may answer with HTML; the status is still useful.
+    }
+    throw new MemoExportError(response.status, message);
   }
   downloadFileFromUrl(url, filenameFromDisposition(response.headers.get("Content-Disposition")) ?? `memos-export-${username}.zip`);
 }

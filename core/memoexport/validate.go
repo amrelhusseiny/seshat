@@ -70,6 +70,14 @@ func validateManifest(manifest *Manifest) error {
 	if manifest.Scope.Kind == ScopeKindUser && (manifest.Scope.User == nil || manifest.Scope.User.Username == "") {
 		return errors.New("scope.user.username is required for a USER archive")
 	}
+	if manifest.Scope.Kind == ScopeKindSelection {
+		if manifest.Scope.User == nil || manifest.Scope.User.Username == "" {
+			return errors.New("scope.user.username is required for a SELECTION archive")
+		}
+		if manifest.Scope.Selection != nil && manifest.Scope.Selection.Memos < 0 {
+			return errors.New("scope.selection.memos must not be negative")
+		}
+	}
 	if manifest.Counts != nil && (manifest.Counts.Memos < 0 || manifest.Counts.Attachments < 0 ||
 		manifest.Counts.Tasks < 0 || manifest.Counts.CalendarEvents < 0) {
 		return errors.New("counts must not be negative")
