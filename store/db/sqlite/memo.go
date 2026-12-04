@@ -22,7 +22,7 @@ func (d *DB) CreateMemo(ctx context.Context, create *store.Memo) (*store.Memo, e
 	if err := validateSQLiteMemoCreate(ctx, tx, create); err != nil {
 		return nil, err
 	}
-	if err := insertSQLiteMemo(ctx, tx, create); err != nil {
+	if err := insertSQLiteMemo(ctx, tx, create, d.compressContent); err != nil {
 		return nil, err
 	}
 	if err := tx.Commit(); err != nil {
@@ -31,7 +31,7 @@ func (d *DB) CreateMemo(ctx context.Context, create *store.Memo) (*store.Memo, e
 	return create, nil
 }
 
-func insertSQLiteMemo(ctx context.Context, tx dbExecutor, create *store.Memo) error {
+func insertSQLiteMemo(ctx context.Context, tx dbExecutor, create *store.Memo, compress bool) error {
 	fields := []string{"`uid`", "`creator_id`", "`content`", "`visibility`", "`payload`", "`space_id`"}
 	placeholder := []string{"?", "?", "?", "?", "?", "?"}
 	payload := "{}"
@@ -42,7 +42,7 @@ func insertSQLiteMemo(ctx context.Context, tx dbExecutor, create *store.Memo) er
 		}
 		payload = string(payloadBytes)
 	}
-	args := []any{create.UID, create.CreatorID, create.Content, create.Visibility, payload, create.SpaceID}
+	args := []any{create.UID, create.CreatorID, encodeMemoContent(compress, create.Content), create.Visibility, payload, create.SpaceID}
 
 	// Add custom timestamps if provided
 	if create.CreatedTs != 0 {
@@ -307,6 +307,13 @@ func (d *DB) ListMemos(ctx context.Context, find *store.FindMemo) ([]*store.Memo
 		if err := rows.Scan(dests...); err != nil {
 			return nil, err
 		}
+		if !find.ExcludeContent {
+			content, err := decodeMemoContent(memo.Content)
+			if err != nil {
+				return nil, errors.Wrapf(err, "failed to decode content of memo %s", memo.UID)
+			}
+			memo.Content = content
+		}
 		payload := &storepb.MemoPayload{}
 		if err := protojsonUnmarshaler.Unmarshal(payloadBytes, payload); err != nil {
 			return nil, errors.Wrap(err, "failed to unmarshal payload")
@@ -358,7 +365,7 @@ func (d *DB) ListMemoIDs(ctx context.Context) ([]int32, error) {
 
 func (d *DB) UpdateMemo(ctx context.Context, update *store.UpdateMemo) error {
 	if update.Policy == nil {
-		return applyMemoUpdate(ctx, d.db, update)
+		return applyMemoUpdate(ctx, d.db, update, d.compressContent)
 	}
 	tx, err := d.db.BeginTx(ctx, nil)
 	if err != nil {
@@ -368,7 +375,7 @@ func (d *DB) UpdateMemo(ctx context.Context, update *store.UpdateMemo) error {
 	if _, err := validateSQLiteMemoWritePolicy(ctx, tx, update.ID, update.Policy, update); err != nil {
 		return err
 	}
-	if err := applyMemoUpdate(ctx, tx, update); err != nil {
+	if err := applyMemoUpdate(ctx, tx, update, d.compressContent); err != nil {
 		return err
 	}
 	return tx.Commit()
@@ -403,7 +410,9 @@ func (d *DB) RefreshMemoDerivedPayload(ctx context.Context, refresh *store.Refre
 		return err
 	}
 	if _, err := d.db.ExecContext(ctx,
-		"UPDATE `memo` SET `payload` = JSON_SET(COALESCE(NULLIF(`payload`, ''), '{}'), '$.tags', JSON(?), '$.property', JSON(?)) WHERE `id` = ? AND `content` = ?",
+		// Compare the decoded text so a row written before compression was
+		// enabled still matches; the stored bytes may be either form.
+		"UPDATE `memo` SET `payload` = JSON_SET(COALESCE(NULLIF(`payload`, ''), '{}'), '$.tags', JSON(?), '$.property', JSON(?)) WHERE `id` = ? AND memos_content_text(`content`) = ?",
 		tags, property, refresh.ID, refresh.Content,
 	); err != nil {
 		return errors.Wrap(err, "failed to refresh memo payload")

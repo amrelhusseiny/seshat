@@ -12,6 +12,8 @@ import (
 
 	"golang.org/x/text/cases"
 	msqlite "modernc.org/sqlite"
+
+	"github.com/usememos/memos/internal/contentcodec"
 )
 
 var (
@@ -95,6 +97,45 @@ func ensureRegexpRegistered() error {
 		})
 	})
 	return registerRegexpErr
+}
+
+var (
+	registerContentTextOnce sync.Once
+	registerContentTextErr  error
+)
+
+// ensureContentTextRegistered registers memos_content_text, which returns the
+// plain text of a memo content value whether it was stored compressed or not.
+// SQL filters over content (LIKE, REGEXP, LENGTH) use it, so search keeps
+// working when memo content compression is enabled. Values written before the
+// codec existed have no envelope and pass through unchanged.
+func ensureContentTextRegistered() error {
+	registerContentTextOnce.Do(func() {
+		registerContentTextErr = msqlite.RegisterScalarFunction("memos_content_text", 1, func(_ *msqlite.FunctionContext, args []driver.Value) (driver.Value, error) {
+			if len(args) == 0 || args[0] == nil {
+				return nil, nil
+			}
+			var stored []byte
+			switch v := args[0].(type) {
+			case string:
+				stored = []byte(v)
+			case []byte:
+				stored = v
+			default:
+				return v, nil
+			}
+			raw, err := contentcodec.Decode(stored)
+			if err != nil {
+				// Keep the query running on a damaged value; callers that
+				// need the error hit it when they scan the row.
+				return string(stored), nil //nolint:nilerr // damaged values pass through by design
+			}
+			// Return TEXT, not []byte: SQLite does not compare a BLOB value
+			// equal to a TEXT parameter, which would break content guards.
+			return string(raw), nil
+		})
+	})
+	return registerContentTextErr
 }
 
 // compileRegexp compiles and caches a RE2 pattern.

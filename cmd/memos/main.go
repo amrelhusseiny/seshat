@@ -72,6 +72,7 @@ func init() {
 	rootCmd.Flags().StringSlice("webhook-private-network-allowlist", nil, "private webhook destinations to allow (exact hostname, IP, or CIDR)")
 	rootCmd.Flags().String("log-level", "info", "log verbosity level (debug, info, warn, error)")
 	rootCmd.Flags().Bool("rate-limit", true, "enable request rate limiting")
+	rootCmd.Flags().Bool("memo-content-compression", true, "store SQLite memo content compressed at rest (decoded transparently for the API and exports)")
 	rootCmd.Flags().String("config-dir", configuration.DefaultDir, "directory of declarative configuration files")
 	rootCmd.Flags().String("config-apply", "startup", "when to apply the declarative configuration: startup, or off to leave it to memos config apply")
 	rootCmd.Flags().StringSlice("trusted-proxies", []string{"private"}, "proxies whose forwarding headers identify the client: CIDRs, IPs, \"private\" (default; the loopback and private ranges), or \"none\" when the instance is reached without a header-rewriting proxy")
@@ -92,6 +93,7 @@ func init() {
 		"webhook-private-network-allowlist",
 		"log-level",
 		"rate-limit",
+		"memo-content-compression",
 		"trusted-proxies",
 		"config-dir",
 		"config-apply",
@@ -118,18 +120,19 @@ func init() {
 
 func runServer() error {
 	instanceProfile := &profile.Profile{
-		Demo:           viper.GetBool("demo"),
-		Addr:           viper.GetString("addr"),
-		Port:           viper.GetInt("port"),
-		UNIXSock:       viper.GetString("unix-sock"),
-		Data:           viper.GetString("data"),
-		Driver:         viper.GetString("driver"),
-		DSN:            viper.GetString("dsn"),
-		InstanceURL:    viper.GetString("instance-url"),
-		RateLimit:      viper.GetBool("rate-limit"),
-		TrustedProxies: viper.GetStringSlice("trusted-proxies"),
-		Version:        version.GetCurrentVersion(),
-		Commit:         version.Commit,
+		Demo:                   viper.GetBool("demo"),
+		Addr:                   viper.GetString("addr"),
+		Port:                   viper.GetInt("port"),
+		UNIXSock:               viper.GetString("unix-sock"),
+		Data:                   viper.GetString("data"),
+		Driver:                 viper.GetString("driver"),
+		DSN:                    viper.GetString("dsn"),
+		InstanceURL:            viper.GetString("instance-url"),
+		RateLimit:              viper.GetBool("rate-limit"),
+		TrustedProxies:         viper.GetStringSlice("trusted-proxies"),
+		MemoContentCompression: viper.GetBool("memo-content-compression"),
+		Version:                version.GetCurrentVersion(),
+		Commit:                 version.Commit,
 	}
 
 	allowPrivateWebhooks := viper.GetBool("allow-private-webhooks")

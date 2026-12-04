@@ -354,7 +354,11 @@ func (s *FileServerService) getAttachmentBlob(ctx context.Context, attachment *s
 func (s *FileServerService) getAttachmentReader(ctx context.Context, attachment *store.Attachment) (io.ReadCloser, error) {
 	switch attachment.StorageType {
 	case storepb.AttachmentStorageType_LOCAL:
-		file, err := os.Open(s.resolveLocalPath(attachment.Reference))
+		path, err := s.resolveLocalPath(attachment.Reference)
+		if err != nil {
+			return nil, errors.Wrap(err, "failed to resolve attachment path")
+		}
+		file, err := os.Open(path)
 		if err != nil {
 			if os.IsNotExist(err) {
 				return nil, errors.Wrap(err, "file not found")
@@ -380,19 +384,30 @@ func (s *FileServerService) getAttachmentReader(ctx context.Context, attachment 
 }
 
 // resolveLocalPath converts a storage reference to an absolute file path.
-func (s *FileServerService) resolveLocalPath(reference string) string {
+func (s *FileServerService) resolveLocalPath(reference string) (string, error) {
 	filePath := filepath.FromSlash(reference)
-	if !filepath.IsAbs(filePath) {
-		filePath = filepath.Join(s.Profile.Data, filePath)
+	if filepath.IsAbs(filePath) {
+		// Administrators may configure an absolute filepath template.
+		return filePath, nil
 	}
-	return filePath
+	root := filepath.Clean(s.Profile.Data)
+	resolved := filepath.Join(root, filePath)
+	// A relative reference comes from storage, not from the request, but keep a
+	// corrupt or hand-edited row from turning into an arbitrary file read.
+	if resolved != root && !strings.HasPrefix(resolved, root+string(filepath.Separator)) {
+		return "", errors.Errorf("attachment reference %q escapes the data directory", reference)
+	}
+	return resolved, nil
 }
 
 // serveLocalFile serves an attachment stored on disk. A file that is gone
 // answers with the JSON error envelope like every other storage failure,
 // instead of the plain-text page net/http would write for it.
 func (s *FileServerService) serveLocalFile(w http.ResponseWriter, r *http.Request, attachment *store.Attachment) error {
-	path := s.resolveLocalPath(attachment.Reference)
+	path, err := s.resolveLocalPath(attachment.Reference)
+	if err != nil {
+		return &httphandler.Error{Code: http.StatusNotFound, Message: "attachment file not found", Cause: err}
+	}
 	file, err := os.Open(path)
 	if err != nil {
 		if errors.Is(err, fs.ErrNotExist) {
@@ -517,7 +532,7 @@ func (s *FileServerService) getOrGenerateThumbnail(ctx context.Context, attachme
 		// without decoding again. A canceled request is not a verdict on the
 		// image. The marker is removed with the attachment's other derived
 		// caches.
-		if markerErr := os.WriteFile(thumbnailPath+thumbnailFailedMarkerSuffix, nil, 0644); markerErr != nil {
+		if markerErr := os.WriteFile(thumbnailPath+thumbnailFailedMarkerSuffix, nil, 0o600); markerErr != nil {
 			slog.Warn("failed to record thumbnail failure", "error", markerErr)
 		}
 	}
@@ -527,7 +542,7 @@ func (s *FileServerService) getOrGenerateThumbnail(ctx context.Context, attachme
 // getThumbnailPath returns the file path for a cached thumbnail.
 func (s *FileServerService) getThumbnailPath(attachment *store.Attachment) (string, error) {
 	cacheFolder := filepath.Join(s.Profile.Data, thumbnailCacheFolder)
-	if err := os.MkdirAll(cacheFolder, os.ModePerm); err != nil {
+	if err := os.MkdirAll(cacheFolder, 0o750); err != nil {
 		return "", errors.Wrap(err, "failed to create thumbnail cache folder")
 	}
 	filename := fmt.Sprintf("%s.v2.jpeg", attachment.UID)
@@ -626,7 +641,7 @@ func (s *FileServerService) generateThumbnail(ctx context.Context, attachment *s
 	if err := imaging.Encode(&buf, thumbnailImage, imaging.JPEG, imaging.JPEGQuality(90)); err != nil {
 		return nil, errors.Wrap(err, "failed to encode thumbnail")
 	}
-	if err := os.WriteFile(thumbnailPath, buf.Bytes(), 0644); err != nil {
+	if err := os.WriteFile(thumbnailPath, buf.Bytes(), 0o600); err != nil {
 		return nil, errors.Wrap(err, "failed to save thumbnail")
 	}
 
@@ -698,7 +713,7 @@ func (s *FileServerService) getOrExtractMotionClip(ctx context.Context, attachme
 		return nil, errors.New("motion video not found")
 	}
 
-	if err := os.WriteFile(motionPath, videoBlob, 0644); err != nil {
+	if err := os.WriteFile(motionPath, videoBlob, 0o600); err != nil {
 		return nil, errors.Wrap(err, "failed to cache motion clip")
 	}
 
@@ -707,7 +722,7 @@ func (s *FileServerService) getOrExtractMotionClip(ctx context.Context, attachme
 
 func (s *FileServerService) getMotionPath(attachment *store.Attachment) (string, error) {
 	cacheFolder := filepath.Join(s.Profile.Data, motionCacheFolder)
-	if err := os.MkdirAll(cacheFolder, os.ModePerm); err != nil {
+	if err := os.MkdirAll(cacheFolder, 0o750); err != nil {
 		return "", errors.Wrap(err, "failed to create motion cache folder")
 	}
 

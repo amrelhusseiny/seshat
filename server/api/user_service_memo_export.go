@@ -88,7 +88,7 @@ func (s *APIService) WriteMemoExport(ctx context.Context, user *store.User, w io
 		},
 		Counts: &memoexport.Counts{
 			Memos:       len(export.memos),
-			Attachments: export.attachmentsCount,
+			Attachments: export.countAttachments(opts),
 		},
 		Sections: sections,
 	}); err != nil {
@@ -96,7 +96,7 @@ func (s *APIService) WriteMemoExport(ctx context.Context, user *store.User, w io
 	}
 
 	for _, memo := range export.memos {
-		record, err := s.buildMemoExportRecord(ctx, writer, user, export, memo)
+		record, err := s.buildMemoExportRecord(ctx, writer, user, export, memo, opts)
 		if err != nil {
 			return err
 		}
@@ -110,6 +110,16 @@ func (s *APIService) WriteMemoExport(ctx context.Context, user *store.User, w io
 		}
 	}
 	return writer.Close()
+}
+
+// countAttachments reports attachment bytes the archive will carry. A
+// text-only export carries none, even though the records were loaded for the
+// canonical pass.
+func (e *memoExportData) countAttachments(opts memoexport.ExportOptions) int {
+	if opts.ExcludeAttachments {
+		return 0
+	}
+	return e.attachmentsCount
 }
 
 func (s *APIService) loadMemoExportData(ctx context.Context, user *store.User) (*memoExportData, error) {
@@ -203,7 +213,7 @@ func (s *APIService) loadMemoExportData(ctx context.Context, user *store.User) (
 	return export, nil
 }
 
-func (s *APIService) buildMemoExportRecord(ctx context.Context, writer *memoexport.Writer, user *store.User, export *memoExportData, memo *store.Memo) (*memoexport.Memo, error) {
+func (s *APIService) buildMemoExportRecord(ctx context.Context, writer *memoexport.Writer, user *store.User, export *memoExportData, memo *store.Memo, opts memoexport.ExportOptions) (*memoexport.Memo, error) {
 	record := &memoexport.Memo{
 		UID:        memo.UID,
 		Creator:    user.Username,
@@ -246,6 +256,9 @@ func (s *APIService) buildMemoExportRecord(ctx context.Context, writer *memoexpo
 			Creator:      username,
 			CreateTime:   memoexport.FormatTime(reaction.CreatedTs),
 		})
+	}
+	if opts.ExcludeAttachments {
+		return record, nil
 	}
 	for _, attachment := range export.attachmentsByID[memo.ID] {
 		entry := memoexport.Attachment{

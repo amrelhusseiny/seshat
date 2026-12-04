@@ -16,6 +16,9 @@ import (
 type DB struct {
 	db      *sql.DB
 	profile *profile.Profile
+	// compressContent stores memo content in a contentcodec envelope. It is
+	// fixed at open time so every write and read of one handle agrees.
+	compressContent bool
 }
 
 // NewDB opens a database specified by its database driver name and a
@@ -33,6 +36,10 @@ func NewDB(profile *profile.Profile) (store.Driver, error) {
 
 	if err := ensureRegexpRegistered(); err != nil {
 		return nil, errors.Wrap(err, "failed to register sqlite regexp function")
+	}
+
+	if err := ensureContentTextRegistered(); err != nil {
+		return nil, errors.Wrap(err, "failed to register sqlite content decode function")
 	}
 
 	// Connect to the database with some sane settings:
@@ -63,7 +70,7 @@ func NewDB(profile *profile.Profile) (store.Driver, error) {
 		return nil, errors.Wrapf(err, "failed to open db with dsn: %s", profile.DSN)
 	}
 
-	driver := DB{db: sqliteDB, profile: profile}
+	driver := DB{db: sqliteDB, profile: profile, compressContent: profile.MemoContentCompression}
 
 	return &driver, nil
 }

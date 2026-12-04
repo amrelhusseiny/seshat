@@ -601,7 +601,7 @@ func TestRenderMatchesPerDialect(t *testing.T) {
 		dialect  DialectName
 		fragment string
 	}{
-		{DialectSQLite, "`memo`.`content` REGEXP ?"},
+		{DialectSQLite, "memos_content_text(`memo`.`content`) REGEXP ?"},
 		{DialectMySQL, "`memo`.`content` REGEXP ?"},
 		{DialectPostgres, "memo.content ~ $1"},
 	}

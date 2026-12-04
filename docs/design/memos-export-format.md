@@ -443,3 +443,19 @@ Why memos now: a task and an event are the user's notes about something they owe
 memo pipeline rather than being forced around it. The memo format above is legible to a person, survives a hand edit,
 keeps the record visible on any Memos instance, and needs no archive extension. The 1.1 layout traded that portability
 for a dedicated schema; the schema bought little, and an upstream import silently dropped the records.
+
+### 2026-12-04 (Unreleased) — smaller archives
+
+The export route accepts `attachments=0` to omit attachment bytes. The archive
+keeps the canonical memo records, their Markdown, the personal task/event
+records and the memory bundle; an attachment entry whose bytes are absent is not
+written at all, and `counts.attachments` reports zero. The result is a valid
+archive for this reader and for upstream Memos, which imports the records and
+has no files to restore. It is the option for text recovery and long-term
+storage when media already lives elsewhere. `attachments` omitted, or any value
+other than `0`, keeps the previous behaviour.
+
+`vectors=1` remains the opt-in for rebuildable memory vectors. The writer now
+uses deflate's best compression level for every entry. That is still the
+standard Deflate method inside a normal ZIP, so no reader changes; it only costs
+some CPU on export.

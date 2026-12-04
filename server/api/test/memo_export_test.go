@@ -215,6 +215,25 @@ func TestWriteMemoExport(t *testing.T) {
 	require.Equal(t, []string{"work"}, byUID["referenced1"].Tags)
 }
 
+func TestWriteMemoExportTextOnly(t *testing.T) {
+	ts := NewTestService(t)
+	defer ts.Cleanup()
+	fixture := buildArchiveFixture(t, ts, "textexporter")
+
+	var buffer bytes.Buffer
+	require.NoError(t, ts.Service.WriteMemoExport(context.Background(), fixture.user, &buffer, time.Now(), memoexport.ExportOptions{ExcludeAttachments: true}))
+	archive := readArchive(t, buffer.Bytes())
+
+	require.Equal(t, &memoexport.Counts{Memos: 5, Attachments: 0}, archive.Manifest.Counts)
+	byUID := archiveMemosByUID(archive)
+	require.Len(t, byUID, 5)
+	parent := byUID["parent00001"]
+	require.Empty(t, parent.Attachments, "text-only export must not reference attachment bytes")
+	content, err := archive.Content(parent)
+	require.NoError(t, err)
+	require.Equal(t, "# Whiteboard\n\nSee the photo. No trailing newline", string(content))
+}
+
 func TestWriteMemoExportCrossChunkRelations(t *testing.T) {
 	ts := NewTestService(t)
 	defer ts.Cleanup()

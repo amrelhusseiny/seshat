@@ -22,6 +22,7 @@ New here? Start with the [README](../README.md) and the five-minute
 | [Memory API](memory-api.md) | You are calling the memory endpoints or creating a scoped token |
 | [MCP](mcp.md) | You are connecting an AI client to `/mcp` |
 | [Development](development.md) | You are building, testing or releasing Seshat |
+| [Security audit](security-audit.md) | You are exposing an instance to the internet, or reviewing what was checked |
 
 ## Screenshots
 

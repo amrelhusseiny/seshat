@@ -60,6 +60,7 @@ underscores, so `--log-level` is `MEMOS_LOG_LEVEL`.
 | `--demo` | `MEMOS_DEMO` | `false` | Demo mode; uses `memos_demo.db` and a fixed secret |
 | `--log-level` | `MEMOS_LOG_LEVEL` | `info` | `debug`, `info`, `warn` or `error` |
 | `--rate-limit` | `MEMOS_RATE_LIMIT` | `true` | Request rate limiting |
+| `--memo-content-compression` | `MEMOS_MEMO_CONTENT_COMPRESSION` | `true` | Store SQLite memo content compressed at rest; reads, search and exports see plain text |
 
 Set `MEMOS_INSTANCE_URL` whenever the instance is behind a proxy or a public
 hostname. SSO sign-in rejects a callback whose origin does not match it.
@@ -90,6 +91,56 @@ Stop the server and copy the whole data directory for a consistent backup. If
 the instance uses external object storage, back that up separately. While the
 server runs, an administrator can use **Settings → Export memos** for a
 consistent account archive that also carries the portable memory bundle.
+
+## Storage and export size
+
+On SQLite, memo bodies are compressed at rest by default. The stored row is a
+small self-describing zstd envelope, the same way a file format keeps a magic
+header; the API, search, CEL/filter expressions, exports and imports always see
+the original Markdown. Compression is skipped for short bodies and for content
+that would not shrink by at least 16 bytes, so small notes stay plain `TEXT`.
+MySQL and PostgreSQL keep plain text.
+
+The setting only changes new writes. Rows created before it was enabled remain
+plain text until you compact:
+
+```sh
+# Stop the server first: VACUUM needs exclusive access.
+memos db compact --data /var/opt/memos
+```
+
+`db compact` rewrites content that is still plain, checkpoints the write-ahead
+log, refreshes the query planner and vacuums the file. It prints how many memos
+it scanned and rewrote and the database size before and after. Updates are
+compare-and-swap, so a concurrent edit is never overwritten.
+
+Turn compression off with `--memo-content-compression=false`. Existing
+compressed rows still read correctly; leave them in place or expand them:
+
+```sh
+memos db compact --data /var/opt/memos --decompress
+```
+
+Expand before moving the data directory to an **upstream Memos** build or an
+older Seshat release, because those binaries read the row as literal text.
+Exports are unaffected: they are always plain Markdown and import into either
+project. `--vacuum=false` skips the checkpoint and vacuum if you only want to
+rewrite content.
+
+Export size is usually dominated by attachments, not notes. Two query options
+on `GET /file/users/{username}/export` keep the archive small while remaining a
+valid Memos export:
+
+| Option | Effect |
+| --- | --- |
+| `attachments=0` | Write memos, tasks, events and the memory bundle without attachment bytes. Records keep their metadata, so the archive still imports. |
+| `vectors=1` | Add memory chunks and vectors. They are rebuildable and only useful when the destination uses the same embedding provider; off by default. |
+
+The ZIP writer uses deflate's best level. In a synthetic 300-memo test the
+database fell from 864 KiB (plain rows) to 356 KiB after `db compact`, and an
+account archive with one 5 MB attachment fell from 5.25 MB to 250 KB with
+`attachments=0`. Real notes compress less than repeated synthetic text, and
+already-compressed media does not compress at all.
 
 ## Reverse proxy
 

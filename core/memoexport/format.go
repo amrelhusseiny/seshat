@@ -71,6 +71,11 @@ type ExportOptions struct {
 	// are rebuildable, so this is off unless the caller asks for a complete
 	// index to restore without reprocessing.
 	IncludeMemoryVectors bool
+	// ExcludeAttachments writes the canonical records and Markdown without
+	// attachment bytes. The archive stays a valid Memos export that any
+	// reader imports; only the files are absent. It is the text-only export
+	// for someone who wants their notes without the media.
+	ExcludeAttachments bool
 }
 
 // Generator names the software that wrote the archive.

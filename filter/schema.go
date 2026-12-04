@@ -116,7 +116,12 @@ func NewSchema() Schema {
 			Type:             FieldTypeString,
 			Column:           Column{Table: "memo", Name: "content"},
 			SupportsContains: true,
-			Expressions:      map[DialectName]string{},
+			// SQLite may store memo content in a compressed envelope. Every
+			// predicate reads it through the registered decode function, which
+			// passes plain values through, so filters see Markdown either way.
+			Expressions: map[DialectName]string{
+				DialectSQLite: "memos_content_text(%s)",
+			},
 		},
 		// The memo's own resource name, so a caller can fetch a known set of memos
 		// in one list call: name in ["memos/a", "memos/b"].

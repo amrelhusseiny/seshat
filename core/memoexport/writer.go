@@ -2,6 +2,7 @@ package memoexport
 
 import (
 	"archive/zip"
+	"compress/flate"
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
@@ -32,7 +33,14 @@ func NewWriter(w io.Writer, modified time.Time) *Writer {
 	if modified.IsZero() {
 		modified = time.Now()
 	}
-	return &Writer{zip: zip.NewWriter(w), modified: modified.UTC(), seen: map[string]struct{}{}}
+	archive := zip.NewWriter(w)
+	// Export text is the bulk of a small archive and deflate's default level
+	// leaves several percent on the table. BestCompression stays inside the
+	// Deflate method the format allows, so upstream Memos still reads it.
+	archive.RegisterCompressor(zip.Deflate, func(out io.Writer) (io.WriteCloser, error) {
+		return flate.NewWriter(out, flate.BestCompression)
+	})
+	return &Writer{zip: archive, modified: modified.UTC(), seen: map[string]struct{}{}}
 }
 
 // WriteManifest writes manifest.json. It fills in the format name and

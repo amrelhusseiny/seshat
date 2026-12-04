@@ -183,6 +183,7 @@ underscores, so `--log-level` is `MEMOS_LOG_LEVEL`.
 | `--instance-url` | `MEMOS_INSTANCE_URL` | empty | Canonical external URL, used in links and MCP origin checks |
 | `--log-level` | `MEMOS_LOG_LEVEL` | `info` | `debug`, `info`, `warn` or `error` |
 | `--rate-limit` | `MEMOS_RATE_LIMIT` | `true` | Request rate limiting |
+| `--memo-content-compression` | `MEMOS_MEMO_CONTENT_COMPRESSION` | `true` | Store SQLite memo content compressed at rest; reads and exports see plain text |
 
 AI provider credentials can be managed entirely in **Memory → Settings**. A key
 pasted there is encrypted with a key file beside the memory database
@@ -218,6 +219,15 @@ both.
 Memory → **Export & Import** writes the derived layer alone, with two restore
 modes: derived memories without vectors, or everything including vectors. The
 account archive adds a third choice, which restores memos only and skips memory.
+
+On SQLite, memo bodies are compressed at rest by default. The API, search and
+every export still see the original Markdown, and an archive imports into
+upstream Memos unchanged. Existing rows are compacted with
+`memos db compact --data <dir>` while the server is stopped; `--decompress`
+expands them again before a downgrade. Export with `?attachments=0` for a
+text-only archive, and leave out rebuildable vectors unless the destination uses
+the same embedding provider. See
+[Storage and export size](docs/deploy.md#storage-and-export-size).
 
 ## API and MCP
 

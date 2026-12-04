@@ -83,7 +83,13 @@ func (s *FileServerService) serveMemoExport(w http.ResponseWriter, r *http.Reque
 	}
 
 	body := &commitOnWrite{ResponseWriter: w}
-	options := memoexport.ExportOptions{IncludeMemoryVectors: r.URL.Query().Get("vectors") == "1"}
+	query := r.URL.Query()
+	options := memoexport.ExportOptions{
+		IncludeMemoryVectors: query.Get("vectors") == "1",
+		// attachments=0 writes notes only: a valid archive with no media,
+		// which is the small export for text recovery or archiving.
+		ExcludeAttachments: query.Get("attachments") == "0",
+	}
 	if err := s.MemoExporter.WriteMemoExport(ctx, user, body, exportTime, options); err != nil {
 		// Before the first byte this becomes a JSON 500, which the handler
 		// wrapper logs and strips the archive headers from. After it, the
