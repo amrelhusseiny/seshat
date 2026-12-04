@@ -110,7 +110,7 @@ func TestUsageLimitsSettingPermissions(t *testing.T) {
 	require.Len(t, limits, 1, "the built-in default is the only entry")
 	require.True(t, limits[0].AllUsers)
 	require.Equal(t, store.DefaultUploadBytes, limits[0].GetUploadBytes())
-	require.Equal(t, store.DefaultMemoContentBytes, limits[0].GetMemoContentBytes())
+	require.Nil(t, limits[0].MemoContentBytes, "memo content has no built-in limit")
 	require.Nil(t, limits[0].MemoCount)
 }
 
@@ -290,10 +290,14 @@ func TestMemoContentLimitEnforcement(t *testing.T) {
 
 	usage, err := ts.Service.GetUserUsage(userCtx, &apipb.GetUserUsageRequest{Name: subject + "/usage"})
 	require.NoError(t, err)
-	require.Equal(t, store.DefaultMemoContentBytes, usage.Limits.GetMemoContentBytes())
+	require.Nil(t, usage.Limits.MemoContentBytes, "the built-in default has no content limit")
 	create := func(content string) (*apipb.Memo, error) {
 		return ts.Service.CreateMemo(userCtx, &apipb.CreateMemoRequest{Memo: &apipb.Memo{Content: content, Visibility: apipb.Visibility_PRIVATE}})
 	}
+	_, err = create(strings.Repeat("a", 64<<10))
+	require.NoError(t, err, "the built-in default accepts content over 8 KiB")
+
+	setUsageLimits(adminCtx, t, ts, &usageLimitEntry{AllUsers: true, MemoContentBytes: new(int64(8192))})
 	memo, err := create(strings.Repeat("a", 8192))
 	require.NoError(t, err)
 	_, err = create(strings.Repeat("a", 8193))

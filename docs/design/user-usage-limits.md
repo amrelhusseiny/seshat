@@ -128,6 +128,12 @@ Migration `26.10/00` adds an index on `attachment.creator_id` on every driver, a
 
 ## Amendments
 
+### 2026-12-04 (Unreleased) — memo content has no built-in cap
+
+The built-in default entry now sets only `upload_bytes` (32 MiB). `memo_content_bytes` has no built-in value, so a fresh instance, and
+any instance without a stored `USAGE_LIMITS` row, accepts memos of any size; the 16 MiB API request body is the practical ceiling. An
+admin can still set a content limit on any entry, and a stored entry is unchanged.
+
 ### 2026-11-21 (26.11.2) — comments are created by `CreateMemo`
 
 `CreateMemoComment` is removed; a comment is a memo created by `CreateMemo` with `memo.parent` set. `memo_count` and `memo_content_bytes`

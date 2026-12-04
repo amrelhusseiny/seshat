@@ -125,7 +125,7 @@ func TestUsageLimitsDefaultSetting(t *testing.T) {
 	require.Len(t, setting.Limits, 1)
 	require.True(t, setting.Limits[0].AllUsers)
 	require.Equal(t, store.DefaultUploadBytes, setting.Limits[0].GetUploadBytes())
-	require.Equal(t, store.DefaultMemoContentBytes, setting.Limits[0].GetMemoContentBytes())
+	require.Nil(t, setting.Limits[0].MemoContentBytes, "memo content has no built-in limit")
 	require.Nil(t, setting.Limits[0].MemoCount)
 	require.Nil(t, setting.Limits[0].StorageBytes)
 	stored, err := ts.GetUncachedInstanceSetting(ctx, &store.FindInstanceSetting{Name: storepb.InstanceSettingKey_USAGE_LIMITS.String()})

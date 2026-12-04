@@ -21,9 +21,6 @@ const MaxUsageLimitUsers = 1000
 // DefaultUploadBytes is the built-in per-file upload limit in bytes. 32 MiB.
 const DefaultUploadBytes int64 = 32 << 20
 
-// DefaultMemoContentBytes is the built-in per-memo content limit in bytes. 8 KiB.
-const DefaultMemoContentBytes int64 = 8 << 10
-
 // usageLimitWriteAttempts bounds the read, modify, and conditional write cycle
 // when other writers keep changing the usage limits row.
 const usageLimitWriteAttempts = 5
@@ -38,14 +35,14 @@ var (
 )
 
 // DefaultInstanceUsageLimitsSetting is the setting in effect when none is
-// stored: one entry for every user that limits memo content to 8 KiB and
-// uploads to 32 MiB.
+// stored: one entry for every user that limits uploads to 32 MiB. Memo content
+// has no built-in limit; an entry that sets memo content bytes still enforces
+// one.
 func DefaultInstanceUsageLimitsSetting() *storepb.InstanceUsageLimitsSetting {
-	uploadBytes, contentBytes := DefaultUploadBytes, DefaultMemoContentBytes
+	uploadBytes := DefaultUploadBytes
 	return &storepb.InstanceUsageLimitsSetting{Limits: []*storepb.InstanceUsageLimitsSetting_UsageLimit{{
-		AllUsers:         true,
-		MemoContentBytes: &contentBytes,
-		UploadBytes:      &uploadBytes,
+		AllUsers:    true,
+		UploadBytes: &uploadBytes,
 	}}}
 }
 
