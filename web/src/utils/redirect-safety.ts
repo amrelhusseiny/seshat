@@ -68,9 +68,9 @@ export function buildAuthRoute(options?: { redirect?: string | null; reason?: st
 const PUBLIC_ROUTE_PREFIXES = [
   ROUTES.AUTH, // Authentication pages
   ROUTES.ABOUT, // About page
-  ROUTES.EXPLORE, // Explore page
+  "/explore", // The old shared feed URL now redirects to Home
   `${ROUTES.SHARED_MEMO}/`, // Shared memo pages (share-link viewer)
-  "/u/", // Legacy author links redirect to Home with a creator filter
+  "/u/", // Legacy author links redirect to Home
   "/memos/", // Individual memo detail pages (dynamic)
 ] as const;
 

@@ -59,7 +59,7 @@ const cell = (
   }: CellOptions = {},
 ) =>
   render(
-    <MemoryRouter initialEntries={["/spaces/work/calendar/2026/08?filter=test"]}>
+    <MemoryRouter initialEntries={["/calendar/2026/08?filter=test"]}>
       <CalendarDayCell
         day={{ date: "2026-08-07", label: 7, count: 0, isCurrentMonth, isToday, isSelected }}
         summary={value}
@@ -84,7 +84,7 @@ describe("calendar daily snapshot cell", () => {
     expect(screen.getByText("7")).toHaveClass("text-mu-on-primary", "bg-mu-primary", "rounded-mu-md", "h-[22px]", "mu-caption");
     expect(screen.getByText("7")).not.toHaveClass("size-6", "before:rounded-full");
     expect(link).toHaveAccessibleName("2 memos in friday, august 7");
-    expect(link).toHaveAttribute("href", "/spaces/work/calendar/2026/08/07?filter=test");
+    expect(link).toHaveAttribute("href", "/calendar/2026/08/07?filter=test");
     expect(link).toHaveAttribute("aria-current", "page");
     expect(screen.getAllByRole("link")).toHaveLength(1);
     expect(screen.queryByRole("button")).toBeNull();

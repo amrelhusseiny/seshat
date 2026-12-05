@@ -24,26 +24,14 @@ export const canChooseSpaceFor = ({
 }): boolean => (memo ? !memo.parent && canManageMemo(memo, currentUser) : !parentMemoName && !defaultSpace);
 
 /**
- * The audience a new memo starts with, taken from where it is written: a comment takes
- * its parent's, a memo composed into a Space is for the Space's members, and anything
- * else takes the author's own default. The Space audience needs the parent's Space, which
- * only its members are given: without it the comment falls back to the author's default.
+ * A single-user notebook has one reader. New memos are private, so nothing is
+ * shared with accounts or Spaces that no longer exist.
  */
-export const defaultVisibilityFor = ({
-  userDefault,
-  space,
-  parent,
-}: {
+export const defaultVisibilityFor = (_options: {
   userDefault?: Visibility;
-  /** The Space a new top-level memo is composed into. */
   space?: string;
-  /** The memo a comment is written on, when a query holds it. */
   parent?: Pick<Memo, "visibility" | "space">;
-}): Visibility | undefined => {
-  if (!parent) return space ? Visibility.SPACE : userDefault;
-  if (parent.visibility === Visibility.SPACE) return parent.space ? Visibility.SPACE : userDefault;
-  return parent.visibility === Visibility.VISIBILITY_UNSPECIFIED ? userDefault : parent.visibility;
-};
+}): Visibility => Visibility.PRIVATE;
 
 export interface InitialEditorStateOptions {
   /** The memo being edited; its draft is never restored from the cache. */
@@ -68,10 +56,8 @@ export function initialEditorState({
   memo,
   draftKey,
   initialFocusMode = false,
-  defaultVisibility,
   defaultCreateTime,
   defaultLocation,
-  canChooseSpace = false,
 }: InitialEditorStateOptions): EditorState {
   const base = createInitialState(initialFocusMode);
   if (memo) {
@@ -79,7 +65,6 @@ export function initialEditorState({
     return { ...base, ...memoService.fromMemo(memo) };
   }
   const draft = cacheService.loadDraft(draftKey);
-  const visibility = draft.visibility ?? defaultVisibility ?? base.metadata.visibility;
   return {
     ...base,
     content: draft.content,
@@ -87,8 +72,9 @@ export function initialEditorState({
       ...base.metadata,
       attachments: draft.attachments.length > 0 ? draft.attachments : base.metadata.attachments,
       location: draft.location === null ? undefined : (draft.location ?? defaultLocation),
-      visibility,
-      space: canChooseSpace ? draft.space : undefined,
+      // There is no audience to choose: a new memo is always private and unplaced.
+      visibility: Visibility.PRIVATE,
+      space: undefined,
     },
     timestamps: defaultCreateTime ? { createTime: defaultCreateTime, updateTime: defaultCreateTime } : base.timestamps,
   };

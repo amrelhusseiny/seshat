@@ -4,8 +4,7 @@ import { describe, expect, it } from "vitest";
 import MainLayout from "@/layouts/MainLayout";
 import { ROUTES, routeConfig } from "@/router";
 import { RequireAuthRoute, RequireFullInitializationRoute, RequireGuestRoute, RequireInstanceInitializationRoute } from "@/router/guards";
-import { MEMO_CALENDAR_ROUTE_PATTERN, SPACE_ROUTE_PATTERN } from "@/router/routes";
-import { SpaceRoute } from "@/router/SpaceRoute";
+import { MEMO_CALENDAR_ROUTE_PATTERN } from "@/router/routes";
 
 // Walk the nested route config and find the first route with the given path,
 // starting from the provided roots. Returns undefined if nothing matches.
@@ -43,25 +42,21 @@ function hasAncestorOfType(routes: RouteObject[], path: string, guardType: unkno
 
 describe("router configuration", () => {
   it("uses the same page gutters for the timeline, memo details, and shared memos", () => {
-    for (const path of [ROUTES.EXPLORE, "memos/:uid", "memos/shares/:token"]) {
+    expect(matchRoutes(routeConfig, ROUTES.HOME)?.map(({ route }) => elementType(route))).toContain(MainLayout);
+    for (const path of ["memos/:uid", "memos/shares/:token"]) {
       expect(hasAncestorOfType(routeConfig, path, MainLayout)).toBe(true);
     }
   });
 
-  it.each(["/spaces/product", "/spaces/product/calendar/2026/09", "/spaces/product/attachments"])(
-    "gates %s with authentication and Space access",
-    (path) => {
-      const types = matchRoutes(routeConfig, path)?.map(({ route }) => elementType(route));
-      expect(types).toContain(RequireAuthRoute);
-      expect(types).toContain(SpaceRoute);
-      expect(findByPath(routeConfig, SPACE_ROUTE_PATTERN)).toBeDefined();
-    },
-  );
-  // A Space has one timeline, so it has no Explore page of its own.
-  it.each(["/spaces/product/unknown", "/spaces/product/explore"])("keeps %s outside collection pages", (path) => {
-    const matches = matchRoutes(routeConfig, path);
-    expect(matches?.at(-1)?.route.path).toBe("*");
-    expect(matches?.map(({ route }) => elementType(route))).not.toContain(SpaceRoute);
+  it("sends the old Explore URL to Home instead of rendering a second feed", () => {
+    expect(findByPath(routeConfig, "explore")).toBeDefined();
+    expect(matchRoutes(routeConfig, "/explore")?.at(-1)?.route.path).toBe("explore");
+  });
+
+  it("has no Space routes left", () => {
+    for (const path of ["/spaces/product", "/spaces/product/calendar/2026/09", "/spaces/product/attachments"]) {
+      expect(matchRoutes(routeConfig, path)?.at(-1)?.route.path).toBe("*");
+    }
   });
 
   it("gates the memory page with authentication inside the main layout", () => {
@@ -84,7 +79,7 @@ describe("router configuration", () => {
   });
 
   it("wraps authenticated-only pages in RequireAuthRoute", () => {
-    for (const path of [ROUTES.ARCHIVED, ROUTES.VIEWS, ROUTES.ATTACHMENTS, ROUTES.INBOX, ROUTES.SETTING, ROUTES.TASKS, ROUTES.CALENDAR]) {
+    for (const path of [ROUTES.ARCHIVED, ROUTES.VIEWS, ROUTES.ATTACHMENTS, ROUTES.SETTING, ROUTES.TASKS, ROUTES.CALENDAR]) {
       expect(hasAncestorOfType(routeConfig, path, RequireAuthRoute)).toBe(true);
     }
   });
@@ -106,7 +101,7 @@ describe("router configuration", () => {
   });
 
   it("keeps non-feed pages behind their full initialization requirements", () => {
-    for (const path of [ROUTES.VIEWS, ROUTES.ATTACHMENTS, ROUTES.MAP, ROUTES.INBOX, ROUTES.SETTING]) {
+    for (const path of [ROUTES.VIEWS, ROUTES.ATTACHMENTS, ROUTES.MAP, ROUTES.SETTING]) {
       expect(hasAncestorOfType(routeConfig, path, RequireFullInitializationRoute)).toBe(true);
     }
     expect(hasAncestorOfType(routeConfig, ROUTES.ABOUT, RequireInstanceInitializationRoute)).toBe(true);
@@ -118,7 +113,7 @@ describe("router configuration", () => {
 
   it("leaves memo feeds available for early queries", () => {
     for (const path of [
-      ROUTES.EXPLORE,
+      ROUTES.HOME,
       ROUTES.SEARCH,
       ROUTES.ARCHIVED,
       MEMO_CALENDAR_ROUTE_PATTERN,
@@ -133,7 +128,6 @@ describe("router configuration", () => {
   it("leaves public pages outside RequireAuthRoute", () => {
     for (const path of [
       ROUTES.ABOUT,
-      ROUTES.EXPLORE,
       ROUTES.SEARCH,
       MEMO_CALENDAR_ROUTE_PATTERN,
       ROUTES.MAP,

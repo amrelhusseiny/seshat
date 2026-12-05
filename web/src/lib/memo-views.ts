@@ -1,7 +1,7 @@
 import { matchPath } from "react-router-dom";
 import { ROUTES, resolveCollectionRoute } from "@/router/routes";
 
-export type MemoScope = "home" | "explore" | "archived";
+export type MemoScope = "home" | "archived";
 
 export const getMemoViewId = (name: string): string => {
   const parts = name.split("/");
@@ -13,12 +13,12 @@ const cleanPathname = (value: string): string => {
   return pathname.length > 1 ? pathname.replace(/\/+$/, "") : pathname;
 };
 
-/** Lower-cased global pathname, so a Space-scoped URL compares like its global twin. */
+/** Lower-cased global pathname. */
 const comparablePathname = (pathname: string): string => resolveCollectionRoute(pathname).pathname.toLowerCase();
 
 export const isMemoScopeRoute = (pathname: string): boolean => {
   const comparablePath = comparablePathname(pathname);
-  return comparablePath === ROUTES.HOME || comparablePath === ROUTES.EXPLORE || comparablePath === ROUTES.ARCHIVED;
+  return comparablePath === ROUTES.HOME || comparablePath === ROUTES.ARCHIVED;
 };
 
 /** A month or day beneath `/calendar`; the bare path is the personal events calendar. */
@@ -43,7 +43,6 @@ interface ResolveMemoScopeOptions {
 export const resolveMemoScope = (pathname: string, options: ResolveMemoScopeOptions = {}): MemoScope => {
   const cleanPath = cleanPathname(pathname);
   const comparablePath = comparablePathname(cleanPath);
-  if (comparablePath === ROUTES.EXPLORE) return "explore";
   if (comparablePath === ROUTES.ARCHIVED) return "archived";
   if (comparablePath === ROUTES.HOME) return "home";
 

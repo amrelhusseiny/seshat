@@ -122,7 +122,7 @@ const MemoDetail = () => {
   const hasExplicitOrigin =
     !!locationState && typeof locationState === "object" && typeof (locationState as { from?: unknown }).from === "string";
   const resolvedOrigin = resolveMemoDetailOrigin(locationState, { memoArchived: memo?.state === State.ARCHIVED });
-  const parentPage = !hasExplicitOrigin && !currentUser && memo?.state !== State.ARCHIVED ? ROUTES.EXPLORE : resolvedOrigin;
+  const parentPage = !hasExplicitOrigin && !currentUser && memo?.state !== State.ARCHIVED ? ROUTES.HOME : resolvedOrigin;
   const memoName = memo?.name ?? memoNameFromParams;
   // Keyed by memo so another memo never renders revealed; cleared on leave so returning blurs again.
   const [blurRevealedMemoName, setBlurRevealedMemoName] = useState<string>();
@@ -275,10 +275,7 @@ const MemoDetail = () => {
           shareImageDialogOpen={shareImageDialogOpen}
           showBlurredContent={showBlurredContent}
           onShowBlurredContentChange={handleShowBlurredContentChange}
-          showCreator
-          showVisibility
           showPinned
-          showSpace
           onShareImageDialogOpenChange={setShareImageDialogOpen}
         />
         {!isShareMode && (

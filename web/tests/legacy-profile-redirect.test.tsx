@@ -10,9 +10,9 @@ const HomeLocation = () => {
 
 describe("legacy profile links", () => {
   it.each([
-    ["/u/alice", "/?creator=alice"],
-    ["/u/j%C3%BAlia?filter=tagSearch%3Awork#memo", "/?filter=tagSearch%3Awork&creator=j%C3%BAlia#memo"],
-    ["/u/alice?creator=bob", "/?creator=alice"],
+    ["/u/alice", "/"],
+    ["/u/j%C3%BAlia?filter=tagSearch%3Awork#memo", "/?filter=tagSearch%3Awork#memo"],
+    ["/u/alice?creator=bob", "/"],
   ])("redirects %s to %s", (source, expected) => {
     render(
       <MemoryRouter initialEntries={[source]}>

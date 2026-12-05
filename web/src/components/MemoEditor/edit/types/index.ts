@@ -1,7 +1,6 @@
 // MemoEditor type exports
 
 export type {
-  AudienceMenuProps,
   AudioRecorderPanelProps,
   EditorContentProps,
   EditorMetadataProps,

@@ -4,7 +4,6 @@ import type { MemoParentStatus } from "@/components/MemoParentPlaceholder";
 import type { Memo } from "@/types/proto/api/memo_service_pb";
 
 export type AttachmentSection = "all" | "media" | "audio" | "documents" | "unused";
-export type InboxFilter = "all" | "unread" | "archived";
 
 export interface MemoDetailSidebarDescriptor {
   memo: Memo;
@@ -25,8 +24,6 @@ export interface MemoDetailSidebarDescriptor {
 interface AppSidebarContextValue {
   attachmentSection: AttachmentSection;
   setAttachmentSection: (section: AttachmentSection) => void;
-  inboxFilter: InboxFilter;
-  setInboxFilter: (filter: InboxFilter) => void;
   memoDetail: MemoDetailSidebarDescriptor | undefined;
   setMemoDetail: (descriptor?: MemoDetailSidebarDescriptor) => void;
   mobileOpen: boolean;
@@ -42,7 +39,6 @@ const AppSidebarContext = createContext<AppSidebarContextValue | null>(null);
 export const AppSidebarProvider = ({ children }: { children: ReactNode }) => {
   const location = useLocation();
   const [attachmentSection, setAttachmentSection] = useState<AttachmentSection>("all");
-  const [inboxFilter, setInboxFilter] = useState<InboxFilter>("all");
   const [memoDetail, setMemoDetailState] = useState<MemoDetailSidebarDescriptor>();
   const [mobileOpen, setMobileOpen] = useState(false);
   const pendingMobileCloseActionRef = useRef<(() => void) | undefined>(undefined);
@@ -57,7 +53,6 @@ export const AppSidebarProvider = ({ children }: { children: ReactNode }) => {
     }
     setMobileOpen(false);
     setAttachmentSection("all");
-    setInboxFilter("all");
 
     return () => {
       pendingMobileCloseActionRef.current = undefined;
@@ -103,8 +98,6 @@ export const AppSidebarProvider = ({ children }: { children: ReactNode }) => {
     () => ({
       attachmentSection,
       setAttachmentSection,
-      inboxFilter,
-      setInboxFilter,
       memoDetail,
       setMemoDetail,
       mobileOpen,
@@ -114,7 +107,7 @@ export const AppSidebarProvider = ({ children }: { children: ReactNode }) => {
       quickFindOpen,
       setQuickFindOpen,
     }),
-    [attachmentSection, inboxFilter, memoDetail, setMemoDetail, mobileOpen, closeMobileThen, completeMobileClose, quickFindOpen],
+    [attachmentSection, memoDetail, setMemoDetail, mobileOpen, closeMobileThen, completeMobileClose, quickFindOpen],
   );
 
   return <AppSidebarContext.Provider value={value}>{children}</AppSidebarContext.Provider>;

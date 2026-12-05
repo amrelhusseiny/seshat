@@ -103,7 +103,7 @@ describe("the initial draft and useMemoInit", () => {
     expect(getEditorState().metadata.location).toBeUndefined();
   });
 
-  it.each([true, false])("restores destination only when the composer can choose a Space (%s)", (canChooseSpace) => {
+  it.each([true, false])("starts a new memo private and unplaced (%s)", (canChooseSpace) => {
     cacheService.saveNow(draftKey, {
       content: "Draft",
       attachments: [],
@@ -112,7 +112,7 @@ describe("the initial draft and useMemoInit", () => {
       visibility: Visibility.PRIVATE,
     });
     mountSession({ canChooseSpace });
-    expect(getEditorState().metadata.space).toBe(canChooseSpace ? "spaces/work" : undefined);
+    expect(getEditorState().metadata.space).toBeUndefined();
     expect(getEditorState().metadata.visibility).toBe(Visibility.PRIVATE);
   });
 

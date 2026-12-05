@@ -5,8 +5,6 @@ describe("sidebar route content", () => {
   it.each([
     ["/", "home"],
     ["/archived", "archived"],
-    ["/explore", "explore"],
-    ["/Explore/", "explore"],
     ["/ARCHIVED/", "archived"],
     ["/u/steven", "common"],
     ["/U/Steven/", "common"],
@@ -18,8 +16,6 @@ describe("sidebar route content", () => {
     ["/Calendar/2026/08/02/", "calendar"],
     ["/attachments", "attachments"],
     ["/Attachments/", "attachments"],
-    ["/inbox", "inbox"],
-    ["/Inbox/", "inbox"],
     ["/setting", "settings"],
     ["/Setting/", "settings"],
     ["/memos/abc", "memo"],
@@ -27,6 +23,7 @@ describe("sidebar route content", () => {
     ["/memos/shares/token", "memo"],
     ["/Memos/Shares/token/", "memo"],
     ["/about", "common"],
+    ["/explore", "common"],
     ["/403", "common"],
     ["/404", "common"],
     ["/unknown", "common"],
@@ -34,8 +31,8 @@ describe("sidebar route content", () => {
     expect(getSidebarRouteKind(path)).toBe(kind);
   });
 
-  it.each(["/", "/explore"])("keeps search in the route collection on %s", (path) => {
-    expect(getRouteActionPolicy(path)).toEqual({
+  it("keeps search in the route collection on Home", () => {
+    expect(getRouteActionPolicy("/")).toEqual({
       searchScope: "route-collection",
     });
   });
@@ -46,43 +43,20 @@ describe("sidebar route content", () => {
     });
   });
 
-  it.each(["/attachments", "/calendar/2026/08/02"])("keeps the All scope when %s sends search to Explore", (path) => {
+  it.each(["/attachments", "/calendar/2026/08/02"])("keeps the All scope when %s sends search to Home", (path) => {
     expect(getRouteActionPolicy(path)).toEqual({
       searchScope: "route-collection",
-      searchDestination: "/explore",
+      searchDestination: "/",
     });
   });
 
-  it("keeps a creator when Calendar sends search to Home", () => {
-    expect(getRouteActionPolicy("/spaces/a/calendar/2026/08/02", "?creator=alice")).toEqual({
-      searchScope: "route-collection",
-      searchDestination: "/spaces/a",
-    });
-  });
-
-  it("keeps a normalized Explore route in the route scope", () => {
-    const path = "/Explore/";
-    expect(getRouteActionPolicy(path)).toEqual({
-      searchScope: "route-collection",
-    });
-  });
-
-  it.each([
-    "/inbox",
-    "/setting",
-    "/views",
-    "/about",
-    "/memos/abc",
-    "/memos/shares/token",
-    "/403",
-    "/404",
-    "/unknown",
-    "/calendar",
-    "/tasks",
-  ])("sends search to All on %s", (path) => {
-    expect(getRouteActionPolicy(path)).toEqual({
-      searchScope: "all",
-      searchDestination: "/explore",
-    });
-  });
+  it.each(["/setting", "/views", "/about", "/memos/abc", "/memos/shares/token", "/403", "/404", "/unknown", "/calendar", "/tasks"])(
+    "sends search to Home on %s",
+    (path) => {
+      expect(getRouteActionPolicy(path)).toEqual({
+        searchScope: "all",
+        searchDestination: "/",
+      });
+    },
+  );
 });

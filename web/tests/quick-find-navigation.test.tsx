@@ -4,11 +4,10 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import QuickFindDialog from "@/components/AppSidebar/QuickFindDialog";
 import MemoFilters from "@/components/MemoFilters";
 import { AppSidebarProvider, useAppSidebar } from "@/contexts/AppSidebarContext";
-import { SpaceProvider, useSpaceContext } from "@/contexts/SpaceContext";
+import { SpaceProvider } from "@/contexts/SpaceContext";
 
 const state = vi.hoisted(() => ({
   currentUser: { name: "users/alice" } as { name: string } | undefined,
-  spaces: [{ name: "spaces/product", title: "Product", description: "" }],
   filters: [] as Array<{ factor: "contentSearch" | "celSearch" | "tagSearch"; value: string }>,
   setFilters: vi.fn(),
   setMemoView: vi.fn(),
@@ -33,16 +32,6 @@ vi.mock("@/hooks/useCurrentUser", () => ({
   default: () => state.currentUser,
 }));
 
-vi.mock("@/hooks/useSpaceQueries", () => ({
-  useSpaces: () => ({ data: state.spaces, isSuccess: true, isPending: false, isError: false }),
-  useSpace: (_user: string, name: string) => ({
-    data: state.spaces.find((space) => space.name === name),
-    isSuccess: true,
-    error: null,
-    refetch: vi.fn(),
-  }),
-}));
-
 vi.mock("@/hooks/useUserQueries", () => ({
   useMemoViews: () => ({ data: [] }),
 }));
@@ -54,12 +43,10 @@ vi.mock("@/utils/i18n", () => ({
 const Harness = () => {
   const location = useLocation();
   const { setQuickFindOpen } = useAppSidebar();
-  const { collectionScope } = useSpaceContext();
 
   return (
     <>
       <output data-testid="path">{`${location.pathname}${location.search}`}</output>
-      <output data-testid="scope">{collectionScope.kind === "space" ? collectionScope.name : collectionScope.kind}</output>
       <button type="button" onClick={() => setQuickFindOpen(true)}>
         Open Quick Find
       </button>
@@ -73,13 +60,12 @@ describe("Quick Find navigation", () => {
   beforeEach(() => {
     sessionStorage.clear();
     state.currentUser = { name: "users/alice" };
-    state.spaces = [{ name: "spaces/product", title: "Product", description: "" }];
     state.filters = [];
     state.setFilters.mockClear();
     state.setMemoView.mockClear();
   });
 
-  const renderSearch = (initialEntry = "/explore") => {
+  const renderSearch = (initialEntry = "/") => {
     const router = createMemoryRouter(
       [
         {
@@ -104,7 +90,7 @@ describe("Quick Find navigation", () => {
 
   it("searches everything by default and leaves the collection filters behind", async () => {
     state.filters = [{ factor: "tagSearch", value: "work" }];
-    const router = renderSearch("/explore");
+    const router = renderSearch("/");
     openQuickFind();
     const input = await screen.findByRole("textbox");
     fireEvent.change(input, { target: { value: "the calendar now has" } });
@@ -118,7 +104,7 @@ describe("Quick Find navigation", () => {
     await act(async () => {
       await router.navigate(-1);
     });
-    expect(screen.getByTestId("path")).toHaveTextContent("/explore");
+    expect(screen.getByTestId("path")).toHaveTextContent("/");
   });
 
   it("submits a text query from the input's search action in view scope", async () => {
@@ -228,53 +214,26 @@ describe("Quick Find navigation", () => {
     expect(state.filters.filter((filter) => !predicate(filter))).toEqual([{ factor: "tagSearch", value: "work" }]);
   });
 
-  it("searches from Inbox into global Explore in one history step", async () => {
-    const router = renderSearch("/inbox");
+  it("searches from another page into Home in one history step", async () => {
+    const router = renderSearch("/setting");
 
-    expect(screen.getByTestId("scope")).toHaveTextContent("all");
     openQuickFind();
     chooseScope("view");
     const input = await screen.findByRole("textbox");
     fireEvent.change(input, { target: { value: "roadmap" } });
     fireEvent.submit(input.closest("form")!);
 
-    await waitFor(() => expect(screen.getByTestId("path")).toHaveTextContent("/explore?filter=contentSearch%3Aroadmap"));
+    await waitFor(() => expect(screen.getByTestId("path")).toHaveTextContent("/?filter=contentSearch%3Aroadmap"));
     expect(state.setFilters).not.toHaveBeenCalled();
-    expect(screen.getByTestId("scope")).toHaveTextContent("all");
 
     await act(async () => {
       await router.navigate(-1);
     });
 
-    expect(screen.getByTestId("path")).toHaveTextContent("/inbox");
+    expect(screen.getByTestId("path")).toHaveTextContent("/setting");
   });
 
-  it("keeps a unique selected Space title compact in route-collection search", async () => {
-    renderSearch("/spaces/product");
-
-    openQuickFind();
-    chooseScope("view");
-    const input = await screen.findByRole("textbox");
-    expect(input).toHaveAttribute("placeholder", "common.search Product · common.memos");
-    expect(input).toHaveAttribute("aria-label", "common.search Product · common.memos");
-  });
-
-  it("shows a UID for matching titles and compacts its UUID only in the placeholder", async () => {
-    const uuid = "123e4567-e89b-12d3-a456-426614174000";
-    state.spaces = [
-      { name: `spaces/${uuid}`, title: "Product", description: "" },
-      { name: "spaces/product-roadmap", title: "Product", description: "" },
-    ];
-    renderSearch(`/spaces/${uuid}`);
-
-    openQuickFind();
-    chooseScope("view");
-    const input = await screen.findByRole("textbox");
-    expect(input).toHaveAttribute("placeholder", "common.search Product (123e4567…) · common.memos");
-    expect(input).toHaveAttribute("aria-label", `common.search Product (${uuid}) · common.memos`);
-  });
-
-  it("preserves an anonymous global page in history", async () => {
+  it("preserves an anonymous page in history", async () => {
     state.currentUser = undefined;
 
     const router = renderSearch("/about");
@@ -285,7 +244,7 @@ describe("Quick Find navigation", () => {
     fireEvent.change(input, { target: { value: "roadmap" } });
     fireEvent.submit(input.closest("form")!);
 
-    await waitFor(() => expect(screen.getByTestId("path")).toHaveTextContent("/explore?filter=contentSearch%3Aroadmap"));
+    await waitFor(() => expect(screen.getByTestId("path")).toHaveTextContent("/?filter=contentSearch%3Aroadmap"));
 
     await act(async () => {
       await router.navigate(-1);

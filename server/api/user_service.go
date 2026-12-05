@@ -220,6 +220,17 @@ func (s *APIService) CreateUser(ctx context.Context, request *apipb.CreateUserRe
 		return nil, status.Errorf(codes.InvalidArgument, "%v", err)
 	}
 
+	// Seshat is a single-user notebook. The first account is created during setup;
+	// after that this endpoint has no job, so no second account can be added.
+	limitOne := 1
+	existingUsers, err := s.Store.ListUsers(ctx, &store.FindUser{Limit: &limitOne})
+	if err != nil {
+		return nil, status.Errorf(codes.Internal, "failed to list users: %v", err)
+	}
+	if len(existingUsers) > 0 {
+		return nil, status.Error(codes.PermissionDenied, "this is a single-user deployment")
+	}
+
 	roleToAssign := store.RoleUser
 	if currentUser != nil && currentUser.Role == store.RoleAdmin {
 		// Authenticated ADMIN user can create users with any role specified in request

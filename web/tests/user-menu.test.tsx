@@ -15,7 +15,6 @@ const mocks = vi.hoisted(() => ({
   currentUser: { name: "users/steven", username: "steven", displayName: "Steven" } as
     | { name: string; username: string; displayName: string }
     | undefined,
-  notifications: [] as Array<{ status: number }>,
 }));
 
 vi.mock("@/contexts/AppSidebarContext", () => ({ useAppSidebar: () => ({ setMobileOpen: mocks.setMobileOpen }) }));
@@ -26,7 +25,6 @@ vi.mock("@/hooks/useCurrentUser", () => ({
   default: () => mocks.currentUser,
 }));
 vi.mock("@/hooks/useUserQueries", () => ({
-  useNotifications: () => ({ data: mocks.notifications }),
   useUpdateUserGeneralSetting: () => ({ mutate: mocks.updateGeneralSetting }),
 }));
 vi.mock("@/utils/i18n", async (importOriginal) => ({
@@ -59,7 +57,6 @@ describe("User menu panel", () => {
     mocks.logout.mockReset();
     mocks.updateGeneralSetting.mockReset();
     mocks.refetchSettings.mockReset();
-    mocks.notifications = [];
   });
 
   it("signs out to manual sign-in so an active SSO session cannot immediately sign back in", async () => {
@@ -76,10 +73,10 @@ describe("User menu panel", () => {
     }
   });
 
-  it("opens with the user's own pages: Inbox, then Archived, then Settings", () => {
+  it("opens with the user's own pages: Archived, then Settings", () => {
     renderMenu("/archived");
     const pages = within(screen.getByRole("navigation", { name: "setting.sso.account" })).getAllByRole("link");
-    expect(pages.map((link) => link.getAttribute("href"))).toEqual(["/inbox", "/archived", "/setting"]);
+    expect(pages.map((link) => link.getAttribute("href"))).toEqual(["/archived", "/setting"]);
     // The account's name and avatar are the sidebar's footer row, which opens this menu.
     expect(screen.queryByText("Steven")).not.toBeInTheDocument();
     const archived = screen.getByRole("link", { name: "common.archived" });
@@ -108,7 +105,6 @@ describe("User menu panel", () => {
     const rows = [
       screen.getByRole("button", { name: /setting.preference.theme/ }),
       screen.getByRole("button", { name: /common.language/ }),
-      screen.getByRole("link", { name: "common.inbox" }),
       screen.getByRole("link", { name: "common.archived" }),
       screen.getByRole("link", { name: "common.settings" }),
       screen.getByRole("link", { name: "common.about" }),
@@ -121,21 +117,11 @@ describe("User menu panel", () => {
     }
   });
 
-  it("shows unread Inbox count and navigates from the same panel", () => {
-    mocks.notifications = [{ status: 1 }, { status: 1 }, { status: 2 }];
-    renderMenu("/Inbox/");
-    const inbox = screen.getByRole("link", { name: "common.inbox, 2 inbox.unread" });
-    expect(inbox).toHaveAttribute("aria-current", "page");
-    expect(inbox).toHaveClass("mu-menu-item");
-    expect(inbox).toHaveTextContent("2");
-    expect(inbox).toHaveAttribute("href", "/inbox");
-  });
-
   it("offers guests preferences and About without account pages or a second sign-in", () => {
     mocks.currentUser = undefined;
     renderMenu("/explore");
     expect(screen.getByRole("button", { name: /setting.preference.theme/ })).toBeInTheDocument();
-    for (const name of ["common.inbox", "common.archived", "common.settings", "common.sign-out", "common.sign-in"]) {
+    for (const name of ["common.archived", "common.settings", "common.sign-out", "common.sign-in"]) {
       expect(screen.queryByRole("button", { name })).not.toBeInTheDocument();
       expect(screen.queryByRole("link", { name })).not.toBeInTheDocument();
     }

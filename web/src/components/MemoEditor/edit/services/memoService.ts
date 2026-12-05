@@ -5,7 +5,7 @@ import { getEditorReferenceRelations } from "@/components/MemoMetadata/Relation/
 import type { Attachment } from "@/types/proto/api/attachment_service_pb";
 import { AttachmentSchema } from "@/types/proto/api/attachment_service_pb";
 import type { Memo } from "@/types/proto/api/memo_service_pb";
-import { MemoSchema, Visibility } from "@/types/proto/api/memo_service_pb";
+import { MemoSchema } from "@/types/proto/api/memo_service_pb";
 import type { EditorState } from "../state";
 import type { LocalFile } from "../types/attachment";
 import { orderAttachments } from "../utils/attachmentOrder";
@@ -195,12 +195,6 @@ export const memoService = {
       location: state.metadata.location,
       createTime: state.timestamps.createTime ? timestampFromDate(state.timestamps.createTime) : undefined,
       updateTime: state.timestamps.updateTime ? timestampFromDate(state.timestamps.updateTime) : undefined,
-      // A comment is placed only to carry the Space audience, and then in its parent's Space.
-      space: options.parentMemoName
-        ? state.metadata.visibility === Visibility.SPACE
-          ? options.parentSpace
-          : undefined
-        : (options.space ?? state.metadata.space),
     });
 
     const memo = await operations.createMemo(memoData, options.parentMemoName);

@@ -75,7 +75,7 @@ describe("Quick Find", () => {
     expect(readQuickFindQuery([{ factor: "tagSearch", value: "work" }])).toEqual({ query: "", mode: "text" });
   });
 
-  it.each(["/", "/explore"])("keeps scoped filters and stays on %s in view scope", (pathname) => {
+  it.each(["/"])("keeps scoped filters and stays on %s in view scope", (pathname) => {
     expect(resolveQuickFindSubmission(pathname, "project plan", scopedFilters, "text", "", "view")).toEqual({
       filters: [
         { factor: "tagSearch", value: "work" },
@@ -104,7 +104,7 @@ describe("Quick Find", () => {
         { factor: "displayTime", value: "2026-08-03" },
         { factor: "contentSearch", value: "project" },
       ],
-      destination: "/explore?filter=tagSearch%3Awork%2CdisplayTime%3A2026-08-03%2CcontentSearch%3Aproject",
+      destination: "/?filter=tagSearch%3Awork%2CdisplayTime%3A2026-08-03%2CcontentSearch%3Aproject",
     });
   });
 
@@ -115,16 +115,16 @@ describe("Quick Find", () => {
         { factor: "displayTime", value: "2026-08-03" },
         { factor: "contentSearch", value: "project" },
       ],
-      destination: "/explore?filter=tagSearch%3Awork%2CdisplayTime%3A2026-08-03%2CcontentSearch%3Aproject",
+      destination: "/?filter=tagSearch%3Awork%2CdisplayTime%3A2026-08-03%2CcontentSearch%3Aproject",
     });
   });
 
-  it.each(["/inbox", "/setting", "/views", "/about", "/memos/abc", "/memos/shares/token", "/404"])(
+  it.each(["/setting", "/views", "/about", "/memos/abc", "/memos/shares/token", "/404"])(
     "starts a clean All search from %s",
     (pathname) => {
       expect(resolveQuickFindSubmission(pathname, "project", scopedFilters, "text", "", "view")).toEqual({
         filters: [{ factor: "contentSearch", value: "project" }],
-        destination: "/explore?filter=contentSearch%3Aproject",
+        destination: "/?filter=contentSearch%3Aproject",
       });
     },
   );
@@ -134,7 +134,7 @@ describe("Quick Find", () => {
       filters: [],
       destination: "/search?q=the+calendar+now+has&mode=text",
     });
-    expect(resolveQuickFindSubmission("/explore", "cal\\w+", scopedFilters, "regex", "", "everything")).toEqual({
+    expect(resolveQuickFindSubmission("/archived", "cal\\w+", scopedFilters, "regex", "", "everything")).toEqual({
       filters: [],
       destination: "/search?q=cal%5Cw%2B&mode=regex",
     });

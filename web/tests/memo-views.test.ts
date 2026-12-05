@@ -7,15 +7,14 @@ import { Visibility } from "@/types/proto/api/memo_service_pb";
 describe("memo scopes", () => {
   it("resolves collection and detail routes", () => {
     expect(resolveMemoScope("/archived")).toBe("archived");
-    expect(resolveMemoScope("/explore")).toBe("explore");
+    expect(resolveMemoScope("/")).toBe("home");
     expect(resolveMemoScope("/memos/123", { detailFrom: "/archived?filter=tagSearch%3Awork" })).toBe("archived");
     expect(resolveMemoScope("/memos/123", { memoArchived: true })).toBe("archived");
-    expect(resolveMemoScope("/settings", { fallback: "explore" })).toBe("explore");
+    expect(resolveMemoScope("/settings", { fallback: "archived" })).toBe("archived");
   });
 
-  it("recognizes Home, Archived, and the legacy Explore alias", () => {
+  it("recognizes Home and Archived as memo scopes", () => {
     expect(isMemoScopeRoute("/")).toBe(true);
-    expect(isMemoScopeRoute("/explore")).toBe(true);
     expect(isMemoScopeRoute("/archived")).toBe(true);
     expect(isMemoScopeRoute("/attachments")).toBe(false);
   });

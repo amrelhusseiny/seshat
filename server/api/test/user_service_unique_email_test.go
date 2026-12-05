@@ -16,78 +16,41 @@ import (
 func TestUserServiceUniqueEmail(t *testing.T) {
 	ctx := context.Background()
 
-	newAdminContext := func(t *testing.T, ts *TestService) context.Context {
-		t.Helper()
-		admin, err := ts.CreateHostUser(ctx, "admin")
-		require.NoError(t, err)
-		return ts.CreateUserContext(ctx, admin.ID)
-	}
-
-	t.Run("CreateUser stores the canonical form", func(t *testing.T) {
+	t.Run("first user setup stores the canonical form", func(t *testing.T) {
 		ts := NewTestService(t)
 		defer ts.Cleanup()
-		adminCtx := newAdminContext(t, ts)
 
-		created, err := ts.Service.CreateUser(adminCtx, &apipb.CreateUserRequest{
-			User: &apipb.User{Username: "bob", Email: "  Bob@Example.COM ", Password: "password123"},
+		_, err := ts.Service.CreateUser(ctx, &apipb.CreateUserRequest{
+			User: &apipb.User{Username: "owner", Email: " Owner@Example.COM ", Password: "password123"},
 		})
 		require.NoError(t, err)
-		require.Equal(t, "bob@example.com", created.Email)
+
+		owner, err := ts.Store.GetUser(ctx, &store.FindUser{Username: func() *string { s := "owner"; return &s }()})
+		require.NoError(t, err)
+		require.Equal(t, store.RoleAdmin, owner.Role)
+		require.Equal(t, "owner@example.com", owner.Email)
 	})
 
-	t.Run("CreateUser rejects a malformed address", func(t *testing.T) {
+	t.Run("first user setup rejects a malformed address", func(t *testing.T) {
 		ts := NewTestService(t)
 		defer ts.Cleanup()
-		adminCtx := newAdminContext(t, ts)
 
 		for _, email := range []string{"not-an-address", "Bob <bob@example.com>", "bob@example.com@example.com"} {
-			_, err := ts.Service.CreateUser(adminCtx, &apipb.CreateUserRequest{
-				User: &apipb.User{Username: "bob", Email: email, Password: "password123"},
+			_, err := ts.Service.CreateUser(ctx, &apipb.CreateUserRequest{
+				User: &apipb.User{Username: "owner", Email: email, Password: "password123"},
 			})
 			require.Equal(t, codes.InvalidArgument, status.Code(err), "email %q", email)
 		}
 	})
 
-	t.Run("CreateUser refuses an address another account holds", func(t *testing.T) {
-		ts := NewTestService(t)
-		defer ts.Cleanup()
-		adminCtx := newAdminContext(t, ts)
-
-		_, err := ts.CreateRegularUser(ctx, "holder")
-		require.NoError(t, err)
-
-		_, err = ts.Service.CreateUser(adminCtx, &apipb.CreateUserRequest{
-			User: &apipb.User{Username: "claimant", Email: "Holder@Example.com", Password: "password123"},
-		})
-		require.Equal(t, codes.AlreadyExists, status.Code(err))
-
-		_, err = ts.Service.CreateUser(adminCtx, &apipb.CreateUserRequest{
-			User:         &apipb.User{Username: "claimant", Email: "holder@example.com", Password: "password123"},
-			ValidateOnly: true,
-		})
-		require.Equal(t, codes.AlreadyExists, status.Code(err), "validate_only gives the same answer")
-
-		validated, err := ts.Service.CreateUser(adminCtx, &apipb.CreateUserRequest{
-			User:         &apipb.User{Username: "claimant", Email: "Claimant@Example.com", Password: "password123"},
-			ValidateOnly: true,
-		})
-		require.NoError(t, err)
-		require.Equal(t, "claimant@example.com", validated.Email)
-	})
-
-	t.Run("first user setup applies the same rules", func(t *testing.T) {
+	t.Run("first user setup accepts a dotless domain", func(t *testing.T) {
 		ts := NewTestService(t)
 		defer ts.Cleanup()
 
 		_, err := ts.Service.CreateUser(ctx, &apipb.CreateUserRequest{
 			User: &apipb.User{Username: "owner", Email: "owner@example", Password: "password123"},
 		})
-		require.NoError(t, err, "a dotless domain is allowed")
-
-		owner, err := ts.Store.GetUser(ctx, &store.FindUser{Username: func() *string { s := "owner"; return &s }()})
 		require.NoError(t, err)
-		require.Equal(t, store.RoleAdmin, owner.Role)
-		require.Equal(t, "owner@example", owner.Email)
 	})
 
 	t.Run("UpdateUser enforces uniqueness and clears with an empty value", func(t *testing.T) {

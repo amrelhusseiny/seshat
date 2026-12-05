@@ -147,12 +147,3 @@ export interface InsertMenuProps {
   /** Inserts Markdown at the caret, such as a link to a task created from the draft. */
   onInsertMarkdown?: (markdown: string) => void;
 }
-
-export interface AudienceMenuProps {
-  value: Visibility;
-  onChange: (visibility: Visibility) => void;
-  /** The memo's actual placement; independent of the ambient collection scope. */
-  space?: string;
-  onSpaceChange?: (space?: string) => void;
-  disabled?: boolean;
-}

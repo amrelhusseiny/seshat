@@ -14,7 +14,6 @@ import { canManageMemo } from "@/utils/user";
 import { useMemoHandlers } from "../hooks";
 import { useMemoViewContext } from "../MemoViewContext";
 import type { MemoBodyProps } from "../types";
-import { CreatorDisplay } from "./MemoHeader";
 
 const BlurOverlay: React.FC<{ onClick?: () => void }> = ({ onClick }) => {
   const t = useTranslate();
@@ -27,10 +26,9 @@ const BlurOverlay: React.FC<{ onClick?: () => void }> = ({ onClick }) => {
   );
 };
 
-const MemoBody: React.FC<MemoBodyProps> = ({ compact, showCreator }) => {
+const MemoBody: React.FC<MemoBodyProps> = ({ compact }) => {
   const {
     memo,
-    creator,
     parentPage,
     showBlurredContent,
     blurred,
@@ -67,7 +65,6 @@ const MemoBody: React.FC<MemoBodyProps> = ({ compact, showCreator }) => {
           mode="edit"
           name={memo.name}
           frameless
-          timestampLead={showCreator && creator ? <CreatorDisplay creator={creator} /> : undefined}
           initialFocusMode={editorFocusMode}
           autoFocus
           onConfirm={closeEditor}
