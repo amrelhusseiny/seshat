@@ -5,6 +5,7 @@ import (
 	"regexp"
 	"strconv"
 	"strings"
+	"unicode/utf8"
 
 	"github.com/pkg/errors"
 )
@@ -15,6 +16,7 @@ type renderer struct {
 	placeholderOffset  int
 	placeholderCounter int
 	args               []any
+	contentSearch      *ContentSearchIndex
 }
 
 type renderResult struct {
@@ -26,6 +28,7 @@ func newRenderer(schema Schema, opts RenderOptions) *renderer {
 		schema:            schema,
 		dialect:           opts.Dialect,
 		placeholderOffset: opts.PlaceholderOffset,
+		contentSearch:     opts.ContentSearchIndex,
 	}
 }
 
@@ -559,9 +562,33 @@ func (r *renderer) renderTextMatch(cond *TextMatchCondition) (renderResult, erro
 	if !ok {
 		return renderResult{}, errors.Errorf("unknown field %q", cond.Field)
 	}
+	if sql, ok := r.indexedContentContains(field, cond); ok {
+		return renderResult{sql: sql}, nil
+	}
 	column := field.columnExpr(r.dialect)
 	pattern := likePattern(cond.Mode, cond.Value)
 	return renderResult{sql: r.foldedLike(column, pattern)}, nil
+}
+
+// indexedContentContains renders content.contains against the full-text index
+// when one is configured. Trigram search needs at least three characters and
+// cannot represent a NUL, so those queries keep the fold-and-scan path.
+func (r *renderer) indexedContentContains(field Field, cond *TextMatchCondition) (string, bool) {
+	if r.dialect != DialectSQLite || r.contentSearch == nil || r.contentSearch.Table == "" {
+		return "", false
+	}
+	if cond.Mode != TextMatchContains || field.Name != "content" || field.Column.Table == "" {
+		return "", false
+	}
+	if utf8.RuneCountInString(cond.Value) < 3 || strings.ContainsRune(cond.Value, 0) {
+		return "", false
+	}
+	// The index stores folded text, so fold the needle and quote it as one
+	// FTS phrase. A quote inside the phrase is doubled, which is how FTS5
+	// escapes a literal quote.
+	phrase := `"` + strings.ReplaceAll(cond.Value, `"`, `""`) + `"`
+	return fmt.Sprintf("%s.`id` IN (SELECT `rowid` FROM `%s` WHERE `%s` MATCH memos_unicode_lower(%s))",
+		field.Column.Table, r.contentSearch.Table, r.contentSearch.Table, r.addArg(phrase)), true
 }
 
 func (r *renderer) renderRegex(cond *RegexCondition) (renderResult, error) {

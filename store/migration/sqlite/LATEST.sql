@@ -72,6 +72,37 @@ CREATE INDEX idx_memo_timeline_updated ON memo(updated_ts, id);
 CREATE INDEX idx_memo_creator_timeline_created ON memo(creator_id, created_ts, id);
 CREATE INDEX idx_memo_creator_timeline_updated ON memo(creator_id, updated_ts, id);
 
+-- memo full-text search
+-- The trigram tokenizer gives the substring matching that content.contains
+-- promises, the index stores Unicode-folded text so folding happens once at
+-- write time, and the triggers keep it in step with every write path
+-- (including bulk deletes). 26.12/03__add_memo_search_index.sql carries the
+-- same definitions for upgrades; keep the two in sync.
+CREATE VIRTUAL TABLE memo_fts USING fts5(content, tokenize='trigram');
+
+CREATE TABLE memo_search_meta (
+  id INTEGER PRIMARY KEY CHECK (id = 1),
+  version INTEGER NOT NULL
+);
+
+CREATE TRIGGER memo_fts_insert AFTER INSERT ON memo FOR EACH ROW
+BEGIN
+  INSERT INTO memo_fts(rowid, content)
+  VALUES (new.id, memos_unicode_lower(memos_content_text(new.content)));
+END;
+
+CREATE TRIGGER memo_fts_update AFTER UPDATE OF content ON memo FOR EACH ROW
+BEGIN
+  UPDATE memo_fts
+  SET content = memos_unicode_lower(memos_content_text(new.content))
+  WHERE rowid = new.id;
+END;
+
+CREATE TRIGGER memo_fts_delete AFTER DELETE ON memo FOR EACH ROW
+BEGIN
+  DELETE FROM memo_fts WHERE rowid = old.id;
+END;
+
 -- memo_relation
 CREATE TABLE memo_relation (
   memo_id INTEGER NOT NULL,

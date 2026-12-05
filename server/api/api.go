@@ -327,6 +327,9 @@ func gatewayIncomingHeaderMatcher(key string) (string, bool) {
 	if http.CanonicalHeaderKey(key) == challengeTokenHeader {
 		return challengeTokenMetadataKey, true
 	}
+	if http.CanonicalHeaderKey(key) == http.CanonicalHeaderKey(includeSnippetsHeader) {
+		return includeSnippetsHeader, true
+	}
 	return runtime.LegacyHeaderMatcher(key)
 }
 

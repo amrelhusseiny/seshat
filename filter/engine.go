@@ -90,6 +90,16 @@ type RenderOptions struct {
 	Dialect           DialectName
 	PlaceholderOffset int
 	DisableNullChecks bool
+	// ContentSearchIndex points substring search on memo content at a
+	// full-text index instead of scanning decoded content. Only SQLite
+	// rendering uses it today; other dialects ignore it.
+	ContentSearchIndex *ContentSearchIndex
+}
+
+// ContentSearchIndex names the full-text index that mirrors memo content. The
+// index is expected to store Unicode-folded text and to be keyed by memo id.
+type ContentSearchIndex struct {
+	Table string
 }
 
 // Statement contains the rendered SQL fragment and its args.
