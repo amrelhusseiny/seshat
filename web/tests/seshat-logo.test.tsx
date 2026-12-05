@@ -50,29 +50,28 @@ describe("<SeshatLogo>", () => {
 });
 
 describe("<SeshatMark>", () => {
-  // The public SVGs are what the favicon and the install prompt show; keep the inline mark
-  // (star and scribe's baseline) on the same geometry so the two never drift.
-  it.each([16, 20, 24, 32, 48, 64])("matches the public mark at %ipx", (size) => {
-    const source = new DOMParser().parseFromString(standardSource, "image/svg+xml");
+  it.each([16, 20, 24, 32, 48, 64])("keeps an SVG box at %ipx", (size) => {
     const { container } = render(<SeshatMark size={size} />);
     const svg = container.querySelector("svg");
 
     expect(svg).toHaveAttribute("viewBox", "0 0 32 32");
     expect(svg).toHaveAttribute("width", String(size));
     expect(svg).toHaveAttribute("height", String(size));
-    // Compare geometry, not the string formatting of the two sources.
-    const coordinates = (value?: string | null) =>
-      (value ?? "")
-        .split(/[\s,]+/)
-        .filter(Boolean)
-        .map(Number);
-    expect(coordinates(container.querySelector("polygon")?.getAttribute("points"))).toEqual(
-      coordinates(source.querySelector("polygon")?.getAttribute("points")),
-    );
+  });
 
-    const baseline = [...container.querySelectorAll("rect")].at(-1);
-    expect(baseline).toHaveAttribute("x", source.querySelectorAll("rect")[1]?.getAttribute("x"));
-    expect(baseline).toHaveAttribute("fill", "var(--seshat-mark-baseline, #3DDC97)");
+  it("offers a transparency-preserving light and dark rendition", () => {
+    const { container } = render(<SeshatMark />);
+
+    expect(container.querySelector("image.seshat-mark-on-light")).toHaveAttribute("href", "/seshat-mark-light.png?v=seshat");
+    expect(container.querySelector("image.seshat-mark-on-dark")).toHaveAttribute("href", "/seshat-mark-dark.png?v=seshat");
+  });
+
+  it("publishes both renditions inside the standalone SVG", () => {
+    const source = new DOMParser().parseFromString(standardSource, "image/svg+xml");
+    const hrefs = [...source.querySelectorAll("image")].map((image) => image.getAttribute("href"));
+
+    expect(hrefs).toHaveLength(2);
+    expect(hrefs.every((href) => href?.startsWith("data:image/png;base64,"))).toBe(true);
   });
 
   it("stays out of the accessibility tree when the wordmark is visible", () => {
