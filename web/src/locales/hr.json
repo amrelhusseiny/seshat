@@ -107,7 +107,6 @@
     "user": "Korisnik",
     "username": "Korisničko ime",
     "version": "Verzija",
-    "visibility": "Vidljivost",
     "views": "Prikazi",
     "yourself": "Ti",
     "empty-placeholder": "Prazan",
@@ -146,7 +145,6 @@
     "no-language-feedback": "Jezik nije pronađen? Pošaljite povratne informacije"
   },
   "editor": {
-    "set-visibility": "Postavi vidljivost na {{visibility}}",
     "suggestions": "Prijedlozi",
     "add-your-comment-here": "Dodaj svoj komentar ovdje...",
     "any-thoughts": "Imaš li misli...",
@@ -387,21 +385,9 @@
     },
     "show-less": "Prikaži manje",
     "show-more": "Prikaži više",
-    "audience": {
-      "private": "Samo ja",
-      "space": "Članovi prostora",
-      "protected": "Prijavljeni korisnici",
-      "public": "Svi"
-    },
+    "audience": {},
     "visibility": {
-      "private": "Privatno",
-      "protected": "Za članove",
-      "public": "Javno",
-      "private-description": "Vidljivo samo vama",
-      "protected-description": "Vidljivo prijavljenim korisnicima",
-      "public-description": "Vidljivo svima",
-      "space": "Članovi",
-      "space-description": "Svi u {{space}}"
+      "private": "Privatno"
     },
     "count-memos-updated-in-date": "{{count}} {{memos}} ažurirano na {{date}}",
     "newest-first": "Prvo najnoviji",
@@ -642,10 +628,7 @@
           "title": "Nedavne bilješke",
           "description": "Memoi stvoreni u posljednjih sat vremena."
         },
-        "public": {
-          "title": "Javni memoi",
-          "description": "Samo javni memoi."
-        },
+        "public": {},
         "project-tags": {
           "title": "Tagovi projekata",
           "description": "Podudaranje s jednim ili više točnih tagova."
@@ -658,14 +641,8 @@
           "title": "Stablo arhive",
           "description": "Podudaranje hijerarhijskih tagova prema prefiksu."
         },
-        "unassigned": {
-          "title": "Nedodijeljeno",
-          "description": "Memoi koji nisu ni u jednom prostoru."
-        },
-        "one-space": {
-          "title": "U jednom prostoru",
-          "description": "Memoi u određenom prostoru. Koristite ID prostora iz njegova URL-a ili postavki."
-        },
+        "unassigned": {},
+        "one-space": {},
         "open-tasks": {
           "title": "Otvoreni zadaci",
           "description": "Memoi s nedovršenim zadacima."
@@ -1312,15 +1289,13 @@
     "custom-id-label": "UID prostora",
     "custom-id-toggle": "Prilagodi UID prostora",
     "description-placeholder": "Čemu služi ovaj prostor?",
-    "name-placeholder": "npr. Proizvod",
-    "spaces": "Prostori"
+    "name-placeholder": "npr. Proizvod"
   },
   "welcome": {
     "title": "Dobro došli u Seshat",
     "headline": "Jednostavno bilježenje svakodnevnih misli.",
     "intro-write": "Jedna rečenica može biti cijeli memo.",
     "intro-keep": "Svaki memo ostaje uz dan kada ste ga napisali.",
-    "intro-share": "Vi birate što ostaje privatno.",
     "write": "Pisanje",
     "write-sub": "Jedna rečenica može biti cijeli memo.",
     "no-title": "Bez naslova",
@@ -1335,12 +1310,6 @@
     "tags-text": "Riječ iza # postaje tag, a tag filtrira vremensku crtu.",
     "views-text": "Prilagođeni prikaz sprema filtar.",
     "map-text": "Memoi s mjestom nalaze se na karti.",
-    "share": "Dijeljenje",
-    "share-sub": "Memoi počinju kao privatni. Vi birate što dijelite i što objavljujete.",
-    "visibility-text": "Svaki memo ima vlastitu postavku. Novi počinju kao privatni, samo za vas; javni memo ima poveznicu koju svatko može otvoriti.",
-    "spaces-text": "U prostoru članovi pišu uz vas, a svatko zadržava svoje memoe.",
-    "comments": "Komentari",
-    "comments-text": "Tko god vidi memo, može odgovoriti ispod njega.",
     "skip": "Preskoči",
     "next": "Dalje",
     "done": "Gotovo",
@@ -1349,9 +1318,7 @@
     "reopen-note": "Četiri zaslona koja novi račun vidi prvo.",
     "sample": {
       "today": "Danas, 10:42",
-      "today-early": "Danas, 9:18",
       "yesterday": "Jučer, 15:20",
-      "comment-age": "2 h",
       "memo-preview": "Jednostavniji prvi zaslon. Jedan unos, zatim pregled.",
       "memo-release": "Prije sljedećeg izdanja",
       "task-sketch": "Skicirati prvi zaslon",
@@ -1361,9 +1328,6 @@
       "write-tail": "kada zatrebaju.",
       "write-task": "Napisati kratak popis promjena",
       "view": "Nedovršeni zadaci",
-      "space": "Proizvod",
-      "share-memo": "Pokazati rezultat prije nego što se ljude traži da se registriraju.",
-      "comment": "Slažem se. Pregled je bio taj koji je uvjerio.",
       "tag-design": "dizajn",
       "tag-project": "projekt",
       "tag-reading": "čitanje",

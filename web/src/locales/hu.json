@@ -107,7 +107,6 @@
     "user": "Felhasználó",
     "username": "Felhasználónév",
     "version": "Verzió",
-    "visibility": "Láthatóság",
     "views": "Nézetek",
     "yourself": "Magad",
     "empty-placeholder": "Üres",
@@ -146,7 +145,6 @@
     "no-language-feedback": "Nem található a nyelv? Visszajelzés küldése"
   },
   "editor": {
-    "set-visibility": "Láthatóság beállítása erre: {{visibility}}",
     "suggestions": "Javaslatok",
     "add-your-comment-here": "Írd ide a megjegyzésed...",
     "any-thoughts": "Bármi ami a fejedben jár...",
@@ -386,21 +384,9 @@
     },
     "show-less": "Kevesebb mutatása",
     "show-more": "Több mutatása",
-    "audience": {
-      "private": "Csak én",
-      "space": "A tér tagjai",
-      "protected": "Bejelentkezett felhasználók",
-      "public": "Mindenki"
-    },
+    "audience": {},
     "visibility": {
-      "private": "Privát",
-      "protected": "Munkatér",
-      "public": "Nyilvános",
-      "private-description": "Csak Önnek látható",
-      "protected-description": "Bejelentkezett felhasználók számára látható",
-      "public-description": "Mindenki számára látható",
-      "space": "Tagok",
-      "space-description": "Mindenki itt: {{space}}"
+      "private": "Privát"
     },
     "count-memos-updated-in-date": "{{count}} Az {{memos}} frissítve az {{date}}-en",
     "newest-first": "Először a legújabb",
@@ -641,10 +627,7 @@
           "title": "Friss jegyzetek",
           "description": "Az elmúlt egy órában létrehozott jegyzetek."
         },
-        "public": {
-          "title": "Nyilvános jegyzetek",
-          "description": "Csak a nyilvános jegyzetek."
-        },
+        "public": {},
         "project-tags": {
           "title": "Projektcímkék",
           "description": "Egy vagy több pontos címke egyezése."
@@ -657,14 +640,8 @@
           "title": "Archívumfa",
           "description": "Hierarchikus címkék egyezése előtag alapján."
         },
-        "unassigned": {
-          "title": "Hozzá nem rendelt",
-          "description": "Jegyzetek, amelyek egyetlen térben sincsenek."
-        },
-        "one-space": {
-          "title": "Egy térben",
-          "description": "Egy adott térben lévő jegyzetek. Használd a tér azonosítóját az URL-jéből vagy a beállításaiból."
-        },
+        "unassigned": {},
+        "one-space": {},
         "open-tasks": {
           "title": "Nyitott feladatok",
           "description": "Befejezetlen feladatokat tartalmazó jegyzetek."
@@ -1310,15 +1287,13 @@
     "custom-id-label": "Tér UID-ja",
     "custom-id-toggle": "Tér UID-jának testreszabása",
     "description-placeholder": "Mire szolgál ez a tér?",
-    "name-placeholder": "pl. Termék",
-    "spaces": "Terek"
+    "name-placeholder": "pl. Termék"
   },
   "welcome": {
     "title": "Üdvözli a Seshat",
     "headline": "Egyszerű jegyzetelés a mindennapi gondolataihoz.",
     "intro-write": "Egyetlen mondat is lehet egy egész jegyzet.",
     "intro-keep": "Minden jegyzet annál a napnál marad, amelyiken írta.",
-    "intro-share": "Ön dönti el, mi marad privát.",
     "write": "Írás",
     "write-sub": "Egyetlen mondat is lehet egy egész jegyzet.",
     "no-title": "Nincs cím",
@@ -1333,12 +1308,6 @@
     "tags-text": "A # utáni szó címkévé válik, a címke pedig szűri az idővonalat.",
     "views-text": "Az egyéni nézet egy szűrőt ment el.",
     "map-text": "A hellyel ellátott jegyzetek a térképen jelennek meg.",
-    "share": "Megosztás",
-    "share-sub": "A jegyzetek privátként indulnak. Ön dönti el, mit oszt meg és mit tesz közzé.",
-    "visibility-text": "Minden jegyzetnek saját beállítása van. Az újak privátként indulnak, csak Önnek; a nyilvános jegyzethez olyan hivatkozás tartozik, amelyet bárki megnyithat.",
-    "spaces-text": "Egy térben a tagok Ön mellett írnak, és mindenki megtartja a saját jegyzeteit.",
-    "comments": "Hozzászólások",
-    "comments-text": "Aki látja a jegyzetet, válaszolhat alatta.",
     "skip": "Kihagyás",
     "next": "Tovább",
     "done": "Kész",
@@ -1347,9 +1316,7 @@
     "reopen-note": "A négy képernyő, amelyet egy új fiók először lát.",
     "sample": {
       "today": "Ma, 10:42",
-      "today-early": "Ma, 9:18",
       "yesterday": "Tegnap, 15:20",
-      "comment-age": "2 ó",
       "memo-preview": "Egyszerűbb első képernyő. Egy beviteli mező, majd egy előnézet.",
       "memo-release": "A következő kiadás előtt",
       "task-sketch": "Az első képernyő felvázolása",
@@ -1359,9 +1326,6 @@
       "write-tail": "amikor szükség van rájuk.",
       "write-task": "Rövid változásnapló írása",
       "view": "Befejezetlen feladatok",
-      "space": "Termék",
-      "share-memo": "Érdemes előbb megmutatni az eredményt, mielőtt regisztrációt kérünk az emberektől.",
-      "comment": "Egyetértek. Az előnézet győzött meg.",
       "tag-design": "dizájn",
       "tag-project": "projekt",
       "tag-reading": "olvasás",

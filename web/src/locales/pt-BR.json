@@ -107,7 +107,6 @@
     "user": "Usuário",
     "username": "Nome de usuário",
     "version": "Versão",
-    "visibility": "Visibilidade",
     "views": "Vistas",
     "yourself": "Você mesmo",
     "actions": "Ações",
@@ -146,7 +145,6 @@
     "no-language-feedback": "Idioma não encontrado? Enviar comentários"
   },
   "editor": {
-    "set-visibility": "Definir visibilidade como {{visibility}}",
     "suggestions": "Sugestões",
     "add-your-comment-here": "Adicione seu comentário aqui…",
     "any-thoughts": "Alguma ideia…",
@@ -355,21 +353,9 @@
     "order-by": "Ordenar por",
     "show-less": "Mostrar menos",
     "show-more": "Mostrar mais",
-    "audience": {
-      "private": "Só eu",
-      "space": "Membros do espaço",
-      "protected": "Usuários conectados",
-      "public": "Todos"
-    },
+    "audience": {},
     "visibility": {
-      "private": "Privado",
-      "protected": "Protegido",
-      "public": "Público",
-      "private-description": "Visível apenas para você",
-      "protected-description": "Visível para usuários conectados",
-      "public-description": "Visível para todos",
-      "space": "Membros",
-      "space-description": "Todos em {{space}}"
+      "private": "Privado"
     },
     "share": {
       "active-links": "Links de compartilhamento ativos",
@@ -550,10 +536,7 @@
           "title": "Notas recentes",
           "description": "Memorandos criados na última hora."
         },
-        "public": {
-          "title": "Memorandos públicos",
-          "description": "Somente memorandos públicos."
-        },
+        "public": {},
         "project-tags": {
           "title": "Tags de projeto",
           "description": "Corresponde a uma ou mais tags exatas."
@@ -566,14 +549,8 @@
           "title": "Árvore de arquivo",
           "description": "Corresponde a tags hierárquicas pelo prefixo."
         },
-        "unassigned": {
-          "title": "Sem espaço",
-          "description": "Memorandos que não estão em nenhum espaço."
-        },
-        "one-space": {
-          "title": "Em um espaço",
-          "description": "Memorandos em um espaço. Use o ID do espaço que aparece na URL ou nas configurações dele."
-        },
+        "unassigned": {},
+        "one-space": {},
         "open-tasks": {
           "title": "Tarefas abertas",
           "description": "Memorandos com tarefas não concluídas."
@@ -1311,15 +1288,13 @@
     "custom-id-label": "Espaço UID",
     "custom-id-toggle": "Personalizar espaço UID",
     "description-placeholder": "Para que serve este espaço?",
-    "name-placeholder": "Ex.: Produto",
-    "spaces": "Espaços"
+    "name-placeholder": "Ex.: Produto"
   },
   "welcome": {
     "title": "Boas-vindas ao Seshat",
     "headline": "Anotações simples para os pensamentos do dia a dia.",
     "intro-write": "Uma única frase pode ser um memo inteiro.",
     "intro-keep": "Cada memo fica no dia em que você o escreveu.",
-    "intro-share": "Você escolhe o que fica privado.",
     "write": "Escrever",
     "write-sub": "Uma única frase pode ser um memo inteiro.",
     "no-title": "Sem título",
@@ -1334,12 +1309,6 @@
     "tags-text": "Uma palavra após # vira uma tag, e uma tag filtra a linha do tempo.",
     "views-text": "Uma vista personalizada guarda um filtro.",
     "map-text": "Memos com um lugar aparecem no mapa.",
-    "share": "Compartilhar",
-    "share-sub": "Os memos começam privados. Você escolhe o que compartilhar e o que publicar.",
-    "visibility-text": "Cada memo tem a própria configuração. Os novos começam privados, só para você; um memo público tem um link que qualquer pessoa pode abrir.",
-    "spaces-text": "Em um espaço, os membros escrevem ao seu lado, cada um mantendo os próprios memos.",
-    "comments": "Comentários",
-    "comments-text": "Quem pode ver um memo pode responder logo abaixo.",
     "skip": "Pular",
     "next": "Próximo",
     "done": "Concluído",
@@ -1348,9 +1317,7 @@
     "reopen-note": "As quatro telas que uma conta nova vê primeiro.",
     "sample": {
       "today": "Hoje, 10:42",
-      "today-early": "Hoje, 9:18",
       "yesterday": "Ontem, 15:20",
-      "comment-age": "2 h",
       "memo-preview": "Uma primeira tela mais simples. Um campo, depois uma prévia.",
       "memo-release": "Antes do próximo lançamento",
       "task-sketch": "Esboçar a primeira tela",
@@ -1360,9 +1327,6 @@
       "write-tail": "quando forem necessários.",
       "write-task": "Escrever um changelog curto",
       "view": "Tarefas pendentes",
-      "space": "Produto",
-      "share-memo": "Vale tentar mostrar o resultado antes de pedir que as pessoas se cadastrem.",
-      "comment": "Concordo. A prévia foi o que convenceu.",
       "tag-design": "design",
       "tag-project": "projeto",
       "tag-reading": "leitura",

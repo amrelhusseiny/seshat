@@ -195,7 +195,6 @@
     "user": "使用者",
     "username": "帳號",
     "version": "版本",
-    "visibility": "瀏覽權限",
     "views": "檢視",
     "yourself": "您自己",
     "collapse-panel": "折疊面板",
@@ -226,7 +225,6 @@
     "no-language-feedback": "未找到語言？ 提交回饋"
   },
   "editor": {
-    "set-visibility": "設為「{{visibility}}」",
     "suggestions": "建議",
     "add-your-comment-here": "在這裡添加您的評論...",
     "any-thoughts": "任何想法...",
@@ -484,21 +482,9 @@
       "updated": "待辦事項已更新"
     },
     "view-options": "檢視選項",
-    "audience": {
-      "private": "僅自己",
-      "space": "空間成員",
-      "protected": "本站登入使用者",
-      "public": "所有人"
-    },
+    "audience": {},
     "visibility": {
-      "private": "私人",
-      "private-description": "僅您可見",
-      "protected": "受保護",
-      "protected-description": "已登入的使用者可見",
-      "public": "公開",
-      "public-description": "所有人皆可見",
-      "space": "成員",
-      "space-description": "{{space}} 的所有人"
+      "private": "私人"
     },
     "parent-loading": "正在載入父備忘錄…",
     "parent-load-error": "無法載入父備忘錄。",
@@ -756,10 +742,7 @@
           "title": "近期筆記",
           "description": "過去一小時內建立的備忘錄。"
         },
-        "public": {
-          "title": "公開備忘錄",
-          "description": "僅限公開的備忘錄。"
-        },
+        "public": {},
         "project-tags": {
           "title": "專案標籤",
           "description": "完全符合一個或多個標籤。"
@@ -772,14 +755,8 @@
           "title": "封存樹狀結構",
           "description": "依前綴比對階層式標籤。"
         },
-        "unassigned": {
-          "title": "未歸入空間",
-          "description": "未放入任何空間的備忘錄。"
-        },
-        "one-space": {
-          "title": "單一空間內",
-          "description": "放入某個空間的備忘錄。請使用該空間網址或設定中的空間 ID。"
-        },
+        "unassigned": {},
+        "one-space": {},
         "open-tasks": {
           "title": "未完成的任務",
           "description": "含有未完成任務的備忘錄。"
@@ -1240,7 +1217,6 @@
     "custom-id-toggle": "自訂空間 UID",
     "description-placeholder": "此空間的用途是什麼？",
     "name-placeholder": "例如：產品",
-    "spaces": "空間",
     "icon": {
       "change": "變更空間圖示",
       "kind": "圖示類型",
@@ -1318,7 +1294,6 @@
     "headline": "為日常想法而生的簡單筆記。",
     "intro-write": "一句話就可以是一則完整的備忘錄。",
     "intro-keep": "每則備忘錄都留在你寫下它的那一天。",
-    "intro-share": "什麼保持私人，由你決定。",
     "write": "寫作",
     "write-sub": "一句話就可以是一則完整的備忘錄。",
     "no-title": "無標題",
@@ -1333,12 +1308,6 @@
     "tags-text": "# 後面的詞會成為標籤，標籤可以篩選時間軸。",
     "views-text": "自訂檢視會儲存一組篩選條件。",
     "map-text": "附有位置的備忘錄會顯示在地圖上。",
-    "share": "分享",
-    "share-sub": "備忘錄預設為私人。分享什麼、公開什麼，由你決定。",
-    "visibility-text": "每則備忘錄都有自己的設定。新的備忘錄預設為私人，只有你看得到；公開的備忘錄有一個任何人都能開啟的連結。",
-    "spaces-text": "在空間裡，成員與你一同寫作，各自保留自己的備忘錄。",
-    "comments": "評論",
-    "comments-text": "看得到備忘錄的人都可以在下方回覆。",
     "skip": "略過",
     "next": "下一步",
     "done": "完成",
@@ -1347,9 +1316,7 @@
     "reopen-note": "新帳號最先看到的四個畫面。",
     "sample": {
       "today": "今天 10:42",
-      "today-early": "今天 9:18",
       "yesterday": "昨天 15:20",
-      "comment-age": "2 小時",
       "memo-preview": "更簡單的首頁畫面。一個輸入框，然後是預覽。",
       "memo-release": "下個版本發布之前",
       "task-sketch": "畫出首頁畫面草圖",
@@ -1359,9 +1326,6 @@
       "write-tail": "在需要時再展開。",
       "write-task": "寫一份簡短的更新日誌",
       "view": "未完成的任務",
-      "space": "產品",
-      "share-memo": "先把結果展示出來，再邀請大家註冊。",
-      "comment": "同意。真正打動人的是預覽。",
       "tag-design": "設計",
       "tag-project": "專案",
       "tag-reading": "閱讀",

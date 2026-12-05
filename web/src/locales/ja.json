@@ -113,7 +113,6 @@
     "user": "ユーザー",
     "username": "ユーザーネーム",
     "version": "バージョン",
-    "visibility": "公開範囲",
     "views": "ビュー",
     "yourself": "あなた自身の",
     "empty-placeholder": "空の",
@@ -146,7 +145,6 @@
     "no-language-feedback": "言語が見つかりませんか? フィードバックを送信する"
   },
   "editor": {
-    "set-visibility": "公開範囲を「{{visibility}}」に変更",
     "suggestions": "候補",
     "add-your-comment-here": "ここにコメントを追加...",
     "any-thoughts": "今思ったことは...",
@@ -395,21 +393,9 @@
     "show-less": "表示を減らす",
     "show-more": "もっと見る",
     "view-options": "表示オプション",
-    "audience": {
-      "private": "自分のみ",
-      "space": "スペースのメンバー",
-      "protected": "ログイン中のユーザー",
-      "public": "すべての人"
-    },
+    "audience": {},
     "visibility": {
-      "private": "非公開",
-      "private-description": "自分にのみ表示",
-      "protected": "メンバーに表示",
-      "protected-description": "サインインしたユーザーに表示",
-      "public": "公開メモ",
-      "public-description": "全員に表示",
-      "space": "メンバー",
-      "space-description": "{{space}} の全員"
+      "private": "非公開"
     },
     "count-memos-updated-in-date": "{{count}} {{memos}} を {{date}} に更新",
     "newest-first": "新しい順",
@@ -641,10 +627,7 @@
           "title": "最近のメモ",
           "description": "過去 1 時間以内に作成されたメモ。"
         },
-        "public": {
-          "title": "公開メモ",
-          "description": "公開メモのみ。"
-        },
+        "public": {},
         "project-tags": {
           "title": "プロジェクトタグ",
           "description": "1 つ以上のタグに完全一致。"
@@ -657,14 +640,8 @@
           "title": "アーカイブツリー",
           "description": "階層タグを接頭辞で一致させます。"
         },
-        "unassigned": {
-          "title": "未割り当て",
-          "description": "どのスペースにも置かれていないメモ。"
-        },
-        "one-space": {
-          "title": "特定のスペース",
-          "description": "スペースに置かれたメモ。スペース ID は URL または設定で確認できます。"
-        },
+        "unassigned": {},
+        "one-space": {},
         "open-tasks": {
           "title": "未完了のタスク",
           "description": "未完了のタスクがあるメモ。"
@@ -1310,15 +1287,13 @@
     "custom-id-label": "スペース UID",
     "custom-id-toggle": "スペース UID をカスタマイズする",
     "description-placeholder": "このスペースは何のためにありますか？",
-    "name-placeholder": "例：製品",
-    "spaces": "スペース"
+    "name-placeholder": "例：製品"
   },
   "welcome": {
     "title": "Seshat へようこそ",
     "headline": "日々の考えを書きとめる、シンプルなメモ。",
     "intro-write": "一文だけでも、ひとつのメモになります。",
     "intro-keep": "それぞれのメモは、書いた日とともに残ります。",
-    "intro-share": "何を非公開にしておくかは、あなたが決めます。",
     "write": "書く",
     "write-sub": "一文だけでも、ひとつのメモになります。",
     "no-title": "タイトルなし",
@@ -1333,12 +1308,6 @@
     "tags-text": "# の後の言葉はタグになり、タグはタイムラインを絞り込みます。",
     "views-text": "カスタムビューは、絞り込みの条件を保存します。",
     "map-text": "場所のあるメモは、マップ上に表示されます。",
-    "share": "共有",
-    "share-sub": "メモは非公開から始まります。何を共有し、何を公開するかは、あなたが決めます。",
-    "visibility-text": "メモごとに設定があります。新しいメモはあなただけの非公開から始まり、公開メモには誰でも開けるリンクがあります。",
-    "spaces-text": "スペースでは、メンバーがあなたと並んで書き、それぞれが自分のメモを持ちます。",
-    "comments": "コメント",
-    "comments-text": "メモを見られる人は、その下に返信できます。",
     "skip": "スキップ",
     "next": "次へ",
     "done": "完了",
@@ -1347,9 +1316,7 @@
     "reopen-note": "新しいアカウントが最初に見る 4 つの画面。",
     "sample": {
       "today": "今日 10:42",
-      "today-early": "今日 9:18",
       "yesterday": "昨日 15:20",
-      "comment-age": "2時間",
       "memo-preview": "もっとシンプルな最初の画面。入力欄をひとつ、そのあとにプレビュー。",
       "memo-release": "次のリリースの前に",
       "task-sketch": "最初の画面のスケッチ",
@@ -1359,9 +1326,6 @@
       "write-tail": "必要になったときに見せる。",
       "write-task": "短い変更履歴を書く",
       "view": "未完了のタスク",
-      "space": "プロダクト",
-      "share-memo": "登録をお願いする前に、まず結果を見せてみる。",
-      "comment": "同感です。プレビューが決め手でした。",
       "tag-design": "デザイン",
       "tag-project": "プロジェクト",
       "tag-reading": "読書",

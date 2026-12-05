@@ -107,7 +107,6 @@
     "user": "Usuaria",
     "username": "Identificador",
     "version": "Versión",
-    "visibility": "Visibilidade",
     "views": "Vistas",
     "yourself": "Ti",
     "empty-placeholder": "Baleiro",
@@ -146,7 +145,6 @@
     "no-language-feedback": "Non se atopou o idioma? Enviar comentarios"
   },
   "editor": {
-    "set-visibility": "Cambiar a visibilidade a {{visibility}}",
     "suggestions": "Suxestións",
     "add-your-comment-here": "Engade aquí o comentario...",
     "any-thoughts": "O que pensas...",
@@ -386,21 +384,9 @@
     },
     "show-less": "Mostrar menos",
     "show-more": "Mostrar máis",
-    "audience": {
-      "private": "Só eu",
-      "space": "Membros do espazo",
-      "protected": "Usuarios que iniciaron sesión",
-      "public": "Todas as persoas"
-    },
+    "audience": {},
     "visibility": {
-      "private": "Privada",
-      "protected": "Protexida",
-      "public": "Pública",
-      "private-description": "Só visible para ti",
-      "protected-description": "Visible para os usuarios que iniciaron sesión",
-      "public-description": "Visible para todos",
-      "space": "Membros",
-      "space-description": "Todos en {{space}}"
+      "private": "Privada"
     },
     "count-memos-updated-in-date": "{{count}} {{memos}} actualizado en {{date}}",
     "newest-first": "O máis novo primeiro",
@@ -641,10 +627,7 @@
           "title": "Notas recentes",
           "description": "Notas creadas na última hora."
         },
-        "public": {
-          "title": "Notas públicas",
-          "description": "Só notas públicas."
-        },
+        "public": {},
         "project-tags": {
           "title": "Etiquetas de proxecto",
           "description": "Coincide cunha ou máis etiquetas exactas."
@@ -657,14 +640,8 @@
           "title": "Árbore de arquivo",
           "description": "Coincide con etiquetas xerárquicas por prefixo."
         },
-        "unassigned": {
-          "title": "Sen asignar",
-          "description": "Notas que non están en ningún espazo."
-        },
-        "one-space": {
-          "title": "Nun espazo",
-          "description": "Notas situadas nun espazo. Usa o ID do espazo que aparece no seu URL ou na súa configuración."
-        },
+        "unassigned": {},
+        "one-space": {},
         "open-tasks": {
           "title": "Tarefas pendentes",
           "description": "Notas con tarefas sen rematar."
@@ -1310,15 +1287,13 @@
     "custom-id-label": "Espazo UID",
     "custom-id-toggle": "Personaliza o espazo UID",
     "description-placeholder": "Para que serve este espazo?",
-    "name-placeholder": "p. ex. Produto",
-    "spaces": "Espazos"
+    "name-placeholder": "p. ex. Produto"
   },
   "welcome": {
     "title": "Dámosche a benvida a Seshat",
     "headline": "Notas sinxelas para os teus pensamentos de cada día.",
     "intro-write": "Unha soa frase pode ser un memo enteiro.",
     "intro-keep": "Cada memo queda co día en que o escribiches.",
-    "intro-share": "Ti escolles o que queda en privado.",
     "write": "Escribir",
     "write-sub": "Unha soa frase pode ser un memo enteiro.",
     "no-title": "Sen título",
@@ -1333,12 +1308,6 @@
     "tags-text": "Unha palabra despois de # convértese en etiqueta, e unha etiqueta filtra a cronoloxía.",
     "views-text": "Unha vista personalizada garda un filtro.",
     "map-text": "Os memos cun lugar aparecen no mapa.",
-    "share": "Compartir",
-    "share-sub": "Os memos comezan en privado. Ti escolles o que compartir e o que publicar.",
-    "visibility-text": "Cada memo ten o seu propio axuste. Os novos comezan en privado, só para ti; un público ten unha ligazón que calquera pode abrir.",
-    "spaces-text": "Nun espazo, os membros escriben ao teu carón, e cada un conserva os seus propios memos.",
-    "comments": "Comentarios",
-    "comments-text": "Calquera que poida ver un memo pode responder debaixo.",
     "skip": "Omitir",
     "next": "Seguinte",
     "done": "Feito",
@@ -1347,9 +1316,7 @@
     "reopen-note": "As catro pantallas que unha conta nova ve primeiro.",
     "sample": {
       "today": "Hoxe, 10:42",
-      "today-early": "Hoxe, 9:18",
       "yesterday": "Onte, 15:20",
-      "comment-age": "2 h",
       "memo-preview": "Unha primeira pantalla máis sinxela. Unha entrada e despois unha vista previa.",
       "memo-release": "Antes da próxima versión",
       "task-sketch": "Bosquexar a primeira pantalla",
@@ -1359,9 +1326,6 @@
       "write-tail": "cando fagan falta.",
       "write-task": "Escribir un rexistro de cambios breve",
       "view": "Tarefas pendentes",
-      "space": "Produto",
-      "share-memo": "Probar a mostrar o resultado antes de pedirlle á xente que se rexistre.",
-      "comment": "De acordo. A vista previa foi o que convenceu.",
       "tag-design": "deseño",
       "tag-project": "proxecto",
       "tag-reading": "lectura",

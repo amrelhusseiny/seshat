@@ -107,7 +107,6 @@
     "user": "Usuari",
     "username": "Nom d'usuari",
     "version": "Versió",
-    "visibility": "Visibilitat",
     "views": "Vistes",
     "yourself": "Tu mateix",
     "empty-placeholder": "Buit",
@@ -146,7 +145,6 @@
     "no-language-feedback": "No s'ha trobat l'idioma? Envieu comentaris"
   },
   "editor": {
-    "set-visibility": "Canvia la visibilitat a {{visibility}}",
     "suggestions": "Suggeriments",
     "add-your-comment-here": "Afegeix el teu comentari aquí...",
     "any-thoughts": "Alguna idea...",
@@ -387,21 +385,9 @@
     },
     "show-less": "Mostra menys",
     "show-more": "Mostra més",
-    "audience": {
-      "private": "Només jo",
-      "space": "Membres de l’espai",
-      "protected": "Usuaris amb sessió iniciada",
-      "public": "Tothom"
-    },
+    "audience": {},
     "visibility": {
-      "private": "Privat",
-      "protected": "Espai de treball",
-      "public": "Públic",
-      "private-description": "Només visible per a tu",
-      "protected-description": "Visible per als usuaris que hagin iniciat sessió",
-      "public-description": "Visible per a tothom",
-      "space": "Membres",
-      "space-description": "Tothom a {{space}}"
+      "private": "Privat"
     },
     "count-memos-updated-in-date": "{{count}} {{memos}} actualitzat a {{date}}",
     "newest-first": "El més nou primer",
@@ -642,10 +628,7 @@
           "title": "Notes recents",
           "description": "Memos creats durant l'última hora."
         },
-        "public": {
-          "title": "Memos públics",
-          "description": "Només memos públics."
-        },
+        "public": {},
         "project-tags": {
           "title": "Etiquetes de projecte",
           "description": "Coincideix amb una o més etiquetes exactes."
@@ -658,14 +641,8 @@
           "title": "Arbre d'arxiu",
           "description": "Coincideix amb etiquetes jeràrquiques per prefix."
         },
-        "unassigned": {
-          "title": "Sense assignar",
-          "description": "Memos que no són a cap espai."
-        },
-        "one-space": {
-          "title": "En un espai",
-          "description": "Memos d'un espai. Fes servir l'ID de l'espai que surt a l'URL o a la configuració."
-        },
+        "unassigned": {},
+        "one-space": {},
         "open-tasks": {
           "title": "Tasques pendents",
           "description": "Memos amb tasques sense acabar."
@@ -1311,15 +1288,13 @@
     "custom-id-label": "Espai UID",
     "custom-id-toggle": "Personalitza l'espai UID",
     "description-placeholder": "Per a què serveix aquest espai?",
-    "name-placeholder": "p. ex. Producte",
-    "spaces": "Espais"
+    "name-placeholder": "p. ex. Producte"
   },
   "welcome": {
     "title": "Et donem la benvinguda a Seshat",
     "headline": "Notes senzilles per als teus pensaments de cada dia.",
     "intro-write": "Una sola frase pot ser un memo sencer.",
     "intro-keep": "Cada memo es queda amb el dia que el vas escriure.",
-    "intro-share": "Tu tries què es queda en privat.",
     "write": "Escriure",
     "write-sub": "Una sola frase pot ser un memo sencer.",
     "no-title": "Sense títol",
@@ -1334,12 +1309,6 @@
     "tags-text": "Una paraula després de # es converteix en etiqueta, i una etiqueta filtra la cronologia.",
     "views-text": "Una vista personalitzada desa un filtre.",
     "map-text": "Els memos amb un lloc apareixen al mapa.",
-    "share": "Compartir",
-    "share-sub": "Els memos comencen en privat. Tu tries què compartir i què publicar.",
-    "visibility-text": "Cada memo té la seva pròpia configuració. Els nous comencen en privat, només per a tu; un de públic té un enllaç que qualsevol pot obrir.",
-    "spaces-text": "En un espai, els membres escriuen al teu costat, i cadascú conserva els seus propis memos.",
-    "comments": "Comentaris",
-    "comments-text": "Qualsevol que pugui veure un memo hi pot respondre a sota.",
     "skip": "Omet",
     "next": "Següent",
     "done": "Fet",
@@ -1348,9 +1317,7 @@
     "reopen-note": "Les quatre pantalles que un compte nou veu primer.",
     "sample": {
       "today": "Avui, 10:42",
-      "today-early": "Avui, 9:18",
       "yesterday": "Ahir, 15:20",
-      "comment-age": "2 h",
       "memo-preview": "Una primera pantalla més senzilla. Una entrada i després una previsualització.",
       "memo-release": "Abans de la propera versió",
       "task-sketch": "Esbossar la primera pantalla",
@@ -1360,9 +1327,6 @@
       "write-tail": "quan facin falta.",
       "write-task": "Escriure un registre de canvis breu",
       "view": "Tasques pendents",
-      "space": "Producte",
-      "share-memo": "Provar de mostrar el resultat abans de demanar a la gent que es registri.",
-      "comment": "D’acord. La previsualització va ser el que va convèncer.",
       "tag-design": "disseny",
       "tag-project": "projecte",
       "tag-reading": "lectura",

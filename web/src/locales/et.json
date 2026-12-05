@@ -147,7 +147,6 @@
     "user": "Kasutaja",
     "username": "Kasutajanimi",
     "version": "Versioon",
-    "visibility": "Nähtavus",
     "views": "Vaated",
     "yourself": "iseennast",
     "actions": "Toimingud",
@@ -184,7 +183,6 @@
     "no-language-feedback": "Keelt ei leitud? Esitage tagasisidet"
   },
   "editor": {
-    "set-visibility": "Määra nähtavuseks {{visibility}}",
     "suggestions": "Soovitused",
     "add-your-comment-here": "Lisa oma kommentaar siia...",
     "any-thoughts": "Mingid mõtted...",
@@ -432,21 +430,9 @@
       "uncheck-all": "Tühjendage kõigi ülesannete märge",
       "updated": "Ülesanded värskendatud"
     },
-    "audience": {
-      "private": "Ainult mina",
-      "space": "Ruumi liikmed",
-      "protected": "Sisselogitud kasutajad",
-      "public": "Kõik"
-    },
+    "audience": {},
     "visibility": {
-      "private": "Privaatne",
-      "protected": "Kaitstud",
-      "public": "Avalik",
-      "private-description": "Nähtav ainult teile",
-      "protected-description": "Nähtav sisselogitud kasutajatele",
-      "public-description": "Nähtav kõigile",
-      "space": "Liikmed",
-      "space-description": "Kõik ruumis {{space}}"
+      "private": "Privaatne"
     },
     "new-badge": "Uus",
     "parent-loading": "Ülemmemo laadimine…",
@@ -714,10 +700,7 @@
           "title": "Hiljutised märkmed",
           "description": "Viimase tunni jooksul loodud memod."
         },
-        "public": {
-          "title": "Avalikud memod",
-          "description": "Ainult avalikud memod."
-        },
+        "public": {},
         "project-tags": {
           "title": "Projektisildid",
           "description": "Sobitab ühe või mitu täpset silti."
@@ -730,14 +713,8 @@
           "title": "Arhiivipuu",
           "description": "Sobitab hierarhilisi silte eesliite järgi."
         },
-        "unassigned": {
-          "title": "Määramata",
-          "description": "Memod, mis pole üheski ruumis."
-        },
-        "one-space": {
-          "title": "Ühes ruumis",
-          "description": "Ruumi paigutatud memod. Kasutage ruumi ID-d selle URL-ist või seadetest."
-        },
+        "unassigned": {},
+        "one-space": {},
         "open-tasks": {
           "title": "Avatud ülesanded",
           "description": "Lõpetamata ülesannetega memod."
@@ -1310,15 +1287,13 @@
     "custom-id-label": "Ruumi UID",
     "custom-id-toggle": "Kohanda ruumi UID-d",
     "description-placeholder": "Milleks see ruum on?",
-    "name-placeholder": "nt Toode",
-    "spaces": "Ruumid"
+    "name-placeholder": "nt Toode"
   },
   "welcome": {
     "title": "Tere tulemast rakendusse Seshat",
     "headline": "Lihtsad märkmed sinu igapäevastele mõtetele.",
     "intro-write": "Üks lause võib olla terve memo.",
     "intro-keep": "Iga memo jääb selle päeva juurde, mil sa selle kirjutasid.",
-    "intro-share": "Sina otsustad, mis jääb privaatseks.",
     "write": "Kirjuta",
     "write-sub": "Üks lause võib olla terve memo.",
     "no-title": "Pealkirjata",
@@ -1333,12 +1308,6 @@
     "tags-text": "Sõna pärast # muutub sildiks ja silt filtreerib ajajoont.",
     "views-text": "Kohandatud vaade salvestab filtri.",
     "map-text": "Kohaga memod asuvad kaardil.",
-    "share": "Jaga",
-    "share-sub": "Memod algavad privaatsena. Sina otsustad, mida jagada ja mida avaldada.",
-    "visibility-text": "Igal memol on oma säte. Uued algavad privaatsena, ainult sulle; avalikul on link, mille igaüks saab avada.",
-    "spaces-text": "Ruumis kirjutavad liikmed sinu kõrval ja igaüks hoiab oma memosid.",
-    "comments": "Kommentaarid",
-    "comments-text": "Igaüks, kes memot näeb, saab selle alla vastata.",
     "skip": "Jäta vahele",
     "next": "Edasi",
     "done": "Valmis",
@@ -1347,9 +1316,7 @@
     "reopen-note": "Neli kuva, mida uus konto esimesena näeb.",
     "sample": {
       "today": "Täna, 10:42",
-      "today-early": "Täna, 9:18",
       "yesterday": "Eile, 15:20",
-      "comment-age": "2 t",
       "memo-preview": "Lihtsam esimene kuva. Üks sisend, seejärel eelvaade.",
       "memo-release": "Enne järgmist väljalaset",
       "task-sketch": "Visanda esimene kuva",
@@ -1359,9 +1326,6 @@
       "write-tail": "siis, kui neid vaja on.",
       "write-task": "Kirjuta lühike muudatuste logi",
       "view": "Lõpetamata ülesanded",
-      "space": "Toode",
-      "share-memo": "Proovi näidata tulemust enne, kui palud inimestel registreeruda.",
-      "comment": "Nõus. Eelvaade oli see, mis veenis.",
       "tag-design": "disain",
       "tag-project": "projekt",
       "tag-reading": "lugemine",

@@ -147,7 +147,6 @@
     "user": "Lietotājs",
     "username": "Lietotājvārds",
     "version": "Versija",
-    "visibility": "Redzamība",
     "views": "Skati",
     "yourself": "sevi",
     "actions": "Darbības",
@@ -184,7 +183,6 @@
     "no-language-feedback": "Valoda nav atrasta? Iesniedziet atsauksmes"
   },
   "editor": {
-    "set-visibility": "Iestatīt redzamību uz {{visibility}}",
     "suggestions": "Ieteikumi",
     "add-your-comment-here": "Pievienojiet savu komentāru šeit...",
     "any-thoughts": "Jebkuras domas...",
@@ -433,21 +431,9 @@
       "uncheck-all": "Noņemiet atzīmi no visiem uzdevumiem",
       "updated": "Uzdevumi atjaunināti"
     },
-    "audience": {
-      "private": "Tikai es",
-      "space": "Telpas dalībnieki",
-      "protected": "Lietotāji, kuri ir pieteikušies",
-      "public": "Visi"
-    },
+    "audience": {},
     "visibility": {
-      "private": "Privāts",
-      "protected": "Aizsargāts",
-      "public": "Publisks",
-      "private-description": "Redzams tikai jums",
-      "protected-description": "Redzams pieteiktajiem lietotājiem",
-      "public-description": "Redzams visiem",
-      "space": "Dalībnieki",
-      "space-description": "Visi telpā {{space}}"
+      "private": "Privāts"
     },
     "new-badge": "Jauns",
     "parent-loading": "Notiek galvenās piezīmes ielāde…",
@@ -715,10 +701,7 @@
           "title": "Nesenās piezīmes",
           "description": "Pēdējās stundas laikā izveidotās piezīmes."
         },
-        "public": {
-          "title": "Publiskās piezīmes",
-          "description": "Tikai publiskās piezīmes."
-        },
+        "public": {},
         "project-tags": {
           "title": "Projektu tagi",
           "description": "Atbilst vienam vai vairākiem precīziem tagiem."
@@ -731,14 +714,8 @@
           "title": "Arhīva koks",
           "description": "Hierarhisko tagu atbilstība pēc prefiksa."
         },
-        "unassigned": {
-          "title": "Nepiešķirtās",
-          "description": "Piezīmes, kas nav ievietotas nevienā telpā."
-        },
-        "one-space": {
-          "title": "Vienā telpā",
-          "description": "Telpā ievietotās piezīmes. Izmantojiet telpas ID no tās URL vai iestatījumiem."
-        },
+        "unassigned": {},
+        "one-space": {},
         "open-tasks": {
           "title": "Atvērtie uzdevumi",
           "description": "Piezīmes ar nepabeigtiem uzdevumiem."
@@ -1312,15 +1289,13 @@
     "custom-id-label": "Telpas UID",
     "custom-id-toggle": "Pielāgot telpas UID",
     "description-placeholder": "Kam paredzēta šī telpa?",
-    "name-placeholder": "piem., Produkts",
-    "spaces": "Telpas"
+    "name-placeholder": "piem., Produkts"
   },
   "welcome": {
     "title": "Laipni lūgti Seshat",
     "headline": "Vienkāršas piezīmes ikdienas domām.",
     "intro-write": "Viens teikums var būt vesela piezīme.",
     "intro-keep": "Katra piezīme paliek pie tās dienas, kurā to uzrakstījāt.",
-    "intro-share": "Jūs izvēlaties, kas paliek privāts.",
     "write": "Rakstīšana",
     "write-sub": "Viens teikums var būt vesela piezīme.",
     "no-title": "Bez virsraksta",
@@ -1335,12 +1310,6 @@
     "tags-text": "Vārds pēc # kļūst par tagu, un tags filtrē laika skalu.",
     "views-text": "Pielāgots skats saglabā filtru.",
     "map-text": "Piezīmes ar vietu redzamas kartē.",
-    "share": "Kopīgošana",
-    "share-sub": "Piezīmes sākumā ir privātas. Jūs izvēlaties, ko kopīgot un ko publicēt.",
-    "visibility-text": "Katrai piezīmei ir savs iestatījums. Jaunās sākumā ir privātas, tikai jums; publiskai piezīmei ir saite, ko var atvērt ikviens.",
-    "spaces-text": "Telpā dalībnieki raksta līdzās jums, un katrs patur savas piezīmes.",
-    "comments": "Komentāri",
-    "comments-text": "Ikviens, kas redz piezīmi, var atbildēt zem tās.",
     "skip": "Izlaist",
     "next": "Tālāk",
     "done": "Gatavs",
@@ -1349,9 +1318,7 @@
     "reopen-note": "Četri ekrāni, ko jauns konts redz vispirms.",
     "sample": {
       "today": "Šodien, 10:42",
-      "today-early": "Šodien, 9:18",
       "yesterday": "Vakar, 15:20",
-      "comment-age": "2 h",
       "memo-preview": "Vienkāršāks pirmais ekrāns. Viens ievades lauks, tad priekšskatījums.",
       "memo-release": "Pirms nākamā laidiena",
       "task-sketch": "Uzskicēt pirmo ekrānu",
@@ -1361,9 +1328,6 @@
       "write-tail": "tad, kad tās ir vajadzīgas.",
       "write-task": "Uzrakstīt īsu izmaiņu sarakstu",
       "view": "Nepabeigtie uzdevumi",
-      "space": "Produkts",
-      "share-memo": "Vispirms parādīt rezultātu un tikai tad lūgt cilvēkus reģistrēties.",
-      "comment": "Piekrītu. Pārliecināja tieši priekšskatījums.",
       "tag-design": "dizains",
       "tag-project": "projekts",
       "tag-reading": "lasīšana",

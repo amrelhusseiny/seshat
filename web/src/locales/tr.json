@@ -150,7 +150,6 @@
     "user": "Kullanıcı",
     "username": "Kullanıcı adı",
     "version": "Sürüm",
-    "visibility": "Görünürlük",
     "views": "Görünümler",
     "yourself": "Kendin",
     "empty-placeholder": "Boş",
@@ -178,7 +177,6 @@
     "no-language-feedback": "Aradığın dil yok mu? Geri bildirim gönder"
   },
   "editor": {
-    "set-visibility": "Görünürlüğü {{visibility}} olarak ayarla",
     "suggestions": "Öneriler",
     "add-your-comment-here": "Yorumunu buraya yaz...",
     "any-thoughts": "Aklından geçenleri yaz...",
@@ -435,21 +433,9 @@
     "show-less": "Daha az göster",
     "show-more": "Daha fazla göster",
     "view-options": "Görünüm seçenekleri",
-    "audience": {
-      "private": "Yalnızca ben",
-      "space": "Alan üyeleri",
-      "protected": "Oturum açmış kullanıcılar",
-      "public": "Herkes"
-    },
+    "audience": {},
     "visibility": {
-      "private": "Gizli",
-      "private-description": "Sadece sen",
-      "protected": "Korumalı",
-      "protected-description": "Giriş yapmış herkes",
-      "public": "Herkese açık",
-      "public-description": "Giriş yapmamış olanlar dahil herkes",
-      "space": "Alan üyeleri",
-      "space-description": "{{space}} alanındaki herkes"
+      "private": "Gizli"
     },
     "count-memos-updated-in-date": "{{date}} tarihinde {{count}} {{memos}} güncellendi",
     "newest-first": "Yeniden eskiye",
@@ -855,10 +841,7 @@
           "title": "Son notlar",
           "description": "Son bir saat içinde oluşturulan notlar."
         },
-        "public": {
-          "title": "Herkese açık notlar",
-          "description": "Yalnızca herkese açık notlar."
-        },
+        "public": {},
         "project-tags": {
           "title": "Proje etiketleri",
           "description": "Belirli bir veya daha fazla etiketle birebir eşleşir."
@@ -871,14 +854,8 @@
           "title": "Arşiv ağacı",
           "description": "Alt etiketleri ön ekine göre eşleştirir."
         },
-        "unassigned": {
-          "title": "Atanmamış",
-          "description": "Herhangi bir alana yerleştirilmemiş notlar."
-        },
-        "one-space": {
-          "title": "Tek bir alanda",
-          "description": "Belirli bir alandaki notlar. Alan kimliğini URL'den veya alan ayarlarından alabilirsin."
-        },
+        "unassigned": {},
+        "one-space": {},
         "open-tasks": {
           "title": "Açık görevler",
           "description": "Tamamlanmamış görevler içeren notlar."
@@ -1234,8 +1211,7 @@
     "custom-id-label": "Alan Kimliği (UID)",
     "custom-id-toggle": "Alan kimliğini özelleştir",
     "description-placeholder": "Bu alan ne için kullanılacak?",
-    "name-placeholder": "ör. Ürün Ekibi",
-    "spaces": "Alanlar"
+    "name-placeholder": "ör. Ürün Ekibi"
   },
   "tooltip": {
     "link-memo": "Not Bağla",
@@ -1318,7 +1294,6 @@
     "headline": "Günlük düşüncelerini not etmenin en sade yolu.",
     "intro-write": "Tek bir cümle bile başlı başına bir not olabilir.",
     "intro-keep": "Her not, yazıldığı günle birlikte saklanır.",
-    "intro-share": "Neyin gizli kalacağına sen karar verirsin.",
     "write": "Yaz",
     "write-sub": "Tek bir cümle bile başlı başına bir not olabilir.",
     "no-title": "Başlık şart değil",
@@ -1333,12 +1308,6 @@
     "tags-text": "# işaretinden sonra yazdığın her kelime etikete dönüşür; etiketlerle akışını kolayca süzersin.",
     "views-text": "Özel görünümler, sık kullandığın filtreleri elinin altında tutar.",
     "map-text": "Konum eklediğin notlar haritada yerini alır.",
-    "share": "Paylaş",
-    "share-sub": "Notlar varsayılan olarak gizlidir. Neyi paylaşıp neyi yayımlayacağına sen karar verirsin.",
-    "visibility-text": "Her notun kendi ayarı vardır. Yeni notlar gizli başlar ve yalnızca sana görünür; herkese açık bir notu ise bağlantıya sahip olan herkes açabilir.",
-    "spaces-text": "Bir alanda üyeler seninle yan yana yazar; herkes kendi notlarını tutmaya devam eder.",
-    "comments": "Yorumlar",
-    "comments-text": "Bir notu görebilen herkes altına yanıt bırakabilir.",
     "skip": "Atla",
     "next": "İleri",
     "done": "Tamam",
@@ -1347,9 +1316,7 @@
     "reopen-note": "Yeni bir hesabın ilk açılışta gördüğü dört ekran.",
     "sample": {
       "today": "Bugün, 10:42",
-      "today-early": "Bugün, 09:18",
       "yesterday": "Dün, 15:20",
-      "comment-age": "2 sa",
       "memo-preview": "Daha sade bir ilk ekran. Tek bir giriş alanı, hemen ardından önizleme.",
       "memo-release": "Bir sonraki sürümden önce",
       "task-sketch": "İlk ekranın taslağını çiz",
@@ -1359,9 +1326,6 @@
       "write-tail": "yalnızca gerektiğinde göster.",
       "write-task": "Kısa bir değişiklik günlüğü yaz",
       "view": "Bitmemiş görevler",
-      "space": "Ürün",
-      "share-memo": "İnsanlardan kayıt olmalarını istemeden önce sonucu göstermeyi dene.",
-      "comment": "Katılıyorum, önizleme tek başına ikna etmeye yetti.",
       "tag-design": "tasarım",
       "tag-project": "proje",
       "tag-reading": "okuma",

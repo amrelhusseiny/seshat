@@ -147,7 +147,6 @@
     "user": "Používateľ",
     "username": "Používateľské meno",
     "version": "Verzia",
-    "visibility": "Viditeľnosť",
     "views": "Zobrazenia",
     "yourself": "seba",
     "actions": "Akcie",
@@ -184,7 +183,6 @@
     "no-language-feedback": "Jazyk sa nenašiel? Odoslať spätnú väzbu"
   },
   "editor": {
-    "set-visibility": "Nastaviť viditeľnosť na {{visibility}}",
     "suggestions": "Návrhy",
     "add-your-comment-here": "Tu pridajte svoj komentár...",
     "any-thoughts": "Akékoľvek myšlienky...",
@@ -434,21 +432,9 @@
       "uncheck-all": "Zrušte začiarknutie všetkých úloh",
       "updated": "Úlohy aktualizované"
     },
-    "audience": {
-      "private": "Iba ja",
-      "space": "Členovia priestoru",
-      "protected": "Prihlásení používatelia",
-      "public": "Všetci"
-    },
+    "audience": {},
     "visibility": {
-      "private": "Súkromné",
-      "protected": "Chránené",
-      "public": "Verejné",
-      "private-description": "Viditeľné iba pre vás",
-      "protected-description": "Viditeľné pre prihlásených používateľov",
-      "public-description": "Viditeľné pre všetkých",
-      "space": "Členovia",
-      "space-description": "Všetci v {{space}}"
+      "private": "Súkromné"
     },
     "new-badge": "Nové",
     "parent-loading": "Načítava sa nadradená poznámka…",
@@ -716,10 +702,7 @@
           "title": "Nedávne poznámky",
           "description": "Poznámky vytvorené za poslednú hodinu."
         },
-        "public": {
-          "title": "Verejné poznámky",
-          "description": "Iba verejné poznámky."
-        },
+        "public": {},
         "project-tags": {
           "title": "Projektové tagy",
           "description": "Presná zhoda s jedným alebo viacerými tagmi."
@@ -732,14 +715,8 @@
           "title": "Strom archívu",
           "description": "Zhoda hierarchických tagov podľa predpony."
         },
-        "unassigned": {
-          "title": "Nepriradené",
-          "description": "Poznámky, ktoré nie sú v žiadnom priestore."
-        },
-        "one-space": {
-          "title": "V jednom priestore",
-          "description": "Poznámky v priestore. Použite ID priestoru z jeho URL alebo nastavení."
-        },
+        "unassigned": {},
+        "one-space": {},
         "open-tasks": {
           "title": "Otvorené úlohy",
           "description": "Poznámky s nedokončenými úlohami."
@@ -1314,15 +1291,13 @@
     "custom-id-label": "UID priestoru",
     "custom-id-toggle": "Prispôsobiť UID priestoru",
     "description-placeholder": "Na čo slúži tento priestor?",
-    "name-placeholder": "napr. Produkt",
-    "spaces": "Priestory"
+    "name-placeholder": "napr. Produkt"
   },
   "welcome": {
     "title": "Vitajte v Seshat",
     "headline": "Jednoduché poznámky pre každodenné myšlienky.",
     "intro-write": "Jedna veta môže byť celé memo.",
     "intro-keep": "Každé memo zostáva pri dni, keď ste ho napísali.",
-    "intro-share": "Vy rozhodujete, čo zostane súkromné.",
     "write": "Písanie",
     "write-sub": "Jedna veta môže byť celé memo.",
     "no-title": "Bez názvu",
@@ -1337,12 +1312,6 @@
     "tags-text": "Slovo za # sa stane tagom a tag filtruje časovú os.",
     "views-text": "Vlastné zobrazenie uloží filter.",
     "map-text": "Memo s miestom sa zobrazí na mape.",
-    "share": "Zdieľanie",
-    "share-sub": "Memo začína ako súkromné. Vy rozhodujete, čo zdieľate a čo zverejníte.",
-    "visibility-text": "Každé memo má vlastné nastavenie. Nové začína ako súkromné, len pre vás; verejné má odkaz, ktorý môže otvoriť ktokoľvek.",
-    "spaces-text": "V priestore píšu členovia popri vás, každý so svojimi vlastnými memami.",
-    "comments": "Komentáre",
-    "comments-text": "Ktokoľvek, kto memo vidí, môže pod ním odpovedať.",
     "skip": "Preskočiť",
     "next": "Ďalej",
     "done": "Hotovo",
@@ -1351,9 +1320,7 @@
     "reopen-note": "Štyri obrazovky, ktoré nový účet vidí ako prvé.",
     "sample": {
       "today": "Dnes, 10:42",
-      "today-early": "Dnes, 9:18",
       "yesterday": "Včera, 15:20",
-      "comment-age": "2 h",
       "memo-preview": "Jednoduchšia prvá obrazovka. Jedno pole, potom náhľad.",
       "memo-release": "Pred ďalším vydaním",
       "task-sketch": "Načrtnúť prvú obrazovku",
@@ -1363,9 +1330,6 @@
       "write-tail": "až keď sú potrebné.",
       "write-task": "Napísať krátky changelog",
       "view": "Nedokončené úlohy",
-      "space": "Produkt",
-      "share-memo": "Skúsme ukázať výsledok skôr, než ľudí požiadame o registráciu.",
-      "comment": "Súhlasím. Presvedčil práve náhľad.",
       "tag-design": "dizajn",
       "tag-project": "projekt",
       "tag-reading": "čítanie",

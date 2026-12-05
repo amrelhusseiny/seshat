@@ -107,7 +107,6 @@
     "user": "Benutzer",
     "username": "Benutzername",
     "version": "Version",
-    "visibility": "Sichtbarkeit",
     "views": "Ansichten",
     "yourself": "Du selbst",
     "empty-placeholder": "Leer",
@@ -146,7 +145,6 @@
     "no-language-feedback": "Sprache nicht gefunden? Geben Sie Feedback ab"
   },
   "editor": {
-    "set-visibility": "Sichtbarkeit auf {{visibility}} setzen",
     "suggestions": "Vorschläge",
     "add-your-comment-here": "Füge deinen Kommentar hinzu...",
     "any-thoughts": "Ein Gedanke...",
@@ -386,21 +384,9 @@
     },
     "show-less": "Weniger anzeigen",
     "show-more": "Mehr anzeigen",
-    "audience": {
-      "private": "Nur ich",
-      "space": "Mitglieder des Bereichs",
-      "protected": "Angemeldete Nutzer",
-      "public": "Alle"
-    },
+    "audience": {},
     "visibility": {
-      "private": "Privat",
-      "protected": "Geschützt",
-      "public": "Öffentlich",
-      "private-description": "Nur für Sie sichtbar",
-      "protected-description": "Für angemeldete Benutzer sichtbar",
-      "public-description": "Für alle sichtbar",
-      "space": "Mitglieder",
-      "space-description": "Alle in {{space}}"
+      "private": "Privat"
     },
     "count-memos-updated-in-date": "{{count}} {{memos}} aktualisiert auf {{date}}",
     "newest-first": "Das Neueste zuerst",
@@ -641,10 +627,7 @@
           "title": "Neueste Notizen",
           "description": "Memos, die in der letzten Stunde erstellt wurden."
         },
-        "public": {
-          "title": "Öffentliche Memos",
-          "description": "Nur öffentliche Memos."
-        },
+        "public": {},
         "project-tags": {
           "title": "Projekt-Tags",
           "description": "Einen oder mehrere exakte Tags abgleichen."
@@ -657,14 +640,8 @@
           "title": "Archivbaum",
           "description": "Hierarchische Tags anhand des Präfixes abgleichen."
         },
-        "unassigned": {
-          "title": "Nicht zugeordnet",
-          "description": "Memos, die keinem Bereich zugeordnet sind."
-        },
-        "one-space": {
-          "title": "In einem Bereich",
-          "description": "Memos in einem Bereich. Verwenden Sie die Bereichs-ID aus der URL oder den Einstellungen des Bereichs."
-        },
+        "unassigned": {},
+        "one-space": {},
         "open-tasks": {
           "title": "Offene Aufgaben",
           "description": "Memos mit unerledigten Aufgaben."
@@ -1310,15 +1287,13 @@
     "custom-id-label": "Bereichs-UID",
     "custom-id-toggle": "Bereichs-UID anpassen",
     "description-placeholder": "Wofür ist dieser Bereich gedacht?",
-    "name-placeholder": "z. B. Produkt",
-    "spaces": "Bereiche"
+    "name-placeholder": "z. B. Produkt"
   },
   "welcome": {
     "title": "Willkommen bei Seshat",
     "headline": "Einfache Notizen für Ihre täglichen Gedanken.",
     "intro-write": "Ein einziger Satz kann eine ganze Notiz sein.",
     "intro-keep": "Jede Notiz bleibt bei dem Tag, an dem Sie sie geschrieben haben.",
-    "intro-share": "Sie entscheiden, was privat bleibt.",
     "write": "Schreiben",
     "write-sub": "Ein einziger Satz kann eine ganze Notiz sein.",
     "no-title": "Kein Titel",
@@ -1333,12 +1308,6 @@
     "tags-text": "Ein Wort nach # wird zu einem Tag, und ein Tag filtert die Zeitleiste.",
     "views-text": "Eine eigene Ansicht speichert einen Filter.",
     "map-text": "Notizen mit einem Ort liegen auf der Karte.",
-    "share": "Teilen",
-    "share-sub": "Notizen beginnen privat. Sie entscheiden, was Sie teilen und was Sie veröffentlichen.",
-    "visibility-text": "Jede Notiz hat ihre eigene Einstellung. Neue beginnen privat, nur für Sie; eine öffentliche hat einen Link, den jeder öffnen kann.",
-    "spaces-text": "In einem Bereich schreiben Mitglieder neben Ihnen, und jeder behält seine eigenen Notizen.",
-    "comments": "Kommentare",
-    "comments-text": "Wer eine Notiz sehen kann, kann darunter antworten.",
     "skip": "Überspringen",
     "next": "Weiter",
     "done": "Fertig",
@@ -1347,9 +1316,7 @@
     "reopen-note": "Die vier Bildschirme, die ein neues Konto zuerst sieht.",
     "sample": {
       "today": "Heute, 10:42",
-      "today-early": "Heute, 9:18",
       "yesterday": "Gestern, 15:20",
-      "comment-age": "2 Std.",
       "memo-preview": "Ein einfacherer erster Bildschirm. Eine Eingabe, dann eine Vorschau.",
       "memo-release": "Vor dem nächsten Release",
       "task-sketch": "Den ersten Bildschirm skizzieren",
@@ -1359,9 +1326,6 @@
       "write-tail": "wenn sie gebraucht werden.",
       "write-task": "Ein kurzes Changelog schreiben",
       "view": "Offene Aufgaben",
-      "space": "Produkt",
-      "share-memo": "Das Ergebnis zeigen, bevor man Leute um eine Anmeldung bittet.",
-      "comment": "Einverstanden. Die Vorschau hat überzeugt.",
       "tag-design": "design",
       "tag-project": "projekt",
       "tag-reading": "lesen",

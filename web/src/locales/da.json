@@ -147,7 +147,6 @@
     "user": "Bruger",
     "username": "Brugernavn",
     "version": "Version",
-    "visibility": "Sigtbarhed",
     "views": "Visninger",
     "yourself": "Dig selv",
     "actions": "Handlinger",
@@ -184,7 +183,6 @@
     "no-language-feedback": "Sprog ikke fundet? Send feedback"
   },
   "editor": {
-    "set-visibility": "Sæt synlighed til {{visibility}}",
     "suggestions": "Forslag",
     "add-your-comment-here": "Tilføj din kommentar her...",
     "any-thoughts": "Nogen tanker...",
@@ -432,21 +430,9 @@
       "uncheck-all": "Fjern markeringen i alle opgaver",
       "updated": "Opgaver opdateret"
     },
-    "audience": {
-      "private": "Kun mig",
-      "space": "Rummets medlemmer",
-      "protected": "Indloggede brugere",
-      "public": "Alle"
-    },
+    "audience": {},
     "visibility": {
-      "private": "Privat",
-      "protected": "Beskyttet",
-      "public": "Offentlig",
-      "private-description": "Kun synlig for dig",
-      "protected-description": "Synlig for brugere, der er logget ind",
-      "public-description": "Synlig for alle",
-      "space": "Medlemmer",
-      "space-description": "Alle i {{space}}"
+      "private": "Privat"
     },
     "new-badge": "Ny",
     "parent-loading": "Indlæser overordnet notat…",
@@ -714,10 +700,7 @@
           "title": "Seneste notater",
           "description": "Notater oprettet inden for den seneste time."
         },
-        "public": {
-          "title": "Offentlige notater",
-          "description": "Kun offentlige notater."
-        },
+        "public": {},
         "project-tags": {
           "title": "Projekttags",
           "description": "Match et eller flere præcise tags."
@@ -730,14 +713,8 @@
           "title": "Arkivtræ",
           "description": "Match hierarkiske tags efter præfiks."
         },
-        "unassigned": {
-          "title": "Ikke tildelt",
-          "description": "Notater, der ikke ligger i noget rum."
-        },
-        "one-space": {
-          "title": "I ét rum",
-          "description": "Notater i et rum. Brug rummets ID fra dets URL eller indstillinger."
-        },
+        "unassigned": {},
+        "one-space": {},
         "open-tasks": {
           "title": "Åbne opgaver",
           "description": "Notater med uafsluttede opgaver."
@@ -1310,15 +1287,13 @@
     "custom-id-label": "Rummets UID",
     "custom-id-toggle": "Tilpas rummets UID",
     "description-placeholder": "Hvad er dette rum til?",
-    "name-placeholder": "f.eks. Produkt",
-    "spaces": "Rum"
+    "name-placeholder": "f.eks. Produkt"
   },
   "welcome": {
     "title": "Velkommen til Seshat",
     "headline": "Enkle noter til dine daglige tanker.",
     "intro-write": "En enkelt sætning kan være et helt memo.",
     "intro-keep": "Hvert memo bliver hos den dag, du skrev det.",
-    "intro-share": "Du vælger, hvad der forbliver privat.",
     "write": "Skriv",
     "write-sub": "En enkelt sætning kan være et helt memo.",
     "no-title": "Ingen titel",
@@ -1333,12 +1308,6 @@
     "tags-text": "Et ord efter # bliver til et tag, og et tag filtrerer tidslinjen.",
     "views-text": "En brugerdefineret visning gemmer et filter.",
     "map-text": "Memos med et sted ligger på kortet.",
-    "share": "Del",
-    "share-sub": "Memos begynder privat. Du vælger, hvad du deler, og hvad du offentliggør.",
-    "visibility-text": "Hvert memo har sin egen indstilling. Nye begynder privat, kun for dig; et offentligt har et link, som alle kan åbne.",
-    "spaces-text": "I et rum skriver medlemmer ved siden af dig, og hver beholder sine egne memos.",
-    "comments": "Kommentarer",
-    "comments-text": "Alle, der kan se et memo, kan svare under det.",
     "skip": "Spring over",
     "next": "Næste",
     "done": "Færdig",
@@ -1347,9 +1316,7 @@
     "reopen-note": "De fire skærme, en ny konto ser først.",
     "sample": {
       "today": "I dag, 10:42",
-      "today-early": "I dag, 9:18",
       "yesterday": "I går, 15:20",
-      "comment-age": "2 t",
       "memo-preview": "En enklere første skærm. Ét inputfelt, derefter en forhåndsvisning.",
       "memo-release": "Før næste udgivelse",
       "task-sketch": "Skitsér den første skærm",
@@ -1359,9 +1326,6 @@
       "write-tail": "når der er brug for dem.",
       "write-task": "Skriv en kort ændringslog",
       "view": "Uafsluttede opgaver",
-      "space": "Produkt",
-      "share-memo": "Prøv at vise resultatet, før du beder folk om at oprette sig.",
-      "comment": "Enig. Forhåndsvisningen gjorde arbejdet.",
       "tag-design": "design",
       "tag-project": "projekt",
       "tag-reading": "læsning",

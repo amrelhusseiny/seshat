@@ -6,7 +6,6 @@ import { useOverflowTitle } from "@/hooks/useOverflowTitle";
 import { MAX_MEMO_SUGGESTIONS, type MemoSuggestion, type SuggestionItem } from "@/lib/memo-suggestions";
 import { cn } from "@/lib/utils";
 import { useTranslate } from "@/utils/i18n";
-import { getAssignableVisibilityOptions, getVisibilityOption } from "@/utils/memo";
 import { useEditorContext, useEditorSelector } from "../state";
 import type { EditorController } from "../types/editorController";
 
@@ -84,18 +83,15 @@ function SuggestionButton({
 export function EditorSuggestions({
   suggestions,
   controllerRef,
-  space,
 }: {
   suggestions: readonly MemoSuggestion[];
   controllerRef: RefObject<EditorController | null>;
-  space?: string;
 }) {
   const t = useTranslate();
   const { actions, dispatch } = useEditorContext();
   const content = useEditorSelector((state) => state.content);
   const acceptedIds = useEditorSelector((state) => state.acceptedSuggestionIds);
   const isSaving = useEditorSelector((state) => state.ui.isLoading.saving);
-  const visibility = useEditorSelector((state) => state.metadata.visibility);
   const [tags, setTags] = useState<string[]>([]);
   const [hasChecklist, setHasChecklist] = useState(false);
   const needsTags = suggestions.some((suggestion) => suggestion.kind === "tag");
@@ -114,7 +110,6 @@ export function EditorSuggestions({
 
   if (!content.trim()) return null;
 
-  const visibilityOptions = getAssignableVisibilityOptions({ hasSpacePlacement: Boolean(space), current: visibility });
   const isOpen = (suggestion: MemoSuggestion) => {
     if (acceptedIds.includes(suggestion.id)) return false;
     switch (suggestion.kind) {
@@ -122,8 +117,6 @@ export function EditorSuggestions({
         return !tags.includes(suggestion.tag);
       case "checklist":
         return !hasChecklist;
-      case "visibility":
-        return suggestion.visibility !== visibility && visibilityOptions.some((option) => option.value === suggestion.visibility);
     }
   };
   const visible = suggestions
@@ -137,10 +130,6 @@ export function EditorSuggestions({
         }
         case "checklist":
           return { ...suggestion, label: t("editor.format.task-list"), icon: ListTodoIcon };
-        case "visibility": {
-          const option = getVisibilityOption(suggestion.visibility)!;
-          return { ...suggestion, label: t("editor.set-visibility", { visibility: t(option.labelKey) }), icon: option.icon };
-        }
       }
     });
 
@@ -159,12 +148,6 @@ export function EditorSuggestions({
         controller.focus();
         break;
       }
-      case "visibility":
-        // Assignability was checked when the chip was rendered from the same state.
-        dispatch(actions.setMetadata({ visibility: suggestion.visibility }));
-        controller.focus();
-        applied = true;
-        break;
     }
     if (applied) dispatch(actions.acceptSuggestion(suggestion.id));
   };

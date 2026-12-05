@@ -107,7 +107,6 @@
     "user": "Uživatel",
     "username": "Uživatelské jméno",
     "version": "Verze",
-    "visibility": "Viditelnost",
     "views": "Zobrazení",
     "yourself": "Vy sami",
     "empty-placeholder": "Prázdný",
@@ -146,7 +145,6 @@
     "no-language-feedback": "Jazyk nenalezen? Odeslat zpětnou vazbu"
   },
   "editor": {
-    "set-visibility": "Nastavit viditelnost na {{visibility}}",
     "suggestions": "Návrhy",
     "add-your-comment-here": "Přidejte sem svůj komentář...",
     "any-thoughts": "Jakékoli myšlenky...",
@@ -388,21 +386,9 @@
     },
     "show-less": "Zobrazit méně",
     "show-more": "Zobrazit více",
-    "audience": {
-      "private": "Jen já",
-      "space": "Členové prostoru",
-      "protected": "Přihlášení uživatelé",
-      "public": "Všichni"
-    },
+    "audience": {},
     "visibility": {
-      "private": "Soukromá",
-      "protected": "Chráněná",
-      "public": "Veřejná",
-      "private-description": "Viditelné pouze pro vás",
-      "protected-description": "Viditelné pro přihlášené uživatele",
-      "public-description": "Viditelné pro všechny",
-      "space": "Členové",
-      "space-description": "Všichni v {{space}}"
+      "private": "Soukromá"
     },
     "count-memos-updated-in-date": "{{count}} {{memos}} aktualizováno na {{date}}",
     "newest-first": "Nejdříve nejnovější",
@@ -643,10 +629,7 @@
           "title": "Nedávné poznámky",
           "description": "Poznámky vytvořené za poslední hodinu."
         },
-        "public": {
-          "title": "Veřejné poznámky",
-          "description": "Pouze veřejné poznámky."
-        },
+        "public": {},
         "project-tags": {
           "title": "Štítky projektů",
           "description": "Shoda s jedním nebo více přesnými štítky."
@@ -659,14 +642,8 @@
           "title": "Strom archivu",
           "description": "Shoda hierarchických štítků podle prefixu."
         },
-        "unassigned": {
-          "title": "Nepřiřazené",
-          "description": "Poznámky, které nejsou v žádném prostoru."
-        },
-        "one-space": {
-          "title": "V jednom prostoru",
-          "description": "Poznámky umístěné v prostoru. Použijte ID prostoru z jeho URL nebo nastavení."
-        },
+        "unassigned": {},
+        "one-space": {},
         "open-tasks": {
           "title": "Otevřené úkoly",
           "description": "Poznámky s nedokončenými úkoly."
@@ -1314,15 +1291,13 @@
     "custom-id-label": "UID prostoru",
     "custom-id-toggle": "Přizpůsobit UID prostoru",
     "description-placeholder": "K čemu je tento prostor?",
-    "name-placeholder": "např. Produkt",
-    "spaces": "Prostory"
+    "name-placeholder": "např. Produkt"
   },
   "welcome": {
     "title": "Vítejte v Seshat",
     "headline": "Jednoduché poznámky pro vaše každodenní myšlenky.",
     "intro-write": "Jediná věta může být celá poznámka.",
     "intro-keep": "Každá poznámka zůstává u dne, kdy jste ji napsali.",
-    "intro-share": "Vy rozhodujete, co zůstane soukromé.",
     "write": "Psát",
     "write-sub": "Jediná věta může být celá poznámka.",
     "no-title": "Bez názvu",
@@ -1337,12 +1312,6 @@
     "tags-text": "Slovo za # se stane štítkem a štítek filtruje časovou osu.",
     "views-text": "Vlastní zobrazení ukládá filtr.",
     "map-text": "Poznámky s místem leží na mapě.",
-    "share": "Sdílet",
-    "share-sub": "Poznámky začínají jako soukromé. Vy rozhodujete, co sdílet a co zveřejnit.",
-    "visibility-text": "Každá poznámka má vlastní nastavení. Nové začínají jako soukromé, jen pro vás; veřejná má odkaz, který může otevřít kdokoli.",
-    "spaces-text": "V prostoru píší členové vedle vás a každý si ponechává své vlastní poznámky.",
-    "comments": "Komentáře",
-    "comments-text": "Kdokoli, kdo poznámku vidí, na ni může pod ní odpovědět.",
     "skip": "Přeskočit",
     "next": "Další",
     "done": "Hotovo",
@@ -1351,9 +1320,7 @@
     "reopen-note": "Čtyři obrazovky, které nový účet vidí jako první.",
     "sample": {
       "today": "Dnes, 10:42",
-      "today-early": "Dnes, 9:18",
       "yesterday": "Včera, 15:20",
-      "comment-age": "2 h",
       "memo-preview": "Jednodušší první obrazovka. Jedno pole, pak náhled.",
       "memo-release": "Před příštím vydáním",
       "task-sketch": "Načrtnout první obrazovku",
@@ -1363,9 +1330,6 @@
       "write-tail": "až budou potřeba.",
       "write-task": "Napsat krátký seznam změn",
       "view": "Nedokončené úkoly",
-      "space": "Produkt",
-      "share-memo": "Zkusit ukázat výsledek, než lidi požádáme o registraci.",
-      "comment": "Souhlasím. Náhled přesvědčil.",
       "tag-design": "design",
       "tag-project": "projekt",
       "tag-reading": "čtení",

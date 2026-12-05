@@ -186,7 +186,6 @@
     "user": "משתמש",
     "username": "שם משתמש",
     "version": "גרסה",
-    "visibility": "נראות",
     "views": "תצוגות",
     "yourself": "עצמך",
     "collapse-panel": "כווץ את הפאנל",
@@ -217,7 +216,6 @@
     "no-language-feedback": "לא מצאתם את השפה? שלחו משוב"
   },
   "editor": {
-    "set-visibility": "הגדרת החשיפה ל־{{visibility}}",
     "suggestions": "הצעות",
     "add-your-comment-here": "הוסיפו את התגובה שלכם כאן...",
     "any-thoughts": "יש מחשבות...",
@@ -476,21 +474,9 @@
       "updated": "המשימות עודכנו"
     },
     "view-options": "אפשרויות תצוגה",
-    "audience": {
-      "private": "רק אני",
-      "space": "חברי המרחב",
-      "protected": "משתמשים מחוברים",
-      "public": "כולם"
-    },
+    "audience": {},
     "visibility": {
-      "private": "פרטי",
-      "private-description": "גלוי רק לכם",
-      "protected": "מוגן",
-      "protected-description": "גלוי למשתמשים מחוברים",
-      "public": "ציבורי",
-      "public-description": "גלוי לכולם",
-      "space": "חברים",
-      "space-description": "כל מי שב-{{space}}"
+      "private": "פרטי"
     },
     "parent-loading": "טוען את תזכיר האב…",
     "parent-load-error": "לא ניתן היה לטעון את תזכיר האב.",
@@ -748,10 +734,7 @@
           "title": "פתקים אחרונים",
           "description": "פתקים שנוצרו בשעה האחרונה."
         },
-        "public": {
-          "title": "פתקים ציבוריים",
-          "description": "רק פתקים ציבוריים."
-        },
+        "public": {},
         "project-tags": {
           "title": "תגיות פרויקט",
           "description": "התאמה לתגית מדויקת אחת או יותר."
@@ -764,14 +747,8 @@
           "title": "עץ ארכיון",
           "description": "התאמת תגיות היררכיות לפי קידומת."
         },
-        "unassigned": {
-          "title": "לא משויכים",
-          "description": "פתקים שאינם משויכים לאף מרחב."
-        },
-        "one-space": {
-          "title": "במרחב אחד",
-          "description": "פתקים שנמצאים במרחב. השתמשו במזהה המרחב מכתובת ה-URL שלו או מההגדרות."
-        },
+        "unassigned": {},
+        "one-space": {},
         "open-tasks": {
           "title": "משימות פתוחות",
           "description": "פתקים עם משימות שלא הושלמו."
@@ -1312,15 +1289,13 @@
     "custom-id-label": "UID של המרחב",
     "custom-id-toggle": "התאמה אישית של UID המרחב",
     "description-placeholder": "למה מיועד המרחב הזה?",
-    "name-placeholder": "לדוגמה: מוצר",
-    "spaces": "מרחבים"
+    "name-placeholder": "לדוגמה: מוצר"
   },
   "welcome": {
     "title": "ברוכים הבאים ל‑Seshat",
     "headline": "רשימות פשוטות למחשבות היומיומיות שלך.",
     "intro-write": "משפט אחד יכול להיות פתק שלם.",
     "intro-keep": "כל פתק נשאר עם היום שבו כתבת אותו.",
-    "intro-share": "אתה בוחר מה נשאר פרטי.",
     "write": "כתיבה",
     "write-sub": "משפט אחד יכול להיות פתק שלם.",
     "no-title": "בלי כותרת",
@@ -1335,12 +1310,6 @@
     "tags-text": "מילה אחרי # הופכת לתגית, ותגית מסננת את ציר הזמן.",
     "views-text": "תצוגה מותאמת אישית שומרת מסנן.",
     "map-text": "פתקים עם מיקום מופיעים על המפה.",
-    "share": "שיתוף",
-    "share-sub": "פתקים מתחילים כפרטיים. אתה בוחר מה לשתף ומה לפרסם.",
-    "visibility-text": "לכל פתק יש הגדרה משלו. פתקים חדשים מתחילים כפרטיים, רק בשבילך; לפתק ציבורי יש קישור שכל אחד יכול לפתוח.",
-    "spaces-text": "במרחב, חברים כותבים לצידך, וכל אחד שומר את הפתקים שלו.",
-    "comments": "תגובות",
-    "comments-text": "כל מי שרואה פתק יכול להגיב מתחתיו.",
     "skip": "דילוג",
     "next": "הבא",
     "done": "סיום",
@@ -1349,9 +1318,7 @@
     "reopen-note": "ארבעת המסכים שחשבון חדש רואה תחילה.",
     "sample": {
       "today": "היום, 10:42",
-      "today-early": "היום, 9:18",
       "yesterday": "אתמול, 15:20",
-      "comment-age": "2 ש׳",
       "memo-preview": "מסך ראשון פשוט יותר. שדה אחד, ואז תצוגה מקדימה.",
       "memo-release": "לפני הגרסה הבאה",
       "task-sketch": "לשרטט את המסך הראשון",
@@ -1361,9 +1328,6 @@
       "write-tail": "כשהם נחוצים.",
       "write-task": "לכתוב יומן שינויים קצר",
       "view": "משימות פתוחות",
-      "space": "מוצר",
-      "share-memo": "כדאי להראות את התוצאה לפני שמבקשים מאנשים להירשם.",
-      "comment": "מסכים. התצוגה המקדימה עשתה את העבודה.",
       "tag-design": "עיצוב",
       "tag-project": "פרויקט",
       "tag-reading": "קריאה",

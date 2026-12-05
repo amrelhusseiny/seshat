@@ -107,7 +107,6 @@
     "user": "Utente",
     "username": "Nome utente",
     "version": "Versione",
-    "visibility": "Visibilità",
     "views": "Viste",
     "yourself": "Te stesso",
     "empty-placeholder": "Vuota",
@@ -146,7 +145,6 @@
     "no-language-feedback": "Lingua non trovata? Invia feedback"
   },
   "editor": {
-    "set-visibility": "Imposta la visibilità su {{visibility}}",
     "suggestions": "Suggerimenti",
     "add-your-comment-here": "Aggiungi qui il tuo commento...",
     "any-thoughts": "Qualsiasi cosa pensi...",
@@ -387,21 +385,9 @@
     },
     "show-less": "Mostra meno",
     "show-more": "Mostra di più",
-    "audience": {
-      "private": "Solo io",
-      "space": "Membri dello spazio",
-      "protected": "Utenti che hanno effettuato l’accesso",
-      "public": "Tutti"
-    },
+    "audience": {},
     "visibility": {
-      "private": "Privato",
-      "protected": "Protetto",
-      "public": "Pubblico",
-      "private-description": "Visibile solo a te",
-      "protected-description": "Visibile agli utenti che hanno effettuato l'accesso",
-      "public-description": "Visibile a tutti",
-      "space": "Membri",
-      "space-description": "Tutti in {{space}}"
+      "private": "Privato"
     },
     "count-memos-updated-in-date": "{{count}} {{memos}} aggiornato su {{date}}",
     "newest-first": "Prima il più recente",
@@ -642,10 +628,7 @@
           "title": "Note recenti",
           "description": "Memo creati nell'ultima ora."
         },
-        "public": {
-          "title": "Memo pubblici",
-          "description": "Solo i memo pubblici."
-        },
+        "public": {},
         "project-tags": {
           "title": "Tag di progetto",
           "description": "Corrispondenza con uno o più tag esatti."
@@ -658,14 +641,8 @@
           "title": "Albero dell'archivio",
           "description": "Corrispondenza dei tag gerarchici per prefisso."
         },
-        "unassigned": {
-          "title": "Non assegnati",
-          "description": "Memo che non si trovano in nessuno spazio."
-        },
-        "one-space": {
-          "title": "In uno spazio",
-          "description": "Memo inseriti in uno spazio. Usa l'ID dello spazio preso dal suo URL o dalle impostazioni."
-        },
+        "unassigned": {},
+        "one-space": {},
         "open-tasks": {
           "title": "Attività aperte",
           "description": "Memo con attività non completate."
@@ -1311,15 +1288,13 @@
     "custom-id-label": "UID dello spazio",
     "custom-id-toggle": "Personalizza UID dello spazio",
     "description-placeholder": "A cosa serve questo spazio?",
-    "name-placeholder": "ad esempio Prodotto",
-    "spaces": "Spazi"
+    "name-placeholder": "ad esempio Prodotto"
   },
   "welcome": {
     "title": "Benvenuto in Seshat",
     "headline": "Appunti semplici per i pensieri di ogni giorno.",
     "intro-write": "Una sola frase può essere un memo intero.",
     "intro-keep": "Ogni memo resta legato al giorno in cui l’hai scritto.",
-    "intro-share": "Sei tu a scegliere cosa resta privato.",
     "write": "Scrivere",
     "write-sub": "Una sola frase può essere un memo intero.",
     "no-title": "Nessun titolo",
@@ -1334,12 +1309,6 @@
     "tags-text": "Una parola dopo # diventa un tag, e un tag filtra la cronologia.",
     "views-text": "Una vista personalizzata salva un filtro.",
     "map-text": "I memo con un luogo compaiono sulla mappa.",
-    "share": "Condividere",
-    "share-sub": "I memo nascono privati. Sei tu a scegliere cosa condividere e cosa pubblicare.",
-    "visibility-text": "Ogni memo ha la propria impostazione. Quelli nuovi nascono privati, solo per te; un memo pubblico ha un link che chiunque può aprire.",
-    "spaces-text": "In uno spazio i membri scrivono accanto a te, e ognuno conserva i propri memo.",
-    "comments": "Commenti",
-    "comments-text": "Chiunque possa vedere un memo può rispondere sotto di esso.",
     "skip": "Salta",
     "next": "Avanti",
     "done": "Fine",
@@ -1348,9 +1317,7 @@
     "reopen-note": "Le quattro schermate che un nuovo account vede per prime.",
     "sample": {
       "today": "Oggi, 10:42",
-      "today-early": "Oggi, 9:18",
       "yesterday": "Ieri, 15:20",
-      "comment-age": "2 h",
       "memo-preview": "Una prima schermata più semplice. Un campo, poi un’anteprima.",
       "memo-release": "Prima della prossima release",
       "task-sketch": "Abbozzare la prima schermata",
@@ -1360,9 +1327,6 @@
       "write-tail": "quando servono.",
       "write-task": "Scrivere un breve changelog",
       "view": "Attività da completare",
-      "space": "Prodotto",
-      "share-memo": "Meglio mostrare il risultato prima di chiedere alle persone di registrarsi.",
-      "comment": "Concordo. È stata l’anteprima a convincere.",
       "tag-design": "design",
       "tag-project": "progetto",
       "tag-reading": "letture",

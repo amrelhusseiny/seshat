@@ -1,6 +1,5 @@
-import { Badge, Checkbox } from "@usememos/ui";
+import { Checkbox } from "@usememos/ui";
 import {
-  AstroidIcon,
   CalendarDaysIcon,
   ChevronDownIcon,
   EllipsisIcon,
@@ -18,10 +17,7 @@ import { SIDEBAR_ROW_CLASSES, SidebarRowIconSlot, SidebarTagMarkSlot, sidebarRow
 import SidebarSection from "@/components/AppSidebar/SidebarSection";
 import { sidebarSurfaceVariants } from "@/components/AppSidebar/sidebar-layout";
 import { MEMO_CARD_BASE_CLASSES } from "@/components/MemoView/constants";
-import UserAvatar from "@/components/UserAvatar";
-import VisibilityIcon from "@/components/VisibilityIcon";
 import { cn } from "@/lib/utils";
-import { Visibility } from "@/types/proto/api/memo_service_pb";
 import { useTranslate } from "@/utils/i18n";
 
 /**
@@ -64,9 +60,8 @@ const Meta = ({ time, children }: { time: string; children?: ReactNode }) => (
   </div>
 );
 
-const MetaActions = ({ visibility }: { visibility: Visibility }) => (
+const MetaActions = () => (
   <span className="ms-auto flex items-center gap-1">
-    <VisibilityIcon visibility={visibility} />
     <EllipsisIcon className="mu-icon text-mu-text-secondary" />
   </span>
 );
@@ -78,7 +73,7 @@ export const IntroHeader = () => {
     <Still>
       <Card className="absolute -top-7 left-5 -right-2 opacity-50">
         <Meta time={t("welcome.sample.yesterday")}>
-          <MetaActions visibility={Visibility.PUBLIC} />
+          <MetaActions />
         </Meta>
         <p className="mu-body">
           {t("welcome.sample.memo-preview")} <Tag>{t("welcome.sample.tag-design")}</Tag>
@@ -86,7 +81,7 @@ export const IntroHeader = () => {
       </Card>
       <Card className="absolute top-9 left-0 right-0">
         <Meta time={t("welcome.sample.today")}>
-          <MetaActions visibility={Visibility.PRIVATE} />
+          <MetaActions />
         </Meta>
         <p className="mu-body">
           {t("welcome.sample.memo-release")} <Tag>{t("welcome.sample.tag-project")}</Tag>
@@ -177,34 +172,6 @@ export const KeepHeader = () => {
           ))}
         </SidebarSection>
       </div>
-    </Still>
-  );
-};
-
-/** Share: a public memo in a space, with a comment beneath it. */
-export const ShareHeader = () => {
-  const t = useTranslate();
-  return (
-    <Still>
-      <Card className="absolute top-4 left-0 right-0">
-        <Meta time={t("welcome.sample.today-early")}>
-          <Badge tone="outline" icon={<AstroidIcon />}>
-            {t("welcome.sample.space")}
-          </Badge>
-          <MetaActions visibility={Visibility.PUBLIC} />
-        </Meta>
-        <p className="mu-body">
-          {t("welcome.sample.share-memo")} <Tag>{t("welcome.sample.tag-ideas")}</Tag>
-        </p>
-        <div className="mt-1 w-full border-t border-mu-line/70 pt-2">
-          <div className="flex items-center gap-1.5 mu-caption">
-            <UserAvatar className="size-4" name="alice" />
-            <span className="font-medium text-mu-text">alice</span>
-            <span className="text-mu-text-secondary">{t("welcome.sample.comment-age")}</span>
-          </div>
-          <p className="ps-[22px] mu-caption text-mu-text">{t("welcome.sample.comment")}</p>
-        </div>
-      </Card>
     </Still>
   );
 };

@@ -223,7 +223,6 @@
     "user": "İstifadəçi",
     "username": "İstifadəçi adı",
     "version": "Versiya",
-    "visibility": "Görünürlük",
     "views": "Görünüşlər",
     "yourself": "Özünüz",
     "open-navigation": "Naviqasiyanı aç",
@@ -249,7 +248,6 @@
     "no-language-feedback": "Dil tapılmadı? Rəy göndərin"
   },
   "editor": {
-    "set-visibility": "Görünməni {{visibility}} olaraq təyin et",
     "suggestions": "Təkliflər",
     "add-your-comment-here": "Şərhinizi bura yazın...",
     "any-thoughts": "Ağlınıza nə gəlir...",
@@ -515,21 +513,9 @@
       "updated": "Tapşırıqlar yeniləndi"
     },
     "view-options": "Görünüş parametrləri",
-    "audience": {
-      "private": "Yalnız mən",
-      "space": "Məkanın üzvləri",
-      "protected": "Daxil olmuş istifadəçilər",
-      "public": "Hər kəs"
-    },
+    "audience": {},
     "visibility": {
-      "private": "Şəxsi",
-      "private-description": "Yalnız sizə görünür",
-      "protected": "Qorunan",
-      "protected-description": "Daxil olmuş istifadəçilərə görünür",
-      "public": "İctimai",
-      "public-description": "Hamıya görünür",
-      "space": "Üzvlər",
-      "space-description": "{{space}} daxilində hamı"
+      "private": "Şəxsi"
     },
     "full-width": "Tam en",
     "full-width-auto-hint": "Avtomatik düzülüş həmişə tam endən istifadə edir.",
@@ -961,10 +947,7 @@
           "title": "Son qeydlər",
           "description": "Son bir saatda yaradılmış qeydlər."
         },
-        "public": {
-          "title": "İctimai qeydlər",
-          "description": "Yalnız ictimai qeydlər."
-        },
+        "public": {},
         "project-tags": {
           "title": "Layihə etiketləri",
           "description": "Bir və ya bir neçə dəqiq etiketə uyğunluq."
@@ -977,14 +960,8 @@
           "title": "Arxiv ağacı",
           "description": "İyerarxik etiketləri prefiksə görə uyğunlaşdırın."
         },
-        "unassigned": {
-          "title": "Təyin edilməmiş",
-          "description": "Heç bir sahəyə yerləşdirilməmiş qeydlər."
-        },
-        "one-space": {
-          "title": "Bir sahədə",
-          "description": "Sahəyə yerləşdirilmiş qeydlər. Sahənin URL-indən və ya parametrlərindən ID-sini götürün."
-        },
+        "unassigned": {},
+        "one-space": {},
         "open-tasks": {
           "title": "Açıq tapşırıqlar",
           "description": "Bitməmiş tapşırıqları olan qeydlər."
@@ -1305,8 +1282,7 @@
     "custom-id-label": "Sahə UID-i",
     "custom-id-toggle": "Sahə UID-ini fərdiləşdir",
     "description-placeholder": "Bu sahə nə üçündür?",
-    "name-placeholder": "məs. Məhsul",
-    "spaces": "Sahələr"
+    "name-placeholder": "məs. Məhsul"
   },
   "tooltip": {
     "link-memo": "Qeydə keçid əlavə et",
@@ -1318,7 +1294,6 @@
     "headline": "Gündəlik düşüncələriniz üçün sadə qeydlər.",
     "intro-write": "Tək bir cümlə bütöv bir qeyd ola bilər.",
     "intro-keep": "Hər qeyd yazıldığı günlə birlikdə qalır.",
-    "intro-share": "Nəyin gizli qalacağını siz seçirsiniz.",
     "write": "Yazın",
     "write-sub": "Tək bir cümlə bütöv bir qeyd ola bilər.",
     "no-title": "Başlıq yoxdur",
@@ -1333,12 +1308,6 @@
     "tags-text": "# işarəsindən sonrakı söz etiketə çevrilir, etiket isə zaman xəttini süzür.",
     "views-text": "Fərdi görünüş filtri yadda saxlayır.",
     "map-text": "Yeri olan qeydlər xəritədə yerləşir.",
-    "share": "Paylaşın",
-    "share-sub": "Qeydlər gizli başlayır. Nəyi paylaşacağınızı və nəyi dərc edəcəyinizi siz seçirsiniz.",
-    "visibility-text": "Hər qeydin öz ayarı var. Yeniləri gizli başlayır, yalnız sizin üçün; açıq qeydin isə hər kəsin aça biləcəyi keçidi var.",
-    "spaces-text": "Məkanda üzvlər sizinlə yanaşı yazır və hər kəs öz qeydlərini saxlayır.",
-    "comments": "Şərhlər",
-    "comments-text": "Qeydi görə bilən hər kəs onun altında cavab yaza bilər.",
     "skip": "Keçin",
     "next": "Növbəti",
     "done": "Hazırdır",
@@ -1347,9 +1316,7 @@
     "reopen-note": "Yeni hesabın ilk gördüyü dörd ekran.",
     "sample": {
       "today": "Bu gün, 10:42",
-      "today-early": "Bu gün, 9:18",
       "yesterday": "Dünən, 15:20",
-      "comment-age": "2 s",
       "memo-preview": "Daha sadə ilk ekran. Bir giriş sahəsi, sonra önizləmə.",
       "memo-release": "Növbəti buraxılışdan əvvəl",
       "task-sketch": "İlk ekranın eskizini çəkmək",
@@ -1359,9 +1326,6 @@
       "write-tail": "lazım olanda göstərmək.",
       "write-task": "Qısa dəyişiklik siyahısı yazmaq",
       "view": "Tamamlanmamış tapşırıqlar",
-      "space": "Məhsul",
-      "share-memo": "İnsanlardan qeydiyyat istəməzdən əvvəl nəticəni göstərməyə çalışmaq.",
-      "comment": "Razıyam. Önizləmə inandırdı.",
       "tag-design": "dizayn",
       "tag-project": "layihə",
       "tag-reading": "oxu",

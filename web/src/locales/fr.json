@@ -107,7 +107,6 @@
     "user": "Utilisateur",
     "username": "Nom d'utilisateur",
     "version": "Version",
-    "visibility": "Visibilité",
     "views": "Vues",
     "yourself": "Vous-même",
     "empty-placeholder": "Vide",
@@ -146,7 +145,6 @@
     "no-language-feedback": "Langue introuvable ? Soumettre des commentaires"
   },
   "editor": {
-    "set-visibility": "Définir la visibilité sur {{visibility}}",
     "suggestions": "Suggestions",
     "add-your-comment-here": "Ajoutez votre commentaire ici...",
     "any-thoughts": "Des idées...",
@@ -387,21 +385,9 @@
     },
     "show-less": "Afficher moins",
     "show-more": "Afficher plus",
-    "audience": {
-      "private": "Moi uniquement",
-      "space": "Membres de l’espace",
-      "protected": "Utilisateurs connectés",
-      "public": "Tout le monde"
-    },
+    "audience": {},
     "visibility": {
-      "private": "Privé",
-      "protected": "Protégé",
-      "public": "Public",
-      "private-description": "Visible uniquement pour vous",
-      "protected-description": "Visible pour les utilisateurs connectés",
-      "public-description": "Visible pour tous",
-      "space": "Membres",
-      "space-description": "Tout le monde dans {{space}}"
+      "private": "Privé"
     },
     "count-memos-updated-in-date": "{{count}} {{memos}} mis à jour sur {{date}}",
     "newest-first": "Le plus récent en premier",
@@ -642,10 +628,7 @@
           "title": "Notes récentes",
           "description": "Mémos créés au cours de la dernière heure."
         },
-        "public": {
-          "title": "Mémos publics",
-          "description": "Uniquement les mémos publics."
-        },
+        "public": {},
         "project-tags": {
           "title": "Tags de projet",
           "description": "Correspond à un ou plusieurs tags exacts."
@@ -658,14 +641,8 @@
           "title": "Arborescence d'archive",
           "description": "Correspond aux tags hiérarchiques par préfixe."
         },
-        "unassigned": {
-          "title": "Non attribués",
-          "description": "Mémos qui ne sont placés dans aucun espace."
-        },
-        "one-space": {
-          "title": "Dans un espace",
-          "description": "Mémos placés dans un espace. Utilisez l'ID de l'espace indiqué dans son URL ou ses paramètres."
-        },
+        "unassigned": {},
+        "one-space": {},
         "open-tasks": {
           "title": "Tâches en cours",
           "description": "Mémos contenant des tâches non terminées."
@@ -1311,15 +1288,13 @@
     "custom-id-label": "UID de l’espace",
     "custom-id-toggle": "Personnaliser l’UID de l’espace",
     "description-placeholder": "À quoi sert cet espace ?",
-    "name-placeholder": "Ex. Produit",
-    "spaces": "Espaces"
+    "name-placeholder": "Ex. Produit"
   },
   "welcome": {
     "title": "Bienvenue dans Seshat",
     "headline": "Des notes simples pour vos pensées de tous les jours.",
     "intro-write": "Une seule phrase peut être un memo entier.",
     "intro-keep": "Chaque memo reste attaché au jour où vous l’avez écrit.",
-    "intro-share": "Vous choisissez ce qui reste privé.",
     "write": "Écrire",
     "write-sub": "Une seule phrase peut être un memo entier.",
     "no-title": "Sans titre",
@@ -1334,12 +1309,6 @@
     "tags-text": "Un mot après # devient un tag, et un tag filtre la chronologie.",
     "views-text": "Une vue personnalisée enregistre un filtre.",
     "map-text": "Les memos avec un lieu apparaissent sur la carte.",
-    "share": "Partager",
-    "share-sub": "Les memos commencent privés. Vous choisissez ce que vous partagez et ce que vous publiez.",
-    "visibility-text": "Chaque memo a son propre réglage. Les nouveaux commencent privés, pour vous seul ; un memo public a un lien que n’importe qui peut ouvrir.",
-    "spaces-text": "Dans un espace, les membres écrivent à vos côtés, chacun gardant ses propres memos.",
-    "comments": "Commentaires",
-    "comments-text": "Toute personne qui peut voir un memo peut répondre en dessous.",
     "skip": "Passer",
     "next": "Suivant",
     "done": "Terminé",
@@ -1348,9 +1317,7 @@
     "reopen-note": "Les quatre écrans qu’un nouveau compte voit en premier.",
     "sample": {
       "today": "Aujourd’hui, 10:42",
-      "today-early": "Aujourd’hui, 9:18",
       "yesterday": "Hier, 15:20",
-      "comment-age": "2 h",
       "memo-preview": "Un premier écran plus simple. Une saisie, puis un aperçu.",
       "memo-release": "Avant la prochaine version",
       "task-sketch": "Esquisser le premier écran",
@@ -1360,9 +1327,6 @@
       "write-tail": "quand ils sont nécessaires.",
       "write-task": "Écrire un court journal des modifications",
       "view": "Tâches inachevées",
-      "space": "Produit",
-      "share-memo": "Essayer de montrer le résultat avant de demander aux gens de s’inscrire.",
-      "comment": "D’accord. C’est l’aperçu qui a convaincu.",
       "tag-design": "design",
       "tag-project": "projet",
       "tag-reading": "lecture",

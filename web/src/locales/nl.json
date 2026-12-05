@@ -107,7 +107,6 @@
     "user": "Gebruiker",
     "username": "Gebruikersnaam",
     "version": "Versie",
-    "visibility": "Zichtbaarheid",
     "views": "Weergaven",
     "yourself": "Jijzelf",
     "empty-placeholder": "Leeg",
@@ -146,7 +145,6 @@
     "no-language-feedback": "Taal niet gevonden? Geef feedback"
   },
   "editor": {
-    "set-visibility": "Zichtbaarheid instellen op {{visibility}}",
     "suggestions": "Suggesties",
     "add-your-comment-here": "Voeg hier je opmerking toe…",
     "any-thoughts": "Enkele gedachten…",
@@ -386,21 +384,9 @@
     },
     "show-less": "Minder tonen",
     "show-more": "Meer tonen",
-    "audience": {
-      "private": "Alleen ik",
-      "space": "Leden van de ruimte",
-      "protected": "Ingelogde gebruikers",
-      "public": "Iedereen"
-    },
+    "audience": {},
     "visibility": {
-      "private": "Privé",
-      "protected": "Werkruimte",
-      "public": "Openbaar",
-      "private-description": "Alleen voor u zichtbaar",
-      "protected-description": "Zichtbaar voor aangemelde gebruikers",
-      "public-description": "Zichtbaar voor iedereen",
-      "space": "Leden",
-      "space-description": "Iedereen in {{space}}"
+      "private": "Privé"
     },
     "count-memos-updated-in-date": "{{count}} {{memos}} bijgewerkt op {{date}}",
     "newest-first": "Nieuwste eerst",
@@ -641,10 +627,7 @@
           "title": "Recente notities",
           "description": "Memo's die in het afgelopen uur zijn gemaakt."
         },
-        "public": {
-          "title": "Openbare memo's",
-          "description": "Alleen openbare memo's."
-        },
+        "public": {},
         "project-tags": {
           "title": "Projectlabels",
           "description": "Komt exact overeen met een of meer labels."
@@ -657,14 +640,8 @@
           "title": "Archiefboom",
           "description": "Hiërarchische labels vergelijken op voorvoegsel."
         },
-        "unassigned": {
-          "title": "Niet toegewezen",
-          "description": "Memo's die in geen enkele ruimte staan."
-        },
-        "one-space": {
-          "title": "In één ruimte",
-          "description": "Memo's in een ruimte. Gebruik de ruimte-ID uit de URL of de instellingen ervan."
-        },
+        "unassigned": {},
+        "one-space": {},
         "open-tasks": {
           "title": "Openstaande taken",
           "description": "Memo's met onafgeronde taken."
@@ -1310,15 +1287,13 @@
     "custom-id-label": "Ruimte-UID",
     "custom-id-toggle": "Ruimte-UID aanpassen",
     "description-placeholder": "Waar is deze ruimte voor?",
-    "name-placeholder": "bijv. Product",
-    "spaces": "Ruimtes"
+    "name-placeholder": "bijv. Product"
   },
   "welcome": {
     "title": "Welkom bij Seshat",
     "headline": "Eenvoudige notities voor je dagelijkse gedachten.",
     "intro-write": "Eén zin kan al een hele memo zijn.",
     "intro-keep": "Elke memo blijft bij de dag waarop je hem schreef.",
-    "intro-share": "Jij bepaalt wat privé blijft.",
     "write": "Schrijven",
     "write-sub": "Eén zin kan al een hele memo zijn.",
     "no-title": "Geen titel",
@@ -1333,12 +1308,6 @@
     "tags-text": "Een woord na # wordt een label, en een label filtert de tijdlijn.",
     "views-text": "Een eigen weergave slaat een filter op.",
     "map-text": "Memo's met een locatie staan op de kaart.",
-    "share": "Delen",
-    "share-sub": "Memo's beginnen privé. Jij bepaalt wat je deelt en wat je publiceert.",
-    "visibility-text": "Elke memo heeft zijn eigen instelling. Nieuwe beginnen privé, alleen voor jou; een openbare memo heeft een link die iedereen kan openen.",
-    "spaces-text": "In een ruimte schrijven leden naast je, en ieder houdt zijn eigen memo's.",
-    "comments": "Reacties",
-    "comments-text": "Iedereen die een memo kan zien, kan eronder reageren.",
     "skip": "Overslaan",
     "next": "Volgende",
     "done": "Klaar",
@@ -1347,9 +1316,7 @@
     "reopen-note": "De vier schermen die een nieuw account als eerste ziet.",
     "sample": {
       "today": "Vandaag, 10:42",
-      "today-early": "Vandaag, 9:18",
       "yesterday": "Gisteren, 15:20",
-      "comment-age": "2 u",
       "memo-preview": "Een eenvoudiger eerste scherm. Eén invoerveld, daarna een voorbeeld.",
       "memo-release": "Voor de volgende release",
       "task-sketch": "Het eerste scherm schetsen",
@@ -1359,9 +1326,6 @@
       "write-tail": "wanneer ze nodig zijn.",
       "write-task": "Een korte changelog schrijven",
       "view": "Onvoltooide taken",
-      "space": "Product",
-      "share-memo": "Probeer het resultaat te laten zien voordat je mensen vraagt zich aan te melden.",
-      "comment": "Mee eens. Het voorbeeld deed het overtuigen.",
       "tag-design": "ontwerp",
       "tag-project": "project",
       "tag-reading": "lezen",

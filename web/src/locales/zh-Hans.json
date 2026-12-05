@@ -156,7 +156,6 @@
     "user": "用户",
     "username": "用户名",
     "version": "版本",
-    "visibility": "可见性",
     "views": "视图",
     "yourself": "您自己",
     "resize-sidebar": "调整侧边栏大小",
@@ -183,7 +182,6 @@
     "no-language-feedback": "未找到语言？ 提交反馈"
   },
   "editor": {
-    "set-visibility": "设为「{{visibility}}」",
     "suggestions": "建议",
     "add-your-comment-here": "请输入您的评论...",
     "any-thoughts": "此刻的想法...",
@@ -406,21 +404,9 @@
     "show-less": "显示较少",
     "show-more": "查看更多",
     "view-options": "视图选项",
-    "audience": {
-      "private": "仅自己",
-      "space": "空间成员",
-      "protected": "本站登录用户",
-      "public": "所有人"
-    },
+    "audience": {},
     "visibility": {
-      "private": "私有",
-      "private-description": "仅你可见",
-      "protected": "受保护",
-      "protected-description": "对登录用户可见",
-      "public": "公开",
-      "public-description": "对所有人可见",
-      "space": "成员",
-      "space-description": "{{space}} 的所有人"
+      "private": "私有"
     },
     "share": {
       "active-links": "活跃的分享链接",
@@ -586,10 +572,7 @@
           "title": "最近笔记",
           "description": "过去一小时内创建的备忘录。"
         },
-        "public": {
-          "title": "公开备忘录",
-          "description": "仅公开的备忘录。"
-        },
+        "public": {},
         "project-tags": {
           "title": "项目标签",
           "description": "精确匹配一个或多个标签。"
@@ -602,14 +585,8 @@
           "title": "归档树",
           "description": "按前缀匹配层级标签。"
         },
-        "unassigned": {
-          "title": "未归入空间",
-          "description": "未放入任何空间的备忘录。"
-        },
-        "one-space": {
-          "title": "单个空间内",
-          "description": "放入某个空间的备忘录。请使用该空间 URL 或设置中的空间 ID。"
-        },
+        "unassigned": {},
+        "one-space": {},
         "open-tasks": {
           "title": "未完成任务",
           "description": "包含未完成任务的备忘录。"
@@ -1276,7 +1253,6 @@
     "custom-id-conflict": "此空间 UID 已被使用。",
     "description-placeholder": "此空间的用途是什么？",
     "name-placeholder": "例如：产品",
-    "spaces": "空间",
     "custom-id-label": "空间 UID",
     "custom-id-toggle": "自定义空间 UID",
     "custom-id-help": "用于链接和 API 请求，创建后无法更改。请使用 1–36 个 ASCII 字母、数字或连字符，且不能以连字符开头或结尾。",
@@ -1318,7 +1294,6 @@
     "headline": "为日常想法而生的简单笔记。",
     "intro-write": "一句话就可以是一条完整的备忘录。",
     "intro-keep": "每条备忘录都留在你写下它的那一天。",
-    "intro-share": "什么保持私有，由你决定。",
     "write": "写作",
     "write-sub": "一句话就可以是一条完整的备忘录。",
     "no-title": "无标题",
@@ -1333,12 +1308,6 @@
     "tags-text": "# 后面的词会成为标签，标签可以筛选时间线。",
     "views-text": "自定义视图会保存一个筛选条件。",
     "map-text": "带有位置的备忘录会显示在地图上。",
-    "share": "分享",
-    "share-sub": "备忘录默认私有。分享什么、公开什么，由你决定。",
-    "visibility-text": "每条备忘录都有自己的设置。新备忘录默认私有，只有你能看到；公开的备忘录有一个任何人都能打开的链接。",
-    "spaces-text": "在空间里，成员与你一同写作，各自保留自己的备忘录。",
-    "comments": "评论",
-    "comments-text": "能看到备忘录的人都可以在下方回复。",
     "skip": "跳过",
     "next": "下一步",
     "done": "完成",
@@ -1347,9 +1316,7 @@
     "reopen-note": "新账户最先看到的四个页面。",
     "sample": {
       "today": "今天 10:42",
-      "today-early": "今天 9:18",
       "yesterday": "昨天 15:20",
-      "comment-age": "2 小时",
       "memo-preview": "更简单的首屏。一个输入框，然后是预览。",
       "memo-release": "下个版本发布之前",
       "task-sketch": "画出首屏草图",
@@ -1359,9 +1326,6 @@
       "write-tail": "在需要时再展开。",
       "write-task": "写一份简短的更新日志",
       "view": "未完成的任务",
-      "space": "产品",
-      "share-memo": "先把结果展示出来，再邀请大家注册。",
-      "comment": "同意。真正打动人的是预览。",
       "tag-design": "设计",
       "tag-project": "项目",
       "tag-reading": "阅读",

@@ -107,7 +107,6 @@
     "user": "Người dùng",
     "username": "Tên người dùng",
     "version": "Phiên bản",
-    "visibility": "Quyền xem",
     "views": "Các chế độ xem",
     "yourself": "Bản thân",
     "actions": "Hành động",
@@ -146,7 +145,6 @@
     "no-language-feedback": "Không tìm thấy ngôn ngữ? Gửi phản hồi"
   },
   "editor": {
-    "set-visibility": "Đặt chế độ hiển thị thành {{visibility}}",
     "suggestions": "Gợi ý",
     "add-your-comment-here": "Thêm bình luận của bạn tại đây...",
     "any-thoughts": "Có suy nghĩ gì...",
@@ -354,21 +352,9 @@
     "order-by": "Sắp xếp theo",
     "show-less": "Hiển thị ít hơn",
     "show-more": "Hiển thị thêm",
-    "audience": {
-      "private": "Chỉ mình tôi",
-      "space": "Thành viên không gian",
-      "protected": "Người dùng đã đăng nhập",
-      "public": "Mọi người"
-    },
+    "audience": {},
     "visibility": {
-      "private": "Riêng tư",
-      "protected": "Không gian làm việc",
-      "public": "Công khai",
-      "private-description": "Chỉ hiển thị với bạn",
-      "protected-description": "Hiển thị với người dùng đã đăng nhập",
-      "public-description": "Hiển thị với mọi người",
-      "space": "Thành viên",
-      "space-description": "Mọi người trong {{space}}"
+      "private": "Riêng tư"
     },
     "share": {
       "active-links": "Liên kết chia sẻ đang hoạt động",
@@ -549,10 +535,7 @@
           "title": "Ghi chú gần đây",
           "description": "Ghi chú được tạo trong một giờ qua."
         },
-        "public": {
-          "title": "Ghi chú công khai",
-          "description": "Chỉ các ghi chú công khai."
-        },
+        "public": {},
         "project-tags": {
           "title": "Thẻ dự án",
           "description": "Khớp chính xác một hoặc nhiều thẻ."
@@ -565,14 +548,8 @@
           "title": "Cây lưu trữ",
           "description": "Khớp thẻ phân cấp theo tiền tố."
         },
-        "unassigned": {
-          "title": "Chưa gán",
-          "description": "Ghi chú không nằm trong không gian nào."
-        },
-        "one-space": {
-          "title": "Trong một không gian",
-          "description": "Ghi chú nằm trong một không gian. Dùng ID không gian từ URL hoặc phần cài đặt của không gian đó."
-        },
+        "unassigned": {},
+        "one-space": {},
         "open-tasks": {
           "title": "Việc chưa xong",
           "description": "Ghi chú có việc chưa hoàn thành."
@@ -1310,15 +1287,13 @@
     "custom-id-label": "UID không gian",
     "custom-id-toggle": "Tùy chỉnh UID không gian",
     "description-placeholder": "Không gian này dùng để làm gì?",
-    "name-placeholder": "Ví dụ: Sản phẩm",
-    "spaces": "Không gian"
+    "name-placeholder": "Ví dụ: Sản phẩm"
   },
   "welcome": {
     "title": "Chào mừng bạn đến với Seshat",
     "headline": "Ghi chú đơn giản cho những suy nghĩ hằng ngày.",
     "intro-write": "Một câu duy nhất cũng có thể là một ghi chú trọn vẹn.",
     "intro-keep": "Mỗi ghi chú gắn với ngày bạn đã viết nó.",
-    "intro-share": "Bạn chọn điều gì sẽ là riêng tư.",
     "write": "Viết",
     "write-sub": "Một câu duy nhất cũng có thể là một ghi chú trọn vẹn.",
     "no-title": "Không có tiêu đề",
@@ -1333,12 +1308,6 @@
     "tags-text": "Một từ đứng sau # trở thành thẻ, và thẻ dùng để lọc dòng thời gian.",
     "views-text": "Một chế độ xem tùy chỉnh sẽ lưu lại một bộ lọc.",
     "map-text": "Những ghi chú có vị trí sẽ nằm trên bản đồ.",
-    "share": "Chia sẻ",
-    "share-sub": "Ghi chú mặc định là riêng tư. Bạn chọn chia sẻ gì và công khai gì.",
-    "visibility-text": "Mỗi ghi chú có cài đặt riêng. Ghi chú mới mặc định là riêng tư, chỉ dành cho bạn; ghi chú công khai có một liên kết mà ai cũng mở được.",
-    "spaces-text": "Trong một không gian, các thành viên viết cùng bạn, mỗi người giữ ghi chú của riêng mình.",
-    "comments": "Bình luận",
-    "comments-text": "Bất kỳ ai xem được ghi chú đều có thể trả lời bên dưới.",
     "skip": "Bỏ qua",
     "next": "Tiếp theo",
     "done": "Xong",
@@ -1347,9 +1316,7 @@
     "reopen-note": "Bốn màn hình mà một tài khoản mới nhìn thấy đầu tiên.",
     "sample": {
       "today": "Hôm nay, 10:42",
-      "today-early": "Hôm nay, 9:18",
       "yesterday": "Hôm qua, 15:20",
-      "comment-age": "2 giờ",
       "memo-preview": "Một màn hình đầu tiên đơn giản hơn. Một ô nhập, rồi đến bản xem trước.",
       "memo-release": "Trước bản phát hành tiếp theo",
       "task-sketch": "Phác thảo màn hình đầu tiên",
@@ -1359,9 +1326,6 @@
       "write-tail": "khi cần đến.",
       "write-task": "Viết một changelog ngắn",
       "view": "Việc chưa xong",
-      "space": "Sản phẩm",
-      "share-memo": "Hãy thử cho mọi người thấy kết quả trước khi mời họ đăng ký.",
-      "comment": "Đồng ý. Chính bản xem trước đã thuyết phục.",
       "tag-design": "thiết_kế",
       "tag-project": "dự_án",
       "tag-reading": "đọc_sách",

@@ -107,7 +107,6 @@
     "user": "Użytkownik",
     "username": "Nazwa użytkownika",
     "version": "Wersja",
-    "visibility": "Widoczność",
     "views": "Widoki",
     "yourself": "Ty sam",
     "empty-placeholder": "Pusty",
@@ -146,7 +145,6 @@
     "no-language-feedback": "Nie znaleziono języka? Prześlij opinię"
   },
   "editor": {
-    "set-visibility": "Ustaw widoczność na {{visibility}}",
     "suggestions": "Sugestie",
     "add-your-comment-here": "Dodaj swój komentarz tutaj...",
     "any-thoughts": "Jakieś przemyślenia...",
@@ -389,21 +387,9 @@
     },
     "show-less": "Pokaż mniej",
     "show-more": "Pokaż więcej",
-    "audience": {
-      "private": "Tylko ja",
-      "space": "Członkowie przestrzeni",
-      "protected": "Zalogowani użytkownicy",
-      "public": "Wszyscy"
-    },
+    "audience": {},
     "visibility": {
-      "private": "Prywatne",
-      "protected": "Przestrzeń robocza",
-      "public": "Publiczne",
-      "private-description": "Widoczne tylko dla Ciebie",
-      "protected-description": "Widoczne dla zalogowanych użytkowników",
-      "public-description": "Widoczne dla wszystkich",
-      "space": "Członkowie",
-      "space-description": "Wszyscy w {{space}}"
+      "private": "Prywatne"
     },
     "count-memos-updated-in-date": "{{count}} {{memos}} zaktualizowano na {{date}}",
     "newest-first": "Najpierw najnowsze",
@@ -643,10 +629,7 @@
           "title": "Ostatnie notatki",
           "description": "Notatki utworzone w ciągu ostatniej godziny."
         },
-        "public": {
-          "title": "Publiczne notatki",
-          "description": "Tylko publiczne notatki."
-        },
+        "public": {},
         "project-tags": {
           "title": "Tagi projektu",
           "description": "Dopasuj jeden lub więcej dokładnych tagów."
@@ -659,14 +642,8 @@
           "title": "Drzewo archiwum",
           "description": "Dopasuj tagi hierarchiczne po prefiksie."
         },
-        "unassigned": {
-          "title": "Nieprzypisane",
-          "description": "Notatki, które nie należą do żadnej przestrzeni."
-        },
-        "one-space": {
-          "title": "W jednej przestrzeni",
-          "description": "Notatki w przestrzeni. Użyj identyfikatora przestrzeni z jej adresu URL lub ustawień."
-        },
+        "unassigned": {},
+        "one-space": {},
         "open-tasks": {
           "title": "Otwarte zadania",
           "description": "Notatki z nieukończonymi zadaniami."
@@ -1314,15 +1291,13 @@
     "custom-id-label": "UID przestrzeni",
     "custom-id-toggle": "Dostosuj UID przestrzeni",
     "description-placeholder": "Do czego służy ta przestrzeń?",
-    "name-placeholder": "np. Produkt",
-    "spaces": "Przestrzenie"
+    "name-placeholder": "np. Produkt"
   },
   "welcome": {
     "title": "Witaj w Seshat",
     "headline": "Proste notatki na codzienne myśli.",
     "intro-write": "Jedno zdanie może być całą notatką.",
     "intro-keep": "Każda notatka zostaje przy dniu, w którym powstała.",
-    "intro-share": "To ty decydujesz, co zostaje prywatne.",
     "write": "Pisanie",
     "write-sub": "Jedno zdanie może być całą notatką.",
     "no-title": "Bez tytułu",
@@ -1337,12 +1312,6 @@
     "tags-text": "Słowo po # staje się tagiem, a tag filtruje oś czasu.",
     "views-text": "Własny widok zapisuje filtr.",
     "map-text": "Notatki z miejscem widać na mapie.",
-    "share": "Udostępnianie",
-    "share-sub": "Notatki zaczynają jako prywatne. To ty decydujesz, co udostępnić, a co opublikować.",
-    "visibility-text": "Każda notatka ma własne ustawienie. Nowe zaczynają jako prywatne, tylko dla ciebie; publiczna ma link, który może otworzyć każdy.",
-    "spaces-text": "W przestrzeni członkowie piszą obok ciebie, a każdy zachowuje własne notatki.",
-    "comments": "Komentarze",
-    "comments-text": "Każdy, kto widzi notatkę, może odpowiedzieć pod nią.",
     "skip": "Pomiń",
     "next": "Dalej",
     "done": "Gotowe",
@@ -1351,9 +1320,7 @@
     "reopen-note": "Cztery ekrany, które nowe konto widzi jako pierwsze.",
     "sample": {
       "today": "Dziś, 10:42",
-      "today-early": "Dziś, 9:18",
       "yesterday": "Wczoraj, 15:20",
-      "comment-age": "2 godz.",
       "memo-preview": "Prostszy pierwszy ekran. Jedno pole, potem podgląd.",
       "memo-release": "Przed następnym wydaniem",
       "task-sketch": "Naszkicować pierwszy ekran",
@@ -1363,9 +1330,6 @@
       "write-tail": "wtedy, gdy są potrzebne.",
       "write-task": "Napisać krótką listę zmian",
       "view": "Niedokończone zadania",
-      "space": "Produkt",
-      "share-memo": "Spróbujmy pokazać efekt, zanim poprosimy o rejestrację.",
-      "comment": "Zgoda. To podgląd przekonał.",
       "tag-design": "design",
       "tag-project": "projekt",
       "tag-reading": "czytanie",

@@ -107,7 +107,6 @@
     "user": "Bruker",
     "username": "Brukernavn",
     "version": "Versjon",
-    "visibility": "Synlighet",
     "views": "Visninger",
     "yourself": "Deg selv",
     "empty-placeholder": "Tømme",
@@ -146,7 +145,6 @@
     "no-language-feedback": "Finner du ikke språket? Send tilbakemelding"
   },
   "editor": {
-    "set-visibility": "Sett synlighet til {{visibility}}",
     "suggestions": "Forslag",
     "add-your-comment-here": "Legg til din kommentar her...",
     "any-thoughts": "Noen tanker...",
@@ -386,21 +384,9 @@
     },
     "show-less": "Vis mindre",
     "show-more": "Vis mer",
-    "audience": {
-      "private": "Bare jeg",
-      "space": "Medlemmer av rommet",
-      "protected": "Innloggede brukere",
-      "public": "Alle"
-    },
+    "audience": {},
     "visibility": {
-      "private": "Privat",
-      "protected": "Beskyttet",
-      "public": "Offentlig",
-      "private-description": "Bare synlig for deg",
-      "protected-description": "Synlig for påloggede brukere",
-      "public-description": "Synlig for alle",
-      "space": "Medlemmer",
-      "space-description": "Alle i {{space}}"
+      "private": "Privat"
     },
     "count-memos-updated-in-date": "{{count}} {{memos}} oppdatert på {{date}}",
     "newest-first": "Nyeste først",
@@ -641,10 +627,7 @@
           "title": "Nylige notater",
           "description": "Notater opprettet den siste timen."
         },
-        "public": {
-          "title": "Offentlige notater",
-          "description": "Bare offentlige notater."
-        },
+        "public": {},
         "project-tags": {
           "title": "Prosjekttagger",
           "description": "Samsvar med én eller flere eksakte tagger."
@@ -657,14 +640,8 @@
           "title": "Arkivtre",
           "description": "Samsvar med hierarkiske tagger etter prefiks."
         },
-        "unassigned": {
-          "title": "Ikke tilordnet",
-          "description": "Notater som ikke ligger i noe rom."
-        },
-        "one-space": {
-          "title": "I ett rom",
-          "description": "Notater som ligger i et rom. Bruk rom-ID-en fra URL-en eller innstillingene."
-        },
+        "unassigned": {},
+        "one-space": {},
         "open-tasks": {
           "title": "Åpne gjøremål",
           "description": "Notater med uferdige gjøremål."
@@ -1310,15 +1287,13 @@
     "custom-id-label": "Rom-UID",
     "custom-id-toggle": "Tilpass rommets UID",
     "description-placeholder": "Hva er dette rommet til?",
-    "name-placeholder": "f.eks. Produkt",
-    "spaces": "Rom"
+    "name-placeholder": "f.eks. Produkt"
   },
   "welcome": {
     "title": "Velkommen til Seshat",
     "headline": "Enkle notater for hverdagens tanker.",
     "intro-write": "Én setning kan være et helt notat.",
     "intro-keep": "Hvert notat blir værende på dagen du skrev det.",
-    "intro-share": "Du velger hva som forblir privat.",
     "write": "Skrive",
     "write-sub": "Én setning kan være et helt notat.",
     "no-title": "Ingen tittel",
@@ -1333,12 +1308,6 @@
     "tags-text": "Et ord etter # blir en tagg, og en tagg filtrerer tidslinjen.",
     "views-text": "En egendefinert visning lagrer et filter.",
     "map-text": "Notater med et sted ligger på kartet.",
-    "share": "Dele",
-    "share-sub": "Notater starter som private. Du velger hva du deler og hva du publiserer.",
-    "visibility-text": "Hvert notat har sin egen innstilling. Nye starter som private, bare for deg; et offentlig notat har en lenke hvem som helst kan åpne.",
-    "spaces-text": "I et rom skriver medlemmene ved siden av deg, og hver beholder sine egne notater.",
-    "comments": "Kommentarer",
-    "comments-text": "Alle som kan se et notat, kan svare under det.",
     "skip": "Hopp over",
     "next": "Neste",
     "done": "Ferdig",
@@ -1347,9 +1316,7 @@
     "reopen-note": "De fire skjermbildene en ny konto ser først.",
     "sample": {
       "today": "I dag, 10:42",
-      "today-early": "I dag, 9:18",
       "yesterday": "I går, 15:20",
-      "comment-age": "2 t",
       "memo-preview": "Et enklere første skjermbilde. Ett felt, så en forhåndsvisning.",
       "memo-release": "Før neste utgivelse",
       "task-sketch": "Skissere det første skjermbildet",
@@ -1359,9 +1326,6 @@
       "write-tail": "når de trengs.",
       "write-task": "Skrive en kort endringslogg",
       "view": "Uferdige oppgaver",
-      "space": "Produkt",
-      "share-memo": "Prøv å vise resultatet før folk blir bedt om å registrere seg.",
-      "comment": "Enig. Det var forhåndsvisningen som overbeviste.",
       "tag-design": "design",
       "tag-project": "prosjekt",
       "tag-reading": "lesing",

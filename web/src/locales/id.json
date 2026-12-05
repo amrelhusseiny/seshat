@@ -107,7 +107,6 @@
     "user": "Pengguna",
     "username": "Nama pengguna",
     "version": "Versi",
-    "visibility": "Visibilitas",
     "views": "Tampilan",
     "yourself": "Anda sendiri",
     "actions": "Tindakan",
@@ -146,7 +145,6 @@
     "no-language-feedback": "Bahasa tidak ditemukan? Kirim masukan"
   },
   "editor": {
-    "set-visibility": "Atur visibilitas menjadi {{visibility}}",
     "suggestions": "Saran",
     "add-your-comment-here": "Tambahkan komentar Anda di sini...",
     "any-thoughts": "Punya pemikiran...",
@@ -354,21 +352,9 @@
     "order-by": "Urutkan Berdasarkan",
     "show-less": "Tampilkan lebih sedikit",
     "show-more": "Tampilkan lebih banyak",
-    "audience": {
-      "private": "Hanya saya",
-      "space": "Anggota ruang",
-      "protected": "Pengguna yang sudah masuk",
-      "public": "Semua orang"
-    },
+    "audience": {},
     "visibility": {
-      "private": "Pribadi",
-      "protected": "Terlindungi",
-      "public": "Publik",
-      "private-description": "Hanya terlihat oleh Anda",
-      "protected-description": "Terlihat oleh pengguna yang masuk",
-      "public-description": "Terlihat oleh semua orang",
-      "space": "Anggota",
-      "space-description": "Semua di {{space}}"
+      "private": "Pribadi"
     },
     "share": {
       "active-links": "Tautan berbagi aktif",
@@ -549,10 +535,7 @@
           "title": "Catatan terbaru",
           "description": "Memo yang dibuat dalam satu jam terakhir."
         },
-        "public": {
-          "title": "Memo publik",
-          "description": "Hanya memo publik."
-        },
+        "public": {},
         "project-tags": {
           "title": "Tag proyek",
           "description": "Cocokkan satu atau beberapa tag yang persis."
@@ -565,14 +548,8 @@
           "title": "Pohon arsip",
           "description": "Cocokkan tag hierarkis berdasarkan awalan."
         },
-        "unassigned": {
-          "title": "Belum ditempatkan",
-          "description": "Memo yang tidak ditempatkan di ruang mana pun."
-        },
-        "one-space": {
-          "title": "Di satu ruang",
-          "description": "Memo yang ditempatkan di sebuah ruang. Gunakan ID ruang dari URL atau pengaturannya."
-        },
+        "unassigned": {},
+        "one-space": {},
         "open-tasks": {
           "title": "Tugas terbuka",
           "description": "Memo dengan tugas yang belum selesai."
@@ -1310,15 +1287,13 @@
     "custom-id-label": "Ruang UID",
     "custom-id-toggle": "Sesuaikan ruang UID",
     "description-placeholder": "Untuk apa ruang ini?",
-    "name-placeholder": "misal Produk",
-    "spaces": "Ruang"
+    "name-placeholder": "misal Produk"
   },
   "welcome": {
     "title": "Selamat datang di Seshat",
     "headline": "Pencatatan sederhana untuk pikiran sehari-hari Anda.",
     "intro-write": "Satu kalimat saja bisa menjadi satu memo utuh.",
     "intro-keep": "Setiap memo tetap bersama hari saat Anda menulisnya.",
-    "intro-share": "Anda yang memilih apa yang tetap pribadi.",
     "write": "Menulis",
     "write-sub": "Satu kalimat saja bisa menjadi satu memo utuh.",
     "no-title": "Tanpa judul",
@@ -1333,12 +1308,6 @@
     "tags-text": "Kata setelah # menjadi tag, dan tag menyaring linimasa.",
     "views-text": "Tampilan kustom menyimpan sebuah filter.",
     "map-text": "Memo yang memiliki lokasi muncul di peta.",
-    "share": "Berbagi",
-    "share-sub": "Memo dimulai sebagai pribadi. Anda yang memilih apa yang dibagikan dan apa yang dipublikasikan.",
-    "visibility-text": "Setiap memo punya pengaturannya sendiri. Memo baru dimulai sebagai pribadi, hanya untuk Anda; memo publik punya tautan yang bisa dibuka siapa saja.",
-    "spaces-text": "Di dalam ruang, anggota menulis bersama Anda, masing-masing menyimpan memonya sendiri.",
-    "comments": "Komentar",
-    "comments-text": "Siapa pun yang bisa melihat memo bisa membalas di bawahnya.",
     "skip": "Lewati",
     "next": "Berikutnya",
     "done": "Selesai",
@@ -1347,9 +1316,7 @@
     "reopen-note": "Empat layar yang pertama kali dilihat akun baru.",
     "sample": {
       "today": "Hari ini, 10:42",
-      "today-early": "Hari ini, 9:18",
       "yesterday": "Kemarin, 15:20",
-      "comment-age": "2 j",
       "memo-preview": "Layar pertama yang lebih sederhana. Satu masukan, lalu pratinjau.",
       "memo-release": "Sebelum rilis berikutnya",
       "task-sketch": "Membuat sketsa layar pertama",
@@ -1359,9 +1326,6 @@
       "write-tail": "saat dibutuhkan.",
       "write-task": "Menulis changelog singkat",
       "view": "Tugas belum selesai",
-      "space": "Produk",
-      "share-memo": "Coba tunjukkan hasilnya dulu sebelum meminta orang mendaftar.",
-      "comment": "Setuju. Pratinjaunya yang meyakinkan.",
       "tag-design": "desain",
       "tag-project": "proyek",
       "tag-reading": "bacaan",

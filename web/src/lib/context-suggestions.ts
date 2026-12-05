@@ -1,21 +1,15 @@
 import type { MemoFilter } from "@/contexts/MemoFilterContext";
-import type { Visibility } from "@/types/proto/api/memo_service_pb";
-import { VISIBILITY_OPTIONS } from "@/utils/memo";
 import type { MemoSuggestion, SuggestionSource } from "./memo-suggestions";
-import { parseSuggestionExpression, readStringList, type SuggestionExpression, type SuggestionToken } from "./suggestion-expression";
+import { parseSuggestionExpression, type SuggestionExpression, type SuggestionToken } from "./suggestion-expression";
 
 interface ContextConditions {
   checklist: boolean;
   excludesChecklist: boolean;
-  audiences: Set<Visibility>;
-  explicitAudiences: Set<Visibility>;
 }
 
 const emptyConditions = (): ContextConditions => ({
   checklist: false,
   excludesChecklist: false,
-  audiences: new Set(VISIBILITY_OPTIONS.map((option) => option.value)),
-  explicitAudiences: new Set(),
 });
 
 function readAtom(tokens: SuggestionToken[], negated: boolean): ContextConditions {
@@ -33,21 +27,6 @@ function readAtom(tokens: SuggestionToken[], negated: boolean): ContextCondition
     result.excludesChecklist = !result.checklist;
     return result;
   }
-
-  let names: string[] | undefined;
-  let excludes = negated;
-  if (tokens.length === 3 && ["==", "!="].includes(operator.text)) {
-    const name = left.text === "visibility" ? right.value : right.text === "visibility" ? left.value : undefined;
-    if (name === undefined) return result;
-    names = [name];
-    excludes = (operator.text === "!=") !== negated;
-  } else if (left.text === "visibility" && operator?.text === "in") {
-    names = readStringList(tokens.slice(2));
-  }
-  if (!names) return result;
-  const values = new Set(VISIBILITY_OPTIONS.filter((option) => names.includes(option.name)).map((option) => option.value));
-  result.audiences = excludes ? new Set([...result.audiences].filter((value) => !values.has(value))) : values;
-  result.explicitAudiences = excludes ? new Set() : values;
   return result;
 }
 
@@ -63,10 +42,6 @@ function analyze(expression: SuggestionExpression, negated = false): ContextCond
   return {
     checklist: (left.checklist || right.checklist) && !excludesChecklist,
     excludesChecklist,
-    audiences: conjunction
-      ? new Set([...left.audiences].filter((value) => right.audiences.has(value)))
-      : new Set([...left.audiences, ...right.audiences]),
-    explicitAudiences: new Set([...left.explicitAudiences, ...right.explicitAudiences]),
   };
 }
 
@@ -79,13 +54,10 @@ function readConditions(source: string): ContextConditions {
   }
 }
 
-/** Checklist and audience providers share the same Boolean reader as tags. */
+/** Checklist suggestions share the same Boolean reader as tags. */
 export function getContextSuggestionCandidates(filters: MemoFilter[], viewFilter?: string): MemoSuggestion[] {
   const conditions = filters.flatMap<ContextConditions & { source: SuggestionSource }>((filter) => {
     if (filter.factor === "celSearch") return [{ ...readConditions(filter.value), source: "search" as const }];
-    if (filter.factor === "visibility") {
-      return [{ ...readConditions(`visibility == ${JSON.stringify(filter.value)}`), source: "selection" as const }];
-    }
     if (filter.factor === "property.hasTaskList") return [{ ...readConditions("has_task_list"), source: "selection" as const }];
     return [];
   });
@@ -94,16 +66,6 @@ export function getContextSuggestionCandidates(filters: MemoFilter[], viewFilter
   if (!conditions.some((condition) => condition.excludesChecklist)) {
     for (const condition of conditions) {
       if (condition.checklist) candidates.push({ id: "checklist", kind: "checklist", source: condition.source });
-    }
-  }
-  // An audience is one value: alternatives, exclusions alone, and conflicts don't guess.
-  const audiences = VISIBILITY_OPTIONS.filter((option) => conditions.every((condition) => condition.audiences.has(option.value)));
-  if (audiences.length === 1) {
-    const audience = audiences[0];
-    for (const condition of conditions) {
-      if (condition.explicitAudiences.has(audience.value)) {
-        candidates.push({ id: `visibility:${audience.name}`, kind: "visibility", source: condition.source, visibility: audience.value });
-      }
     }
   }
   return candidates;

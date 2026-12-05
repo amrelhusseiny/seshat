@@ -107,7 +107,6 @@
     "user": "Uporabnik",
     "username": "Uporabniško ime",
     "version": "Verzija",
-    "visibility": "Vidnost",
     "views": "Pogledi",
     "yourself": "Ti",
     "empty-placeholder": "prazno",
@@ -146,7 +145,6 @@
     "no-language-feedback": "Jezik ni bil najden? Pošlji povratne informacije"
   },
   "editor": {
-    "set-visibility": "Nastavi vidnost na {{visibility}}",
     "suggestions": "Predlogi",
     "add-your-comment-here": "Tu dodaj svoj komentar...",
     "any-thoughts": "Kakšne misli...",
@@ -388,21 +386,9 @@
     },
     "show-less": "Prikaži manj",
     "show-more": "Prikaži več",
-    "audience": {
-      "private": "Samo jaz",
-      "space": "Člani prostora",
-      "protected": "Prijavljeni uporabniki",
-      "public": "Vsi"
-    },
+    "audience": {},
     "visibility": {
-      "private": "Zasebno",
-      "protected": "Za uporabnike",
-      "public": "Javno",
-      "private-description": "Vidno samo vam",
-      "protected-description": "Vidno prijavljenim uporabnikom",
-      "public-description": "Vidno vsem",
-      "space": "Člani",
-      "space-description": "Vsi v {{space}}"
+      "private": "Zasebno"
     },
     "count-memos-updated-in-date": "{{count}} {{memos}} posodobljeno na {{date}}",
     "newest-first": "Najprej najnovejše",
@@ -643,10 +629,7 @@
           "title": "Nedavne beležke",
           "description": "Beležke, ustvarjene v zadnji uri."
         },
-        "public": {
-          "title": "Javne beležke",
-          "description": "Samo javne beležke."
-        },
+        "public": {},
         "project-tags": {
           "title": "Projektne značke",
           "description": "Natančno ujemanje z eno ali več značkami."
@@ -659,14 +642,8 @@
           "title": "Drevo arhiva",
           "description": "Ujemanje hierarhičnih značk po predponi."
         },
-        "unassigned": {
-          "title": "Nedodeljeno",
-          "description": "Beležke, ki niso v nobenem prostoru."
-        },
-        "one-space": {
-          "title": "V enem prostoru",
-          "description": "Beležke v prostoru. Uporabite ID prostora iz njegovega URL-ja ali nastavitev."
-        },
+        "unassigned": {},
+        "one-space": {},
         "open-tasks": {
           "title": "Odprta opravila",
           "description": "Beležke z nedokončanimi opravili."
@@ -1314,15 +1291,13 @@
     "custom-id-label": "UID prostora",
     "custom-id-toggle": "Prilagodi UID prostora",
     "description-placeholder": "Čemu je namenjen ta prostor?",
-    "name-placeholder": "npr. Izdelek",
-    "spaces": "Prostori"
+    "name-placeholder": "npr. Izdelek"
   },
   "welcome": {
     "title": "Dobrodošli v Seshat",
     "headline": "Preproste beležke za vsakdanje misli.",
     "intro-write": "En sam stavek je lahko cela beležka.",
     "intro-keep": "Vsaka beležka ostane pri dnevu, ko ste jo napisali.",
-    "intro-share": "Sami izberete, kaj ostane zasebno.",
     "write": "Pisanje",
     "write-sub": "En sam stavek je lahko cela beležka.",
     "no-title": "Brez naslova",
@@ -1337,12 +1312,6 @@
     "tags-text": "Beseda za # postane značka, značka pa filtrira časovnico.",
     "views-text": "Pogled po meri shrani filter.",
     "map-text": "Beležke s krajem so na zemljevidu.",
-    "share": "Deljenje",
-    "share-sub": "Beležke so sprva zasebne. Sami izberete, kaj delite in kaj objavite.",
-    "visibility-text": "Vsaka beležka ima svojo nastavitev. Nove so sprva zasebne, samo za vas; javna ima povezavo, ki jo lahko odpre vsakdo.",
-    "spaces-text": "V prostoru člani pišejo ob vas, vsak s svojimi beležkami.",
-    "comments": "Komentarji",
-    "comments-text": "Kdor beležko vidi, lahko pod njo odgovori.",
     "skip": "Preskoči",
     "next": "Naprej",
     "done": "Končano",
@@ -1351,9 +1320,7 @@
     "reopen-note": "Štirje zasloni, ki jih nov račun vidi najprej.",
     "sample": {
       "today": "Danes, 10:42",
-      "today-early": "Danes, 9:18",
       "yesterday": "Včeraj, 15:20",
-      "comment-age": "2 h",
       "memo-preview": "Preprostejši prvi zaslon. Eno polje, nato predogled.",
       "memo-release": "Pred naslednjo izdajo",
       "task-sketch": "Skicirati prvi zaslon",
@@ -1363,9 +1330,6 @@
       "write-tail": "šele takrat, ko so potrebne.",
       "write-task": "Napisati kratek dnevnik sprememb",
       "view": "Nedokončane naloge",
-      "space": "Izdelek",
-      "share-memo": "Poskusimo pokazati rezultat, preden ljudi prosimo za prijavo.",
-      "comment": "Se strinjam. Prepričal je prav predogled.",
       "tag-design": "oblikovanje",
       "tag-project": "projekt",
       "tag-reading": "branje",

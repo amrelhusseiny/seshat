@@ -107,7 +107,6 @@
     "user": "Usuario",
     "username": "Usuario",
     "version": "Versión",
-    "visibility": "Visibilidad",
     "views": "Vistas",
     "yourself": "Tú mismo",
     "empty-placeholder": "Vacía",
@@ -146,7 +145,6 @@
     "no-language-feedback": "¿Idioma no encontrado? Enviar comentarios"
   },
   "editor": {
-    "set-visibility": "Cambiar la visibilidad a {{visibility}}",
     "suggestions": "Sugerencias",
     "add-your-comment-here": "Agrega tu comentario aquí...",
     "any-thoughts": "Alguna idea...",
@@ -387,21 +385,9 @@
     },
     "show-less": "Mostrar menos",
     "show-more": "Mostrar más",
-    "audience": {
-      "private": "Solo yo",
-      "space": "Miembros del espacio",
-      "protected": "Usuarios con sesión iniciada",
-      "public": "Todos"
-    },
+    "audience": {},
     "visibility": {
-      "private": "Privado",
-      "protected": "Protegido",
-      "public": "Público",
-      "private-description": "Solo visible para ti",
-      "protected-description": "Visible para usuarios registrados",
-      "public-description": "Visible para todos",
-      "space": "Miembros",
-      "space-description": "Todos en {{space}}"
+      "private": "Privado"
     },
     "count-memos-updated-in-date": "{{count}} {{memos}} actualizado en {{date}}",
     "newest-first": "Lo nuevo primero",
@@ -642,10 +628,7 @@
           "title": "Notas recientes",
           "description": "Notas creadas en la última hora."
         },
-        "public": {
-          "title": "Notas públicas",
-          "description": "Solo notas públicas."
-        },
+        "public": {},
         "project-tags": {
           "title": "Etiquetas de proyecto",
           "description": "Coincide con una o más etiquetas exactas."
@@ -658,14 +641,8 @@
           "title": "Árbol de archivo",
           "description": "Coincide con etiquetas jerárquicas por prefijo."
         },
-        "unassigned": {
-          "title": "Sin asignar",
-          "description": "Notas que no están en ningún espacio."
-        },
-        "one-space": {
-          "title": "En un espacio",
-          "description": "Notas ubicadas en un espacio. Usa el ID del espacio que aparece en su URL o en su configuración."
-        },
+        "unassigned": {},
+        "one-space": {},
         "open-tasks": {
           "title": "Tareas pendientes",
           "description": "Notas con tareas sin terminar."
@@ -1311,15 +1288,13 @@
     "custom-id-label": "Espacio UID",
     "custom-id-toggle": "Personalizar espacio UID",
     "description-placeholder": "¿Para qué sirve este espacio?",
-    "name-placeholder": "p. ej. Producto",
-    "spaces": "Espacios"
+    "name-placeholder": "p. ej. Producto"
   },
   "welcome": {
     "title": "Te damos la bienvenida a Seshat",
     "headline": "Notas sencillas para tus pensamientos de cada día.",
     "intro-write": "Una sola frase puede ser un memo entero.",
     "intro-keep": "Cada memo se queda con el día en que lo escribiste.",
-    "intro-share": "Tú eliges qué se queda en privado.",
     "write": "Escribir",
     "write-sub": "Una sola frase puede ser un memo entero.",
     "no-title": "Sin título",
@@ -1334,12 +1309,6 @@
     "tags-text": "Una palabra después de # se convierte en etiqueta, y una etiqueta filtra la cronología.",
     "views-text": "Una vista personalizada guarda un filtro.",
     "map-text": "Los memos con un lugar aparecen en el mapa.",
-    "share": "Compartir",
-    "share-sub": "Los memos empiezan en privado. Tú eliges qué compartir y qué publicar.",
-    "visibility-text": "Cada memo tiene su propio ajuste. Los nuevos empiezan en privado, solo para ti; uno público tiene un enlace que cualquiera puede abrir.",
-    "spaces-text": "En un espacio, los miembros escriben junto a ti, y cada uno conserva sus propios memos.",
-    "comments": "Comentarios",
-    "comments-text": "Cualquiera que pueda ver un memo puede responder debajo.",
     "skip": "Omitir",
     "next": "Siguiente",
     "done": "Hecho",
@@ -1348,9 +1317,7 @@
     "reopen-note": "Las cuatro pantallas que una cuenta nueva ve primero.",
     "sample": {
       "today": "Hoy, 10:42",
-      "today-early": "Hoy, 9:18",
       "yesterday": "Ayer, 15:20",
-      "comment-age": "2 h",
       "memo-preview": "Una primera pantalla más sencilla. Una entrada y luego una vista previa.",
       "memo-release": "Antes de la próxima versión",
       "task-sketch": "Bosquejar la primera pantalla",
@@ -1360,9 +1327,6 @@
       "write-tail": "cuando hagan falta.",
       "write-task": "Escribir un registro de cambios breve",
       "view": "Tareas pendientes",
-      "space": "Producto",
-      "share-memo": "Probar a mostrar el resultado antes de pedir a la gente que se registre.",
-      "comment": "De acuerdo. La vista previa fue lo que convenció.",
       "tag-design": "diseño",
       "tag-project": "proyecto",
       "tag-reading": "lectura",

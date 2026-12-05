@@ -147,7 +147,6 @@
     "user": "Käyttäjä",
     "username": "Käyttäjätunnus",
     "version": "Versio",
-    "visibility": "Näkyvyys",
     "views": "Näkymät",
     "yourself": "itseäsi",
     "actions": "Toiminnot",
@@ -184,7 +183,6 @@
     "no-language-feedback": "Eikö kieltä löydy? Lähetä palautetta"
   },
   "editor": {
-    "set-visibility": "Aseta näkyvyydeksi {{visibility}}",
     "suggestions": "Ehdotukset",
     "add-your-comment-here": "Lisää kommenttisi tähän...",
     "any-thoughts": "Mitään ajatuksia...",
@@ -432,21 +430,9 @@
       "uncheck-all": "Poista kaikkien tehtävien valinta",
       "updated": "Tehtävät päivitetty"
     },
-    "audience": {
-      "private": "Vain minä",
-      "space": "Tilan jäsenet",
-      "protected": "Kirjautuneet käyttäjät",
-      "public": "Kaikki"
-    },
+    "audience": {},
     "visibility": {
-      "private": "Yksityinen",
-      "protected": "Suojattu",
-      "public": "Julkinen",
-      "private-description": "Näkyy vain sinulle",
-      "protected-description": "Näkyy kirjautuneille käyttäjille",
-      "public-description": "Näkyy kaikille",
-      "space": "Jäsenet",
-      "space-description": "Kaikki tilassa {{space}}"
+      "private": "Yksityinen"
     },
     "new-badge": "Uusi",
     "parent-loading": "Ladataan ylämuistiota…",
@@ -714,10 +700,7 @@
           "title": "Viimeisimmät muistiinpanot",
           "description": "Viimeisen tunnin aikana luodut muistiot."
         },
-        "public": {
-          "title": "Julkiset muistiot",
-          "description": "Vain julkiset muistiot."
-        },
+        "public": {},
         "project-tags": {
           "title": "Projektitunnisteet",
           "description": "Vastaa yhtä tai useampaa tarkkaa tunnistetta."
@@ -730,14 +713,8 @@
           "title": "Arkistopuu",
           "description": "Vastaa hierarkkisia tunnisteita etuliitteen perusteella."
         },
-        "unassigned": {
-          "title": "Määrittämättömät",
-          "description": "Muistiot, jotka eivät ole missään tilassa."
-        },
-        "one-space": {
-          "title": "Yhdessä tilassa",
-          "description": "Tilaan sijoitetut muistiot. Käytä tilan tunnusta sen URL-osoitteesta tai asetuksista."
-        },
+        "unassigned": {},
+        "one-space": {},
         "open-tasks": {
           "title": "Avoimet tehtävät",
           "description": "Muistiot, joissa on keskeneräisiä tehtäviä."
@@ -1310,15 +1287,13 @@
     "custom-id-label": "Tilan UID",
     "custom-id-toggle": "Mukauta tilan UID:tä",
     "description-placeholder": "Mihin tämä tila on tarkoitettu?",
-    "name-placeholder": "esim. Tuote",
-    "spaces": "Tilat"
+    "name-placeholder": "esim. Tuote"
   },
   "welcome": {
     "title": "Tervetuloa Seshat-sovellukseen",
     "headline": "Yksinkertaisia muistiinpanoja arjen ajatuksiin.",
     "intro-write": "Yksi lause voi olla kokonainen muistio.",
     "intro-keep": "Jokainen muistio pysyy sen päivän kohdalla, jona kirjoitit sen.",
-    "intro-share": "Sinä valitset, mikä pysyy yksityisenä.",
     "write": "Kirjoita",
     "write-sub": "Yksi lause voi olla kokonainen muistio.",
     "no-title": "Ei otsikkoa",
@@ -1333,12 +1308,6 @@
     "tags-text": "Sana #-merkin jälkeen muuttuu tunnisteeksi, ja tunniste suodattaa aikajanaa.",
     "views-text": "Oma näkymä tallentaa suodattimen.",
     "map-text": "Muistiot, joilla on paikka, näkyvät kartalla.",
-    "share": "Jaa",
-    "share-sub": "Muistiot alkavat yksityisinä. Sinä valitset, mitä jaat ja mitä julkaiset.",
-    "visibility-text": "Jokaisella muistiolla on oma asetuksensa. Uudet alkavat yksityisinä, vain sinulle; julkisella on linkki, jonka kuka tahansa voi avata.",
-    "spaces-text": "Tilassa jäsenet kirjoittavat rinnallasi, ja jokainen säilyttää omat muistionsa.",
-    "comments": "Kommentit",
-    "comments-text": "Jokainen, joka näkee muistion, voi vastata sen alle.",
     "skip": "Ohita",
     "next": "Seuraava",
     "done": "Valmis",
@@ -1347,9 +1316,7 @@
     "reopen-note": "Neljä näyttöä, jotka uusi tili näkee ensin.",
     "sample": {
       "today": "Tänään, 10:42",
-      "today-early": "Tänään, 9:18",
       "yesterday": "Eilen, 15:20",
-      "comment-age": "2 t",
       "memo-preview": "Yksinkertaisempi ensimmäinen näyttö. Yksi syöte, sitten esikatselu.",
       "memo-release": "Ennen seuraavaa julkaisua",
       "task-sketch": "Luonnostele ensimmäinen näyttö",
@@ -1359,9 +1326,6 @@
       "write-tail": "kun niitä tarvitaan.",
       "write-task": "Kirjoita lyhyt muutosloki",
       "view": "Keskeneräiset tehtävät",
-      "space": "Tuote",
-      "share-memo": "Kokeile näyttää tulos ennen kuin pyydät ihmisiä rekisteröitymään.",
-      "comment": "Samaa mieltä. Esikatselu teki vaikutuksen.",
       "tag-design": "suunnittelu",
       "tag-project": "projekti",
       "tag-reading": "lukeminen",

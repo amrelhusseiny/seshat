@@ -196,7 +196,6 @@
     "username": "Brukarnamn",
     "version": "Versjon",
     "views": "Visingar",
-    "visibility": "Synlegheit",
     "yourself": "Deg sjølv",
     "open-navigation": "Opne navigasjon",
     "navigation": "Navigasjon",
@@ -223,7 +222,6 @@
     "deploy-link": "Set opp din eigen Seshat-instans"
   },
   "editor": {
-    "set-visibility": "Set synlegheit til {{visibility}}",
     "add-your-comment-here": "Skriv kommentaren din her...",
     "any-thoughts": "Noko på hjartet...",
     "audio-recorder": {
@@ -515,21 +513,9 @@
       "updated": "Gjeremåla er oppdaterte"
     },
     "view-options": "Visingsval",
-    "audience": {
-      "private": "Berre eg",
-      "space": "Medlemmer i rommet",
-      "protected": "Innlogga brukarar",
-      "public": "Alle"
-    },
+    "audience": {},
     "visibility": {
-      "private": "Privat",
-      "private-description": "Berre synleg for deg",
-      "protected": "Verna",
-      "protected-description": "Synleg for innlogga brukarar",
-      "public": "Offentleg",
-      "public-description": "Synleg for alle",
-      "space": "Medlemer",
-      "space-description": "Alle i {{space}}"
+      "private": "Privat"
     },
     "full-width": "Full breidd",
     "full-width-auto-hint": "Automatisk oppsett brukar alltid heile breidda.",
@@ -816,10 +802,7 @@
           "title": "Nye notat",
           "description": "Notat oppretta den siste timen."
         },
-        "public": {
-          "title": "Offentlege notat",
-          "description": "Berre offentlege notat."
-        },
+        "public": {},
         "project-tags": {
           "title": "Prosjektknaggar",
           "description": "Samsvar med éin eller fleire eksakte emneknaggar."
@@ -832,14 +815,8 @@
           "title": "Arkivtre",
           "description": "Samsvar med hierarkiske emneknaggar etter prefiks."
         },
-        "unassigned": {
-          "title": "Ikkje tilordna",
-          "description": "Notat som ikkje ligg i noko rom."
-        },
-        "one-space": {
-          "title": "I eitt rom",
-          "description": "Notat som ligg i eit rom. Bruk rom-ID-en frå URL-en eller innstillingane."
-        },
+        "unassigned": {},
+        "one-space": {},
         "open-tasks": {
           "title": "Opne gjeremål",
           "description": "Notat med uferdige gjeremål."
@@ -1305,8 +1282,7 @@
       "search-icons": "Søk etter ikon…",
       "use-emoji": "Nytt {{emoji}}"
     },
-    "name-placeholder": "t.d. Produkt",
-    "spaces": "Rom"
+    "name-placeholder": "t.d. Produkt"
   },
   "tooltip": {
     "link-memo": "Knyt til notat",
@@ -1318,7 +1294,6 @@
     "headline": "Enkle notat for kvardagens tankar.",
     "intro-write": "Éi setning kan vere eit heilt notat.",
     "intro-keep": "Kvart notat blir verande på dagen du skreiv det.",
-    "intro-share": "Du vel kva som held fram med å vere privat.",
     "write": "Skrive",
     "write-sub": "Éi setning kan vere eit heilt notat.",
     "no-title": "Ingen tittel",
@@ -1333,12 +1308,6 @@
     "tags-text": "Eit ord etter # blir ein emneknagg, og ein emneknagg filtrerer tidslina.",
     "views-text": "Ei eigendefinert vising lagrar eit filter.",
     "map-text": "Notat med ein stad ligg på kartet.",
-    "share": "Dele",
-    "share-sub": "Notat startar som private. Du vel kva du deler og kva du publiserer.",
-    "visibility-text": "Kvart notat har si eiga innstilling. Nye startar som private, berre for deg; eit offentleg notat har ei lenkje kven som helst kan opne.",
-    "spaces-text": "I eit rom skriv medlemene ved sida av deg, og kvar held på sine eigne notat.",
-    "comments": "Kommentarar",
-    "comments-text": "Alle som kan sjå eit notat, kan svare under det.",
     "skip": "Hopp over",
     "next": "Neste",
     "done": "Ferdig",
@@ -1347,9 +1316,7 @@
     "reopen-note": "Dei fire skjermbileta ein ny konto ser først.",
     "sample": {
       "today": "I dag, 10:42",
-      "today-early": "I dag, 9:18",
       "yesterday": "I går, 15:20",
-      "comment-age": "2 t",
       "memo-preview": "Eit enklare første skjermbilete. Eitt felt, så ei førehandsvising.",
       "memo-release": "Før neste utgjeving",
       "task-sketch": "Skissere det første skjermbiletet",
@@ -1359,9 +1326,6 @@
       "write-tail": "når dei trengst.",
       "write-task": "Skrive ein kort endringslogg",
       "view": "Uferdige oppgåver",
-      "space": "Produkt",
-      "share-memo": "Prøv å vise resultatet før folk blir bedne om å registrere seg.",
-      "comment": "Samd. Det var førehandsvisinga som overtydde.",
       "tag-design": "design",
       "tag-project": "prosjekt",
       "tag-reading": "lesing",

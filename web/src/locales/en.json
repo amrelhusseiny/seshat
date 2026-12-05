@@ -333,7 +333,6 @@
     "user": "User",
     "username": "Username",
     "version": "Version",
-    "visibility": "Visibility",
     "views": "Views",
     "yourself": "Yourself",
     "open-navigation": "Open navigation",
@@ -358,7 +357,6 @@
     "no-language-feedback": "Language not found? Submit feedback"
   },
   "editor": {
-    "set-visibility": "Set to {{visibility}}",
     "suggestions": "Suggestions",
     "add-your-comment-here": "Add your comment here...",
     "any-thoughts": "Any thoughts...",
@@ -628,21 +626,9 @@
       "updated": "Tasks updated"
     },
     "view-options": "View options",
-    "audience": {
-      "private": "Only me",
-      "space": "Space members",
-      "protected": "Signed-in users",
-      "public": "Everyone"
-    },
+    "audience": {},
     "visibility": {
-      "private": "Private",
-      "private-description": "Only you",
-      "protected": "Protected",
-      "protected-description": "Anyone signed in",
-      "public": "Public",
-      "public-description": "Anyone, even signed out",
-      "space": "Members",
-      "space-description": "Everyone in {{space}}"
+      "private": "Private"
     }
   },
   "mermaid": {
@@ -1070,10 +1056,7 @@
           "title": "Recent notes",
           "description": "Memos created in the last hour."
         },
-        "public": {
-          "title": "Public memos",
-          "description": "Only public memos."
-        },
+        "public": {},
         "project-tags": {
           "title": "Project tags",
           "description": "Match one or more exact tags."
@@ -1086,14 +1069,8 @@
           "title": "Archive tree",
           "description": "Match hierarchical tags by prefix."
         },
-        "unassigned": {
-          "title": "Unassigned",
-          "description": "Memos that are not placed in any space."
-        },
-        "one-space": {
-          "title": "In one space",
-          "description": "Memos placed in a space. Use the space ID from its URL or settings."
-        },
+        "unassigned": {},
+        "one-space": {},
         "open-tasks": {
           "title": "Open tasks",
           "description": "Memos with unfinished tasks."
@@ -1414,8 +1391,7 @@
     "custom-id-label": "Space UID",
     "custom-id-toggle": "Customize space UID",
     "description-placeholder": "What is this space for?",
-    "name-placeholder": "e.g. Product",
-    "spaces": "Spaces"
+    "name-placeholder": "e.g. Product"
   },
   "tooltip": {
     "link-memo": "Link Memo",
@@ -1427,7 +1403,6 @@
     "headline": "Simple note-taking for your everyday thoughts.",
     "intro-write": "A single sentence can be a whole memo.",
     "intro-keep": "Each memo stays with the day you wrote it.",
-    "intro-share": "You choose what stays private.",
     "write": "Write",
     "write-sub": "A single sentence can be a whole memo.",
     "no-title": "No title",
@@ -1442,12 +1417,6 @@
     "tags-text": "A word after # becomes a tag, and a tag filters the timeline.",
     "views-text": "A custom view saves a filter.",
     "map-text": "Memos with a place sit on the map.",
-    "share": "Share",
-    "share-sub": "Memos start private. You choose what to share and what to publish.",
-    "visibility-text": "Each memo has its own setting. New ones start private, for you alone; a public one has a link anyone can open.",
-    "spaces-text": "In a space, members write alongside you, each keeping their own memos.",
-    "comments": "Comments",
-    "comments-text": "Anyone who can see a memo can reply beneath it.",
     "skip": "Skip",
     "next": "Next",
     "done": "Done",
@@ -1456,9 +1425,7 @@
     "reopen-note": "The four screens a new account sees first.",
     "sample": {
       "today": "Today, 10:42",
-      "today-early": "Today, 9:18",
       "yesterday": "Yesterday, 15:20",
-      "comment-age": "2h",
       "memo-preview": "A simpler first screen. One input, then a preview.",
       "memo-release": "Before the next release",
       "task-sketch": "Sketch the first screen",
@@ -1468,9 +1435,6 @@
       "write-tail": "when they’re needed.",
       "write-task": "Write a short changelog",
       "view": "Unfinished tasks",
-      "space": "Product",
-      "share-memo": "Try showing the result before asking people to sign up.",
-      "comment": "Agreed. The preview did the convincing.",
       "tag-design": "design",
       "tag-project": "project",
       "tag-reading": "reading",
