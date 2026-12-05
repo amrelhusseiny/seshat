@@ -29,11 +29,21 @@ authorization path and no shadow store.
 }
 ```
 
-- **Transport** — Streamable HTTP, stateless, JSON responses.
+- **Transport** — Streamable HTTP, stateless, JSON responses. `POST /mcp` is the
+  only method; `GET` and `DELETE` return `405`.
 - **Protocol** — `2026-07-28` down to `2024-11-05`.
+- **Headers** — a `2026-07-28` client sends `Mcp-Protocol-Version` and
+  `Mcp-Method` on every request, plus `Mcp-Name` for `tools/call`. The protocol
+  version and client capabilities travel in each request's `_meta`; there is no
+  `initialize` handshake. Call `server/discover` first to read the supported
+  versions and capabilities. Older clients still negotiate through `initialize`
+  and receive the same tools.
 - **Capabilities** — tools only. The catalog is fixed at startup, so clients get
   a 24-hour cache hint instead of change notifications.
 - **Request size** — up to 256 MiB per request.
+
+The server tracks the current protocol revision with the official
+`github.com/modelcontextprotocol/go-sdk`; the build in this tree uses v1.9.0.
 
 If the instance sits behind a proxy, set `--instance-url` (or
 `MEMOS_INSTANCE_URL`) to its public URL. Requests with an `Origin` header must
@@ -52,7 +62,38 @@ call, so everything in the [scopes table](memory-api.md#scopes) applies:
 A token without a memory scope gets the same `403` it would get from REST.
 Public reads may work without a token, exactly as the REST API allows.
 
-Verify a connection by hand:
+Verify a connection by hand. A `2026-07-28` client starts with discovery:
+
+```bash
+curl -s http://localhost:8081/mcp \
+  -H 'content-type: application/json' \
+  -H 'accept: application/json, text/event-stream' \
+  -H 'Mcp-Protocol-Version: 2026-07-28' \
+  -H 'Mcp-Method: server/discover' \
+  -d '{"jsonrpc":"2.0","id":1,"method":"server/discover","params":{"_meta":{
+        "io.modelcontextprotocol/protocolVersion":"2026-07-28",
+        "io.modelcontextprotocol/clientCapabilities":{},
+        "io.modelcontextprotocol/clientInfo":{"name":"curl","version":"1"}}}}'
+```
+
+```json
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "result": {
+    "resultType": "complete",
+    "_meta": {
+      "io.modelcontextprotocol/serverInfo": { "name": "memos", "version": "26.12.2-dev.…" }
+    },
+    "ttlMs": 86400000,
+    "cacheScope": "public",
+    "supportedVersions": ["2026-07-28", "2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"],
+    "capabilities": { "tools": {} }
+  }
+}
+```
+
+An older client can still use the legacy handshake:
 
 ```bash
 curl -s http://localhost:8081/mcp \
