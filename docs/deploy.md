@@ -150,6 +150,30 @@ account archive with one 5 MB attachment fell from 5.25 MB to 250 KB with
 `attachments=0`. Real notes compress less than repeated synthetic text, and
 already-compressed media does not compress at all.
 
+## Search index
+
+On SQLite, `content.contains(...)` filters and memo search use an FTS5 trigram
+index (`memo_fts`) instead of scanning every row. The index stores Unicode-folded
+text, and triggers keep it in step with inserts, content updates and deletes, so
+there is no separate reindex step after an edit.
+
+The index table and triggers are created by the `26.12` migration. A database
+that predates it, or one restored from an older backup, has its rows indexed on
+the next startup; the server logs `memo search index built` with the row count
+and elapsed time. A crash during the build leaves the old marker in place, so
+the next startup rebuilds it. The index lives in `memos_prod.db` and is included
+in a normal backup.
+
+Terms shorter than three characters and terms containing a NUL keep the
+fold-and-scan path, because a trigram index cannot answer them. MySQL and
+PostgreSQL also keep the scan path; the result set is the same on every driver.
+See [Filter expressions](usage/filter-expressions.md#text) for the query
+semantics.
+
+No setting enables or disables the index. On a large archive, plan the first
+startup after the upgrade as a maintenance task: the build holds the startup
+while it scans the memo table, and the log line confirms when it is done.
+
 ## Reverse proxy
 
 Terminate TLS at the proxy and forward to the port Seshat listens on. Keep the

@@ -6,12 +6,14 @@ the fork's own surface; the engine, API and data format stay compatible with
 Memos.
 
 New here? Start with the [README](../README.md) and the five-minute
-[quick start](../README.md#quick-start).
+[quick start](../README.md#quick-start). If you are deciding whether to move
+from Memos, read [How Seshat compares to Memos](seshat-vs-memos.md) first.
 
 ## Guides
 
 | Guide | Read it when |
 | --- | --- |
+| [Seshat vs Memos](seshat-vs-memos.md) | You want the fork's additions and compatibility caveats at a glance |
 | [Deploy](deploy.md) | You are installing, configuring, backing up or upgrading an instance |
 | [API](api.md) | You are calling the HTTP API, writing a script, or creating a token |
 | [Filter expressions](usage/filter-expressions.md) | You are writing a search expression or a saved view |
