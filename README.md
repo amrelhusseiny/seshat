@@ -25,7 +25,8 @@ Seshat keeps the Memos engine and data model and adds a layer on top of it:
 | --- | --- | --- |
 | Notes | Memos on a timeline | Memos, plus tasks and calendar events stored as ordinary memos |
 | Search | Memo search and filter expressions | One phrase, regex and expression search across memos, tasks and events, sortable by creation or last update |
-| Derived memory | Not part of the core product | A separate, auditable memory database with review, dreaming, provenance and export |
+| Derived memory | Not part of the core product | A separate, auditable memory database with review, provenance and export |
+| Dreaming | Not part of Memos | A scheduled reflection pass that proposes corrections, merges and missing connections for your approval |
 | Themes | Upstream Light and Dark | Paper Terminal design with Seshat, Seshat Dark and Paper palettes |
 | Storage | Plain SQLite rows | Optional zstd compression at rest, an FTS5 search index and timeline indexes |
 | Paging | Offset pages | Keyset pages for the memo timeline, with older offset tokens still accepted |
@@ -116,6 +117,13 @@ Everything the model writes waits for you:
 | Per-memo controls | Export and import |
 | --- | --- |
 | ![Memory settings for a single memo: include in memory and allow dreaming](docs/assets/screenshots/memo-memory-controls.png) | ![Portable memory bundle with restore modes](docs/assets/screenshots/memory-portability.png) |
+
+Dreaming is deliberately a review, not an edit. Seshat's version is inspired by
+Anthropic's description of *dreaming* in
+[The components of agent memory](https://www.anthropic.com/research/components-of-agent-memory):
+an offline pass that revisits what an agent has written down, reconciles it and
+proposes a cleaner memory. In Seshat the pass follows the schedule you set in
+**Memory → Settings**, and every result waits for your approval.
 
 Memory runs without a model provider, but semantic retrieval and extraction
 need one. Until the owner enables a provider, search is keyword-only and

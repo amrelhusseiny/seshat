@@ -17,7 +17,8 @@ compatibility, but the interface does not expose them.
 | --- | --- | --- |
 | Notes | Memos on a timeline | Memos on a timeline, plus tasks and calendar events stored as memos |
 | Search | Memo search and filter expressions | One phrase, regex and expression search across memos, tasks and events, sortable by creation or last update |
-| Derived memory | Not part of the core product | A separate, auditable memory database with review, dreaming, provenance and export |
+| Derived memory | Not part of the core product | A separate, auditable memory database with review, provenance and export |
+| Dreaming | Not part of Memos | A scheduled reflection pass that proposes corrections, merges and missing connections for approval |
 | Themes | Upstream Light and Dark palettes | Paper Terminal design with Seshat, Seshat Dark and Paper palettes |
 | Storage | Plain SQLite rows | Optional zstd compression at rest, an FTS5 search index and timeline indexes |
 | Paging | Offset pages | Keyset pages for the memo timeline, with older offset tokens still accepted |
@@ -88,6 +89,13 @@ propose derived facts, preferences and connections.
   keyword-only mode when no embedding provider is configured.
 - **Export & Import** writes a portable bundle of the derived layer. The account
   export carries it beside the canonical records.
+
+Dreaming is a review pass, not an edit. It is inspired by Anthropic's description
+of *dreaming* in
+[The components of agent memory](https://www.anthropic.com/research/components-of-agent-memory):
+an offline pass that revisits what an agent has written down, reconciles it and
+proposes a cleaner memory. Seshat runs the pass on your schedule and waits for
+your approval before changing anything.
 
 Memory is also available over the API and MCP with its own scopes, so a token
 can read memories without being able to write them. Read the
