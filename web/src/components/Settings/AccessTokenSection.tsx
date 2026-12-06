@@ -20,7 +20,7 @@ const EXPIRING_SOON_MS = 30 * 24 * 60 * 60 * 1000;
 
 const ApiUsageExample = () => {
   const t = useTranslate();
-  const example = `curl ${window.location.origin}/api/memos \\\n  -H "Authorization: Bearer memos_pat_..."`;
+  const example = `curl ${window.location.origin}/api/memos \\\n  -H "Authorization: Bearer memos_pat_..."`; // gitleaks:allow
 
   const handleCopy = () => {
     copy(example);

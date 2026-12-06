@@ -103,7 +103,7 @@ func TestSanitizeCoversKeysTokensAndAssignments(t *testing.T) {
 func TestSanitizeJWTAndPEM(t *testing.T) {
 	t.Parallel()
 	s := New()
-	jwt := "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0.dozjgNryP4J3jVmNHl0w5N_XgL0n3I9PlFUP0THsR8U"
+	jwt := "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0.dozjgNryP4J3jVmNHl0w5N_XgL0n3I9PlFUP0THsR8U" // gitleaks:allow
 	result := s.Sanitize("Use " + jwt + " now")
 	if result.Text != "Use [JWT] now" {
 		t.Fatalf("JWT sanitized to %q", result.Text)

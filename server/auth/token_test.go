@@ -172,22 +172,22 @@ func TestGeneratePersonalAccessToken(t *testing.T) {
 
 func TestHashPersonalAccessToken(t *testing.T) {
 	t.Run("generates SHA-256 hash", func(t *testing.T) {
-		token := "memos_pat_abc123"
+		token := "memos_pat_abc123" // gitleaks:allow
 		hash := HashPersonalAccessToken(token)
 		assert.NotEmpty(t, hash)
 		assert.Len(t, hash, 64, "SHA-256 hex should be 64 characters")
 	})
 
 	t.Run("same input produces same hash", func(t *testing.T) {
-		token := "memos_pat_abc123"
+		token := "memos_pat_abc123" // gitleaks:allow
 		hash1 := HashPersonalAccessToken(token)
 		hash2 := HashPersonalAccessToken(token)
 		assert.Equal(t, hash1, hash2)
 	})
 
 	t.Run("different inputs produce different hashes", func(t *testing.T) {
-		token1 := "memos_pat_abc123"
-		token2 := "memos_pat_xyz789"
+		token1 := "memos_pat_abc123" // gitleaks:allow
+		token2 := "memos_pat_xyz789" // gitleaks:allow
 		hash1 := HashPersonalAccessToken(token1)
 		hash2 := HashPersonalAccessToken(token2)
 		assert.NotEqual(t, hash1, hash2)

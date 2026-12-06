@@ -11,8 +11,21 @@ coverage.out
 dist/
 
 # Local development files
-# Credential key file created beside a local memory database.
+# Databases, credential key files and local certificate material. A data
+# directory holds the owner's memos, attachments and settings, so it must not
+# be committed by accident.
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
 *.db.key
+*.pem
+*.key
+*.p12
+*.pfx
+/.devdata/
+/.seshat/
 .env
 .env.*
 !.env.example
