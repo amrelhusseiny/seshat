@@ -143,19 +143,18 @@ func TestBuildAPIRequestPresentsResolvedClientAddressAsPeer(t *testing.T) {
 
 func TestBuildAPIRequestOmitsOptionalOverriddenBody(t *testing.T) {
 	operation := &openAPIOperation{
-		OperationID: "SpaceService_AcceptSpaceInvitation",
+		OperationID: "MemoryService_ReviewMemory",
 		Method:      "POST",
-		Path:        "/api/spaces/{space}/invitations/{invitation}:accept",
+		Path:        "/api/memory/memories/{uid}:review",
 		Parameters: []openAPIParameter{
-			{Name: "space", In: "path", Required: true},
-			{Name: "invitation", In: "path", Required: true},
+			{Name: "uid", In: "path", Required: true},
 		},
 		RequestBody: &openAPIRequestBody{Required: true},
 	}
 
-	req, err := buildAPIRequest(context.Background(), operation, map[string]any{"space": "team", "invitation": "sam"}, "")
+	req, err := buildAPIRequest(context.Background(), operation, map[string]any{"uid": "memory-1"}, "")
 	require.NoError(t, err)
-	require.Equal(t, "/api/spaces/team/invitations/sam:accept", req.URL.Path)
+	require.Equal(t, "/api/memory/memories/memory-1:review", req.URL.Path)
 	body, err := io.ReadAll(req.Body)
 	require.NoError(t, err)
 	require.JSONEq(t, `{}`, string(body))

@@ -35,7 +35,7 @@ Seshat keeps the Memos engine and data model and adds a layer on top of it:
 | Limits | A built-in memo-size cap | No built-in memo-size cap; only the upload cap remains, and the owner may still set a content limit |
 | Export and import | Whole account archive | Whole account or a selected subset, optional attachment bytes, optional memory vectors and a portable memory bundle |
 | API | Memos, attachments, spaces and users over REST, Connect and gRPC | The same canonical API plus tasks, calendar and memory services |
-| MCP | Not exposed by the core app | `/mcp` with 73 tools, including 29 memory and dream tools and scoped memory tokens |
+| MCP | Not exposed by the core app | `/mcp` with 57 tools, including 29 memory and dream tools; five core tools stay loaded and the rest use client-side tool search |
 | Themes | Upstream Light and Dark | Paper Terminal design with Seshat, Seshat Dark and Paper palettes |
 | Interface | A conventional sidebar | A folding icon rail, Edit and Focus Mode on each memo card, a full-screen Mermaid viewer, and task and calendar sidebars |
 
