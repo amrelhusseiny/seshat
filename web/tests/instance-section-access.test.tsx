@@ -20,17 +20,10 @@ const instance = vi.hoisted(() => ({
   fetchSetting: vi.fn(),
   updateSetting: vi.fn(),
 }));
-const listIdentityProviders = vi.hoisted(() => vi.fn());
 const configuration = vi.hoisted(() => ({ status: undefined as ConfigurationStatus | undefined }));
 
 vi.mock("@/contexts/InstanceContext", () => ({
   useInstance: () => instance,
-}));
-
-vi.mock("@/connect", () => ({
-  identityProviderServiceClient: {
-    listIdentityProviders,
-  },
 }));
 
 vi.mock("@/hooks/useConfigurationQueries", async (importOriginal) => {
@@ -51,7 +44,6 @@ vi.mock("@/utils/i18n", () => ({
 describe("<InstanceSection> access setting", () => {
   beforeEach(() => {
     instance.accessSetting.accessMode = InstanceAccessMode.PRIVATE;
-    listIdentityProviders.mockResolvedValue({ identityProviders: [] });
     instance.fetchSetting.mockReset().mockResolvedValue(undefined);
     instance.updateSetting.mockReset().mockResolvedValue(undefined);
     configuration.status = undefined;
@@ -101,13 +93,12 @@ describe("<InstanceSection> access setting", () => {
     render(<InstanceSection />);
 
     const checkboxes = screen.getAllByRole("checkbox");
+    expect(checkboxes).toHaveLength(1);
     expect(checkboxes[0]).not.toHaveAttribute("aria-disabled");
-    // Base UI checkboxes are spans that report being disabled through ARIA.
-    expect(checkboxes[1]).toHaveAttribute("aria-disabled", "true");
     expect(screen.getByRole("button", { name: "common.edit" })).toBeDisabled();
     expect(screen.getByPlaceholderText("setting.system.additional-style-placeholder")).not.toBeDisabled();
     expect(screen.getByPlaceholderText("setting.system.additional-script-placeholder")).toBeDisabled();
-    // Basic, access, and custom code each have a managed field, so each names the file.
-    expect(screen.getAllByText("instance.json")).toHaveLength(3);
+    // Basic and custom code each have a managed field, so each names the file.
+    expect(screen.getAllByText("instance.json")).toHaveLength(2);
   });
 });

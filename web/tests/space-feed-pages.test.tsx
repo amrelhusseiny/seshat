@@ -35,15 +35,14 @@ vi.mock("@/hooks", () => ({
   },
   useMemoSorting: () => ({ listSort: undefined, orderBy: "create_time desc" }),
 }));
-vi.mock("@/hooks/useCurrentUser", () => ({ default: () => ({ name: "users/test" }) }));
 vi.mock("@/utils/i18n", () => ({ useTranslate: () => (key: string) => key }));
 
 describe("Archived feed", () => {
-  it("stays limited to the signed-in creator and does not inherit Space", () => {
+  it("reads the notebook archive without a creator or Space scope", () => {
     render(<Archived />);
     expect(state.listProps).not.toHaveProperty("contextFilter");
-    expect(state.filterOptions).toMatchObject({ creatorName: "users/test" });
-    expect(state.memoViewProps).toMatchObject({ showSpace: true });
+    expect(state.filterOptions).not.toHaveProperty("creatorName");
+    expect(state.memoViewProps).not.toHaveProperty("showSpace");
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("common.archived");
   });
 });

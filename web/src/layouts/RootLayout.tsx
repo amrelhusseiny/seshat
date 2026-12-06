@@ -15,7 +15,6 @@ import { AppSidebarProvider } from "@/contexts/AppSidebarContext";
 import { GlobalMemoEditorProvider } from "@/contexts/GlobalMemoEditorContext";
 import { useInstance } from "@/contexts/InstanceContext";
 import { MemoFilterProvider, useMemoFilterContext } from "@/contexts/MemoFilterContext";
-import { SpaceProvider } from "@/contexts/SpaceContext";
 import useCurrentUser from "@/hooks/useCurrentUser";
 import useMediaQuery from "@/hooks/useMediaQuery";
 import { DEPLOY_DOCUMENTATION_URL } from "@/lib/constants";
@@ -134,15 +133,13 @@ const RootLayoutContent = () => {
 };
 
 const RootLayout = () => (
-  <SpaceProvider>
-    <MemoFilterProvider>
-      <AppSidebarProvider>
-        <GlobalMemoEditorProvider>
-          <RootLayoutContent />
-        </GlobalMemoEditorProvider>
-      </AppSidebarProvider>
-    </MemoFilterProvider>
-  </SpaceProvider>
+  <MemoFilterProvider>
+    <AppSidebarProvider>
+      <GlobalMemoEditorProvider>
+        <RootLayoutContent />
+      </GlobalMemoEditorProvider>
+    </AppSidebarProvider>
+  </MemoFilterProvider>
 );
 
 export default RootLayout;

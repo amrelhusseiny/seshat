@@ -2,13 +2,12 @@ import { Button, Tooltip } from "@usememos/ui";
 import { CircleAlertIcon, Undo2Icon } from "lucide-react";
 import { type FC, useId } from "react";
 import { cn } from "@/lib/utils";
-import { type Location, Visibility } from "@/types/proto/api/memo_service_pb";
+import type { Location } from "@/types/proto/api/memo_service_pb";
 import { useTranslate } from "@/utils/i18n";
 import { primaryModifierGlyph } from "@/utils/platform";
 import { validationService } from "../services";
 import { useEditorContext, useEditorSelector } from "../state";
 import type { EditorToolbarProps } from "../types";
-import AudienceMenu from "./AudienceMenu";
 import InsertMenu from "./InsertMenu";
 
 /** The auto-save status as a key under `editor.`; idle never renders. */
@@ -23,9 +22,6 @@ export const EditorToolbar: FC<EditorToolbarProps> = ({
   onCancel,
   memoName,
   parentMemoName,
-  space,
-  canChooseSpace,
-  defaultVisibility,
   onAudioRecorderClick,
   viewToggles,
   sourceMode,
@@ -46,7 +42,6 @@ export const EditorToolbar: FC<EditorToolbarProps> = ({
   const drawingSaveError = useEditorSelector((s) => s.drawingSaveError);
   const isUploading = useEditorSelector((s) => s.ui.isLoading.uploading);
   const location = useEditorSelector((s) => s.metadata.location);
-  const visibility = useEditorSelector((s) => s.metadata.visibility);
   const blockedMessage =
     valid || isSaving
       ? undefined
@@ -61,22 +56,6 @@ export const EditorToolbar: FC<EditorToolbarProps> = ({
 
   const handleLocationChange = (next?: Location) => {
     dispatch(actions.setMetadata({ location: next }));
-  };
-
-  const handleVisibilityChange = (next: Visibility) => {
-    dispatch(actions.setMetadata({ visibility: next }));
-  };
-
-  const handleSpaceChange = (next?: string) => {
-    // A new memo placed in a Space is shared with its members, unless its audience was
-    // already changed; an existing memo is moved without touching its audience. Leaving
-    // the Space takes the Space audience with it: back to the author's default for a new
-    // memo, and to the narrowest audience for an existing one.
-    const unplacedVisibility = memoName ? Visibility.PRIVATE : (defaultVisibility ?? Visibility.PRIVATE);
-    let nextVisibility: Visibility | undefined;
-    if (!next && visibility === Visibility.SPACE) nextVisibility = unplacedVisibility;
-    if (next && !memoName && visibility === unplacedVisibility) nextVisibility = Visibility.SPACE;
-    dispatch(actions.setMetadata({ space: next, ...(nextVisibility === undefined ? {} : { visibility: nextVisibility }) }));
   };
 
   const blockedReasonId = useId();
@@ -128,13 +107,6 @@ export const EditorToolbar: FC<EditorToolbarProps> = ({
           onInsertImages={onInsertImages}
           onDrawingClick={onDrawingClick}
           onInsertMarkdown={onInsertMarkdown}
-        />
-        <AudienceMenu
-          value={visibility}
-          space={space}
-          onChange={handleVisibilityChange}
-          onSpaceChange={canChooseSpace ? handleSpaceChange : undefined}
-          disabled={isSaving}
         />
       </div>
 

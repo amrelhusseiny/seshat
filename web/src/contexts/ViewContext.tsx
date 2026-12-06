@@ -106,7 +106,7 @@ export function TimelineViewProvider({ children }: { children: ReactNode }) {
   const { pathname } = useLocation();
   const route = resolveCollectionRoute(pathname);
   const collectionPath = route.pathname.toLowerCase();
-  const enabled = route.isCollection && (collectionPath === ROUTES.HOME || collectionPath === ROUTES.EXPLORE);
+  const enabled = route.isCollection && collectionPath === ROUTES.HOME;
   return <ViewProvider enabled={enabled}>{children}</ViewProvider>;
 }
 

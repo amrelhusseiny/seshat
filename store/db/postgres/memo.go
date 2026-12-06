@@ -179,6 +179,26 @@ func postgresMemoFindWhere(ctx context.Context, find *store.FindMemo) ([]string,
 			WHERE comment_relation.memo_id = memo.id AND comment_relation.type = 'COMMENT'
 		)`)
 	}
+	if find.CursorID != nil && !find.OrderByPinned {
+		column, cursorTs := "memo.created_ts", find.CursorCreatedTs
+		if find.OrderByUpdatedTs {
+			column, cursorTs = "memo.updated_ts", find.CursorUpdatedTs
+		}
+		if cursorTs == nil {
+			return nil, nil, errors.New("keyset cursor is missing its timestamp")
+		}
+		// The order is time {ASC|DESC}, id DESC, so a page starts after the
+		// cursor time, or at the same time with a smaller id.
+		comparison := "<"
+		if find.OrderByTimeAsc {
+			comparison = ">"
+		}
+		tsHolder := placeholder(len(args) + 1)
+		tsEqualHolder := placeholder(len(args) + 2)
+		idHolder := placeholder(len(args) + 3)
+		args = append(args, *cursorTs, *cursorTs, *find.CursorID)
+		where = append(where, fmt.Sprintf("(%s %s %s OR (%s = %s AND memo.id < %s))", column, comparison, tsHolder, column, tsEqualHolder, idHolder))
+	}
 	return where, args, nil
 }
 

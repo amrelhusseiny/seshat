@@ -1232,7 +1232,8 @@ func TestThumbnailFailureMarkerOnlyForUnsupportedImages(t *testing.T) {
 	stored, err := svc.Store.GetAttachment(ctx, &store.FindAttachment{UID: &uid})
 	require.NoError(t, err)
 	require.Equal(t, storepb.AttachmentStorageType_LOCAL, stored.StorageType)
-	localPath := fs.resolveLocalPath(stored.Reference)
+	localPath, err := fs.resolveLocalPath(stored.Reference)
+	require.NoError(t, err)
 	require.NoError(t, os.Rename(localPath, localPath+".away"))
 
 	e := http.NewServeMux()
@@ -1271,7 +1272,9 @@ func TestServeAttachmentFile_MissingLocalFileIsAJSONError(t *testing.T) {
 	require.Equal(t, http.StatusOK, rec.Code)
 	require.Equal(t, "application/pdf", rec.Header().Get("Content-Type"))
 
-	require.NoError(t, os.Remove(fs.resolveLocalPath(stored.Reference)))
+	resolvedPath, err := fs.resolveLocalPath(stored.Reference)
+	require.NoError(t, err)
+	require.NoError(t, os.Remove(resolvedPath))
 	rec = httptest.NewRecorder()
 	e.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, fmt.Sprintf("/file/%s/report.pdf", attachment.Name), nil))
 	require.Equal(t, http.StatusNotFound, rec.Code)
@@ -1320,7 +1323,8 @@ func TestServeAttachmentFile_LocalIndexHTML(t *testing.T) {
 	uid := strings.TrimPrefix(htmlAttachment.Name, "attachments/")
 	stored, err := svc.Store.GetAttachment(ctx, &store.FindAttachment{UID: &uid})
 	require.NoError(t, err)
-	localPath := fs.resolveLocalPath(stored.Reference)
+	localPath, err := fs.resolveLocalPath(stored.Reference)
+	require.NoError(t, err)
 	require.NoError(t, os.Remove(localPath))
 	require.NoError(t, os.Mkdir(localPath, 0o755))
 
@@ -1329,4 +1333,20 @@ func TestServeAttachmentFile_LocalIndexHTML(t *testing.T) {
 	require.Equal(t, http.StatusNotFound, dirRec.Code)
 	require.Equal(t, "application/json", dirRec.Header().Get("Content-Type"))
 	require.JSONEq(t, `{"message":"attachment file not found"}`, dirRec.Body.String())
+}
+
+func TestResolveLocalPathRejectsTraversal(t *testing.T) {
+	svc := &FileServerService{Profile: &profile.Profile{Data: filepath.Join(t.TempDir(), "data")}}
+
+	inside, err := svc.resolveLocalPath("assets/2026/photo.png")
+	require.NoError(t, err)
+	require.Equal(t, filepath.Join(svc.Profile.Data, "assets", "2026", "photo.png"), inside)
+
+	_, err = svc.resolveLocalPath("../../etc/passwd")
+	require.Error(t, err)
+
+	// Absolute references are an administrator-configured storage template.
+	outside, err := svc.resolveLocalPath("/mnt/attachments/photo.png")
+	require.NoError(t, err)
+	require.Equal(t, "/mnt/attachments/photo.png", outside)
 }

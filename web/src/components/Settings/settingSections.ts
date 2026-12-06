@@ -1,20 +1,15 @@
 import {
   ArrowLeftRightIcon,
-  AstroidIcon,
   BarChart3Icon,
   CogIcon,
   DatabaseIcon,
   FileCogIcon,
-  GaugeIcon,
-  KeyIcon,
   KeyRoundIcon,
   type LucideIcon,
-  MailIcon,
   Settings2Icon,
   SquarePenIcon,
   TagsIcon,
   UserIcon,
-  UsersIcon,
   WebhookIcon,
 } from "lucide-react";
 import { InstanceSetting_Key } from "@/types/proto/api/instance_service_pb";
@@ -22,17 +17,12 @@ import { InstanceSetting_Key } from "@/types/proto/api/instance_service_pb";
 export type SettingSectionKey =
   | "my-account"
   | "memo-export"
-  | "spaces"
   | "access-token"
   | "preference"
   | "editor"
   | "webhook"
-  | "member"
   | "system"
   | "storage"
-  | "usage-limits"
-  | "notification"
-  | "sso"
   | "tags"
   | "resource-stats"
   | "configuration";
@@ -53,12 +43,6 @@ export const SETTINGS_SECTIONS: SettingSectionDefinition[] = [
     scope: "basic",
     labelKey: "setting.my-account.label",
     icon: UserIcon,
-  },
-  {
-    key: "spaces",
-    scope: "basic",
-    labelKey: "setting.spaces.label",
-    icon: AstroidIcon,
   },
   {
     key: "access-token",
@@ -85,12 +69,6 @@ export const SETTINGS_SECTIONS: SettingSectionDefinition[] = [
     icon: WebhookIcon,
   },
   {
-    key: "member",
-    scope: "admin",
-    labelKey: "setting.member.label",
-    icon: UsersIcon,
-  },
-  {
     key: "system",
     scope: "admin",
     labelKey: "setting.system.label",
@@ -114,25 +92,6 @@ export const SETTINGS_SECTIONS: SettingSectionDefinition[] = [
     labelKey: "setting.storage.label",
     icon: DatabaseIcon,
     preloadSettingKeys: [InstanceSetting_Key.STORAGE],
-  },
-  {
-    key: "usage-limits",
-    scope: "admin",
-    labelKey: "setting.usage-limits.label",
-    icon: GaugeIcon,
-  },
-  {
-    key: "notification",
-    scope: "admin",
-    labelKey: "setting.notification.label",
-    icon: MailIcon,
-    preloadSettingKeys: [InstanceSetting_Key.NOTIFICATION],
-  },
-  {
-    key: "sso",
-    scope: "admin",
-    labelKey: "setting.sso.label",
-    icon: KeyIcon,
   },
   {
     key: "resource-stats",

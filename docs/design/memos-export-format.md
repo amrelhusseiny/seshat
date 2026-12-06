@@ -8,7 +8,7 @@ Existing domain language: [Memos context](../../CONTEXT.md)
 
 Related: [Multi-Spaces Design](multi-spaces.md)
 
-Normative schemas: [`memo-export/1.0/manifest.schema.json`](memo-export/1.0/manifest.schema.json), [`memo-export/1.0/memo.schema.json`](memo-export/1.0/memo.schema.json)
+Normative schemas: [`memo-export/1.2/manifest.schema.json`](memo-export/1.2/manifest.schema.json), [`memo-export/1.0/memo.schema.json`](memo-export/1.0/memo.schema.json)
 
 CI coverage as of 2026-11-24: the [reader tests](../../core/memoexport/memoexport_test.go) read the golden archives and the
 [import tests](../../server/api/test/memo_export_test.go) import both 1.0 fixtures. Direct validation of those fixtures against
@@ -121,8 +121,9 @@ Readers ignore unknown members in any object. This is what lets a minor version 
 | `formatVersion` | yes | `MAJOR.MINOR`. See versioning. |
 | `generator` | yes | The software that wrote the archive. Diagnostic only. |
 | `exportTime` | yes | When the archive was written. |
-| `scope.kind` | yes | `USER` in 1.0. Reserved for later minors: `INSTANCE`, `SPACE`, `SELECTION`. |
-| `scope.user` | when kind is `USER` | The user whose memos the archive holds. |
+| `scope.kind` | yes | `USER` for a whole account, `SELECTION` for a filtered subset. `INSTANCE` and `SPACE` remain reserved for later minors. |
+| `scope.user` | when kind is `USER` or `SELECTION` | The user whose memos the archive holds. |
+| `scope.selection` | when kind is `SELECTION` | Optional `filter` expression and the number of `memos` selected. Informational; the memo records are the authority. |
 | `counts` | no | Number of memo records and attachment entries. Lets readers detect truncation and report progress. |
 
 The manifest carries no per-memo index. The `memos/` directory is the index, which keeps the manifest constant-size and lets writers and readers stream.
@@ -443,3 +444,65 @@ Why memos now: a task and an event are the user's notes about something they owe
 memo pipeline rather than being forced around it. The memo format above is legible to a person, survives a hand edit,
 keeps the record visible on any Memos instance, and needs no archive extension. The 1.1 layout traded that portability
 for a dedicated schema; the schema bought little, and an upstream import silently dropped the records.
+
+### 2026-12-04 (Unreleased) — smaller archives
+
+The export route accepts `attachments=0` to omit attachment bytes. The archive
+keeps the canonical memo records, their Markdown, the personal task/event
+records and the memory bundle; an attachment entry whose bytes are absent is not
+written at all, and `counts.attachments` reports zero. The result is a valid
+archive for this reader and for upstream Memos, which imports the records and
+has no files to restore. It is the option for text recovery and long-term
+storage when media already lives elsewhere. `attachments` omitted, or any value
+other than `0`, keeps the previous behaviour.
+
+`vectors=1` remains the opt-in for rebuildable memory vectors. The writer now
+uses deflate's best compression level for every entry. That is still the
+standard Deflate method inside a normal ZIP, so no reader changes; it only costs
+some CPU on export.
+
+### 2026-12-04 (Unreleased) — selected archives (format 1.2)
+
+The export route can now write a subset of one account, for "export these
+memos" rather than "export everything". `formatVersion` becomes `1.2`, and the
+manifest gains one optional scope kind:
+
+```json
+"scope": {
+  "kind": "SELECTION",
+  "user": { "username": "steven", "displayName": "Steven" },
+  "selection": { "filter": "\"work\" in tags", "memos": 42 }
+}
+```
+
+The selective transport is the query on `GET /file/users/{username}/export`:
+
+- `ids=<uid>,<uid>` exports exactly those memos. UIDs are deduplicated, and a
+  UID that belongs to another account is ignored rather than resolved, so a
+  caller cannot use an export to read someone else's memo. A present but empty
+  `ids` is a `400`, because silently exporting the whole account is the
+  dangerous reading of an empty selection.
+- `filter=<expression>` exports the user's memos that match the same filter
+  language as the memo list, for example `"work" in tags`,
+  `content.contains("release")`, or `space == "spaces/team"`. An invalid
+  expression is a `400` before the download starts.
+- Both may be present; they are combined as an intersection.
+
+The layout is unchanged: `manifest.json`, `memos/`, and `attachments/`. A
+selection carries no memory bundle, because the bundle is derived from every
+memo and would contradict the selection while making a small archive large
+again; memory is rebuildable from the selected memos. `counts.memos`,
+`counts.attachments`, and `scope.selection.memos` describe exactly what the
+archive holds.
+
+The addition is minor. A 1.1 reader ignores `scope.selection`, sees ordinary
+memo records, and imports them into the user's account; the only difference is
+that the archive is partial. A 1.2 reader imports a 1.1 or 1.0 archive with no
+selection member unchanged. Normative schemas live in
+[`memo-export/1.2/`](memo-export/1.2/manifest.schema.json).
+
+Why filter by the memo-list language instead of a new query dialect: the list,
+search, tag tree, and export then agree on what a tag, Space, or content match
+means, and a client can reuse the expression it already builds. Why keep the
+canonical layout: a selected archive must still import into an upstream Memos
+instance, which knows nothing about a selection manifest.

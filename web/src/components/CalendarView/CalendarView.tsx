@@ -7,13 +7,11 @@ import MemoListError from "@/components/PagedMemoList/MemoListError";
 import { useAuth } from "@/contexts/AuthContext";
 import { useInstance } from "@/contexts/InstanceContext";
 import { MentionResolutionProvider } from "@/contexts/MentionResolutionContext";
-import { useSpaceContext } from "@/contexts/SpaceContext";
 import useCurrentUser from "@/hooks/useCurrentUser";
 import { useFilteredMemoStats } from "@/hooks/useFilteredMemoStats";
 import useMediaQuery from "@/hooks/useMediaQuery";
 import { useMemoFilters } from "@/hooks/useMemoFilters";
 import { formatDayLabel, formatMonthLabel, getToday } from "@/lib/calendar-utils";
-import { combineCELFilters } from "@/lib/cel-filter";
 import { isMemoBlurred } from "@/lib/tag";
 import { collectionPathForLocation } from "@/router/routes";
 import type { Memo } from "@/types/proto/api/memo_service_pb";
@@ -63,15 +61,14 @@ export const CalendarView = ({ month, date }: CalendarViewProps) => {
   const xl = useMediaQuery("xl");
   const { userTagsSetting, isInitialized: authInitialized, isUserSettingsInitialized } = useAuth();
   const { isInitialized: instanceInitialized } = useInstance();
-  const { memoFilter: contextFilter, creatorUsername } = useSpaceContext();
 
   // The sidebar's view and tag filters narrow the month exactly as they narrow Home. They are
   // not echoed as chips here: the sidebar already shows them checked and clears them on a
   // second click, and search hands off to Home, so nothing can be active without a sidebar row.
   const viewFilter = useMemoFilters({ includeMemoViews: true, includePinned: false });
-  // The scope filter includes both creator and Space, and matches the sidebar statistics.
-  const statsFilter = useMemo(() => combineCELFilters(contextFilter, viewFilter), [contextFilter, viewFilter]);
-  const monthFilter = useMemo(() => combineCELFilters(contextFilter, viewFilter), [contextFilter, viewFilter]);
+  // The sidebar filters match the month statistics and the grid.
+  const statsFilter = viewFilter;
+  const monthFilter = viewFilter;
 
   // Statistics draw counts before the month's memos load, and are the only signal the grid
   // has for days outside the month.
@@ -107,13 +104,10 @@ export const CalendarView = ({ month, date }: CalendarViewProps) => {
 
   // Previews name their author only when the month really has several: one person's avatar on
   // every day says nothing, and on phones it would stand in for the mark that says what a day holds.
-  const authorNames = useMemo(
-    () => (creatorUsername ? NO_NAMES : Array.from(new Set(Object.values(model).flatMap((day) => day.creators)))),
-    [model, creatorUsername],
-  );
+  const authorNames = useMemo(() => Array.from(new Set(Object.values(model).flatMap((day) => day.creators))), [model]);
   const showAuthors = authorNames.length > 1;
 
-  const canCompose = Boolean(user && (!creatorUsername || creatorUsername === user.username));
+  const canCompose = Boolean(user);
   const monthError = error && <MemoListError error={error} onRetry={refetch} />;
   // A month that is loading or failed must not pass for an empty day.
   const list = activeDate && !error && (

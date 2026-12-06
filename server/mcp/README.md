@@ -3,7 +3,8 @@
 This package serves an [OpenAPI](https://www.openapis.org/)-driven
 [Model Context Protocol](https://modelcontextprotocol.io/) (MCP) endpoint at
 `/mcp`. It exposes a curated, memo-focused toolset over the **Streamable HTTP**
-transport using the official `github.com/modelcontextprotocol/go-sdk`.
+transport using the official `github.com/modelcontextprotocol/go-sdk` (v1.9.0,
+which negotiates protocol `2026-07-28`).
 
 The core design principle: **tool calls execute in-process against the existing
 REST API.** The package owns no store or service logic of its own. Each tool is
@@ -109,8 +110,9 @@ response has no JSON body, the fallback is:
 
 ## Endpoint, transport & auth
 
-- **Endpoint:** `POST /mcp` (the SDK may also use `GET`/`DELETE` on the same
-  path for the Streamable HTTP transport).
+- **Endpoint:** `POST /mcp`. This deployment is stateless, so `GET` and `DELETE`
+  return `405`; those methods belong to the legacy stateful transport that
+  `2026-07-28` removed.
 - **Transport:** Streamable HTTP, **stateless**, JSON responses.
 - **Protocol versions:** `2026-07-28` down to `2024-11-05`. Clients on
   `2026-07-28` skip `initialize`, call `server/discover`, carry

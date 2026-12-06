@@ -299,7 +299,7 @@ const Search = () => {
                 <>
                   <div className="flex flex-col">
                     {memoList.map((memo) => (
-                      <MemoView key={memo.name} memo={memo} showCreator showSpace />
+                      <MemoView key={memo.name} memo={memo} />
                     ))}
                   </div>
                   {memos.hasNextPage && (

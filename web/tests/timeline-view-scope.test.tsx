@@ -35,33 +35,25 @@ const settings = () => JSON.parse(screen.getByRole("status").textContent ?? "{}"
 describe("Timeline display settings scope", () => {
   beforeEach(() => localStorage.setItem(storageKey, JSON.stringify(saved)));
 
-  it.each(["/", "/explore", "/?creator=alice", "/spaces/test", "/Spaces/test/"])("applies saved preferences to %s", (path) => {
+  it.each(["/", "/?creator=alice"])("applies saved preferences to %s", (path) => {
     renderRoute(path);
     expect(settings()).toEqual(saved);
   });
 
-  it.each([
-    "/calendar",
-    "/map",
-    "/archived",
-    "/attachments",
-    "/memos/example",
-    "/memos/shares/example",
-    "/spaces/test/calendar",
-    "/spaces/test/map",
-    "/setting",
-    "/views",
-  ])("keeps %s independent of Timeline preferences", (path) => {
-    renderRoute(path);
-    expect(settings()).toEqual(defaults);
-  });
+  it.each(["/calendar", "/map", "/archived", "/attachments", "/memos/example", "/memos/shares/example", "/setting", "/views"])(
+    "keeps %s independent of Timeline preferences",
+    (path) => {
+      renderRoute(path);
+      expect(settings()).toEqual(defaults);
+    },
+  );
 
   it("restores Timeline preferences after visiting another view without overwriting storage", async () => {
-    const router = renderRoute("/spaces/test?creator=alice");
+    const router = renderRoute("/?creator=alice");
     expect(settings()).toEqual(saved);
-    await act(() => router.navigate("/spaces/test/calendar?creator=alice"));
+    await act(() => router.navigate("/calendar?filter=tagSearch%3Awork"));
     expect(settings()).toEqual(defaults);
-    await act(() => router.navigate("/spaces/test?creator=alice"));
+    await act(() => router.navigate("/?creator=alice"));
     expect(settings()).toEqual(saved);
     expect(JSON.parse(localStorage.getItem(storageKey) ?? "{}")).toEqual(saved);
   });

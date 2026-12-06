@@ -4,14 +4,12 @@ import { type ChangeEvent, type FormEvent, type KeyboardEvent, useEffect, useId,
 import { useLocation, useNavigate } from "react-router-dom";
 import { useAppSidebar } from "@/contexts/AppSidebarContext";
 import { getFilterSearch, isSearchFilter, type MemoFilter, useMemoFilterContext } from "@/contexts/MemoFilterContext";
-import { useSpaceContext } from "@/contexts/SpaceContext";
 import useCurrentUser from "@/hooks/useCurrentUser";
 import { useMemoViews } from "@/hooks/useUserQueries";
 import { FILTER_DOCUMENTATION_URL } from "@/lib/constants";
 import { getMemoViewId, isMemoCollectionRoute } from "@/lib/memo-views";
 import { isSearchMode, type SearchMode } from "@/lib/search";
-import { extractSpaceUidFromName, formatSpaceUidForDisplay } from "@/lib/space-display";
-import { getCollectionCreator, ROUTES, resolveCollectionRoute, withCollectionCreator } from "@/router/routes";
+import { ROUTES, withCollectionCreator } from "@/router/routes";
 import { useTranslate } from "@/utils/i18n";
 import { getRouteActionPolicy, getSidebarRouteKind } from "./routes";
 
@@ -99,7 +97,7 @@ export const resolveQuickFindSubmission = (
   return {
     filters,
     destination: routePolicy.searchDestination
-      ? `${routePolicy.searchDestination}${withCollectionCreator(getFilterSearch(filters), routePolicy.searchScope === "route-collection" ? getCollectionCreator(search) : undefined)}`
+      ? `${routePolicy.searchDestination}${withCollectionCreator(getFilterSearch(filters))}`
       : undefined,
   };
 };
@@ -108,8 +106,6 @@ const getScopeLabel = (pathname: string, t: ReturnType<typeof useTranslate>) => 
   const routeKind = getSidebarRouteKind(pathname);
   if (routeKind === "search") return t("search.everything");
   if (routeKind === "archived") return t("common.archived");
-  // A Space's timeline shares Explore's scope but is not the Explore page.
-  if (routeKind === "explore" && !resolveCollectionRoute(pathname).spaceName) return t("common.explore");
   return t("common.memos");
 };
 
@@ -126,7 +122,6 @@ const QuickFindDialog = () => {
   const currentUser = useCurrentUser();
   const { data: memoViews = [] } = useMemoViews(currentUser?.name);
   const { filters, setFilters, setMemoView, memoView } = useMemoFilterContext();
-  const { duplicateSpaceTitles, selectedSpace, selectedSpaceName } = useSpaceContext();
   const { quickFindOpen, setQuickFindOpen } = useAppSidebar();
   const [query, setQuery] = useState("");
   const [mode, setMode] = useState<QuickFindMode>("text");
@@ -138,18 +133,8 @@ const QuickFindDialog = () => {
   const scopeAvailable = mode !== "cel" && !onSearchPage;
   const viewApplies = isMemoCollectionRoute(location.pathname);
   const selectedMemoView = viewApplies ? memoViews.find((item) => getMemoViewId(item.name) === memoView) : undefined;
-  const lensLabel = selectedMemoView?.title || getScopeLabel(location.pathname, t);
-  const selectedSpaceUid = selectedSpaceName ? extractSpaceUidFromName(selectedSpaceName) : "";
-  const selectedSpaceUidDisplay = selectedSpaceName ? formatSpaceUidForDisplay(selectedSpaceName) : "";
-  const showSelectedSpaceUid = selectedSpace ? duplicateSpaceTitles.has(selectedSpace.title) : Boolean(selectedSpaceName);
-  const selectedSpaceLabel = `${selectedSpace?.title || t("space.current")}${
-    showSelectedSpaceUid && selectedSpaceUid ? ` (${selectedSpaceUid})` : ""
-  }`;
-  const compactSelectedSpaceLabel = `${selectedSpace?.title || t("space.current")}${
-    showSelectedSpaceUid && selectedSpaceUidDisplay ? ` (${selectedSpaceUidDisplay})` : ""
-  }`;
-  const scopeLabel = selectedSpaceName ? `${selectedSpaceLabel} · ${lensLabel}` : lensLabel;
-  const compactScopeLabel = selectedSpaceName ? `${compactSelectedSpaceLabel} · ${lensLabel}` : lensLabel;
+  const scopeLabel = selectedMemoView?.title || getScopeLabel(location.pathname, t);
+  const compactScopeLabel = scopeLabel;
   const globalSearch = mode !== "cel" && (onSearchPage || scope === "everything");
 
   useEffect(() => {

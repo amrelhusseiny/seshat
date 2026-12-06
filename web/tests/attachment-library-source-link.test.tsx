@@ -56,7 +56,7 @@ describe("<AttachmentMediaGrid>", () => {
     const onPreview = vi.fn();
 
     render(
-      <MemoryRouter initialEntries={["/spaces/product/attachments?filter=tagSearch%3Awork"]}>
+      <MemoryRouter initialEntries={["/attachments?filter=tagSearch%3Awork"]}>
         <AttachmentMediaGrid groups={groups} creators={new Map([[creator.name, creator]])} onPreview={onPreview} />
         <LocationStateProbe />
       </MemoryRouter>,
@@ -64,7 +64,7 @@ describe("<AttachmentMediaGrid>", () => {
 
     const memoLink = screen.getByRole("link", { name: "attachment-library.labels.memo" });
     expect(memoLink).toHaveAttribute("href", "/memos/source-memo");
-    expect(screen.getByRole("link", { name: "Steven" })).toHaveAttribute("href", "/?creator=steven");
+    expect(screen.getByRole("link", { name: "Steven" })).toHaveAttribute("href", "/");
 
     const fileLink = screen.getByRole("link", { name: "attachment-library.actions.open" });
     expect(fileLink).toHaveAttribute("href", "/file/attachments/photo/photo.jpg");
@@ -72,7 +72,7 @@ describe("<AttachmentMediaGrid>", () => {
 
     fireEvent.click(memoLink);
     expect(onPreview).not.toHaveBeenCalled();
-    expect(screen.getByTestId("location-state")).toHaveTextContent('{"from":"/spaces/product/attachments?filter=tagSearch%3Awork"}');
+    expect(screen.getByTestId("location-state")).toHaveTextContent('{"from":"/attachments?filter=tagSearch%3Awork"}');
   });
 
   it("shows the uploader on document rows", () => {
@@ -92,7 +92,7 @@ describe("<AttachmentMediaGrid>", () => {
       </MemoryRouter>,
     );
 
-    expect(screen.getByRole("link", { name: "steven" })).toHaveAttribute("href", "/?creator=steven");
+    expect(screen.getByRole("link", { name: "steven" })).toHaveAttribute("href", "/");
   });
 
   it("keeps video duration inside the existing play badge", () => {

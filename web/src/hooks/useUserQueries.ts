@@ -1,6 +1,6 @@
 import { create } from "@bufbuild/protobuf";
 import { FieldMaskSchema } from "@bufbuild/protobuf/wkt";
-import { type QueryClient, queryOptions, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { queryOptions, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { userServiceClient } from "@/connect";
 import useCurrentUser from "@/hooks/useCurrentUser";
 import { buildUserSettingName, userNamePrefix } from "@/lib/resource-names";
@@ -10,8 +10,6 @@ import {
   type ListUserStatsRequest,
   ListUserStatsRequestSchema,
   User,
-  UserNotification,
-  UserNotification_Status,
   UserSetting,
   UserSetting_EditorSetting,
   UserSetting_GeneralSetting,
@@ -40,7 +38,6 @@ export const userKeys = {
   usage: (name: string) => [...userKeys.stats(), "usage", name] as const,
   currentUser: () => [...userKeys.all, "current"] as const,
   memoViews: (parent?: string) => [...userKeys.all, "memoViews", parent] as const,
-  notifications: () => [...userKeys.all, "notifications"] as const,
   byNames: (names: string[]) => [...userKeys.all, "byNames", ...[...names].sort()] as const,
   byUsernames: (usernames: string[]) => [...userKeys.all, "byUsernames", ...[...usernames].sort()] as const,
 };
@@ -116,63 +113,6 @@ export function useMemoViews(parent?: string) {
       return memoViews;
     },
     enabled: !!parent,
-  });
-}
-
-export function useNotifications() {
-  const currentUser = useCurrentUser();
-
-  return useQuery({
-    queryKey: userKeys.notifications(),
-    queryFn: async () => {
-      if (!currentUser?.name) {
-        return [];
-      }
-      const { notifications } = await userServiceClient.listUserNotifications({ parent: currentUser.name });
-      return notifications;
-    },
-    enabled: !!currentUser?.name,
-    staleTime: 1000 * 30, // 30 seconds - notifications should update frequently
-  });
-}
-
-const updateCachedNotifications = (queryClient: QueryClient, update: (notifications: UserNotification[]) => UserNotification[]) => {
-  const notifications = queryClient.getQueryData<UserNotification[]>(userKeys.notifications());
-  if (notifications !== undefined) {
-    queryClient.setQueryData<UserNotification[]>(userKeys.notifications(), update(notifications));
-  }
-};
-
-export function useArchiveNotification() {
-  const queryClient = useQueryClient();
-
-  return useMutation({
-    mutationFn: (name: string) =>
-      userServiceClient.updateUserNotification({
-        notification: { name, status: UserNotification_Status.ARCHIVED },
-        updateMask: create(FieldMaskSchema, { paths: ["status"] }),
-      }),
-    onSuccess: (updated) => {
-      updateCachedNotifications(queryClient, (notifications) =>
-        notifications.map((notification) => (notification.name === updated.name ? updated : notification)),
-      );
-      void queryClient.invalidateQueries({ queryKey: userKeys.notifications() });
-    },
-  });
-}
-
-export function useDeleteNotification() {
-  const queryClient = useQueryClient();
-
-  return useMutation({
-    mutationFn: async (name: string) => {
-      await userServiceClient.deleteUserNotification({ name });
-      return name;
-    },
-    onSuccess: (name) => {
-      updateCachedNotifications(queryClient, (notifications) => notifications.filter((notification) => notification.name !== name));
-      void queryClient.invalidateQueries({ queryKey: userKeys.notifications() });
-    },
   });
 }
 

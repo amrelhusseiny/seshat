@@ -2,7 +2,6 @@ package api
 
 import (
 	"context"
-	"log/slog"
 	"net/url"
 	"regexp"
 
@@ -10,7 +9,6 @@ import (
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 
-	coreuser "github.com/usememos/memos/core/user"
 	storepb "github.com/usememos/memos/proto/gen/store"
 	"github.com/usememos/memos/provider/idp"
 	"github.com/usememos/memos/provider/idp/oauth2"
@@ -41,149 +39,10 @@ func (s *APIService) resolveSSOUser(ctx context.Context, currentUser *store.User
 		return s.bindSSOIdentityToUser(ctx, currentUser, provider, externUID)
 	}
 
-	// Miss path: enforce the registration gate before creating anything.
-	instanceGeneralSetting, err := s.Store.GetInstanceGeneralSetting(ctx)
-	if err != nil {
-		return nil, status.Errorf(codes.Internal, "failed to get instance general setting, error: %v", err)
-	}
-	if instanceGeneralSetting.DisallowUserRegistration {
-		return nil, status.Errorf(codes.PermissionDenied, "user registration is not allowed")
-	}
-
-	passwordHash, err := coreuser.RandomPasswordHash()
-	if err != nil {
-		return nil, status.Errorf(codes.Internal, "%v", err)
-	}
-	email := s.resolveSSOEmail(ctx, userInfo.Email, provider, externUID)
-	user, err = s.createSSOUser(ctx, userInfo, email, passwordHash, provider, externUID)
-	if err != nil {
-		return nil, status.Errorf(codes.Internal, "failed to create user, error: %v", err)
-	}
-	return user, nil
-}
-
-// resolveSSOEmail decides which address a newly provisioned SSO user gets. A
-// malformed address, or one another account already holds, yields no address
-// at all: an identity provider's claim is not proof of ownership on this
-// instance, so the new account is never linked to the existing holder. The
-// database index remains the guarantee; a concurrent claim between this check
-// and the insert is handled by createSSOUser.
-func (s *APIService) resolveSSOEmail(ctx context.Context, rawEmail, provider, externUID string) string {
-	email, err := store.NormalizeEmail(rawEmail)
-	if err != nil {
-		slog.Warn("ignoring malformed email from identity provider",
-			slog.String("provider", provider),
-			slog.String("externUID", externUID),
-			slog.String("error", err.Error()))
-		return ""
-	}
-	if email == "" {
-		return ""
-	}
-	holder, err := s.Store.GetUser(ctx, &store.FindUser{Email: &email})
-	if err != nil {
-		slog.Warn("unable to check identity provider email; provisioning without one",
-			slog.String("provider", provider),
-			slog.String("externUID", externUID),
-			slog.String("error", err.Error()))
-		return ""
-	}
-	if holder != nil {
-		slog.Warn("identity provider email already belongs to another account; provisioning without one",
-			slog.String("provider", provider),
-			slog.String("externUID", externUID),
-			slog.String("holder", holder.Username))
-		return ""
-	}
-	return email
-}
-
-// createSSOUser prefers the mapped external identifier as the initial local
-// username when it satisfies the local username rules. A database uniqueness
-// conflict falls back to a generated UUID instead of linking the SSO identity to
-// the existing same-named account. User and identity creation are committed
-// atomically so a concurrent UUID fallback cannot win after another request has
-// claimed the preferred username.
-//
-// tryUsername returns a non-nil user when the identity is resolved (either newly
-// created or reconciled to a concurrent winner) and (nil, nil) when the username
-// is already taken and the caller should retry with a different one.
-func (s *APIService) createSSOUser(
-	ctx context.Context,
-	userInfo *idp.IdentityProviderUserInfo,
-	email string,
-	passwordHash string,
-	provider string,
-	externUID string,
-) (*store.User, error) {
-	tryUsername := func(username string) (*store.User, error) {
-		create := func(email string) (*store.User, error) {
-			return s.Store.CreateUserWithIdentity(ctx, &store.User{
-				Username:     username,
-				Role:         store.RoleUser,
-				Nickname:     userInfo.DisplayName,
-				Email:        email,
-				AvatarURL:    userInfo.AvatarURL,
-				PasswordHash: passwordHash,
-			}, &store.UserIdentity{
-				Provider:  provider,
-				ExternUID: externUID,
-			})
-		}
-		user, err := create(email)
-		if errors.Is(err, store.ErrEmailTaken) {
-			// Another account claimed the address between the pre-check and the
-			// insert. The address is dropped, never the account.
-			slog.Warn("identity provider email was claimed concurrently; provisioning without one",
-				slog.String("provider", provider),
-				slog.String("externUID", externUID))
-			email = ""
-			user, err = create(email)
-		}
-		if err == nil {
-			return user, nil
-		}
-		switch {
-		case errors.Is(err, store.ErrUserIdentityTaken):
-			// A concurrent first login won; reconcile to its user. Supported
-			// databases only report the competing unique-key violation after the
-			// winner commits, so its identity linkage is visible to this read.
-			return s.getLinkedSSOUser(ctx, provider, externUID)
-		case errors.Is(err, store.ErrUsernameTaken):
-			// The username is in use by another account; signal a retry with a
-			// fresh username.
-			return nil, nil
-		default:
-			return nil, err
-		}
-	}
-
-	// Adopt any valid external identifier. Invalid names fall back to an opaque UUID.
-	if err := coreuser.ValidateUsername(userInfo.Identifier); err == nil {
-		user, err := tryUsername(userInfo.Identifier)
-		if err != nil {
-			return nil, err
-		}
-		if user != nil {
-			return user, nil
-		}
-	}
-
-	for range ssoUsernameFallbackAttempts {
-		username, err := deriveSSOUsername()
-		if err != nil {
-			return nil, err
-		}
-		user, err := tryUsername(username)
-		if err != nil {
-			return nil, err
-		}
-		if user != nil {
-			return user, nil
-		}
-	}
-
-	return nil, errors.Errorf("exhausted %d UUID username attempts", ssoUsernameFallbackAttempts)
+	// A single-user notebook has exactly one account, created during setup. An
+	// identity provider can sign that account in once its identity is linked, but
+	// it never provisions another: the miss path has no job here.
+	return nil, status.Error(codes.PermissionDenied, "this is a single-user deployment")
 }
 
 func (s *APIService) resolveSSOIdentity(ctx context.Context, idpName, code, redirectURI, codeVerifier string) (*storepb.IdentityProvider, *idp.IdentityProviderUserInfo, error) {

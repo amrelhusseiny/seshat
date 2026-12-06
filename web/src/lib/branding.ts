@@ -1,7 +1,11 @@
 /** The product's own name; custom instance titles replace it, the engine keeps the protocol's names. */
 export const PRODUCT_NAME = "Seshat";
 
-// The mark reads on light and dark browser chrome, so it needs no colour-scheme variant.
+// The mark is transparent artwork: a dark rendition for dark themes and an inverted
+// light one for light themes. The adaptive SVG favicon carries both inside it.
+export const MARK_LIGHT = "/seshat-mark-light.png?v=seshat";
+export const MARK_DARK = "/seshat-mark-dark.png?v=seshat";
+
 export const DEFAULT_FAVICON = "/favicon.svg?v=seshat";
 
 // Earlier versions persisted /logo.webp when restoring the default profile.

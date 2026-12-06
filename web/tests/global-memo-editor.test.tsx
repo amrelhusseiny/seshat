@@ -14,8 +14,6 @@ const mocks = vi.hoisted(() => ({
   renderEditor: ((_props: MemoEditorDraftProps) => null) as (props: MemoEditorDraftProps) => React.ReactNode,
   setMobileOpen: vi.fn(),
   setQuickFindOpen: vi.fn(),
-  selectedSpaceName: undefined as string | undefined,
-  isSpaceReady: true,
   pathname: "/",
   desktop: true,
 }));
@@ -40,10 +38,6 @@ vi.mock("@/contexts/AppSidebarContext", () => ({
 
 vi.mock("@/contexts/AuthContext", () => ({
   useAuth: () => ({ isUserSettingsInitialized: mocks.isUserSettingsInitialized }),
-}));
-
-vi.mock("@/contexts/SpaceContext", () => ({
-  useSpaceContext: () => ({ selectedSpaceName: mocks.selectedSpaceName, isSpaceReady: mocks.isSpaceReady }),
 }));
 
 vi.mock("@/hooks/useCurrentUser", () => ({
@@ -137,8 +131,6 @@ describe("GlobalMemoEditorProvider", () => {
     mocks.editorProps = undefined;
     mocks.setMobileOpen.mockClear();
     mocks.setQuickFindOpen.mockClear();
-    mocks.selectedSpaceName = undefined;
-    mocks.isSpaceReady = true;
     mocks.pathname = "/";
     mocks.desktop = true;
   });
@@ -162,7 +154,7 @@ describe("GlobalMemoEditorProvider", () => {
     expect(claimFocus()).toBe(false);
   });
 
-  it.each(["mobile", "other route", "navigation", "Space change", "existing focus"])("does not autofocus Home after %s", (scenario) => {
+  it.each(["mobile", "other route", "navigation", "existing focus"])("does not autofocus Home after %s", (scenario) => {
     let claimFocus!: () => boolean;
     const Probe = () => {
       claimFocus = useGlobalMemoEditor().claimHomeAutoFocus;
@@ -172,8 +164,7 @@ describe("GlobalMemoEditorProvider", () => {
     if (scenario === "other route") mocks.pathname = "/explore";
     const { rerender } = renderProvider(<Probe />);
 
-    if (scenario === "navigation") mocks.pathname = "/inbox";
-    if (scenario === "Space change") mocks.selectedSpaceName = "spaces/product";
+    if (scenario === "navigation") mocks.pathname = "/setting";
     if (scenario === "existing focus") screen.getByRole("button", { name: "Another control" }).focus();
     rerender(
       <GlobalMemoEditorProvider>
@@ -181,10 +172,8 @@ describe("GlobalMemoEditorProvider", () => {
       </GlobalMemoEditorProvider>,
     );
 
-    // Returning to the original route, Space, or viewport must not rearm focus.
+    // Returning to the original route or viewport must not rearm focus.
     mocks.pathname = "/";
-    mocks.selectedSpaceName = undefined;
-    mocks.isSpaceReady = true;
     mocks.desktop = true;
     rerender(
       <GlobalMemoEditorProvider>
@@ -205,7 +194,7 @@ describe("GlobalMemoEditorProvider", () => {
     // exits by dismissing this dialog rather than collapsing inline.
     expect(mocks.editorProps).toMatchObject({
       autoFocus: true,
-      draft: { scope: "global", space: undefined },
+      draft: { scope: "global" },
       onFocusModeExit: expect.any(Function),
     });
     await waitFor(() => expect(dialog).toContainElement(document.activeElement as HTMLElement | null));
@@ -304,42 +293,6 @@ describe("GlobalMemoEditorProvider", () => {
     expect(mocks.preload).not.toHaveBeenCalled();
   });
 
-  it("disables new memo while the route Space is unresolved or inaccessible", () => {
-    mocks.pathname = "/spaces/product";
-    mocks.selectedSpaceName = "spaces/product";
-    mocks.isSpaceReady = false;
-    renderProvider(<Trigger />);
-    fireEvent.click(screen.getByRole("button", { name: "Open editor" }));
-    expect(mocks.preload).not.toHaveBeenCalled();
-  });
-
-  it("snapshots the selected Space when opening the composer", async () => {
-    mocks.selectedSpaceName = "spaces/product";
-    await openViaTrigger();
-
-    expect(mocks.editorProps).toMatchObject({
-      draft: { scope: "global", space: "spaces/product" },
-    });
-
-    mocks.selectedSpaceName = "spaces/other";
-    expect(mocks.editorProps).toMatchObject({
-      draft: { scope: "global", space: "spaces/product" },
-    });
-  });
-
-  it.each(["/spaces/product/explore", "/spaces/product/attachments", "/spaces/product/calendar/2026/09"])(
-    "inherits the route Space when composing from %s",
-    async (pathname) => {
-      mocks.pathname = pathname;
-      mocks.selectedSpaceName = "spaces/product";
-      await openViaTrigger();
-
-      expect(mocks.editorProps).toMatchObject({
-        draft: { scope: "global", space: "spaces/product" },
-      });
-    },
-  );
-
   it.each([
     "/?creator=steven",
     "/archived",
@@ -353,12 +306,11 @@ describe("GlobalMemoEditorProvider", () => {
     "/404",
     "/unknown",
   ])("creates an unassigned memo from %s", async (pathname) => {
-    // The URL only carries a Space on collection pages, so the context reports none here.
     mocks.pathname = pathname;
     await openViaTrigger();
 
     expect(mocks.editorProps).toMatchObject({
-      draft: { scope: "global", space: undefined },
+      draft: { scope: "global" },
     });
   });
 });

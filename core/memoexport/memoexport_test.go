@@ -169,6 +169,27 @@ func requireFixtureRoundTrip(t *testing.T, fixture goldenFixture, archive *File)
 	}
 }
 
+func TestSelectionScopeRoundTrip(t *testing.T) {
+	var buffer bytes.Buffer
+	writer := NewWriter(&buffer, fixtureExportTime)
+	require.NoError(t, writer.WriteManifest(&Manifest{
+		Generator:  Generator{Name: "memos", Version: "26.12.0"},
+		ExportTime: "2026-09-16T08:30:00Z",
+		Scope: Scope{
+			Kind:      ScopeKindSelection,
+			User:      &ScopeUser{Username: "steven"},
+			Selection: &ScopeSelection{Filter: `"work" in tags`, Memos: 2},
+		},
+		Counts: &Counts{Memos: 2},
+	}))
+	require.NoError(t, writer.Close())
+
+	archive := readArchive(t, buffer.Bytes())
+	require.Equal(t, ScopeKindSelection, archive.Manifest.Scope.Kind)
+	require.Equal(t, &ScopeSelection{Filter: `"work" in tags`, Memos: 2}, archive.Manifest.Scope.Selection)
+	require.Equal(t, FormatVersion, archive.Manifest.FormatVersion)
+}
+
 func TestRoundTrip(t *testing.T) {
 	fixture := newGoldenFixture()
 	data := writeFixture(t, fixture)

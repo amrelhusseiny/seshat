@@ -1,19 +1,12 @@
 import type { SVGProps } from "react";
+import { MARK_DARK, MARK_LIGHT } from "@/lib/branding";
 import { cn } from "@/lib/utils";
 
-// Seshat is the scribe of the gods: writing, measurement and accounting. Her mark is a
-// seven-pointed star; the green baseline is the scribe's ground line and the brand's accent.
-// Drawn as one solid star so it still reads at favicon size. The public SVGs under `public/`
-// carry the same geometry; tests/seshat-logo.test.tsx keeps the two in step.
-const STAR_POINTS =
-  "16,4.7 17.56,10.36 22.96,8.05 19.51,12.8 24.68,15.58 18.81,15.84 19.86,21.62 16,17.2 12.14,21.62 13.19,15.84 7.32,15.58 12.49,12.8 9.04,8.05 14.44,10.36";
-
-// The tile stays dark in both themes, the way a printed colophon does; the star and the
-// baseline carry the colour. Set the CSS variables to recolour the mark for a custom surface.
-const GROUND = "var(--seshat-mark-ground, #0A0C11)";
-const STAR = "var(--seshat-mark-star, #FFFFFF)";
-const BASELINE = "var(--seshat-mark-baseline, #3DDC97)";
-
+// Seshat is the scribe of the gods: writing, measurement and accounting. The mark is
+// the goddess in profile with her seven-pointed star crown, drawn as a two-tone
+// transparent engraving. It is raster art, so the light and dark renditions are separate
+// files; index.css picks one from the active `data-theme`. The favicon under `public/`
+// embeds the same two renditions and follows the browser's colour scheme.
 type SeshatMarkProps = SVGProps<SVGSVGElement> & {
   size?: number;
   label?: string;
@@ -34,9 +27,8 @@ export function SeshatMark({ size = 32, label, className, ...props }: SeshatMark
       {...props}
     >
       {label ? <title>{label}</title> : null}
-      <rect width="32" height="32" fill={GROUND} />
-      <polygon points={STAR_POINTS} fill={STAR} />
-      <rect x="8" y="25.2" width="16" height="3" fill={BASELINE} />
+      <image href={MARK_LIGHT} width="32" height="32" preserveAspectRatio="xMidYMid meet" className="seshat-mark-on-light" />
+      <image href={MARK_DARK} width="32" height="32" preserveAspectRatio="xMidYMid meet" className="seshat-mark-on-dark" />
     </svg>
   );
 }

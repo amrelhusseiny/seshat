@@ -1,35 +1,27 @@
-import { Badge, Button, buttonClasses, Popover, Tooltip } from "@usememos/ui";
+import { Badge, Button, Tooltip } from "@usememos/ui";
 import { Edit3Icon, Maximize2Icon } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 import RelativeTime from "@/components/RelativeTime";
 import { useNewMemo } from "@/contexts/NewMemoContext";
 import i18n from "@/i18n";
 import { cn } from "@/lib/utils";
-import { getCreatorHomePath } from "@/router/routes";
-import { Visibility } from "@/types/proto/api/memo_service_pb";
+import { ROUTES } from "@/router/routes";
 import type { User } from "@/types/proto/api/user_service_pb";
 import { useTranslate } from "@/utils/i18n";
-import { getVisibilityOption } from "@/utils/memo";
 import MemoActionMenu from "../../MemoActionMenu";
 import UserAvatar from "../../UserAvatar";
-import VisibilityIcon from "../../VisibilityIcon";
 import { MEMO_TIME_CONTROL_CLASSES } from "../constants";
 import { useMemoViewContext, useMemoViewDerived } from "../MemoViewContext";
 import { createMemoNavigationState, isMemoDetailPath } from "../navigation";
 import type { MemoHeaderProps } from "../types";
-import MemoSpaceBadge from "./MemoSpaceBadge";
 
-/** The card's trailing actions are the package's 24px ghost squares (`sm`), whether or not they are package buttons. */
-const MEMO_HEADER_ACTION_CLASSES = buttonClasses({ variant: "ghost", size: "sm", iconOnly: true });
-
-const MemoHeader: React.FC<MemoHeaderProps> = ({ cardRef, timeDisplay = "relative", showCreator, showVisibility, showSpace }) => {
+const MemoHeader: React.FC<MemoHeaderProps> = ({ cardRef, timeDisplay = "relative" }) => {
   const t = useTranslate();
 
-  const { memo, creator, parentPage, isArchived, readonly, isEditing, openEditor } = useMemoViewContext();
+  const { memo, parentPage, isArchived, readonly, isEditing, openEditor } = useMemoViewContext();
   const location = useLocation();
   const { createTime, updateTime, displayTime: memoDisplayTime, isDisplayingUpdatedTime, relativeTimeFormat } = useMemoViewDerived();
   const { newMemoName } = useNewMemo();
-  const visibilityOption = getVisibilityOption(memo.visibility);
 
   const timeValue = isArchived ? (
     memoDisplayTime?.toLocaleString(i18n.language)
@@ -52,13 +44,11 @@ const MemoHeader: React.FC<MemoHeaderProps> = ({ cardRef, timeDisplay = "relativ
         ? `${t("common.last-updated-at")}: ${updateTime.toLocaleString(i18n.language)}`
         : undefined,
   };
-  const spaceMetadata = showSpace && memo.space ? <MemoSpaceBadge spaceName={memo.space} /> : null;
-  const showsCreator = Boolean(showCreator && creator);
   const isNew = memo.name === newMemoName;
 
   // While the card edits in place, the session's timestamp row is the header: the body
-  // hands it the identity (`CreatorDisplay`) to lead with, and the time, visibility and
-  // Space show once, in their editable form. Opening the action menu makes no sense
+  // hands it the identity (`CreatorDisplay`) to lead with, and the time shows once.
+  // Opening the action menu makes no sense
   // mid-edit, and the "new" mark is for finding the memo in the list, not for the person
   // editing it.
   if (isEditing) return null;
@@ -68,9 +58,7 @@ const MemoHeader: React.FC<MemoHeaderProps> = ({ cardRef, timeDisplay = "relativ
     // moves with what the header happens to show.
     <div className="flex h-6 w-full items-center justify-between gap-2">
       <div className="flex min-w-0 flex-1 items-center gap-2">
-        {/* The time stays visible while the creator and Space badge can shrink and truncate. */}
         <div data-slot="memo-header-meta" className="flex min-w-0 items-center gap-1.5 overflow-hidden">
-          {showsCreator && creator && <CreatorDisplay creator={creator} />}
           <TimeDisplay
             displayTime={displayTime}
             timeTooltip={timeTooltip}
@@ -78,7 +66,6 @@ const MemoHeader: React.FC<MemoHeaderProps> = ({ cardRef, timeDisplay = "relativ
             parentPage={parentPage}
             isCurrentPage={isMemoDetailPath(location.pathname, memo.name)}
           />
-          {spaceMetadata}
         </div>
         {isNew && <NewBadge />}
       </div>
@@ -112,26 +99,6 @@ const MemoHeader: React.FC<MemoHeaderProps> = ({ cardRef, timeDisplay = "relativ
           </>
         )}
 
-        {showVisibility && memo.visibility !== Visibility.PRIVATE && (
-          // The audience is information, not an action: a hover card that a click or tap also opens.
-          <Popover.Root>
-            <Popover.Trigger
-              openOnHover
-              delay={300}
-              aria-label={visibilityOption && t(visibilityOption.labelKey)}
-              className={MEMO_HEADER_ACTION_CLASSES}
-            >
-              <VisibilityIcon visibility={memo.visibility} className="text-current" />
-            </Popover.Trigger>
-            {visibilityOption && (
-              <Popover.Popup align="end" variant="list" className="w-56">
-                <Popover.Title>{t(visibilityOption.labelKey)}</Popover.Title>
-                <Popover.Description>{t(visibilityOption.descriptionKey)}</Popover.Description>
-              </Popover.Popup>
-            )}
-          </Popover.Root>
-        )}
-
         <MemoActionMenu cardRef={cardRef} memo={memo} parentPage={parentPage} readonly={readonly} onEdit={openEditor} />
       </div>
     </div>
@@ -160,7 +127,7 @@ export const CreatorDisplay: React.FC<{ creator: User }> = ({ creator }) => (
         "flex min-w-0 shrink items-center gap-1.5 rounded-mu-sm mu-label-sm text-mu-text transition-colors hover:text-mu-text/80",
         "border border-transparent mu-focus focus-visible:border-mu-focus",
       )}
-      to={getCreatorHomePath(creator.username)}
+      to={ROUTES.HOME}
       viewTransition
     >
       <span className="flex size-5 shrink-0 items-center justify-center">

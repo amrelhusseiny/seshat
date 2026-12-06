@@ -757,6 +757,43 @@ func TestMCPStatelessProtocol2026(t *testing.T) {
 	require.Equal(t, "Bearer test-token", forwardedAuthorization)
 }
 
+// TestMCPLatestProtocolRequiresStandardHeaders confirms that 2026-07-28
+// requests must carry the Mcp-Method header; the SDK rejects a request without
+// it with HeaderMismatch before any tool handler runs.
+func TestMCPLatestProtocolRequiresStandardHeaders(t *testing.T) {
+	mux := http.NewServeMux()
+	service, err := NewMCPService(&profile.Profile{Version: "test-version"}, mux)
+	require.NoError(t, err)
+	service.RegisterRoutes(mux)
+
+	payload := map[string]any{
+		"jsonrpc": "2.0",
+		"id":      1,
+		"method":  "tools/list",
+		"params": map[string]any{"_meta": map[string]any{
+			"io.modelcontextprotocol/protocolVersion":    "2026-07-28",
+			"io.modelcontextprotocol/clientCapabilities": map[string]any{},
+		}},
+	}
+	data, err := json.Marshal(payload)
+	require.NoError(t, err)
+
+	request := httptest.NewRequest(http.MethodPost, "/mcp", bytes.NewReader(data))
+	request.Header.Set("Content-Type", "application/json")
+	request.Header.Set("Accept", "application/json, text/event-stream")
+	request.Header.Set("Mcp-Protocol-Version", "2026-07-28")
+	recorder := httptest.NewRecorder()
+	mux.ServeHTTP(recorder, request)
+
+	require.Equal(t, http.StatusBadRequest, recorder.Code, recorder.Body.String())
+	var response map[string]any
+	require.NoError(t, json.Unmarshal(recorder.Body.Bytes(), &response))
+	errorBody, ok := response["error"].(map[string]any)
+	require.True(t, ok, response)
+	require.Equal(t, float64(sdkmcp.CodeHeaderMismatch), errorBody["code"])
+	require.Contains(t, errorBody["message"], "missing required Mcp-Method header")
+}
+
 // TestMCPStatelessRejectsSessionMethods confirms the stateless transport shape
 // required by 2026-07-28: no GET stream, no DELETE session teardown.
 func TestMCPStatelessRejectsSessionMethods(t *testing.T) {

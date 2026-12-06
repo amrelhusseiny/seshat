@@ -1,7 +1,7 @@
 import { create } from "@bufbuild/protobuf";
 import { Button } from "@usememos/ui";
 import { Trash2Icon } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import {
   AttachmentAudioRows,
   AttachmentDocumentRows,
@@ -15,10 +15,8 @@ import ConfirmDialog from "@/components/ConfirmDialog";
 import PreviewImageDialog from "@/components/PreviewImageDialog";
 import { attachmentServiceClient } from "@/connect";
 import { useAppSidebar } from "@/contexts/AppSidebarContext";
-import { useSpaceContext } from "@/contexts/SpaceContext";
 import { useAttachmentLibrary, useUnusedAttachmentLibrary } from "@/hooks/useAttachmentLibrary";
 import { useBatchDeleteAttachments } from "@/hooks/useAttachmentQueries";
-import useCurrentUser from "@/hooks/useCurrentUser";
 import useDialog from "@/hooks/useDialog";
 import { useUsersByNames } from "@/hooks/useUserQueries";
 import i18n from "@/i18n";
@@ -41,11 +39,7 @@ const chunkNames = (names: string[], size: number) => {
   return chunks;
 };
 
-const listUnusedAttachmentNames = async (filter: string | undefined, selectedSpaceName: string | undefined) => {
-  if (selectedSpaceName) {
-    return [];
-  }
-
+const listUnusedAttachmentNames = async (filter?: string) => {
   const names: string[] = [];
   let pageToken = "";
 
@@ -67,11 +61,8 @@ const listUnusedAttachmentNames = async (filter: string | undefined, selectedSpa
 
 const Attachments = () => {
   const t = useTranslate();
-  const currentUser = useCurrentUser();
   const deleteUnusedAttachmentsDialog = useDialog();
-  const { attachmentSection, setAttachmentSection } = useAppSidebar();
-  const { memoFilter, selectedSpaceName, creatorUsername } = useSpaceContext();
-  const canShowUnused = !selectedSpaceName && (!creatorUsername || creatorUsername === currentUser?.username);
+  const { attachmentSection } = useAppSidebar();
   const [previewState, setPreviewState] = useState({ open: false, initialIndex: 0 });
   const { mutateAsync: batchDeleteAttachments, isPending: isDeletingUnused } = useBatchDeleteAttachments();
   const {
@@ -88,7 +79,7 @@ const Attachments = () => {
     mediaPreviewItems,
     refetch,
     stats,
-  } = useAttachmentLibrary(i18n.language, memoFilter);
+  } = useAttachmentLibrary(i18n.language);
   const {
     error: unusedError,
     isComplete: unusedIsComplete,
@@ -96,7 +87,7 @@ const Attachments = () => {
     isLoading: unusedIsLoading,
     refetch: refetchUnused,
     unusedItems: completeUnusedItems,
-  } = useUnusedAttachmentLibrary(i18n.language, memoFilter, attachmentSection === "unused" && canShowUnused);
+  } = useUnusedAttachmentLibrary(i18n.language, undefined, attachmentSection === "unused");
   const creatorNames = useMemo(
     () =>
       Array.from(
@@ -113,12 +104,6 @@ const Attachments = () => {
   );
   const { data: creators } = useUsersByNames(creatorNames);
 
-  useEffect(() => {
-    if (!canShowUnused && attachmentSection === "unused") {
-      setAttachmentSection("all");
-    }
-  }, [attachmentSection, canShowUnused, setAttachmentSection]);
-
   const handlePreview = (itemId: string) => {
     const initialIndex = mediaPreviewItems.findIndex((item) => item.id === itemId);
     setPreviewState({ open: true, initialIndex: initialIndex >= 0 ? initialIndex : 0 });
@@ -126,7 +111,7 @@ const Attachments = () => {
 
   const handleDeleteUnusedAttachments = async () => {
     try {
-      const names = await listUnusedAttachmentNames(memoFilter, selectedSpaceName);
+      const names = await listUnusedAttachmentNames();
 
       if (names.length === 0) {
         await Promise.all([refetch(), refetchUnused()]);

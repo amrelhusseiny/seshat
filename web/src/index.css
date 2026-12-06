@@ -119,6 +119,21 @@
     --pele-font: var(--mu-font-sans);
   }
 
+  /* The mark is transparent, so the theme picks the rendition with enough contrast. */
+  .seshat-mark .seshat-mark-on-dark {
+    display: none;
+  }
+
+  [data-theme="dark"] .seshat-mark .seshat-mark-on-dark,
+  [data-theme="seshat-dark"] .seshat-mark .seshat-mark-on-dark {
+    display: inline;
+  }
+
+  [data-theme="dark"] .seshat-mark .seshat-mark-on-light,
+  [data-theme="seshat-dark"] .seshat-mark .seshat-mark-on-light {
+    display: none;
+  }
+
   @media (prefers-reduced-motion: no-preference) {
     .seshat-logo .seshat-mark {
       transition: transform 180ms ease-out;

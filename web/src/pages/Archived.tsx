@@ -2,18 +2,15 @@ import { ArchiveIcon } from "lucide-react";
 import MemoView from "@/components/MemoView";
 import PagedMemoList, { getMemoKey } from "@/components/PagedMemoList";
 import { useMemoFilters, useMemoSorting } from "@/hooks";
-import useCurrentUser from "@/hooks/useCurrentUser";
 import { cn } from "@/lib/utils";
 import { State } from "@/types/proto/api/common_pb";
 import { Memo } from "@/types/proto/api/memo_service_pb";
 import { useTranslate } from "@/utils/i18n";
 
 const Archived = () => {
-  const user = useCurrentUser();
   const t = useTranslate();
 
   const memoFilter = useMemoFilters({
-    creatorName: user?.name,
     includeMemoViews: true,
     includePinned: false,
   });
@@ -26,7 +23,7 @@ const Archived = () => {
 
   return (
     <PagedMemoList
-      renderer={(memo: Memo, { compact }) => <MemoView key={getMemoKey(memo)} memo={memo} showVisibility showSpace compact={compact} />}
+      renderer={(memo: Memo, { compact }) => <MemoView key={getMemoKey(memo)} memo={memo} compact={compact} />}
       listSort={listSort}
       state={State.ARCHIVED}
       orderBy={orderBy}

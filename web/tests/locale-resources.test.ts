@@ -36,7 +36,6 @@ const dynamicKeyParts: Record<string, readonly string[]> = {
   "memo.${}": ["layout-auto", "layout-columns", "layout-list"],
   "memory.provider-role-${}": ["dream", "embedding", "extraction"],
   "memo.${}-description": ["layout-auto", "layout-columns", "layout-list"],
-  "setting.notification.requirement-${}": ["gmail", "optional", "recommended", "required"],
   "space.icon.${}": ["emoji", "icons"],
 };
 
@@ -96,13 +95,15 @@ const collectReferences = (files: Record<string, string>) => {
 };
 
 describe("locale key usage", () => {
+  // Scanning every source file for t() calls takes a few seconds; give it room
+  // when the full suite runs in parallel.
   it("references every English key and reviews every computed key pattern", () => {
     const references = collectReferences(sourceFiles);
 
     expect(references.unreviewedPatterns, "Add finite values for new computed translation keys").toEqual([]);
     expect([...references.dynamicPatterns].sort(), "Remove stale computed-key rules").toEqual(Object.keys(dynamicKeyParts).sort());
     expect(Object.keys(source).filter((key) => !references.keys.has(key) && !references.keys.has(pluralBase(key)))).toEqual([]);
-  });
+  }, 30_000);
 
   it("counts runtime key definitions but ignores comments and type-only references", () => {
     const references = collectReferences({

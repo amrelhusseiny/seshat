@@ -1,0 +1,204 @@
+# How Seshat compares to Memos
+
+Seshat is a fork of [Memos](https://github.com/usememos/memos). It keeps the
+engine, data model and API vocabulary — a note is still a **memo**, the endpoint
+is still `/api/memos`, and configuration still uses `MEMOS_*` — and adds a
+product layer on top of it. This page is the short comparison; each section
+links to the guide with the details.
+
+## At a glance
+
+| Area | Upstream Memos | Seshat |
+| --- | --- | --- |
+| Notes | Memos on a timeline | Memos on a timeline, plus tasks and calendar events stored as memos |
+| Search | Memo search and filter expressions | One phrase, regex and expression search across memos, tasks and events, sortable by creation or last update |
+| Derived memory | Not part of the core product | A separate, auditable memory database with review, dreaming, provenance and export |
+| Themes | Upstream Light and Dark palettes | Paper Terminal design with Seshat, Seshat Dark and Paper palettes |
+| Storage | Plain SQLite rows | Optional zstd compression at rest, an FTS5 search index and timeline indexes |
+| Paging | Offset pages | Keyset pages for the memo timeline, with older offset tokens still accepted |
+| Export | Whole account archive | Whole account or a selected subset, optional attachment bytes, optional memory vectors |
+| API and MCP | Memos, attachments, spaces, users | The same surface plus tasks, calendar, memory tools and scoped memory tokens |
+
+The canonical data stays compatible in both directions. An existing Memos data
+directory or archive can be opened by Seshat, and a Seshat archive without
+derived data imports into upstream Memos.
+
+## Notes, tasks and calendar
+
+Tasks and calendar events are **ordinary memos** whose content starts with a
+`Task:` or `Event:` block. The tasks and calendar tables are derived indexes
+over those memos, not a second source of truth. That choice has visible
+consequences:
+
+- A task or event exports, imports, searches, tags and appears on the timeline
+  like any other memo.
+- The same record opens in an upstream Memos instance as a readable note,
+  because it is just Markdown.
+- Deleting either the memo or its derived task/event row deletes both.
+- An older archive that still has `tasks/` or `calendar-events/` directories is
+  imported by rendering the memo each record should have had.
+
+The interface adds a Tasks page and a Calendar with month, week and agenda
+views, each with its own sidebar panel. The memo composer can create a task or
+event without leaving the draft. See [Filter expressions](usage/filter-expressions.md)
+for searching the resulting records.
+
+## Search
+
+Quick Find opens one search across everything or narrows the collection you are
+looking at. It has three modes:
+
+- **Text** matches the whole query as one case-insensitive phrase.
+- **Regex** matches a case-insensitive regular expression.
+- **Expression** uses the server's CEL filter language.
+
+The everything scope opens `/search` with one section each for memos, tasks and
+calendar events. Memo hits are paged by the server; tasks and events are matched
+locally against their full lists. The query and mode live in the URL, so a
+search can be bookmarked or shared, and results can be ordered by creation or
+last update.
+
+On SQLite, `content.contains(...)` is served by an FTS5 trigram index instead of
+a full table scan. The index is Unicode-folded, kept current by triggers, and
+rebuilt on startup when it is missing or was written by another revision. Terms
+shorter than three characters and terms containing a NUL keep the scan path.
+MySQL and PostgreSQL use the scan path as well; the result set is the same on
+every driver. See [Filter expressions](usage/filter-expressions.md#text).
+
+## Memory
+
+Memory is the fork's own layer. It never edits your notes: it projects memos,
+tasks and calendar events into a separate `memory.db` beside the canonical
+database, stores a sanitized copy for retrieval, and lets a configured model
+propose derived facts, preferences and connections.
+
+- **Sources** lists every projected record with its chunks, versions, detected
+  sensitive fields, sanitized text for AI, exposure and pending work.
+- **Memories** holds derived facts and preferences. Every model proposal waits
+  for approval, and each memory keeps its version history and evidence.
+- **Dreaming** proposes merges, updates and contradictions on a schedule.
+- **Conflicts, Cognition and Audit** record disagreement, observations, mental
+  models and every change.
+- **Search** fuses exact, full-text and vector rankings; it stays useful in
+  keyword-only mode when no embedding provider is configured.
+- **Export & Import** writes a portable bundle of the derived layer. The account
+  export carries it beside the canonical records.
+
+Memory is also available over the API and MCP with its own scopes, so a token
+can read memories without being able to write them. Read the
+[Memory guide](memory.md), [Memory API](memory-api.md) and
+[MCP guide](mcp.md).
+
+## Interface and design
+
+Seshat uses the **Paper Terminal** design language: paper on a desk, ink
+hairlines, sharp corners and hard offset shadows. It ships with the **Seshat**
+and **Seshat Dark** palettes plus **Paper**, a warm light appearance; a saved
+upstream Light or Dark selection resolves to the matching Seshat palette. Fonts
+are self-hosted, so a private instance loads no third-party font.
+
+Smaller interface changes follow the same idea:
+
+- The desktop sidebar folds to an icon rail.
+- Edit and Focus Mode sit on the memo card.
+- Mermaid diagrams open in a full-screen viewer.
+- The first memo card is painted before the rest of the page.
+- Search results can sort by last update.
+- The Tasks and Calendar pages have their own sidebar panels.
+
+## Performance and storage
+
+The fork spends its optimizations on large personal archives rather than only
+on the first page:
+
+| Improvement | What it does |
+| --- | --- |
+| SQLite content compression | Large memo bodies are stored in a small zstd envelope; the API, search, filters and exports still see plain Markdown |
+| `memos db compact` | Backfills compression, checkpoints the write-ahead log, refreshes the planner and vacuums the file while the server is stopped |
+| FTS5 trigram index | Routes `content.contains` through `memo_fts` on SQLite, with triggers for insert, update and delete |
+| Keyset paging | Continues a memo page from its sort key instead of counting and skipping offsets |
+| Snippet gating | `X-Memos-Include-Snippets: false` skips a Markdown parse per memo in list responses that render full content |
+| Timeline indexes | Cover creation and last-update order, globally and per creator |
+| Aggregated stats | Counts and sums memo stats without loading every row |
+| Response compression | Brotli for precompressed SPA assets, gzip for compressible API responses |
+| Unlimited memo content | The built-in usage limit now caps only uploads; an admin can still set `memo_content_bytes` |
+
+Compression and the search index are SQLite features. MySQL and PostgreSQL keep
+plain memo text and the scan path for content search, and all three drivers
+support the same API and keyset behavior.
+
+See [Storage and export size](deploy.md#storage-and-export-size) for the
+operational details.
+
+## Export, backup and migration
+
+The account archive keeps the normal `memos/` and `attachments/` layout. On top
+of the upstream export route, Seshat adds:
+
+| Option | Effect |
+| --- | --- |
+| `ids=<uid>,<uid>` | Export only those memos |
+| `filter=<expression>` | Export the memos matching a memo-list expression |
+| `attachments=0` | Write records without attachment bytes |
+| `vectors=1` | Include rebuildable memory vectors in the memory bundle |
+
+A selected archive is partial by design: it carries no memory bundle, because
+the bundle is derived from the whole account. It still imports into upstream
+Memos. A whole-account archive carries the canonical records **and** the memory
+bundle; upstream readers ignore the members they do not know.
+
+Back up `memory.db` and `memory.db.key` with `memos_prod.db`. Derived memories
+are rebuildable from the canonical records, but an unexported proposed memory or
+dream is not. See [Data and backup](deploy.md#data-directory) and
+[the archive format](design/memos-export-format.md).
+
+## API, MCP and automation
+
+Every screen is an API call, as in Memos. The shared Connect, gRPC and REST
+surface is unchanged, including resource names, pagination fields and the CEL
+filter language. Seshat adds:
+
+- Memory services and scoped personal access tokens (`memory:read`,
+  `memory:write`, `memory:reflect`, `dream:read`, `dream:approve`).
+- Task and calendar RPCs.
+- An MCP server that exposes memos, attachments, spaces, tasks, calendar and
+  memory tools. A current build lists 73 tools, including 29 memory and dream
+  tools.
+
+The [API guide](api.md) and [MCP guide](mcp.md) are the entry points.
+
+## Compatibility and caveats
+
+What stays the same:
+
+- The Go module path, `/api/memos`, `MEMOS_*` environment variables, data
+  directory and canonical database schema keep their Memos names.
+- Memos, spaces, attachments, comments, reactions, webhooks, single sign-on,
+  personal access tokens and the CEL filter language work as before.
+- Whole-account archives use the documented Memos export format; the memory
+  bundle is additive, and readers ignore what they do not recognize.
+- A database migrated by Seshat still serves the upstream API surface.
+
+What differs:
+
+- **SQLite memo bodies may be compressed.** Expand them with
+  `memos db compact --data <dir> --decompress` before moving a data directory to
+  an upstream Memos build or an older Seshat release. Exports are always plain
+  Markdown and need no conversion.
+- **The FTS5 index is SQLite-only.** On MySQL and PostgreSQL, `content.contains`
+  still scans decoded content. Results are identical; only the query plan
+  differs.
+- **Memo page tokens are opaque.** New tokens use a keyset cursor; tokens issued
+  by an older server are still accepted. Do not decode, edit or construct them.
+- **A selected export is partial.** It contains only the chosen memos and no
+  derived memory. Use a whole-account export when you need everything.
+- **The memory layer is not read by upstream Memos.** Upstream sees the
+  canonical records and ignores the memory database and bundle.
+- **The earlier in-app AI features are gone.** Tag suggestions and audio
+  transcription were removed; agents use the API and MCP, and derived knowledge
+  belongs to Memory.
+
+Moving in either direction is a data operation, not a rewrite: point the binary
+at the existing data directory, or import a whole-account archive, then run the
+migrations for that release. Coming from a release before v0.31.0, run upstream
+v0.31.0 once first; see [Upgrades](deploy.md#upgrades).

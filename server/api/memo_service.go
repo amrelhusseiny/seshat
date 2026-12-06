@@ -117,6 +117,10 @@ func (s *APIService) ListMemos(ctx context.Context, request *apipb.ListMemosRequ
 	// Comments are memos and are listed with them; a caller narrows to
 	// top-level memos with the filter `parent == null`.
 	memoFind := &store.FindMemo{}
+	// Snippets cost a Markdown parse per memo, so callers that render the full
+	// content ask for them to be skipped. An absent header keeps them on, which
+	// is what older clients expect.
+	includeSnippets := shouldIncludeSnippets(ctx)
 	accessScope, currentUser, err := s.resolveMemoAccessScope(ctx)
 	if err != nil {
 		return nil, status.Errorf(codes.Internal, "%v", err)
@@ -158,20 +162,49 @@ func (s *APIService) ListMemos(ctx context.Context, request *apipb.ListMemosRequ
 	}
 
 	var limit, offset int
+	cursor := ""
 	if request.PageToken != "" {
-		var pageToken apipb.PageToken
-		if err := unmarshalPageToken(request.PageToken, &pageToken); err != nil {
+		keysetLimit, keysetCursor, isKeyset, err := parseMemoKeysetPageToken(request.PageToken)
+		if err != nil {
 			return nil, status.Errorf(codes.InvalidArgument, "invalid page token: %v", err)
 		}
-		limit = normalizePageSize(pageToken.Limit)
-		offset = max(int(pageToken.Offset), 0)
+		if isKeyset {
+			limit = normalizePageSize(int32(keysetLimit))
+			cursor = keysetCursor
+		} else {
+			var pageToken apipb.PageToken
+			if err := unmarshalPageToken(request.PageToken, &pageToken); err != nil {
+				return nil, status.Errorf(codes.InvalidArgument, "invalid page token: %v", err)
+			}
+			limit = normalizePageSize(pageToken.Limit)
+			offset = max(int(pageToken.Offset), 0)
+		}
 	} else {
 		limit = normalizePageSize(request.PageSize)
 	}
 	limit = min(limit, MaxPageSize)
 	limitPlusOne := limit + 1
 	memoFind.Limit = &limitPlusOne
-	memoFind.Offset = &offset
+	// A keyset cursor keeps deep pages cheap: the page starts after the last
+	// row instead of skipping offset rows. Pinned ordering keeps offsets
+	// because the pinned flag leads the sort and is not part of the cursor.
+	if cursor != "" {
+		if memoFind.OrderByPinned {
+			return nil, status.Errorf(codes.InvalidArgument, "page token cannot continue a pinned ordering")
+		}
+		cursorTs, cursorID, err := parseMemoPageCursor(cursor, memoFind.OrderByUpdatedTs)
+		if err != nil {
+			return nil, status.Errorf(codes.InvalidArgument, "invalid page token: %v", err)
+		}
+		if memoFind.OrderByUpdatedTs {
+			memoFind.CursorUpdatedTs = &cursorTs
+		} else {
+			memoFind.CursorCreatedTs = &cursorTs
+		}
+		memoFind.CursorID = &cursorID
+	} else {
+		memoFind.Offset = &offset
+	}
 	memos, err := s.Store.ListMemos(ctx, memoFind)
 	if err != nil {
 		return nil, status.Errorf(codes.Internal, "failed to list memos: %v", err)
@@ -181,9 +214,13 @@ func (s *APIService) ListMemos(ctx context.Context, request *apipb.ListMemosRequ
 	nextPageToken := ""
 	if len(memos) == limitPlusOne {
 		memos = memos[:limit]
-		nextPageToken, err = getPageToken(limit, offset+limit)
+		if memoFind.OrderByPinned {
+			nextPageToken, err = getPageToken(limit, offset+limit)
+		} else {
+			nextPageToken = getMemoKeysetPageToken(limit, memoPageCursor(memos[limit-1], memoFind.OrderByUpdatedTs))
+		}
 		if err != nil {
-			return nil, status.Errorf(codes.Internal, "failed to get next page token, error: %v", err)
+			return nil, status.Errorf(codes.Internal, "failed to get page token, error: %v", err)
 		}
 	}
 
@@ -247,7 +284,7 @@ func (s *APIService) ListMemos(ctx context.Context, request *apipb.ListMemosRequ
 		attachments := attachmentMap[memo.ID]
 		relations := relationMap[memo.ID]
 
-		memoMessage, err := s.convertMemoFromStoreWithCreators(ctx, memo, reactions, attachments, relations, creatorMap)
+		memoMessage, err := s.convertMemoFromStoreWithCreators(ctx, memo, reactions, attachments, relations, creatorMap, includeSnippets)
 		if err != nil {
 			if stderrors.Is(err, errMemoCreatorNotFound) {
 				slog.Warn("Skipping memo with missing creator",

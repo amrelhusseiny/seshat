@@ -7,7 +7,6 @@ import type { MemoTimeDisplay } from "@/components/MemoView/types";
 import { useAuth } from "@/contexts/AuthContext";
 import { MentionResolutionProvider } from "@/contexts/MentionResolutionContext";
 import { NewMemoProvider } from "@/contexts/NewMemoContext";
-import { useSpaceContext } from "@/contexts/SpaceContext";
 import { useDevicePreferences } from "@/hooks/useDevicePreferences";
 import type { Memo } from "@/types/proto/api/memo_service_pb";
 import { useTranslate } from "@/utils/i18n";
@@ -47,7 +46,6 @@ export interface MemoPanelListProps {
 export function MemoPanelList({ memos, selectionKey, timeDisplay, emptyText, compose }: MemoPanelListProps) {
   const t = useTranslate();
   const { isUserSettingsInitialized } = useAuth();
-  const { selectedSpaceName, creatorUsername } = useSpaceContext();
   const { compactMode } = useDevicePreferences();
   const [composingFor, setComposingFor] = useState<string>();
   const composing = composingFor === selectionKey;
@@ -58,25 +56,14 @@ export function MemoPanelList({ memos, selectionKey, timeDisplay, emptyText, com
   }, [composing, onComposingChange]);
 
   const contents = useMemo(() => memos.map((memo) => memo.content), [memos]);
-  // A mixed-author selection shows each card's creator; resolve them in one batch.
-  const showCreator = !creatorUsername;
-  const userNames = useMemo(() => Array.from(new Set(memos.flatMap((memo) => (showCreator ? [memo.creator] : [])))), [memos, showCreator]);
+  // Resolve mention names for the selection in one batch.
+  const userNames = useMemo(() => Array.from(new Set(memos.map((memo) => memo.creator))), [memos]);
 
   return (
     <NewMemoProvider>
       <MentionResolutionProvider contents={contents} userNames={userNames}>
         {memos.map((memo) => (
-          <MemoView
-            key={memo.name}
-            memo={memo}
-            timeDisplay={timeDisplay}
-            showCreator={showCreator}
-            showVisibility
-            // Pinning is the owner's arrangement, so it only shows in a single creator's scope, as on Home.
-            showPinned={!showCreator}
-            showSpace={!selectedSpaceName}
-            compact={compactMode}
-          />
+          <MemoView key={memo.name} memo={memo} timeDisplay={timeDisplay} showPinned compact={compactMode} />
         ))}
       </MentionResolutionProvider>
       {emptyText && memos.length === 0 && <p className="mu-body text-mu-text-secondary">{emptyText}</p>}
@@ -84,7 +71,7 @@ export function MemoPanelList({ memos, selectionKey, timeDisplay, emptyText, com
         isUserSettingsInitialized &&
         (composing ? (
           <MemoEditor
-            draft={{ scope: compose.scope, space: selectedSpaceName, ...compose.defaults }}
+            draft={{ scope: compose.scope, ...compose.defaults }}
             autoFocus
             placeholder={t("editor.any-thoughts")}
             onSavingChange={compose.onSavingChange}

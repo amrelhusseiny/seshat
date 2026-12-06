@@ -5,27 +5,20 @@ import { isMemoCollectionRoute } from "@/lib/memo-views";
 import { getSpaceSwitchPath, resolveCollectionRoute } from "@/router/routes";
 
 describe("map navigation", () => {
-  it.each(["/map", "/spaces/travel/map"])("recognizes %s as a filterable collection", (pathname) => {
-    expect(resolveCollectionRoute(pathname).isCollection).toBe(true);
-    expect(isMemoCollectionRoute(pathname)).toBe(true);
-    expect(getSidebarRouteKind(pathname)).toBe("map");
+  it("recognizes /map as a filterable collection", () => {
+    expect(resolveCollectionRoute("/map").isCollection).toBe(true);
+    expect(isMemoCollectionRoute("/map")).toBe(true);
+    expect(getSidebarRouteKind("/map")).toBe("map");
   });
-  it("preserves viewport, selection and filters across Space switches and memo detail", () => {
+
+  it("preserves viewport, selection and filters across memo detail", () => {
     const search = "?lat=35&lng=135&zoom=14&memo=memos%2Fone&filter=tagSearch%3Atravel";
-    expect(getSpaceSwitchPath({ pathname: "/map", search }, "spaces/travel")).toBe(`/spaces/travel/map${search}`);
+    expect(getSpaceSwitchPath({ pathname: "/map", search })).toBe(`/map${search}`);
     expect(resolveMemoDetailOrigin(createMemoNavigationState(`/map${search}`))).toBe(`/map${search}`);
     expect(withMemoFilter(`/map${search}`, "tagSearch:food")).toContain("lat=35&lng=135&zoom=14&memo=memos%2Fone&filter=tagSearch%3Afood");
   });
-  it("sends Quick Find to the matching feed within the active collection", () => {
-    expect(getRouteActionPolicy("/map")).toEqual({ searchScope: "route-collection", searchDestination: "/explore" });
-    expect(getRouteActionPolicy("/map", "?creator=steven")).toEqual({ searchScope: "route-collection", searchDestination: "/" });
-    expect(getRouteActionPolicy("/spaces/travel/map")).toEqual({
-      searchScope: "route-collection",
-      searchDestination: "/spaces/travel",
-    });
-    expect(getRouteActionPolicy("/spaces/travel/map", "?creator=steven")).toEqual({
-      searchScope: "route-collection",
-      searchDestination: "/spaces/travel",
-    });
+
+  it("sends Quick Find to Home, the one memo feed", () => {
+    expect(getRouteActionPolicy("/map")).toEqual({ searchScope: "route-collection", searchDestination: "/" });
   });
 });

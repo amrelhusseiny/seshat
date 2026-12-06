@@ -5,7 +5,6 @@ import { getSidebarRouteKind } from "@/components/AppSidebar/routes";
 import { preloadMemoEditing } from "@/components/MemoEditor/preload";
 import { useAppSidebar } from "@/contexts/AppSidebarContext";
 import { useAuth } from "@/contexts/AuthContext";
-import { useSpaceContext } from "@/contexts/SpaceContext";
 import useCurrentUser from "@/hooks/useCurrentUser";
 import useMediaQuery from "@/hooks/useMediaQuery";
 import { useTranslate } from "@/utils/i18n";
@@ -48,19 +47,18 @@ export function GlobalMemoEditorProvider({ children }: { children: ReactNode }) 
   const t = useTranslate();
   const location = useLocation();
   const currentUserName = useCurrentUser()?.name;
-  const { selectedSpaceName, isSpaceReady } = useSpaceContext();
   const { isUserSettingsInitialized } = useAuth();
   const desktop = useMediaQuery("md");
-  const [initialHome] = useState(() => ({ location, user: currentUserName, space: selectedSpaceName }));
+  const [initialHome] = useState(() => ({ location, user: currentUserName }));
   const routeKind = getSidebarRouteKind(location.pathname);
-  // The timeline a signed-in user writes into: the personal Home, or a Space's.
-  const onComposingTimeline = routeKind === "home" || (routeKind === "explore" && Boolean(selectedSpaceName));
+  // The one timeline a signed-in user writes into.
+  const onComposingTimeline = routeKind === "home";
   const homeAutoFocusPending = useRef(desktop && onComposingTimeline && Boolean(currentUserName));
   const { setMobileOpen, setQuickFindOpen } = useAppSidebar();
   // One snapshot taken when the composer opens: keyed by the user who opened it, so
   // signing out closes the composer in the same render and a different user signing
-  // in cannot resurrect it, and pinned to the Space that was selected at that moment.
-  const [opened, setOpened] = useState<{ user: string; space?: string }>();
+  // in cannot resurrect it.
+  const [opened, setOpened] = useState<{ user: string }>();
   // Only ever read from event handlers, so a ref keeps each save from
   // re-rendering the provider and the whole editor tree it hosts.
   const isSavingRef = useRef(false);
@@ -72,12 +70,11 @@ export function GlobalMemoEditorProvider({ children }: { children: ReactNode }) 
       location.pathname !== initialHome.location.pathname ||
       location.search !== initialHome.location.search ||
       currentUserName !== initialHome.user ||
-      selectedSpaceName !== initialHome.space ||
       !desktop
     ) {
       homeAutoFocusPending.current = false;
     }
-  }, [location, currentUserName, selectedSpaceName, desktop, initialHome]);
+  }, [location, currentUserName, desktop, initialHome]);
 
   const claimHomeAutoFocus = useCallback(() => {
     const pending = homeAutoFocusPending.current;
@@ -99,7 +96,7 @@ export function GlobalMemoEditorProvider({ children }: { children: ReactNode }) 
 
   // The editor reads defaults out of user settings, so composing has to wait for
   // them. Keep the rule here so every entry point uses the same gate.
-  const canOpen = Boolean(currentUserName) && isUserSettingsInitialized && isSpaceReady;
+  const canOpen = Boolean(currentUserName) && isUserSettingsInitialized;
 
   const openEditor = useCallback(() => {
     if (!canOpen || !currentUserName) return;
@@ -115,8 +112,8 @@ export function GlobalMemoEditorProvider({ children }: { children: ReactNode }) 
 
     // The dialog opens at once; the editor fills it as soon as its code is here.
     preloadMemoEditing();
-    setOpened({ user: currentUserName, space: selectedSpaceName });
-  }, [canOpen, selectedSpaceName, currentUserName, setMobileOpen, setQuickFindOpen]);
+    setOpened({ user: currentUserName });
+  }, [canOpen, currentUserName, setMobileOpen, setQuickFindOpen]);
 
   useEffect(() => {
     // RootLayout remains mounted when a public instance moves from Home to
@@ -150,7 +147,7 @@ export function GlobalMemoEditorProvider({ children }: { children: ReactNode }) 
             return;
           }
           if (open) {
-            setOpened((previous) => (currentUserName ? { user: currentUserName, space: previous?.space } : undefined));
+            setOpened(currentUserName ? { user: currentUserName } : undefined);
           } else {
             closeEditor();
           }
@@ -169,7 +166,7 @@ export function GlobalMemoEditorProvider({ children }: { children: ReactNode }) 
               <Suspense fallback={null}>
                 <LazyMemoEditor
                   autoFocus
-                  draft={{ scope: "global", space: opened?.space }}
+                  draft={{ scope: "global" }}
                   placeholder={t("editor.any-thoughts")}
                   onConfirm={closeEditor}
                   onCancel={closeEditor}

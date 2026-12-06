@@ -155,3 +155,9 @@ type Driver interface {
 	ListUserIdentitiesTx(ctx context.Context, tx *sql.Tx, find *FindUserIdentity) ([]*UserIdentity, error)
 	DeleteUserIdentitiesTx(ctx context.Context, tx *sql.Tx, delete *DeleteUserIdentity) error
 }
+
+// MemoSearchIndexer is implemented by drivers that keep a full-text index of
+// memo content. Migrate calls it so search is ready before the server starts.
+type MemoSearchIndexer interface {
+	ReindexMemoSearch(ctx context.Context) error
+}

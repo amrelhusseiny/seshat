@@ -9,10 +9,6 @@ vi.mock("@/connect", () => ({
   memoServiceClient: { listMemos: mocks.listMemos },
 }));
 
-vi.mock("@/hooks/useCurrentUser", () => ({
-  default: () => ({ name: "users/alice" }),
-}));
-
 import { useLinkMemo } from "@/components/MemoEditor/edit/hooks/useLinkMemo";
 
 const lastFilter = () => mocks.listMemos.mock.calls.at(-1)?.[0]?.filter;
@@ -23,9 +19,9 @@ describe("useLinkMemo search filter", () => {
   });
 
   it.each([
-    ["meeting", 'parent == null && creator == "users/alice" && content.contains("meeting")'],
-    ['say "hi"', 'parent == null && creator == "users/alice" && content.contains("say \\"hi\\"")'],
-    ["C:\\", 'parent == null && creator == "users/alice" && content.contains("C:\\\\")'],
+    ["meeting", 'parent == null && content.contains("meeting")'],
+    ['say "hi"', 'parent == null && content.contains("say \\"hi\\"")'],
+    ["C:\\", 'parent == null && content.contains("C:\\\\")'],
   ])("passes %j to the filter as a quoted CEL string", async (searchText, expected) => {
     const { result } = renderHook(() => useLinkMemo({ isOpen: true, existingRelations: [], onAddRelation: vi.fn() }));
 

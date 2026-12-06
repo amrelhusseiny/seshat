@@ -5,7 +5,7 @@ server's CEL filter language. An expression is evaluated against each memo and
 returns true or false; only matching memos are returned.
 
 The reference implementation, including every operator the renderer supports,
-is in [`filter/README.md`](../filter/README.md). This page covers the fields and
+is in [`filter/README.md`](../../filter/README.md). This page covers the fields and
 the expressions people actually write.
 
 ## Fields
@@ -90,6 +90,15 @@ content.matches("sprint\\s+\\d+")
 filter is compiled, but the database engine evaluates the pattern: SQLite uses
 Go's regexp, PostgreSQL uses POSIX ERE, and MySQL uses ICU. Portable patterns
 are the safe choice.
+
+On SQLite, `content.contains(...)` is served by an FTS5 trigram index rather than
+a table scan. The index stores Unicode-folded text and is kept current by
+triggers, so edits and deletes are visible immediately. A term needs at least
+three characters to use the index; shorter terms and terms containing a NUL fall
+back to the scan path. MySQL and PostgreSQL always use the scan path. The
+matching rules and results are the same on every driver; only the query plan
+differs. The index is built once on startup when it is missing or outdated; see
+[Deploy → Search index](../deploy.md#search-index).
 
 ## Time
 

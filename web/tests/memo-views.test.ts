@@ -1,21 +1,18 @@
 import { describe, expect, it } from "vitest";
 import { buildMemoFilter } from "@/hooks/useMemoFilters";
-import { combineCELFilters } from "@/lib/cel-filter";
 import { getMemoViewId, isMemoCollectionRoute, isMemoScopeRoute, resolveMemoScope } from "@/lib/memo-views";
-import { Visibility } from "@/types/proto/api/memo_service_pb";
 
 describe("memo scopes", () => {
   it("resolves collection and detail routes", () => {
     expect(resolveMemoScope("/archived")).toBe("archived");
-    expect(resolveMemoScope("/explore")).toBe("explore");
+    expect(resolveMemoScope("/")).toBe("home");
     expect(resolveMemoScope("/memos/123", { detailFrom: "/archived?filter=tagSearch%3Awork" })).toBe("archived");
     expect(resolveMemoScope("/memos/123", { memoArchived: true })).toBe("archived");
-    expect(resolveMemoScope("/settings", { fallback: "explore" })).toBe("explore");
+    expect(resolveMemoScope("/settings", { fallback: "archived" })).toBe("archived");
   });
 
-  it("recognizes Home, Archived, and the legacy Explore alias", () => {
+  it("recognizes Home and Archived as memo scopes", () => {
     expect(isMemoScopeRoute("/")).toBe(true);
-    expect(isMemoScopeRoute("/explore")).toBe(true);
     expect(isMemoScopeRoute("/archived")).toBe(true);
     expect(isMemoScopeRoute("/attachments")).toBe(false);
   });
@@ -45,10 +42,9 @@ describe("comment scope", () => {
 });
 
 describe("memo views", () => {
-  it("keeps OR expressions inside the author, Space, view, and facet constraints", () => {
+  it("keeps OR expressions inside the view and facet constraints", () => {
     const query = 'content.contains("plan") || pinned';
     const filter = buildMemoFilter({
-      creatorName: "users/steven",
       selectedMemoViewFilter: "has_link || has_code",
       filters: [
         { factor: "celSearch", value: query },
@@ -56,39 +52,23 @@ describe("memo views", () => {
       ],
       includePinned: true,
     });
-    expect(combineCELFilters('space == "spaces/product"', filter)).toBe(
-      '(space == "spaces/product") && ((creator == "users/steven") && (has_link || has_code) && (content.contains("plan") || pinned) && (tag in ["work"]))',
-    );
+    expect(filter).toBe('(has_link || has_code) && (content.contains("plan") || pinned) && (tag in ["work"])');
   });
   it("extracts the saved view ID", () => {
     expect(getMemoViewId("users/steven/views/work")).toBe("work");
   });
 
-  it("composes a saved task view with search, tags, creator, and visibility", () => {
+  it("composes a saved task view with search and tags", () => {
     expect(
       buildMemoFilter({
-        creatorName: "users/steven",
         selectedMemoViewFilter: "has_task_list && has_incomplete_tasks",
         filters: [
           { factor: "contentSearch", value: "plan" },
           { factor: "tagSearch", value: "work" },
         ],
         includePinned: false,
-        visibilities: [Visibility.PUBLIC],
       }),
-    ).toBe(
-      '(creator == "users/steven") && (has_task_list && has_incomplete_tasks) && (content.contains("plan")) && (tag in ["work"]) && (visibility in ["PUBLIC"])',
-    );
-  });
-
-  it("maps the Space audience without falling back to Private", () => {
-    expect(
-      buildMemoFilter({
-        filters: [],
-        includePinned: false,
-        visibilities: [Visibility.PUBLIC, Visibility.PROTECTED, Visibility.SPACE],
-      }),
-    ).toBe('(visibility in ["PUBLIC", "PROTECTED", "SPACE"])');
+    ).toBe('(has_task_list && has_incomplete_tasks) && (content.contains("plan")) && (tag in ["work"])');
   });
 
   it("maps property filter factors to their CEL flags", () => {

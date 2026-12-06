@@ -13,7 +13,6 @@ vi.mock("@/connect", () => ({
   memoServiceClient: { listMemos: state.list, updateMemo: state.update, deleteMemo: state.delete, getMemo: state.get },
 }));
 vi.mock("@/contexts/AuthContext", () => ({ useAuth: () => ({ isUserSettingsInitialized: state.settingsReady }) }));
-vi.mock("@/contexts/SpaceContext", () => ({ useSpaceContext: () => ({ memoFilter: 'space == "spaces/travel"' }) }));
 vi.mock("@/contexts/ViewContext", () => ({ useView: () => ({ timeBasis: "create_time" }) }));
 vi.mock("@/hooks/useCurrentUser", () => ({ default: () => ({ name: "users/qa" }) }));
 vi.mock("@/hooks/useMemoFilters", () => ({ useMemoFilters: () => state.filter }));
@@ -47,7 +46,7 @@ describe("map pagination", () => {
     const request = state.list.mock.calls[0][0];
     expect(request.pageSize).toBe(500);
     expect(request.filter).not.toContain('creator == "users/qa"');
-    expect(request.filter).toContain('space == "spaces/travel"');
+    expect(request.filter).not.toContain("space ==");
     expect(request.filter).toContain("has_location");
   });
   it("retains partial results without claiming completion and retries the failed page", async () => {

@@ -21,17 +21,7 @@ const MemoShareImageDialog = lazyWithReload(() => import("../MemoActionMenu/Memo
 const PreviewImageDialog = lazyWithReload(() => import("../PreviewImageDialog"));
 
 const MemoView = forwardRef<MemoViewHandle, MemoViewProps>((props, ref) => {
-  const {
-    memo: memoData,
-    className,
-    parentPage: parentPageProp,
-    compact,
-    timeDisplay,
-    showCreator,
-    showVisibility,
-    showPinned,
-    showSpace,
-  } = props;
+  const { memo: memoData, className, parentPage: parentPageProp, compact, timeDisplay, showCreator, showPinned } = props;
   const cardRef = useRef<HTMLElement>(null);
   const [isEditing, setIsEditing] = useState(false);
   const [editorFocusMode, setEditorFocusMode] = useState(false);
@@ -209,15 +199,9 @@ const MemoView = forwardRef<MemoViewHandle, MemoViewProps>((props, ref) => {
     >
       {/* The pinned mark steps aside while the memo is edited in place. */}
       {showPinned && memoData.pinned && !isEditing && <MemoPinnedMark />}
-      <MemoHeader
-        cardRef={cardRef}
-        timeDisplay={timeDisplay}
-        showCreator={showCreator}
-        showVisibility={showVisibility}
-        showSpace={showSpace}
-      />
+      <MemoHeader cardRef={cardRef} timeDisplay={timeDisplay} />
 
-      <MemoBody compact={compact} showCreator={showCreator} />
+      <MemoBody compact={compact} />
 
       {previewState.items.length > 0 && (
         <Suspense fallback={null}>

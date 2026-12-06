@@ -29,16 +29,9 @@ vi.mock("@/hooks/useMemoQueries", () => ({
   },
 }));
 
-vi.mock("@/hooks/useSpaceQueries", () => ({
-  spaceKeys: {
-    all: ["spaces"],
-  },
-}));
-
 vi.mock("@/hooks/useUserQueries", () => ({
   userKeys: {
     stats: () => ["users", "stats"],
-    notifications: () => ["users", "notifications"],
   },
 }));
 
@@ -234,16 +227,13 @@ describe("useLiveMemoRefresh", () => {
     await flushAsyncWork();
 
     act(() => {
-      controller?.enqueue(
-        new TextEncoder().encode('data: {"type":"memo.changed"}\n\ndata: {"type":"memo.changed"}\n\ndata: {"type":"space.changed"}\n\n'),
-      );
+      controller?.enqueue(new TextEncoder().encode('data: {"type":"memo.changed"}\n\ndata: {"type":"memo.changed"}\n\n'));
     });
 
-    await waitFor(() => expect(invalidate).toHaveBeenCalledWith({ queryKey: ["spaces"], refetchType: "active" }));
-    // The whole burst refetched the memo list once, and the Space event widened it to everything.
+    // The whole burst refetched the memo list once.
+    await waitFor(() => expect(invalidate).toHaveBeenCalledWith({ queryKey: ["memos"], refetchType: "active" }));
     const callsFor = (key: string) => invalidate.mock.calls.filter((call) => call[0]?.queryKey?.[0] === key);
     expect(callsFor("memos")).toHaveLength(1);
-    expect(callsFor("spaces")).toHaveLength(1);
 
     hook.unmount();
   });
@@ -288,24 +278,6 @@ describe("useLiveMemoRefresh", () => {
       expect(firstInvalidate).toHaveBeenCalledWith({ queryKey: ["attachments", "list"], refetchType: "active" });
       expect(secondInvalidate).toHaveBeenCalledWith({ queryKey: ["attachments", "list"], refetchType: "active" });
     });
-    expect(firstInvalidate).not.toHaveBeenCalledWith({ queryKey: ["spaces"], refetchType: "active" });
-    expect(secondInvalidate).not.toHaveBeenCalledWith({ queryKey: ["spaces"], refetchType: "active" });
-
-    firstInvalidate.mockClear();
-    secondInvalidate.mockClear();
-    act(() => {
-      streamControllers[0].enqueue(new TextEncoder().encode('data: {"type":"space.changed"}\n\n'));
-    });
-
-    await waitFor(() => {
-      for (const invalidate of [firstInvalidate, secondInvalidate]) {
-        expect(invalidate).toHaveBeenCalledWith({ queryKey: ["spaces"], refetchType: "active" });
-        expect(invalidate).toHaveBeenCalledWith({ queryKey: ["memos"], refetchType: "active" });
-        expect(invalidate).toHaveBeenCalledWith({ queryKey: ["users", "stats"], refetchType: "active" });
-        expect(invalidate).toHaveBeenCalledWith({ queryKey: ["attachments", "list"], refetchType: "active" });
-      }
-    });
-
     first.unmount();
     second.unmount();
   });
@@ -364,7 +336,7 @@ describe("useLiveMemoRefresh", () => {
     await act(async () => vi.advanceTimersByTimeAsync(1000));
     await flushAsyncWork();
     expect(fetchMock).toHaveBeenCalledTimes(2);
-    expect(invalidate).toHaveBeenCalledWith({ queryKey: ["spaces"], refetchType: "active" });
+    expect(invalidate).toHaveBeenCalledWith({ queryKey: ["memos"], refetchType: "active" });
 
     await act(async () => vi.advanceTimersByTimeAsync(1000));
     await flushAsyncWork();

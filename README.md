@@ -17,6 +17,27 @@ traceable back to the memo, task or event it came from.
 > compatible with Memos, so existing installs and archives keep working. See
 > [Credits](#credits).
 
+## How Seshat differs from Memos
+
+Seshat keeps the Memos engine and data model and adds a layer on top of it:
+
+| Area | Upstream Memos | Seshat |
+| --- | --- | --- |
+| Notes | Memos on a timeline | Memos, plus tasks and calendar events stored as ordinary memos |
+| Search | Memo search and filter expressions | One phrase, regex and expression search across memos, tasks and events, sortable by creation or last update |
+| Derived memory | Not part of the core product | A separate, auditable memory database with review, dreaming, provenance and export |
+| Themes | Upstream Light and Dark | Paper Terminal design with Seshat, Seshat Dark and Paper palettes |
+| Storage | Plain SQLite rows | Optional zstd compression at rest, an FTS5 search index and timeline indexes |
+| Paging | Offset pages | Keyset pages for the memo timeline, with older offset tokens still accepted |
+| Export | Whole account archive | Whole account or a selected subset, optional attachment bytes and memory vectors |
+| API and MCP | Memos, attachments, spaces and users | The same surface plus tasks, calendar, memory tools and scoped memory tokens |
+
+The canonical data stays compatible in both directions: an existing Memos data
+directory or archive opens in Seshat, and a Seshat archive without derived data
+imports into upstream Memos. Read
+**[How Seshat compares to Memos](docs/seshat-vs-memos.md)** for the detailed
+list and the compatibility caveats.
+
 - **Everyday writing.** A single sentence can be a whole memo, or you can take
   your time with a longer entry, using Markdown to give your words structure.
 - **A personal timeline.** Each memo stays with the day you wrote it. Tags
@@ -183,6 +204,7 @@ underscores, so `--log-level` is `MEMOS_LOG_LEVEL`.
 | `--instance-url` | `MEMOS_INSTANCE_URL` | empty | Canonical external URL, used in links and MCP origin checks |
 | `--log-level` | `MEMOS_LOG_LEVEL` | `info` | `debug`, `info`, `warn` or `error` |
 | `--rate-limit` | `MEMOS_RATE_LIMIT` | `true` | Request rate limiting |
+| `--memo-content-compression` | `MEMOS_MEMO_CONTENT_COMPRESSION` | `true` | Store SQLite memo content compressed at rest; reads and exports see plain text |
 
 AI provider credentials can be managed entirely in **Memory → Settings**. A key
 pasted there is encrypted with a key file beside the memory database
@@ -214,10 +236,21 @@ are stored in the database by default; if the instance uses external object
 storage, back that up separately. While the server runs, an administrator can
 use **Settings → Export memos** for a consistent account archive: it carries the
 canonical records **and** the portable memory bundle, so an import can restore
-both.
+both. To export only some memos, add `?ids=<uid>,<uid>` or a memo-list
+`?filter=...` expression; the archive keeps the normal layout and imports into
+upstream Memos, but carries no derived memory bundle.
 Memory → **Export & Import** writes the derived layer alone, with two restore
 modes: derived memories without vectors, or everything including vectors. The
 account archive adds a third choice, which restores memos only and skips memory.
+
+On SQLite, memo bodies are compressed at rest by default. The API, search and
+every export still see the original Markdown, and an archive imports into
+upstream Memos unchanged. Existing rows are compacted with
+`memos db compact --data <dir>` while the server is stopped; `--decompress`
+expands them again before a downgrade. Export with `?attachments=0` for a
+text-only archive, and leave out rebuildable vectors unless the destination uses
+the same embedding provider. See
+[Storage and export size](docs/deploy.md#storage-and-export-size).
 
 ## API and MCP
 
@@ -242,6 +275,7 @@ curl -s -X POST http://localhost:8081/api/users/demo/personalAccessTokens \
 | Document | What it covers |
 | --- | --- |
 | [docs/README.md](docs/README.md) | Index of every guide |
+| [Seshat vs Memos](docs/seshat-vs-memos.md) | What this fork adds over upstream, and what stays compatible |
 | [Deploy](docs/deploy.md) | Docker, source builds, configuration, backups and upgrades |
 | [API](docs/api.md) | HTTP authentication, tokens, errors and the endpoint index |
 | [Filter expressions](docs/usage/filter-expressions.md) | Search and saved-view expressions |
@@ -267,6 +301,14 @@ schema. If `memory.db` cannot be opened or migrated, the server stops startup
 with a clear error instead of serving a half-initialized memory layer; deleting
 the file and restarting rebuilds it from your canonical data. Derived memories
 and dreams are lost unless you exported a bundle first.
+
+On SQLite, the first start after the `26.12` release builds the memo search
+index once and logs the row count and elapsed time. Memo bodies written from
+then on are compressed at rest; run `memos db compact` while the server is
+stopped to compact older rows. Before moving the data directory back to upstream
+Memos, expand the rows with `memos db compact --decompress`; exports need no
+conversion. See [Search index](docs/deploy.md#search-index) and
+[Storage and export size](docs/deploy.md#storage-and-export-size).
 
 ## Around Seshat
 

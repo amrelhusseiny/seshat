@@ -4,20 +4,17 @@ import {
   CodeXmlIcon,
   HashIcon,
   ListChecksIcon,
-  LockIcon,
   type LucideIcon,
   MapIcon,
-  MessageSquareIcon,
   PaperclipIcon,
   PenLineIcon,
   SparklesIcon,
   TextIcon,
-  UsersIcon,
 } from "lucide-react";
 import { type KeyboardEvent, type ReactNode, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import { useTranslate } from "@/utils/i18n";
-import { IntroHeader, KeepHeader, ShareHeader, WriteHeader } from "./headers";
+import { IntroHeader, KeepHeader, WriteHeader } from "./headers";
 
 interface Row {
   icon: LucideIcon;
@@ -40,8 +37,8 @@ interface Props {
 }
 
 /**
- * The welcome guide a new account sees once on Home: an intro, then Write, Keep and
- * Share. Each page is a still life of a real component over a few icon-and-line rows.
+ * The welcome guide a new account sees once on Home: an intro, then Write and Keep.
+ * Each page is a still life of a real component over a few icon-and-line rows.
  *
  * All pages are laid out in one grid cell so the tallest sets the height and the footer,
  * which belongs to the dialog rather than to any page, never moves between pages.
@@ -60,7 +57,6 @@ const WelcomeGuideDialog = ({ open, onOpenChange }: Props) => {
       rows: [
         { icon: PenLineIcon, label: t("welcome.write"), text: t("welcome.intro-write") },
         { icon: CalendarDaysIcon, label: t("welcome.keep"), text: t("welcome.intro-keep") },
-        { icon: UsersIcon, label: t("welcome.share"), text: t("welcome.intro-share") },
       ],
     },
     {
@@ -84,17 +80,6 @@ const WelcomeGuideDialog = ({ open, onOpenChange }: Props) => {
         { icon: HashIcon, label: t("common.tags"), text: t("welcome.tags-text") },
         { icon: ListChecksIcon, label: t("common.views"), text: t("welcome.views-text") },
         { icon: MapIcon, label: t("common.map"), text: t("welcome.map-text") },
-      ],
-    },
-    {
-      icon: UsersIcon,
-      title: t("welcome.share"),
-      sub: t("welcome.share-sub"),
-      header: <ShareHeader />,
-      rows: [
-        { icon: LockIcon, label: t("common.visibility"), text: t("welcome.visibility-text") },
-        { icon: UsersIcon, label: t("space.spaces"), text: t("welcome.spaces-text") },
-        { icon: MessageSquareIcon, label: t("welcome.comments"), text: t("welcome.comments-text") },
       ],
     },
   ];

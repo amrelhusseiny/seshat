@@ -28,10 +28,6 @@ vi.mock("@/components/UserAvatar", () => ({
   default: () => <span>avatar</span>,
 }));
 
-vi.mock("@/components/MemoView/components/MemoSpaceBadge", () => ({
-  default: ({ spaceName }: { spaceName?: string }) => <span data-testid="memo-space">{spaceName}</span>,
-}));
-
 vi.mock("@/contexts/NewMemoContext", () => ({
   useNewMemo: () => ({ newMemoName: undefined }),
 }));
@@ -45,7 +41,7 @@ vi.mock("@/components/MemoView/MemoViewContext", () => ({
     memo: { name: "memos/123", visibility: 1, pinned: false, space: "spaces/product" },
     creator: state.creator,
     currentUser: state.currentUser,
-    parentPage: "/explore?filter=tagSearch%3Awork",
+    parentPage: "/?filter=tagSearch%3Awork",
     isArchived: false,
     readonly: state.readonly,
     isEditing: state.isEditing,
@@ -90,12 +86,11 @@ describe("MemoHeader navigation", () => {
 
     const { container } = render(
       <MemoryRouter>
-        <MemoHeader showCreator showVisibility showSpace />
+        <MemoHeader />
       </MemoryRouter>,
     );
 
-    // The session's timestamp row is the header now: it leads with the creator and shows
-    // the editable time, visibility and Space; reacting and the menu wait.
+    // The session's timestamp row is the header now; reacting and the menu wait.
     expect(container).toBeEmptyDOMElement();
   });
 
@@ -150,26 +145,21 @@ describe("MemoHeader navigation", () => {
     expect(actionRail).toContainElement(actions);
   });
 
-  it.each([false, true])("links the timestamp to the memo and preserves origin when showCreator=%s", (showCreator) => {
-    if (showCreator) {
-      state.creator = { username: "alice", displayName: "Alice", avatarUrl: "" };
-    }
-
+  it("links the timestamp to the memo and preserves origin", () => {
     render(
-      <MemoryRouter initialEntries={["/explore?filter=tagSearch%3Awork"]}>
-        <MemoHeader showCreator={showCreator} />
+      <MemoryRouter initialEntries={["/?filter=tagSearch%3Awork"]}>
+        <MemoHeader />
         <LocationProbe />
       </MemoryRouter>,
     );
 
     const timestamp = screen.getByRole("link", { name: "time" });
     expect(timestamp).toHaveAttribute("href", "/memos/123");
-    if (showCreator) expect(screen.getByRole("link", { name: /Alice/ })).toHaveAttribute("href", "/?creator=alice");
     timestamp.focus();
     expect(timestamp).toHaveFocus();
 
     fireEvent.click(timestamp);
-    expect(screen.getByTestId("location")).toHaveTextContent('/memos/123|{"from":"/explore?filter=tagSearch%3Awork"}');
+    expect(screen.getByTestId("location")).toHaveTextContent('/memos/123|{"from":"/?filter=tagSearch%3Awork"}');
   });
 
   it("shows the time as plain text on the memo's own page", () => {
@@ -181,24 +171,5 @@ describe("MemoHeader navigation", () => {
 
     expect(screen.queryByRole("link", { name: "time" })).not.toBeInTheDocument();
     expect(screen.getByText("time").closest("a, button")).toBeNull();
-  });
-
-  it.each([false, true])("keeps the Space pill beside the timestamp when showCreator=%s", (showCreator) => {
-    if (showCreator) {
-      state.creator = { username: "alice", displayName: "Alice", avatarUrl: "" };
-    }
-
-    render(
-      <MemoryRouter>
-        <MemoHeader showCreator={showCreator} showSpace />
-      </MemoryRouter>,
-    );
-
-    const timestamp = screen.getByRole("link", { name: "time" });
-    const space = screen.getByTestId("memo-space");
-    const metadata = space.closest('[data-slot="memo-header-meta"]');
-
-    expect(metadata).toContainElement(timestamp);
-    expect(space.closest("a, button")).toBeNull();
   });
 });

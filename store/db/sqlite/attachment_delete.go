@@ -89,8 +89,14 @@ func authorizeSQLiteAttachmentMutation(
 			return errors.Wrap(err, "failed to read attachment memo")
 		}
 		snapshot.SpaceID = store.NullInt32Pointer(currentSpace)
-		if expectedMemoContents != nil && content != expectedMemoContents[memoID] {
-			return store.ErrMemoMutationConflict
+		if expectedMemoContents != nil {
+			decoded, decodeErr := decodeMemoContent(content)
+			if decodeErr != nil {
+				return errors.Wrap(decodeErr, "failed to decode attachment memo content")
+			}
+			if decoded != expectedMemoContents[memoID] {
+				return store.ErrMemoMutationConflict
+			}
 		}
 		if snapshot.SpaceID != nil {
 			var exists bool

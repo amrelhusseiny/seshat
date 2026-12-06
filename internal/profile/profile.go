@@ -39,6 +39,10 @@ type Profile struct {
 	// TrustedProxies lists the proxies whose forwarding headers identify the
 	// client: CIDRs, addresses, or the keywords "private" and "none".
 	TrustedProxies []string
+	// MemoContentCompression stores SQLite memo content in a compressed
+	// envelope and decodes it on read. It is a storage detail: the API, export
+	// and import always see plain Markdown. MySQL and PostgreSQL ignore it.
+	MemoContentCompression bool
 }
 
 func checkDataDir(dataDir string) (string, error) {

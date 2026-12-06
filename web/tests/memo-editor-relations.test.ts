@@ -55,28 +55,19 @@ describe("memo editor relation updates", () => {
     clients.updateMemo.mockImplementation(async ({ memo }: { memo: Memo }) => memo);
   });
 
-  it("assigns a new top-level memo to the selected Space", async () => {
+  it("creates a new top-level memo in the one notebook without a Space", async () => {
     const state = createInitialState();
     state.content = "Roadmap";
 
-    await memoService.save(state, { space: "spaces/product" }, ops);
+    await memoService.save(state, {}, ops);
 
     expect(clients.createMemo).toHaveBeenCalledWith({
-      memo: expect.objectContaining({ content: "Roadmap", space: "spaces/product" }),
+      memo: expect.objectContaining({ content: "Roadmap", visibility: Visibility.PRIVATE }),
     });
+    expect(clients.createMemo.mock.calls[0][0].memo.space).toBeUndefined();
   });
 
-  it("saves the draft destination unless the host fixes the Space", async () => {
-    const state = createInitialState();
-    state.content = "Draft";
-    state.metadata = { ...state.metadata, space: "spaces/work" };
-    await memoService.save(state, {}, ops);
-    expect(clients.createMemo).toHaveBeenLastCalledWith({ memo: expect.objectContaining({ space: "spaces/work" }) });
-    await memoService.save(state, { space: "spaces/current" }, ops);
-    expect(clients.createMemo).toHaveBeenLastCalledWith({ memo: expect.objectContaining({ space: "spaces/current" }) });
-  });
-
-  it("does not inherit the selected Space when creating a comment", async () => {
+  it("keeps a comment out of any Space", async () => {
     const state = createInitialState();
     state.content = "Reply";
     state.metadata = { ...state.metadata, space: "spaces/draft" };
@@ -88,18 +79,6 @@ describe("memo editor relation updates", () => {
     expect(request.memo.parent).toBe("memos/parent");
     expect(request.memo.content).toBe("Reply");
     expect(request.memo.space).toBeUndefined();
-  });
-
-  it("files a comment in its parent's Space only when it takes the Space audience", async () => {
-    const state = createInitialState();
-    state.content = "Reply";
-    const comment = { parentMemoName: "memos/parent", parentSpace: "spaces/product" };
-
-    await memoService.save({ ...state, metadata: { ...state.metadata, visibility: Visibility.SPACE } }, comment, ops);
-    expect(clients.createMemo.mock.calls[0][0].memo).toMatchObject({ visibility: Visibility.SPACE, space: "spaces/product" });
-
-    await memoService.save({ ...state, metadata: { ...state.metadata, visibility: Visibility.PRIVATE } }, comment, ops);
-    expect(clients.createMemo.mock.calls[1][0].memo.space).toBeUndefined();
   });
 
   it("sends only its own references when editing a comment", async () => {

@@ -2,7 +2,6 @@ import { timestampDate } from "@bufbuild/protobuf/wkt";
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { DrawingSheet } from "@/components/DrawingSheet";
 import { useAuth } from "@/contexts/AuthContext";
-import useCurrentUser from "@/hooks/useCurrentUser";
 import { useSourceMode } from "@/hooks/useSourceMode";
 import { showErrorToast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
@@ -26,7 +25,6 @@ import {
   useMemoSave,
   useServerAutoSave,
 } from "./hooks";
-import { canChooseSpaceFor } from "./initialState";
 import { cacheService } from "./services";
 import { useEditorContext, useEditorSelector } from "./state";
 import { EditorToolbar } from "./Toolbar";
@@ -62,7 +60,6 @@ export const EditSession: React.FC<EditSessionProps> = ({
   onSavingChange,
 }) => {
   const t = useTranslate();
-  const currentUser = useCurrentUser();
   const editorRef = useRef<EditorController>(null);
   const { actions, dispatch, getState } = useEditorContext();
   // Subscribe only to the low-frequency slices this component renders from, so
@@ -88,13 +85,6 @@ export const EditSession: React.FC<EditSessionProps> = ({
 
   const memoName = memo?.name;
   const showTimestamp = Boolean(memoName || (!memo && hasTimestamp));
-  // Replies are never placed independently: a comment's Space is its parent's,
-  // which also makes the Space audience available to it. An edited top-level memo
-  // can change its Space; a new one can unless its host fixes the target (e.g.
-  // composing inside a Space).
-  const draftSpace = useEditorSelector((s) => s.metadata.space);
-  const canChooseSpace = canChooseSpaceFor({ memo, currentUser, parentMemoName, defaultSpace });
-  const editorSpace = memo ? draftSpace : parentMemoName ? parentSpace : (defaultSpace ?? draftSpace);
 
   // Source mode only changes how the text is edited, so every composer offers it.
   const [editorMode, setEditorMode] = useSourceMode();
@@ -326,17 +316,12 @@ export const EditSession: React.FC<EditSessionProps> = ({
             onEditDrawing={drawing.openExisting}
             openingDrawing={drawing.opening}
           />
-          {!memo && !parentMemoName && isInitialized && (
-            <ComposerSuggestions provided={suggestions} controllerRef={editorRef} space={editorSpace} />
-          )}
+          {!memo && !parentMemoName && isInitialized && <ComposerSuggestions provided={suggestions} controllerRef={editorRef} />}
           <EditorToolbar
             onSave={handleSave}
             onCancel={onCancel ? handleCancel : undefined}
             memoName={memoName}
             parentMemoName={parentMemoName}
-            space={editorSpace}
-            canChooseSpace={canChooseSpace}
-            defaultVisibility={defaultVisibility}
             onAudioRecorderClick={handleAudioRecorderClick}
             viewToggles={viewToggles}
             sourceMode={sourceMode}

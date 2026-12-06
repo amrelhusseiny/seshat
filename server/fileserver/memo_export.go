@@ -8,10 +8,12 @@ import (
 	"mime"
 	"net/http"
 	"strconv"
+	"strings"
 	"time"
 
 	"github.com/usememos/memos/core/access"
 	"github.com/usememos/memos/core/memoexport"
+	"github.com/usememos/memos/filter"
 	"github.com/usememos/memos/internal/httphandler"
 	"github.com/usememos/memos/internal/ratelimit"
 	"github.com/usememos/memos/store"
@@ -33,9 +35,19 @@ type MemoExporter interface {
 // refused with 429. HEAD runs every check and answers with the headers alone,
 // so a client can learn about a refusal before the browser starts a download.
 //
+// The archive carries the user's whole account by default. Two optional query
+// parameters narrow it to a selection, using the same record layout:
+//
+//	ids=<uid>,<uid>   only those memos, which must belong to the user
+//	filter=<expr>     only memos matching a memo-list filter expression
+//
+// A selection is still a valid archive that any Memos reader imports. It
+// carries no derived memory bundle.
+//
 // An archive carries the user's memory bundle too. The optional vectors=1
 // query adds chunks and vectors, which are rebuildable and only usable when
-// the destination uses the same embedding provider.
+// the destination uses the same embedding provider. attachments=0 leaves the
+// media out and writes the notes only.
 func (s *FileServerService) serveMemoExport(w http.ResponseWriter, r *http.Request) error {
 	ctx := r.Context()
 	if s.MemoExporter == nil {
@@ -66,6 +78,10 @@ func (s *FileServerService) serveMemoExport(w http.ResponseWriter, r *http.Reque
 		return &httphandler.Error{Code: http.StatusForbidden, Message: "forbidden access"}
 	}
 
+	options, err := memoExportOptions(ctx, r)
+	if err != nil {
+		return err
+	}
 	preflight := r.Method == http.MethodHead
 	if err := s.admitMemoExport(w, caller, preflight); err != nil {
 		return err
@@ -83,7 +99,6 @@ func (s *FileServerService) serveMemoExport(w http.ResponseWriter, r *http.Reque
 	}
 
 	body := &commitOnWrite{ResponseWriter: w}
-	options := memoexport.ExportOptions{IncludeMemoryVectors: r.URL.Query().Get("vectors") == "1"}
 	if err := s.MemoExporter.WriteMemoExport(ctx, user, body, exportTime, options); err != nil {
 		// Before the first byte this becomes a JSON 500, which the handler
 		// wrapper logs and strips the archive headers from. After it, the
@@ -95,6 +110,51 @@ func (s *FileServerService) serveMemoExport(w http.ResponseWriter, r *http.Reque
 		return &httphandler.Error{Code: http.StatusInternalServerError, Message: "failed to export memos", Cause: err}
 	}
 	return nil
+}
+
+// memoExportOptions reads the export's optional narrowing parameters and
+// validates the filter before the response starts, so a typo is a 400 rather
+// than a truncated download. A present but empty ids parameter is rejected:
+// silently exporting the whole account when the caller meant to select a few
+// memos is the dangerous direction.
+func memoExportOptions(ctx context.Context, r *http.Request) (memoexport.ExportOptions, error) {
+	query := r.URL.Query()
+	options := memoexport.ExportOptions{
+		IncludeMemoryVectors: query.Get("vectors") == "1",
+		// attachments=0 writes notes only: a valid archive with no media,
+		// which is the small export for text recovery or archiving.
+		ExcludeAttachments: query.Get("attachments") == "0",
+	}
+	if raw, present := query["ids"]; present {
+		seen := make(map[string]struct{})
+		for _, value := range raw {
+			for uid := range strings.SplitSeq(value, ",") {
+				uid = strings.TrimSpace(uid)
+				if uid == "" {
+					continue
+				}
+				if _, duplicate := seen[uid]; duplicate {
+					continue
+				}
+				seen[uid] = struct{}{}
+				options.MemoUIDs = append(options.MemoUIDs, uid)
+			}
+		}
+		if len(options.MemoUIDs) == 0 {
+			return options, &httphandler.Error{Code: http.StatusBadRequest, Message: "ids must name at least one memo"}
+		}
+	}
+	options.Filter = strings.TrimSpace(query.Get("filter"))
+	if options.Filter != "" {
+		engine, err := filter.DefaultEngine()
+		if err != nil {
+			return options, &httphandler.Error{Code: http.StatusInternalServerError, Message: "failed to prepare memo export", Cause: err}
+		}
+		if _, err := engine.CompileToStatement(ctx, options.Filter, filter.RenderOptions{Dialect: filter.DialectSQLite}); err != nil {
+			return options, &httphandler.Error{Code: http.StatusBadRequest, Message: "invalid filter expression", Cause: err}
+		}
+	}
+	return options, nil
 }
 
 // admitMemoExport charges the caller's archive budget and takes the export

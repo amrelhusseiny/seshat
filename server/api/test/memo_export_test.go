@@ -215,6 +215,130 @@ func TestWriteMemoExport(t *testing.T) {
 	require.Equal(t, []string{"work"}, byUID["referenced1"].Tags)
 }
 
+func TestWriteMemoExportTextOnly(t *testing.T) {
+	ts := NewTestService(t)
+	defer ts.Cleanup()
+	fixture := buildArchiveFixture(t, ts, "textexporter")
+
+	var buffer bytes.Buffer
+	require.NoError(t, ts.Service.WriteMemoExport(context.Background(), fixture.user, &buffer, time.Now(), memoexport.ExportOptions{ExcludeAttachments: true}))
+	archive := readArchive(t, buffer.Bytes())
+
+	require.Equal(t, &memoexport.Counts{Memos: 5, Attachments: 0}, archive.Manifest.Counts)
+	byUID := archiveMemosByUID(archive)
+	require.Len(t, byUID, 5)
+	parent := byUID["parent00001"]
+	require.Empty(t, parent.Attachments, "text-only export must not reference attachment bytes")
+	content, err := archive.Content(parent)
+	require.NoError(t, err)
+	require.Equal(t, "# Whiteboard\n\nSee the photo. No trailing newline", string(content))
+}
+
+func TestWriteMemoExportSelectionByUIDs(t *testing.T) {
+	ts := NewTestService(t)
+	defer ts.Cleanup()
+	fixture := buildArchiveFixture(t, ts, "selectedexporter")
+
+	var buffer bytes.Buffer
+	require.NoError(t, ts.Service.WriteMemoExport(context.Background(), fixture.user, &buffer, time.Now(), memoexport.ExportOptions{
+		MemoUIDs: []string{"parent00001", "referenced1"},
+	}))
+	archive := readArchive(t, buffer.Bytes())
+
+	require.Equal(t, memoexport.ScopeKindSelection, archive.Manifest.Scope.Kind)
+	require.Equal(t, "selectedexporter", archive.Manifest.Scope.User.Username)
+	require.Equal(t, &memoexport.ScopeSelection{Memos: 2}, archive.Manifest.Scope.Selection)
+	require.Equal(t, &memoexport.Counts{Memos: 2, Attachments: 1}, archive.Manifest.Counts)
+	require.True(t, archive.Manifest.Sections.Canonical)
+	require.False(t, archive.Manifest.Sections.DerivedImportant)
+
+	byUID := archiveMemosByUID(archive)
+	require.Len(t, byUID, 2)
+	require.Contains(t, byUID, "parent00001")
+	require.Contains(t, byUID, "referenced1")
+	require.Len(t, byUID["parent00001"].Attachments, 1)
+}
+
+func TestWriteMemoExportSelectionByFilter(t *testing.T) {
+	ts := NewTestService(t)
+	defer ts.Cleanup()
+	ctx := context.Background()
+	fixture := buildArchiveFixture(t, ts, "filteredexporter")
+
+	// A matching memo owned by someone else must stay out of the selection.
+	other, err := ts.CreateRegularUser(ctx, "filtered-someone-else")
+	require.NoError(t, err)
+	_, err = ts.Service.CreateMemo(ts.CreateUserContext(ctx, other.ID), &apipb.CreateMemoRequest{
+		Memo: &apipb.Memo{Content: "Not yours #work", Visibility: apipb.Visibility_PUBLIC},
+	})
+	require.NoError(t, err)
+
+	var buffer bytes.Buffer
+	require.NoError(t, ts.Service.WriteMemoExport(ctx, fixture.user, &buffer, time.Now(), memoexport.ExportOptions{
+		Filter: `"work" in tags`,
+	}))
+	archive := readArchive(t, buffer.Bytes())
+
+	require.Equal(t, memoexport.ScopeKindSelection, archive.Manifest.Scope.Kind)
+	require.Equal(t, "filteredexporter", archive.Manifest.Scope.User.Username)
+	require.Equal(t, &memoexport.ScopeSelection{Filter: `"work" in tags`, Memos: 1}, archive.Manifest.Scope.Selection)
+	require.Equal(t, &memoexport.Counts{Memos: 1, Attachments: 0}, archive.Manifest.Counts)
+	require.Len(t, archive.Memos, 1)
+	require.Equal(t, "referenced1", archive.Memos[0].UID)
+	require.Equal(t, "filteredexporter", archive.Memos[0].Creator)
+}
+
+func TestWriteMemoExportSelectionIgnoresForeignUIDs(t *testing.T) {
+	ts := NewTestService(t)
+	defer ts.Cleanup()
+	ctx := context.Background()
+	fixture := buildArchiveFixture(t, ts, "uidowner")
+
+	other, err := ts.CreateRegularUser(ctx, "uidother")
+	require.NoError(t, err)
+	foreign, err := ts.Service.CreateMemo(ts.CreateUserContext(ctx, other.ID), &apipb.CreateMemoRequest{
+		MemoId: "foreign001",
+		Memo:   &apipb.Memo{Content: "Someone else's secret", Visibility: apipb.Visibility_PRIVATE},
+	})
+	require.NoError(t, err)
+	require.Equal(t, "memos/foreign001", foreign.Name)
+
+	var buffer bytes.Buffer
+	require.NoError(t, ts.Service.WriteMemoExport(ctx, fixture.user, &buffer, time.Now(), memoexport.ExportOptions{
+		MemoUIDs: []string{"foreign001"},
+	}))
+	archive := readArchive(t, buffer.Bytes())
+	require.Empty(t, archive.Memos)
+	require.Equal(t, &memoexport.Counts{Memos: 0, Attachments: 0}, archive.Manifest.Counts)
+}
+
+func TestImportSelectedExport(t *testing.T) {
+	ts := NewTestService(t)
+	defer ts.Cleanup()
+	ctx := context.Background()
+	fixture := buildArchiveFixture(t, ts, "selection-source")
+
+	var buffer bytes.Buffer
+	require.NoError(t, ts.Service.WriteMemoExport(ctx, fixture.user, &buffer, time.Now(), memoexport.ExportOptions{
+		Filter: `"work" in tags`,
+	}))
+	archive := readArchive(t, buffer.Bytes())
+	require.Equal(t, memoexport.ScopeKindSelection, archive.Manifest.Scope.Kind)
+	require.Len(t, archive.Memos, 1)
+
+	destination, err := ts.CreateRegularUser(ctx, "selection-destination")
+	require.NoError(t, err)
+	report, err := ts.Service.ImportMemoExport(ts.CreateUserContext(ctx, destination.ID), destination, archive, apipb.ImportMemosRequest_SKIP)
+	require.NoError(t, err)
+	require.Equal(t, int32(1), report.Created)
+
+	memos, err := ts.Store.ListMemos(ctx, &store.FindMemo{CreatorID: &destination.ID})
+	require.NoError(t, err)
+	require.Len(t, memos, 1)
+	require.Equal(t, "Referenced memo #work", memos[0].Content)
+	require.NotEqual(t, "referenced1", memos[0].UID, "another account holds the UID, so import re-rolls it")
+}
+
 func TestWriteMemoExportCrossChunkRelations(t *testing.T) {
 	ts := NewTestService(t)
 	defer ts.Cleanup()

@@ -98,7 +98,7 @@ func saveAttachmentContent(
 			osPath = filepath.Join(profile.Data, osPath)
 		}
 		dir := filepath.Dir(osPath)
-		if err := os.MkdirAll(dir, os.ModePerm); err != nil {
+		if err := os.MkdirAll(dir, 0o750); err != nil {
 			return errors.Wrap(err, "Failed to create directory")
 		}
 		osPath, err := reserveLocalAttachmentPath(osPath, create.UID)

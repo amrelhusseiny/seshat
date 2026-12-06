@@ -1,6 +1,6 @@
 import { timestampDate } from "@bufbuild/protobuf/wkt";
 import { Code, ConnectError } from "@connectrpc/connect";
-import { Button, Field, Fieldset, Radio, RadioGroup } from "@usememos/ui";
+import { Button, Checkbox, Field, Fieldset, Input, Radio, RadioGroup } from "@usememos/ui";
 import dayjs from "dayjs";
 import { DownloadIcon, UploadIcon } from "lucide-react";
 import { useRef, useState } from "react";
@@ -10,7 +10,7 @@ import { importStagedMemos, type StagedMemoImport, stageMemoImport } from "@/lib
 import { showErrorToast, toast } from "@/lib/toast";
 import { MemoryRestoreMode } from "@/types/proto/api/memory_service_pb";
 import type { ImportMemosIssue, ImportMemosReport } from "@/types/proto/api/user_service_pb";
-import { ImportMemosRequest_ConflictPolicy, User_Role } from "@/types/proto/api/user_service_pb";
+import { ImportMemosRequest_ConflictPolicy } from "@/types/proto/api/user_service_pb";
 import { useTranslate } from "@/utils/i18n";
 import SettingGroup from "./SettingGroup";
 import { SettingList, SettingListItem, StatRow } from "./SettingList";
@@ -79,7 +79,8 @@ const MemoExportSection = () => {
   const { exportMemos, exporting } = useExportMemos();
   const [busy, setBusy] = useState(false);
   const [stage, setStage] = useState<ImportStage>({ kind: "idle" });
-  const isAdmin = user?.role === User_Role.ADMIN;
+  const [exportFilter, setExportFilter] = useState("");
+  const [includeAttachments, setIncludeAttachments] = useState(true);
 
   const handleFileChosen = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -118,19 +119,38 @@ const MemoExportSection = () => {
 
   return (
     <SettingSection title={t("setting.memo-export.label")} description={t("setting.memo-export.description")}>
-      <SettingGroup
-        title={t("setting.memo-export.export-title")}
-        description={isAdmin ? t("setting.memo-export.export-description") : t("setting.memo-export.export-admin-only")}
-      >
-        {isAdmin && (
-          <SettingList>
-            <SettingListItem label={t("setting.memo-export.export-label")} description={t("setting.memo-export.export-detail")}>
-              <Button variant="neutral" disabled={exporting} onClick={() => exportMemos(user.username)} icon={<DownloadIcon />}>
-                {exporting ? t("setting.memo-export.exporting") : t("setting.memo-export.export-action")}
-              </Button>
-            </SettingListItem>
-          </SettingList>
-        )}
+      <SettingGroup title={t("setting.memo-export.export-title")} description={t("setting.memo-export.export-description")}>
+        <SettingList>
+          <SettingListItem label={t("setting.memo-export.export-label")} description={t("setting.memo-export.export-detail")}>
+            <Button
+              variant="neutral"
+              disabled={exporting}
+              onClick={() =>
+                exportMemos(user.username, {
+                  filter: exportFilter.trim() || undefined,
+                  attachments: includeAttachments,
+                })
+              }
+              icon={<DownloadIcon />}
+            >
+              {exporting ? t("setting.memo-export.exporting") : t("setting.memo-export.export-action")}
+            </Button>
+          </SettingListItem>
+          <SettingListItem label={t("setting.memo-export.export-filter-label")} description={t("setting.memo-export.export-filter-detail")}>
+            <Input
+              className="w-full max-w-full sm:w-96 font-mono"
+              value={exportFilter}
+              placeholder={t("setting.memo-export.export-filter-placeholder")}
+              onChange={(event) => setExportFilter(event.target.value)}
+            />
+          </SettingListItem>
+          <SettingListItem
+            label={t("setting.memo-export.export-attachments-label")}
+            description={t("setting.memo-export.export-attachments-detail")}
+          >
+            <Checkbox checked={includeAttachments} onCheckedChange={(checked) => setIncludeAttachments(checked === true)} />
+          </SettingListItem>
+        </SettingList>
       </SettingGroup>
 
       <SettingGroup showSeparator title={t("setting.memo-export.import-title")} description={t("setting.memo-export.import-description")}>

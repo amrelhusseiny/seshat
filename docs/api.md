@@ -120,6 +120,17 @@ List endpoints accept `pageSize` and `pageToken`; the response returns
 `nextPageToken`. Memo lists also accept `filter`, a CEL expression described in
 [Filter expressions](usage/filter-expressions.md).
 
+Treat `pageToken` as opaque. A memo list ordered by creation or last update
+continues from a keyset cursor packed inside the token, so a page does not shift
+when rows are inserted before it. A pinned ordering keeps offset pages. Tokens
+issued by an older server use the previous offset format and are still accepted;
+do not decode, edit or construct either form.
+
+Memo lists may omit the derived `snippet` field, which costs a Markdown parse
+per memo. Send `X-Memos-Include-Snippets: false` when the client renders the
+full `content` instead. The full content still travels, an absent header keeps
+the old behavior, and the header works over REST, Connect and gRPC.
+
 ## Endpoints
 
 | Area | Guide |

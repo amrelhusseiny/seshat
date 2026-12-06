@@ -126,6 +126,14 @@ func (s *Store) Migrate(ctx context.Context) error {
 		}
 	}
 
+	// Drivers with an indexed search path build or refresh it before serving.
+	// It is idempotent: the marker row makes a started instance skip the pass.
+	if indexer, ok := s.driver.(MemoSearchIndexer); ok {
+		if err := indexer.ReindexMemoSearch(ctx); err != nil {
+			return errors.Wrap(err, "failed to build the memo search index")
+		}
+	}
+
 	if err := s.initializeInstanceAccessSetting(ctx); err != nil {
 		return errors.Wrap(err, "failed to initialize instance access setting")
 	}

@@ -85,12 +85,6 @@ export interface EditorToolbarProps {
   memoName?: string;
   /** Set when the editor composes a comment on this memo; picks the commit verb. */
   parentMemoName?: string;
-  /** The Space that owns the memo being created or edited, if any. */
-  space?: string;
-  /** Only unscoped, new top-level memos can choose a destination. */
-  canChooseSpace?: boolean;
-  /** The audience the draft started with: a new memo placed in a Space leaves it for the Space's members, and returns to it. */
-  defaultVisibility?: Visibility;
   onAudioRecorderClick: () => void;
   viewToggles?: EditorViewToggles;
   sourceMode: EditorSourceModeToggle;
@@ -146,13 +140,4 @@ export interface InsertMenuProps {
   onDrawingClick?: () => void;
   /** Inserts Markdown at the caret, such as a link to a task created from the draft. */
   onInsertMarkdown?: (markdown: string) => void;
-}
-
-export interface AudienceMenuProps {
-  value: Visibility;
-  onChange: (visibility: Visibility) => void;
-  /** The memo's actual placement; independent of the ambient collection scope. */
-  space?: string;
-  onSpaceChange?: (space?: string) => void;
-  disabled?: boolean;
 }

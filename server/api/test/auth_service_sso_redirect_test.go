@@ -77,6 +77,7 @@ func TestSSOSignInExchangesWithInstanceCallback(t *testing.T) {
 			mockIDP := newRecordingOAuthServer(t, "redirect-sub")
 			defer mockIDP.Close()
 			idpName := createTestingOAuthIdentityProvider(ctx, t, ts, mockIDP.URL, "redirect-accept")
+			createLinkedSSOUser(ctx, t, ts, "redirect-accept", "redirect-sub", "owner")
 
 			_, err := signInWithTestingSSORedirect(ctx, ts, idpName, test.redirectURI)
 			require.NoError(t, err)
@@ -95,6 +96,7 @@ func TestSSOSignInPassesRedirectURIThroughWithoutInstanceURL(t *testing.T) {
 	mockIDP := newRecordingOAuthServer(t, "redirect-sub")
 	defer mockIDP.Close()
 	idpName := createTestingOAuthIdentityProvider(ctx, t, ts, mockIDP.URL, "redirect-unpinned")
+	createLinkedSSOUser(ctx, t, ts, "redirect-unpinned", "redirect-sub", "owner")
 
 	_, err := signInWithTestingSSORedirect(ctx, ts, idpName, "http://192.168.1.10:5230/auth/callback")
 	require.NoError(t, err)

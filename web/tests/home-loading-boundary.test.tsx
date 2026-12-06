@@ -3,8 +3,6 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import Home from "@/pages/Home";
 
 const state = vi.hoisted(() => ({
-  selectedSpaceName: undefined as string | undefined,
-  creatorUsername: undefined as string | undefined,
   editorProps: undefined as Record<string, unknown> | undefined,
   listProps: undefined as Record<string, unknown> | undefined,
   memoViewProps: undefined as Record<string, unknown> | undefined,
@@ -67,20 +65,6 @@ vi.mock("@/contexts/NewMemoContext", () => ({
   NewMemoProvider: ({ children }: { children: React.ReactNode }) => <>{children}</>,
 }));
 
-vi.mock("@/contexts/SpaceContext", () => ({
-  useSpaceContext: () => ({
-    selectedSpaceName: state.selectedSpaceName,
-    creatorUsername: state.creatorUsername,
-    memoFilter:
-      [
-        state.selectedSpaceName && `space == "${state.selectedSpaceName}"`,
-        state.creatorUsername && `creator == "users/${state.creatorUsername}"`,
-      ]
-        .filter(Boolean)
-        .join(" && ") || undefined,
-  }),
-}));
-
 vi.mock("@/hooks", () => ({
   useMemoFilters: (options: Record<string, unknown>) => {
     state.filterOptions = options;
@@ -99,40 +83,28 @@ vi.mock("@/utils/i18n", () => ({
 
 describe("<Home>", () => {
   beforeEach(() => {
-    state.selectedSpaceName = undefined;
-    state.creatorUsername = undefined;
     state.editorProps = undefined;
     state.listProps = undefined;
     state.memoViewProps = undefined;
     state.filterOptions = undefined;
   });
+
   it("renders the editor and memo cards synchronously without blank placeholders", () => {
     render(<Home />);
 
     expect(screen.getByTestId("memo-editor")).toBeInTheDocument();
     expect(screen.getByTestId("memo-view")).toBeInTheDocument();
-    expect(state.listProps).toMatchObject({ contextFilter: undefined });
-    expect(state.editorProps).toMatchObject({ draft: { scope: "home", space: undefined } });
+    expect(state.editorProps).toMatchObject({ draft: { scope: "home" } });
     expect(state.editorProps?.autoFocus).toEqual(expect.any(Function));
     expect(state.filterOptions).not.toHaveProperty("creatorName");
-    expect(state.memoViewProps).toMatchObject({ showCreator: true });
+    expect(state.memoViewProps).toMatchObject({ showPinned: true });
   });
 
-  it("shows another creator's matching memos without offering an editor", () => {
-    state.creatorUsername = "alice";
-    render(<Home />);
-    expect(state.listProps).toMatchObject({ contextFilter: 'creator == "users/alice"' });
-    expect(state.memoViewProps).toMatchObject({ showCreator: false });
-    expect(screen.queryByTestId("memo-editor")).not.toBeInTheDocument();
-  });
-
-  it("filters the feed and sets new memo placement to the selected Space", () => {
-    state.selectedSpaceName = "spaces/product";
+  it("reads the one notebook without a creator or Space filter", () => {
     render(<Home />);
 
-    expect(state.listProps).toMatchObject({ contextFilter: 'space == "spaces/product"' });
-    expect(state.editorProps).toMatchObject({
-      draft: { scope: "home", space: "spaces/product" },
-    });
+    expect(state.listProps).not.toHaveProperty("contextFilter");
+    expect(state.filterOptions).not.toHaveProperty("selectedMemoViewFilter");
+    expect(screen.queryByText(/space/)).not.toBeInTheDocument();
   });
 });

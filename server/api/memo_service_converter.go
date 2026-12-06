@@ -28,7 +28,7 @@ func (s *APIService) convertMemoFromStore(ctx context.Context, memo *store.Memo,
 	if err != nil {
 		return nil, errors.Wrap(err, "failed to list memo creators")
 	}
-	memoMessage, err := s.convertMemoFromStoreWithCreators(ctx, memo, reactions, attachments, relations, creatorMap)
+	memoMessage, err := s.convertMemoFromStoreWithCreators(ctx, memo, reactions, attachments, relations, creatorMap, true)
 	if err != nil {
 		return nil, err
 	}
@@ -42,8 +42,10 @@ func (s *APIService) convertMemoFromStore(ctx context.Context, memo *store.Memo,
 
 // convertMemoFromStoreWithCreators converts a memo without its comment count;
 // a caller converting many memos sets it from one batchCountMemoComments call.
+// includeSnippet controls the plain-text snippet: list responses that render
+// the full content skip it, saving a Markdown parse per memo.
 
-func (s *APIService) convertMemoFromStoreWithCreators(ctx context.Context, memo *store.Memo, reactions []*store.Reaction, attachments []*store.Attachment, relations []*apipb.MemoRelation, creatorMap map[int32]*store.User) (*apipb.Memo, error) {
+func (s *APIService) convertMemoFromStoreWithCreators(ctx context.Context, memo *store.Memo, reactions []*store.Reaction, attachments []*store.Attachment, relations []*apipb.MemoRelation, creatorMap map[int32]*store.User, includeSnippet bool) (*apipb.Memo, error) {
 	name := buildMemoName(memo.UID)
 	creator := creatorMap[memo.CreatorID]
 	if creator == nil {
@@ -105,11 +107,13 @@ func (s *APIService) convertMemoFromStoreWithCreators(ctx context.Context, memo 
 		memoMessage.Attachments = append(memoMessage.Attachments, attachmentResponse)
 	}
 
-	snippet, err := s.getMemoContentSnippet(memo.Content)
-	if err != nil {
-		return nil, errors.Wrap(err, "failed to get memo content snippet")
+	if includeSnippet {
+		snippet, err := s.getMemoContentSnippet(memo.Content)
+		if err != nil {
+			return nil, errors.Wrap(err, "failed to get memo content snippet")
+		}
+		memoMessage.Snippet = snippet
 	}
-	memoMessage.Snippet = snippet
 
 	return memoMessage, nil
 }

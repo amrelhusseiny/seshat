@@ -40,7 +40,7 @@ func (d *DB) ApplyMemoMutation(ctx context.Context, mutation *store.MemoMutation
 				return err
 			}
 		}
-		if err := insertSQLiteMemo(ctx, conn, create); err != nil {
+		if err := insertSQLiteMemo(ctx, conn, create, d.compressContent); err != nil {
 			return err
 		}
 		mutation.MemoID = create.ID
@@ -76,7 +76,11 @@ func (d *DB) ApplyMemoMutation(ctx context.Context, mutation *store.MemoMutation
 		}
 		return errors.Wrap(err, "failed to lock memo")
 	}
-	if creatorID != mutation.MemoCreatorID || content != mutation.ExpectedMemoContent {
+	decodedContent, decodeErr := decodeMemoContent(content)
+	if decodeErr != nil {
+		return errors.Wrap(decodeErr, "failed to decode memo content")
+	}
+	if creatorID != mutation.MemoCreatorID || decodedContent != mutation.ExpectedMemoContent {
 		return errors.Wrap(store.ErrMemoMutationConflict, "memo changed while applying mutation")
 	}
 	removedAttachments, err := listSQLiteAttachmentSnapshots(ctx, conn, mutation.RemovedAttachmentIDs)
@@ -138,7 +142,7 @@ func (d *DB) ApplyMemoMutation(ctx context.Context, mutation *store.MemoMutation
 		if mutation.MemoUpdate.ID != mutation.MemoID {
 			return errors.New("memo update target does not match attachment mutation")
 		}
-		if err := applyMemoUpdate(ctx, conn, mutation.MemoUpdate); err != nil {
+		if err := applyMemoUpdate(ctx, conn, mutation.MemoUpdate, d.compressContent); err != nil {
 			return err
 		}
 	}
@@ -188,7 +192,7 @@ type memoUpdateExecer interface {
 	ExecContext(context.Context, string, ...any) (sql.Result, error)
 }
 
-func applyMemoUpdate(ctx context.Context, executor memoUpdateExecer, update *store.UpdateMemo) error {
+func applyMemoUpdate(ctx context.Context, executor memoUpdateExecer, update *store.UpdateMemo, compress bool) error {
 	set, args := []string{}, []any{}
 	if v := update.UID; v != nil {
 		set, args = append(set, "`uid` = ?"), append(args, *v)
@@ -203,7 +207,7 @@ func applyMemoUpdate(ctx context.Context, executor memoUpdateExecer, update *sto
 		set, args = append(set, "`row_status` = ?"), append(args, *v)
 	}
 	if v := update.Content; v != nil {
-		set, args = append(set, "`content` = ?"), append(args, *v)
+		set, args = append(set, "`content` = ?"), append(args, encodeMemoContent(compress, *v))
 	}
 	if v := update.Visibility; v != nil {
 		set, args = append(set, "`visibility` = ?"), append(args, *v)

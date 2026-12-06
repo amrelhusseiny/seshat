@@ -1,15 +1,5 @@
 import { Menu, menuClasses } from "@usememos/ui";
-import {
-  ArchiveIcon,
-  BellIcon,
-  ChevronRightIcon,
-  GlobeIcon,
-  InfoIcon,
-  LogOutIcon,
-  type LucideIcon,
-  PaletteIcon,
-  SettingsIcon,
-} from "lucide-react";
+import { ArchiveIcon, ChevronRightIcon, GlobeIcon, InfoIcon, LogOutIcon, type LucideIcon, PaletteIcon, SettingsIcon } from "lucide-react";
 import { type ReactNode, useState } from "react";
 import { Link, matchPath, useLocation } from "react-router-dom";
 import { ScopePanelRowIcon } from "@/components/AppSidebar/SidebarRow";
@@ -17,7 +7,6 @@ import { SCOPE_PANEL_ICON_CLASSES, SCOPE_PANEL_ROW_CLASSES, SCOPE_PANEL_STACK_CL
 import { useAppSidebar } from "@/contexts/AppSidebarContext";
 import { useAuth } from "@/contexts/AuthContext";
 import useCurrentUser from "@/hooks/useCurrentUser";
-import { useUnreadInbox } from "@/hooks/useUnreadInbox";
 import { useUpdateUserGeneralSetting } from "@/hooks/useUserQueries";
 import { locales } from "@/i18n";
 import { cn } from "@/lib/utils";
@@ -160,7 +149,6 @@ const UserMenu = ({ onClose }: { onClose: () => void }) => {
   const { setMobileOpen } = useAppSidebar();
   const currentUser = useCurrentUser();
   const { logout } = useAuth();
-  const unread = useUnreadInbox();
   const isAt = (path: string) => Boolean(matchPath(path, location.pathname));
 
   const closePanel = () => {
@@ -189,16 +177,6 @@ const UserMenu = ({ onClose }: { onClose: () => void }) => {
       {currentUser && (
         <>
           <nav aria-label={t("setting.sso.account")} className={SCOPE_PANEL_STACK_CLASSES}>
-            <NavRow
-              to={Routes.INBOX}
-              current={isAt(Routes.INBOX)}
-              icon={BellIcon}
-              label={unread.label}
-              onNavigate={closePanel}
-              trailing={unread.count > 0 && <span className="mu-caption tabular-nums text-mu-accent">{unread.text}</span>}
-            >
-              {t("common.inbox")}
-            </NavRow>
             <NavRow to={Routes.ARCHIVED} current={isAt(Routes.ARCHIVED)} icon={ArchiveIcon} onNavigate={closePanel}>
               {t("common.archived")}
             </NavRow>

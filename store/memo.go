@@ -91,6 +91,12 @@ type FindMemo struct {
 	// Pagination
 	Limit  *int
 	Offset *int
+	// Keyset cursors. When CursorID is set the query starts after that row in
+	// the requested time ordering, making deep pages cost the same as the
+	// first. Ignored when OrderByPinned is set (that ordering keeps offsets).
+	CursorCreatedTs *int64
+	CursorUpdatedTs *int64
+	CursorID        *int32
 
 	// Ordering
 	OrderByPinned    bool

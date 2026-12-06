@@ -115,6 +115,9 @@ func getTestingProfileForDriver(t *testing.T, driver string) *profile.Profile {
 		DSN:     dsn,
 		Driver:  driver,
 		Version: version.GetCurrentVersion(),
+		// CI can run the whole store suite against compressed content with
+		// MEMO_CONTENT_COMPRESSION=1, which proves every read path decodes.
+		MemoContentCompression: os.Getenv("MEMO_CONTENT_COMPRESSION") == "1",
 	}
 }
 

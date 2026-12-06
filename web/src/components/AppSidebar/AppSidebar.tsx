@@ -1,8 +1,6 @@
 import { useDirection } from "@base-ui/react/direction-provider";
 import { Button, Drawer, Tooltip } from "@usememos/ui";
 import {
-  ArchiveIcon,
-  BellIcon,
   BrainIcon,
   CalendarDaysIcon,
   FileAudioIcon,
@@ -27,21 +25,19 @@ import { MAP_MEMO_FILTER } from "@/components/MapView/useMapMemos";
 import MemoDisplaySettingMenu from "@/components/MemoDisplaySettingMenu";
 import { DEFAULT_SETTING_SECTION, SETTINGS_SECTIONS } from "@/components/Settings/settingSections";
 import StatisticsView from "@/components/StatisticsView";
-import { type AttachmentSection, type InboxFilter, useAppSidebar } from "@/contexts/AppSidebarContext";
+import { type AttachmentSection, useAppSidebar } from "@/contexts/AppSidebarContext";
 import { useAuth } from "@/contexts/AuthContext";
 import { useGlobalMemoEditor } from "@/contexts/GlobalMemoEditorContext";
 import { useInstance } from "@/contexts/InstanceContext";
-import { useSpaceContext } from "@/contexts/SpaceContext";
 import { useAttachmentLibraryStats } from "@/hooks/useAttachmentLibrary";
 import useCurrentUser from "@/hooks/useCurrentUser";
 import { useFilteredMemoStats } from "@/hooks/useFilteredMemoStats";
 import useMediaQuery from "@/hooks/useMediaQuery";
 import { useCommentScopeFilter } from "@/hooks/useMemoFilters";
-import { useNotifications } from "@/hooks/useUserQueries";
 import { combineCELFilters } from "@/lib/cel-filter";
 import { cn } from "@/lib/utils";
 import { collectionNavigationPath, ROUTES } from "@/router/routes";
-import { User_Role, UserNotification_Status } from "@/types/proto/api/user_service_pb";
+import { User_Role } from "@/types/proto/api/user_service_pb";
 import { useTranslate } from "@/utils/i18n";
 import { lazyWithReload } from "@/utils/lazy";
 import CalendarSidebarContent from "./CalendarSidebarContent";
@@ -78,31 +74,27 @@ const CollectionSidebarContent = ({
   showStatistics = true,
   scopeFilter,
 }: {
-  context: "home" | "explore" | "archived";
+  context: "home" | "archived";
   showStatistics?: boolean;
   /** A page that can only show part of the collection counts that part, so a tag never promises memos the page cannot show. */
   scopeFilter?: string;
 }) => {
   const t = useTranslate();
   const currentUser = useCurrentUser();
-  const { memoFilter, selectedSpaceName, creatorUsername } = useSpaceContext();
   const md = useMediaQuery("md");
   const { mobileOpen, setMobileOpen } = useAppSidebar();
   const { isInitialized: authInitialized } = useAuth();
   const { isInitialized: instanceInitialized } = useInstance();
-  // User-level collections stay aligned with their unscoped feeds even when a Space is remembered.
-  const isUserLevelCollection = context === "archived";
-  const collectionFilter = isUserLevelCollection ? undefined : memoFilter;
   // The counts follow the lists: comments are in them only while the viewer includes comments.
   const commentScopeFilter = useCommentScopeFilter();
-  const statsFilter = combineCELFilters(collectionFilter, scopeFilter, commentScopeFilter);
+  const statsFilter = combineCELFilters(scopeFilter, commentScopeFilter);
   const { statistics, tags } = useFilteredMemoStats({
     context: context === "archived" ? "archived" : "collection",
     filter: statsFilter,
     enabled: authInitialized && instanceInitialized && (md || mobileOpen),
   });
 
-  const tagStateScope = isUserLevelCollection ? context : `${creatorUsername ?? "all"}${selectedSpaceName ? `:${selectedSpaceName}` : ""}`;
+  const tagStateScope = context;
 
   return (
     <div className={SIDEBAR_SECTION_STACK_CLASSES}>
@@ -120,10 +112,8 @@ const CollectionSidebarContent = ({
 
 const AttachmentsSidebarContent = () => {
   const t = useTranslate();
-  const currentUser = useCurrentUser();
-  const { memoFilter, selectedSpaceName, creatorUsername } = useSpaceContext();
   const { attachmentSection, setAttachmentSection, setMobileOpen } = useAppSidebar();
-  const { isComplete, stats } = useAttachmentLibraryStats(memoFilter);
+  const { isComplete, stats } = useAttachmentLibraryStats();
   const total = stats.media + stats.documents + stats.audio;
   const rows: Array<{ value: AttachmentSection; icon: LucideIcon; label: string; count?: number }> = [
     { value: "all", icon: ListIcon, label: t("common.all"), count: isComplete ? total : undefined },
@@ -136,15 +126,12 @@ const AttachmentsSidebarContent = () => {
       count: isComplete ? stats.documents : undefined,
     },
   ];
-  // Unlinked uploads do not belong to any Space, so "Unused" is only a Memos-level collection.
-  if (!selectedSpaceName && (!creatorUsername || creatorUsername === currentUser?.username)) {
-    rows.push({
-      value: "unused",
-      icon: Trash2Icon,
-      label: t("attachment-library.labels.unused"),
-      count: isComplete ? stats.unused : undefined,
-    });
-  }
+  rows.push({
+    value: "unused",
+    icon: Trash2Icon,
+    label: t("attachment-library.labels.unused"),
+    count: isComplete ? stats.unused : undefined,
+  });
   return (
     <SidebarSection label={t("common.attachments")}>
       {rows.map((row) => (
@@ -156,44 +143,6 @@ const AttachmentsSidebarContent = () => {
           count={row.count}
           onClick={() => {
             setAttachmentSection(row.value);
-            setMobileOpen(false);
-          }}
-        />
-      ))}
-    </SidebarSection>
-  );
-};
-
-const InboxSidebarContent = () => {
-  const t = useTranslate();
-  const { inboxFilter, setInboxFilter, setMobileOpen } = useAppSidebar();
-  const { data: notifications = [] } = useNotifications();
-  const rows: Array<{ value: InboxFilter; icon: LucideIcon; label: string; count: number }> = [
-    { value: "all", icon: ListIcon, label: t("common.all"), count: notifications.length },
-    {
-      value: "unread",
-      icon: BellIcon,
-      label: t("inbox.unread"),
-      count: notifications.filter((item) => item.status === UserNotification_Status.UNREAD).length,
-    },
-    {
-      value: "archived",
-      icon: ArchiveIcon,
-      label: t("common.archived"),
-      count: notifications.filter((item) => item.status === UserNotification_Status.ARCHIVED).length,
-    },
-  ];
-  return (
-    <SidebarSection label={t("common.inbox")}>
-      {rows.map((row) => (
-        <SidebarRow
-          key={row.value}
-          state={inboxFilter === row.value ? "current" : "idle"}
-          icon={row.icon}
-          label={row.label}
-          count={row.count}
-          onClick={() => {
-            setInboxFilter(row.value);
             setMobileOpen(false);
           }}
         />
@@ -238,7 +187,7 @@ const SettingsSidebarContent = () => {
 const RouteSidebarContent = () => {
   const location = useLocation();
   const kind = getSidebarRouteKind(location.pathname);
-  if (kind === "home" || kind === "archived" || kind === "explore") {
+  if (kind === "home" || kind === "archived") {
     return <CollectionSidebarContent context={kind} />;
   }
   if (kind === "views") return <ViewsSection manageActive />;
@@ -247,7 +196,6 @@ const RouteSidebarContent = () => {
   if (kind === "calendar-events") return <CalendarSidebarContent />;
   if (kind === "map") return <CollectionSidebarContent context="home" showStatistics={false} scopeFilter={MAP_MEMO_FILTER} />;
   if (kind === "attachments") return <AttachmentsSidebarContent />;
-  if (kind === "inbox") return <InboxSidebarContent />;
   if (kind === "settings") return <SettingsSidebarContent />;
   if (kind === "memo") {
     return (
@@ -371,12 +319,11 @@ const GlobalNavigation = () => {
   const currentUser = useCurrentUser();
   const { setQuickFindOpen } = useAppSidebar();
   const routeKind = getSidebarRouteKind(location.pathname);
-  const timelineActive = routeKind === "home" || routeKind === "explore";
+  const timelineActive = routeKind === "home";
   const destinations = NAV_DESTINATIONS.filter((destination) => currentUser || !destination.signedInOnly);
   // The current page shows its label; anywhere else, Timeline does.
   const expandedKind = destinations.find((destination) => destination.kind === routeKind)?.kind ?? "timeline";
-  const navigationPath = (pathname: string, personal?: boolean) =>
-    personal ? pathname : collectionNavigationPath(pathname, location, currentUser?.username);
+  const navigationPath = (pathname: string, personal?: boolean) => (personal ? pathname : collectionNavigationPath(pathname, location));
 
   return (
     <Tooltip.Provider>
@@ -458,10 +405,9 @@ const MinimizedNavigation = () => {
   const direction = useDirection();
   const side: TooltipSide = direction === "rtl" ? "left" : "right";
   const routeKind = getSidebarRouteKind(location.pathname);
-  const timelineActive = routeKind === "home" || routeKind === "explore";
+  const timelineActive = routeKind === "home";
   const destinations = NAV_DESTINATIONS.filter((destination) => currentUser || !destination.signedInOnly);
-  const navigationPath = (pathname: string, personal?: boolean) =>
-    personal ? pathname : collectionNavigationPath(pathname, location, currentUser?.username);
+  const navigationPath = (pathname: string, personal?: boolean) => (personal ? pathname : collectionNavigationPath(pathname, location));
 
   return (
     <Tooltip.Provider>

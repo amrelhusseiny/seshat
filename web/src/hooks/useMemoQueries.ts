@@ -316,11 +316,19 @@ export function useMemoLookup(name: string, options?: { enabled?: boolean }) {
   };
 }
 
+/**
+ * Lists that render the full Markdown ask the server to skip the per-memo
+ * snippet parse. Callers that display snippets call listMemos directly.
+ */
+const OMIT_SNIPPETS_HEADERS = { "X-Memos-Include-Snippets": "false" };
+
 export function useMemos(request: Partial<ListMemosRequest> = {}) {
   return useQuery({
     queryKey: memoKeys.list(request),
     queryFn: async () => {
-      const response = await memoServiceClient.listMemos(create(ListMemosRequestSchema, request as Record<string, unknown>));
+      const response = await memoServiceClient.listMemos(create(ListMemosRequestSchema, request as Record<string, unknown>), {
+        headers: OMIT_SNIPPETS_HEADERS,
+      });
       return response;
     },
   });
@@ -335,7 +343,7 @@ export function useInfiniteMemos(request: Partial<ListMemosRequest> = {}, option
           ...request,
           pageToken: pageParam || "",
         } as Record<string, unknown>),
-        { signal },
+        { signal, headers: OMIT_SNIPPETS_HEADERS },
       );
       return response;
     },

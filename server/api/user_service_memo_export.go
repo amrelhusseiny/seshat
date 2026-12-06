@@ -41,9 +41,13 @@ type memoExportData struct {
 // failure loading them surfaces before the response is committed. Attachment
 // content is read while writing; a failure there truncates the archive.
 //
-// When the memory subsystem is enabled, the archive also carries the user's
-// portable memory bundle after the canonical records. Memory is derived; its
-// absence never makes the archive invalid.
+// Options can narrow the archive to a selection of UIDs or a filter
+// expression. A selection still uses the canonical layout and remains a valid
+// Memos export, but it carries no derived memory bundle.
+//
+// When the memory subsystem is enabled, a whole-account archive also carries
+// the user's portable memory bundle after the canonical records. Memory is
+// derived; its absence never makes the archive invalid.
 func (s *APIService) WriteMemoExport(ctx context.Context, user *store.User, w io.Writer, exportTime time.Time, options ...memoexport.ExportOptions) error {
 	if user == nil {
 		return errors.New("user is required")
@@ -52,13 +56,17 @@ func (s *APIService) WriteMemoExport(ctx context.Context, user *store.User, w io
 	if len(options) > 0 {
 		opts = options[0]
 	}
-	export, err := s.loadMemoExportData(ctx, user)
+	export, err := s.loadMemoExportData(ctx, user, opts)
 	if err != nil {
 		return err
 	}
 
 	var memoryBundle *bundle.Bundle
-	if s.Memory != nil {
+	// A selection is a slice of the account, while the memory bundle is
+	// derived from every memo. Attaching it would contradict the selection and
+	// make the "small" archive large again, so a selection carries canonical
+	// records only. Memory is rebuildable from those records.
+	if s.Memory != nil && !opts.SelectsSubset() {
 		memoryBundle, err = s.Memory.ExportBundle(ctx, memory.ExportBundleOptions{
 			CreatorID:        user.ID,
 			CreatorUsername:  user.Username,
@@ -79,16 +87,21 @@ func (s *APIService) WriteMemoExport(ctx context.Context, user *store.User, w io
 		sections.DerivedImportant = true
 		sections.DerivedRebuildable = opts.IncludeMemoryVectors
 	}
+	scope := memoexport.Scope{
+		Kind: memoexport.ScopeKindUser,
+		User: &memoexport.ScopeUser{Username: user.Username, DisplayName: user.Nickname},
+	}
+	if opts.SelectsSubset() {
+		scope.Kind = memoexport.ScopeKindSelection
+		scope.Selection = &memoexport.ScopeSelection{Filter: opts.Filter, Memos: len(export.memos)}
+	}
 	if err := writer.WriteManifest(&memoexport.Manifest{
 		Generator:  memoexport.Generator{Name: "memos", Version: s.Profile.Version},
 		ExportTime: memoexport.FormatTime(exportTime.Unix()),
-		Scope: memoexport.Scope{
-			Kind: memoexport.ScopeKindUser,
-			User: &memoexport.ScopeUser{Username: user.Username, DisplayName: user.Nickname},
-		},
+		Scope:      scope,
 		Counts: &memoexport.Counts{
 			Memos:       len(export.memos),
-			Attachments: export.attachmentsCount,
+			Attachments: export.countAttachments(opts),
 		},
 		Sections: sections,
 	}); err != nil {
@@ -96,7 +109,7 @@ func (s *APIService) WriteMemoExport(ctx context.Context, user *store.User, w io
 	}
 
 	for _, memo := range export.memos {
-		record, err := s.buildMemoExportRecord(ctx, writer, user, export, memo)
+		record, err := s.buildMemoExportRecord(ctx, writer, user, export, memo, opts)
 		if err != nil {
 			return err
 		}
@@ -112,8 +125,25 @@ func (s *APIService) WriteMemoExport(ctx context.Context, user *store.User, w io
 	return writer.Close()
 }
 
-func (s *APIService) loadMemoExportData(ctx context.Context, user *store.User) (*memoExportData, error) {
-	memos, err := s.Store.ListMemos(ctx, &store.FindMemo{CreatorID: &user.ID})
+// countAttachments reports attachment bytes the archive will carry. A
+// text-only export carries none, even though the records were loaded for the
+// canonical pass.
+func (e *memoExportData) countAttachments(opts memoexport.ExportOptions) int {
+	if opts.ExcludeAttachments {
+		return 0
+	}
+	return e.attachmentsCount
+}
+
+func (s *APIService) loadMemoExportData(ctx context.Context, user *store.User, opts memoexport.ExportOptions) (*memoExportData, error) {
+	find := &store.FindMemo{CreatorID: &user.ID}
+	if len(opts.MemoUIDs) > 0 {
+		find.UIDList = opts.MemoUIDs
+	}
+	if opts.Filter != "" {
+		find.Filters = []string{opts.Filter}
+	}
+	memos, err := s.Store.ListMemos(ctx, find)
 	if err != nil {
 		return nil, errors.Wrap(err, "failed to list memos")
 	}
@@ -203,7 +233,7 @@ func (s *APIService) loadMemoExportData(ctx context.Context, user *store.User) (
 	return export, nil
 }
 
-func (s *APIService) buildMemoExportRecord(ctx context.Context, writer *memoexport.Writer, user *store.User, export *memoExportData, memo *store.Memo) (*memoexport.Memo, error) {
+func (s *APIService) buildMemoExportRecord(ctx context.Context, writer *memoexport.Writer, user *store.User, export *memoExportData, memo *store.Memo, opts memoexport.ExportOptions) (*memoexport.Memo, error) {
 	record := &memoexport.Memo{
 		UID:        memo.UID,
 		Creator:    user.Username,
@@ -246,6 +276,9 @@ func (s *APIService) buildMemoExportRecord(ctx context.Context, writer *memoexpo
 			Creator:      username,
 			CreateTime:   memoexport.FormatTime(reaction.CreatedTs),
 		})
+	}
+	if opts.ExcludeAttachments {
+		return record, nil
 	}
 	for _, attachment := range export.attachmentsByID[memo.ID] {
 		entry := memoexport.Attachment{
