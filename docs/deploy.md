@@ -16,9 +16,9 @@ docker run -d \
   ghcr.io/amrelhusseiny/seshat:stable
 ```
 
-Open `http://localhost:5230` and create the first account. That account is the
-administrator; later accounts are ordinary members until an administrator
-changes their role.
+Open `http://localhost:5230` and create the owner account. That account is the
+only one: Seshat is a single-user notebook, so there is no member list or
+registration flow after setup.
 
 To build an image from a checkout, build the frontend first. The Go binary
 embeds `server/frontend/dist`, so building it before the SPA leaves the
@@ -79,7 +79,7 @@ The full list, including email, storage and memory tuning, is in
 
 | File | Contents | Recoverable |
 | --- | --- | --- |
-| `memos_prod.db` | Memos, users, tasks, events and settings | Back this up |
+| `memos_prod.db` | Memos, the owner account, tasks, events and settings | Back this up |
 | `memory.db` | Projections, derived memories, dreams, audit trail | Rebuilt from sources, or restored from a bundle |
 | `memory.db.key` | Encrypts provider keys saved in the interface | Re-enter the keys if lost |
 
@@ -89,8 +89,8 @@ so a copied or exported `memory.db` alone cannot disclose them.
 
 Stop the server and copy the whole data directory for a consistent backup. If
 the instance uses external object storage, back that up separately. While the
-server runs, an administrator can use **Settings → Export memos** for a
-consistent account archive that also carries the portable memory bundle.
+server runs, the owner can use **Settings → Export memos** for a consistent
+account archive that also carries the portable memory bundle.
 
 ## Storage and export size
 
@@ -135,8 +135,8 @@ valid Memos export:
 | --- | --- |
 | `attachments=0` | Write memos, tasks, events and the memory bundle without attachment bytes. Records keep their metadata, so the archive still imports. |
 | `vectors=1` | Add memory chunks and vectors. They are rebuildable and only useful when the destination uses the same embedding provider; off by default. |
-| `ids=<uid>,<uid>` | Export only those memos. UIDs owned by another account are ignored; an empty `ids` is a `400`. |
-| `filter=<expression>` | Export only the user's memos matching a memo-list filter, for example `"work" in tags` or `space == "spaces/team"`. |
+| `ids=<uid>,<uid>` | Export only those memos. UIDs that are not the owner's are ignored; an empty `ids` is a `400`. |
+| `filter=<expression>` | Export only the owner's memos matching a memo-list filter, for example `"work" in tags`. |
 | `ids` and `filter` | Combine as an intersection. A selected archive keeps the normal `memos/` and `attachments/` layout and imports into upstream Memos, but carries no memory bundle. |
 
 A selected archive is the small export for "just these notes": only the chosen
@@ -217,6 +217,9 @@ first; see [the migration notes](../store/migration/README.md).
 
 ## Demo mode
 
-`--demo` seeds a small notebook, uses `memos_demo.db` and accepts the built-in
-demo account. It also uses a fixed JWT secret, so never expose demo mode on a
-network you do not control. The public demo banner links to this page.
+`--demo` seeds the inherited Memos demo content into `memos_demo.db` and uses a
+fixed JWT secret. The seed creates several demonstration users but no known
+password, and the single-user interface has one owner account and no Explore
+feed, so it is not a ready-made public demo. Treat demo mode as a development
+aid: never expose it on a network you do not control, and do not use it for a
+real notebook.

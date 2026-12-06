@@ -2,7 +2,9 @@
 
 Every screen in Seshat is an API call. The browser talks to the same HTTP
 surface that scripts use, so anything the interface can do can be automated
-with a personal access token.
+with a personal access token. The interface is a single-user notebook with one
+owner account; the inherited user and space resources remain in the API for
+compatibility with Memos clients.
 
 - **Base URL** — your instance URL, for example `http://localhost:8081`.
 - **Base path** — `/api`. The old `/api/v1` prefix is gone and answers `410`.

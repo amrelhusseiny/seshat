@@ -17,7 +17,7 @@ Seshat keeps three layers apart:
 
 | Layer | Stored in | Authority |
 | --- | --- | --- |
-| **Canonical records** | `memos_prod.db` | Memos, tasks, calendar events, attachments, users. The only source of truth. |
+| **Canonical records** | `memos_prod.db` | Memos, tasks, calendar events, attachments and the owner account. The only source of truth. |
 | **Derived memories** | `memory.db` | Facts, preferences, events, relationships, profiles and notes inferred from canonical records. Always citations, never edits. |
 | **Cognition** | `memory.db` | Observations, mental models, conflicts and dream proposals about the derived layer. |
 
@@ -50,9 +50,10 @@ twelve tabs across the top are the whole subsystem:
 | **Settings** | Which providers may run, and when does dreaming run? |
 | **Export & Import** | Take the derived layer with you, or restore it |
 
-A space selector sits in the header. `personal` is the default space; memos that
-belong to a Memos space are projected into a memory space named `space-<uid>`,
-so a boundary is never widened silently.
+A space selector sits in the header. `personal` is the default and, in a
+single-user notebook, normally the only space. Records inherited from a Memos
+space are projected into a memory space named `space-<uid>`, so a boundary is
+never widened silently.
 
 ## Overview
 
@@ -264,8 +265,8 @@ the API and never included in an export. The environment variables
 the provider row reports whether the effective key is **stored**, **from
 environment** or **missing**. A saved key wins over the environment variable.
 
-A role is **disabled** until an administrator fills it in and enables it. Only
-administrators can read or change provider settings.
+A role is **disabled** until the owner fills it in and enables it. Provider
+settings are owner-only.
 
 ![Provider roles and the dream schedule](assets/screenshots/memory-settings.png)
 
@@ -325,7 +326,7 @@ targets, but they are attributed to the importer and marked as imported rather
 than preserving an actor name from the file, so a crafted bundle cannot forge
 history in someone else's name.
 
-The full-account ZIP export (**Settings → Export memos**, administrators) carries
+The full-account ZIP export (**Settings → Export memos**, the owner) carries
 the canonical records *and* the memory bundle, so restoring an account archive
 restores both. The archive's import review offers the same three memory choices
 — memories without vectors, everything including vectors, or memos only — and
@@ -369,7 +370,7 @@ half-initialized memory layer.
 ### Backup and restore
 
 - **Stop and copy** the data directory for a complete backup of both layers.
-- **Account export** (**Settings → Export memos**, administrators) for a
+- **Account export** (**Settings → Export memos**, the owner) for a
   consistent archive while running.
 - **Memory → Export** for the derived layer alone.
 

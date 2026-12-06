@@ -20,7 +20,7 @@ the expressions people actually write.
 | `updated_ts` | timestamp | `updated_ts < timestamp("2026-01-01T00:00:00Z")` |
 | `pinned` | bool | `pinned` |
 | `visibility` | string | `visibility == "PUBLIC"` |
-| `space` | string or null | `space == "spaces/team"`, `space == null` |
+| `space` | string or null | `space == null` (the normal state in a single-user notebook) |
 | `parent` | string or null | `parent == null` (top-level memos) |
 | `tags` | string list | `"work" in tags`, `tags.exists(t, t == "docs")` |
 | `tag` | string | `tag == "work"` (same as `"work" in tags`) |
@@ -33,6 +33,11 @@ the expressions people actually write.
 | `has_image` | bool | `has_image` |
 | `now` | timestamp | `created_ts.getMonth() == now.getMonth()` |
 
+The interface no longer exposes creator or Space filters, because there is one
+owner and one notebook. `creator` and `space` remain in the expression language
+for API compatibility; `creator` is always the owner and `space` is normally
+null.
+
 Fields named `has_*` are true when the memo has that property. A false flag is
 just the negation: `!has_link` or `has_link == false`.
 
@@ -43,8 +48,7 @@ just the negation: `!has_link` or `has_link == false`.
 tags.exists(t, t == "docs" || t == "design")
 content.contains("release") && visibility == "PRIVATE"
 created_ts >= now - duration("24h")
-space == "spaces/team" && pinned
-parent == null
+pinned && parent == null
 ```
 
 Combine terms with `&&`, `||`, `!` and parentheses:
@@ -121,4 +125,4 @@ once per request, so an "on this day" view is consistent within a page.
 
 An expression is limited to 8 KiB. The server compiles it to SQL, so it can
 only narrow the memos the account is already allowed to read; it cannot widen
-visibility or cross a space boundary.
+visibility or reach records outside the owner's notebook.

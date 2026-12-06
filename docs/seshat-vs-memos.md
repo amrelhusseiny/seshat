@@ -6,6 +6,11 @@ is still `/api/memos`, and configuration still uses `MEMOS_*` — and adds a
 product layer on top of it. This page is the short comparison; each section
 links to the guide with the details.
 
+Seshat is a **single-user notebook**: one owner account and one Home timeline.
+There is no Explore feed, member list, invitation flow or audience picker. The
+inherited space and identity-provider APIs remain in the engine for data
+compatibility, but the interface does not expose them.
+
 ## At a glance
 
 | Area | Upstream Memos | Seshat |
@@ -17,7 +22,7 @@ links to the guide with the details.
 | Storage | Plain SQLite rows | Optional zstd compression at rest, an FTS5 search index and timeline indexes |
 | Paging | Offset pages | Keyset pages for the memo timeline, with older offset tokens still accepted |
 | Export | Whole account archive | Whole account or a selected subset, optional attachment bytes, optional memory vectors |
-| API and MCP | Memos, attachments, spaces, users | The same surface plus tasks, calendar, memory tools and scoped memory tokens |
+| API and MCP | Memos, attachments, spaces, users | The canonical API plus tasks, calendar, memory tools and scoped memory tokens; the interface is a single-user notebook |
 
 The canonical data stays compatible in both directions. An existing Memos data
 directory or archive can be opened by Seshat, and a Seshat archive without
@@ -161,9 +166,9 @@ filter language. Seshat adds:
 - Memory services and scoped personal access tokens (`memory:read`,
   `memory:write`, `memory:reflect`, `dream:read`, `dream:approve`).
 - Task and calendar RPCs.
-- An MCP server that exposes memos, attachments, spaces, tasks, calendar and
-  memory tools. A current build lists 73 tools, including 29 memory and dream
-  tools.
+- An MCP server that exposes memos, attachments, tasks, calendar and memory
+  tools, plus the inherited space and identity tools. A current build lists 73
+  tools, including 29 memory and dream tools.
 
 The [API guide](api.md) and [MCP guide](mcp.md) are the entry points.
 
@@ -173,8 +178,10 @@ What stays the same:
 
 - The Go module path, `/api/memos`, `MEMOS_*` environment variables, data
   directory and canonical database schema keep their Memos names.
-- Memos, spaces, attachments, comments, reactions, webhooks, single sign-on,
-  personal access tokens and the CEL filter language work as before.
+- Memos, attachments, comments, reactions, webhooks, personal access tokens and
+  the CEL filter language work as before. The inherited space and
+  identity-provider APIs remain for compatibility, but the interface is a
+  single-user notebook.
 - Whole-account archives use the documented Memos export format; the memory
   bundle is additive, and readers ignore what they do not recognize.
 - A database migrated by Seshat still serves the upstream API surface.

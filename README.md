@@ -5,10 +5,10 @@
 
 ### A self-hosted notebook for your memos, tasks and calendar — with a memory you can audit.
 
-Seshat is an open-source, self-hosted note-taking app: a personal timeline for
-everyday writing, with tasks and a calendar beside it, and a long-term memory
-that derives facts and preferences from what you write — every one of them
-traceable back to the memo, task or event it came from.
+Seshat is an open-source, self-hosted, single-user note-taking app: a personal
+timeline for everyday writing, with tasks and a calendar beside it, and a
+long-term memory that derives facts and preferences from what you write — every
+one of them traceable back to the memo, task or event it came from.
 
 ![The Seshat home timeline: calendar and views in the sidebar, memos in the centre](docs/assets/screenshots/home.png)
 
@@ -30,7 +30,7 @@ Seshat keeps the Memos engine and data model and adds a layer on top of it:
 | Storage | Plain SQLite rows | Optional zstd compression at rest, an FTS5 search index and timeline indexes |
 | Paging | Offset pages | Keyset pages for the memo timeline, with older offset tokens still accepted |
 | Export | Whole account archive | Whole account or a selected subset, optional attachment bytes and memory vectors |
-| API and MCP | Memos, attachments, spaces and users | The same surface plus tasks, calendar, memory tools and scoped memory tokens |
+| API and MCP | Memos, attachments, spaces and users | The canonical API plus tasks, calendar, memory tools and scoped memory tokens; the interface is a single-user notebook |
 
 The canonical data stays compatible in both directions: an existing Memos data
 directory or archive opens in Seshat, and a Seshat archive without derived data
@@ -52,13 +52,12 @@ list and the compatibility caveats.
   database, shows you exactly what it stored, and lets you exclude any memo,
   approve or reject every proposal, and export the whole layer or delete it and
   rebuild it from your records.
-- **Your own data.** Your record lives on your own server. An administrator can
-  export the account archive as one ZIP, and each account can export its own
-  memory bundle.
+- **Your own data.** The notebook lives on your own server. The owner can export
+  the account archive as one ZIP, and the memory layer as a portable bundle.
 
 | Tasks | Calendar |
 | --- | --- |
-| ![Task list with due dates, priorities and completion state](docs/assets/screenshots/tasks.png) | ![Month view with events, tasks and memos on the same grid](docs/assets/screenshots/calendar.png) |
+| ![Task list with due dates, priorities and completion state](docs/assets/screenshots/tasks.png) | ![Month view with events, all-day entries and the agenda](docs/assets/screenshots/calendar.png) |
 
 | Unified search | Memory |
 | --- | --- |
@@ -119,7 +118,7 @@ Everything the model writes waits for you:
 | ![Memory settings for a single memo: include in memory and allow dreaming](docs/assets/screenshots/memo-memory-controls.png) | ![Portable memory bundle with restore modes](docs/assets/screenshots/memory-portability.png) |
 
 Memory runs without a model provider, but semantic retrieval and extraction
-need one. Until an administrator enables a provider, search is keyword-only and
+need one. Until the owner enables a provider, search is keyword-only and
 the interface says so. Providers are configured in **Memory → Settings**;
 credentials pasted there are encrypted at rest, never returned by the API and
 never included in an export. Environment variables remain a fallback for
@@ -158,8 +157,9 @@ docker run -d \
   seshat
 ```
 
-Open http://localhost:5230 and create the first account. Everything Seshat keeps
-is in `~/.memos`, so back up that one folder.
+Open http://localhost:5230 and create the owner account: Seshat is a single-user
+notebook, so this is the only account. Everything it keeps is in `~/.memos`, so
+back up that one folder.
 
 ### From source
 
@@ -223,7 +223,7 @@ database:
 
 | File | Contents | Recoverable |
 | --- | --- | --- |
-| `memos_prod.db` | Memos, users, tasks, events and settings | Back this up |
+| `memos_prod.db` | Memos, the owner account, tasks, events and settings | Back this up |
 | `memory.db` | Projections, derived memories, dreams, audit trail | Rebuilt from sources, or restored from a bundle |
 | `memory.db.key` | Encrypts provider keys saved in the interface | Re-enter the keys if lost |
 
@@ -233,8 +233,8 @@ so a copied or exported `memory.db` alone cannot disclose them.
 
 Stop the server, copy the directory, and you have a complete backup. Attachments
 are stored in the database by default; if the instance uses external object
-storage, back that up separately. While the server runs, an administrator can
-use **Settings → Export memos** for a consistent account archive: it carries the
+storage, back that up separately. While the server runs, the owner can use
+**Settings → Export memos** for a consistent account archive: it carries the
 canonical records **and** the portable memory bundle, so an import can restore
 both. To export only some memos, add `?ids=<uid>,<uid>` or a memo-list
 `?filter=...` expression; the archive keeps the normal layout and imports into
@@ -280,7 +280,7 @@ curl -s -X POST http://localhost:8081/api/users/demo/personalAccessTokens \
 | [API](docs/api.md) | HTTP authentication, tokens, errors and the endpoint index |
 | [Filter expressions](docs/usage/filter-expressions.md) | Search and saved-view expressions |
 | [Webhooks](docs/integrations/webhooks.md) | Events, payloads and signature verification |
-| [Single sign-on](docs/integrations/sso.md) | OAuth2 providers and account linking |
+| [Single sign-on](docs/integrations/sso.md) | An OAuth2 identity for the owner account, configured outside the interface |
 | [Web Clipper](docs/integrations/web-clipper.md) | Installing and connecting the browser extension |
 | [Memory](docs/memory.md) | The twelve tabs, privacy controls, providers, backup and restore |
 | [Memory API](docs/memory-api.md) | REST endpoints, scoped tokens, verified examples |

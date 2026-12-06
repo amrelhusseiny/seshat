@@ -1,8 +1,13 @@
 # Single sign-on
 
-Seshat signs users in through an OAuth2 identity provider (GitHub, GitLab,
-Google or any compatible provider). Only an administrator can add or change a
-provider: **Settings → Single sign-on**.
+Seshat is a single-user notebook. SSO is optional, and it can only sign in the
+**owner account** once that account has a linked identity. It never provisions a
+second account: a provider identity that is not linked is refused with
+`PermissionDenied` ("this is a single-user deployment").
+
+The **Settings → Single sign-on** screen was removed with the multi-user
+interface. Identity providers are now configured outside the app, through the
+declarative configuration files or the `IdentityProviderService` API.
 
 ## Callback URL
 
@@ -18,59 +23,100 @@ Register this callback with the provider:
 rejected when the callback origin does not match the instance URL, including a
 different scheme or port.
 
-## Add a provider
+## Configure a provider
 
-1. Create an OAuth application at the provider.
-2. Set its redirect URI to `{instanceURL}/auth/callback`.
-3. In Seshat, open **Settings → Single sign-on → Create** and pick a template,
-   or choose **Custom OAuth2**.
-4. Fill in the client ID, client secret and endpoints:
+Declare the provider and the owner's link in the configuration directory, then
+restart the server (or run `memos config apply`). This example keeps the owner's
+existing password sign-in and links one provider identity:
+
+```json
+{
+  "identityProviders": [
+    {
+      "name": "identity-providers/company-sso",
+      "type": "OAUTH2",
+      "title": "Company SSO",
+      "config": {
+        "oauth2Config": {
+          "clientId": "seshat",
+          "clientSecret": "${env:OIDC_CLIENT_SECRET}",
+          "authUrl": "https://idp.example.com/oauth/authorize",
+          "tokenUrl": "https://idp.example.com/oauth/token",
+          "userInfoUrl": "https://idp.example.com/oauth/userinfo",
+          "scopes": ["openid", "profile", "email"],
+          "fieldMapping": { "identifier": "sub", "displayName": "name", "email": "email" }
+        }
+      }
+    }
+  ],
+  "users": [
+    {
+      "name": "users/owner",
+      "username": "owner",
+      "role": "ADMIN",
+      "password": "${file:/run/secrets/owner-password}"
+    }
+  ],
+  "linkedIdentities": [
+    {
+      "name": "users/owner/linkedIdentities/company-sso",
+      "externalUid": "${env:OWNER_SSO_SUBJECT}"
+    }
+  ]
+}
+```
+
+Declare exactly one user. `externalUid` must match the provider's identifier
+claim; the link is what lets the provider sign that account in.
+
+The provider fields are:
 
 | Field | Meaning |
 | --- | --- |
 | Authorization URL | The provider's OAuth2 authorize endpoint |
 | Token URL | The endpoint that exchanges the code for an access token |
 | User info URL | The endpoint that returns the signed-in user's claims |
-| Scopes | Space-separated scopes, for example `openid profile email` |
+| Scopes | OAuth2 scopes separated by spaces, for example `openid profile email` |
 | Identifier claim | The claim that uniquely identifies the user; sign-in fails when it is empty |
 | Display name claim | Optional; falls back to the identifier |
 | Email claim | Optional |
 | Avatar URL claim | Optional |
 
-5. Optionally set an **identifier filter**: a regular expression the mapped
-   identifier must match. An empty filter allows every identifier. Use it to
-   restrict sign-in to one organization, for example `^alice@example\.com$`.
-6. Save and sign out to test the provider's button on the sign-in page.
+An optional **identifier filter** is a regular expression the mapped identifier
+must match. An empty filter allows every identifier. Use it to restrict sign-in
+to one organization, for example `^owner@example\.com$`.
 
 The client secret is write-only. It is never returned by the API after saving;
-leave the field blank while editing to keep the stored value.
+leave it blank while editing to keep the stored value.
 
 ## Accounts
 
-- A known identity signs in to its linked account.
-- A signed-in user can link a provider identity to the current account.
-- A new identity creates an account only when registration is allowed. Disable
-  registration in instance settings to make SSO an invite-only door for
-  existing accounts.
-- An email claim never takes over an account that already holds that address.
-  If the address is malformed or already used, the new account is created
-  without an email.
-- A provider identity is bound to one account. Signing in while a different
-  account is active fails instead of merging the two.
+- A linked identity signs in to the owner account.
+- An unlinked identity is refused. The miss path does not create a user, even
+  when registration or password auth is enabled.
+- The owner can link or unlink an identity through
+  `users/{username}/linkedIdentities`; see the [API guide](../api.md).
+- An email claim never takes over an account. It is used only as a profile
+  field when it is well formed.
+- If `disallowPasswordAuth` is set in the general instance settings, make sure
+  the owner identity is linked **before** you restart with that setting,
+  otherwise there is no way to sign in.
 
-## Declarative configuration
+## API
 
-Providers can also be declared in the configuration directory, where they are
-managed outside the interface and shown as managed. See
-[Declarative configuration](../design/declarative-configuration.md).
-
-The API is under `identity-providers`:
+Providers and links are available under the authenticated API:
 
 ```http
 GET    /api/identity-providers
 POST   /api/identity-providers
 PATCH  /api/identity-providers/{id}
 DELETE /api/identity-providers/{id}
+
+GET    /api/users/{user}/linkedIdentities
+POST   /api/users/{user}/linkedIdentities
+DELETE /api/users/{user}/linkedIdentities/{id}
 ```
 
-See the [API guide](../api.md) for authentication and error handling.
+See the [API guide](../api.md) for authentication and error handling, and
+[Declarative configuration](../design/declarative-configuration.md) for the file
+format.

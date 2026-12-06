@@ -8,6 +8,10 @@ The server is OpenAPI-driven: each tool is one operation from the public API,
 executed in-process against the same HTTP handler. There is no second
 authorization path and no shadow store.
 
+Seshat is a single-user notebook. The catalog still includes the inherited space
+and identity tools because the engine keeps those resources, but there is one
+owner account and one Home timeline.
+
 ## Connect a client
 
 1. Mint a personal access token with the scopes the client needs

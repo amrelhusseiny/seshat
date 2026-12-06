@@ -79,8 +79,9 @@ what was covered, not because they are guarantees.
 - Admin-only operations (roles, user state, instance settings, storage
   settings, identity providers) check the role in the handler; ownership checks
   follow resource lookup for notifications, shares, attachments and views.
-- The SSO miss path enforces the registration gate and never links an identity
-  to an existing account by email claim alone.
+- The SSO miss path refuses to provision a user at all; the owner is created by
+  first-run setup. An identity can sign in only after it is linked to that
+  account, and an email claim alone never links or takes over an account.
 
 ### Database and SQL
 
