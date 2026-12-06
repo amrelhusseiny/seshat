@@ -221,6 +221,15 @@ Adaptive challenges shown only after failures, per-scope tuning in the admin UI,
 
 ## Amendments
 
+### 2026-12-06 (Unreleased) — signup is first-run setup only
+
+`CreateUser` now creates the owner account during first-run setup and refuses
+every later call with `PermissionDenied`. The `signup_ip` and `validate_ip`
+budgets, the signup challenge and `SignupPolicy` therefore no longer run on a
+reachable registration path; the first-run path is not throttled. Sign-in
+budgets, including the SSO failure path, are unchanged. The limiter and policy
+seams stay in the binary for compatibility.
+
 ### 2026-11-24 (Unreleased) — `SuggestTags` has its own budget
 
 `SuggestTags` has its own `suggest_tags_user` budget of 20 requests per user per hour, charged only for requests that reach the

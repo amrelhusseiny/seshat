@@ -827,6 +827,14 @@ comments and less quoting. Protobuf JSON is already the API's wire format and ne
 
 ## Amendments
 
+### 2026-12-06 (Unreleased) — declare one owner
+
+The Seshat interface is a single-user notebook. An instance configuration
+should declare exactly one `users/*` resource, the owner/administrator, even
+though the engine still accepts the inherited user, space and identity fields.
+`CreateUser` and the SSO miss path refuse to provision an account after first
+run; extra declared users are not part of the intended single-user surface.
+
 ### 2026-11-01 (26.11.0) — startup warns about leftover `/etc/secrets` files
 
 The v0.31 deployment configuration files (`/etc/secrets/memos-idp-*.json` and `memos-instance-setting-*.json`) stopped being read in

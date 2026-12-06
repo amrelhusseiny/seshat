@@ -8,6 +8,11 @@ The server is OpenAPI-driven: each tool is one operation from the public API,
 executed in-process against the same HTTP handler. There is no second
 authorization path and no shadow store.
 
+Seshat is a single-user notebook. The MCP catalog is scoped to that product:
+memos, attachments, tasks, calendar, memory and two orientation tools. It does
+not expose the inherited Space, member, invitation or identity-provider tools;
+the REST API keeps them for Memos compatibility.
+
 ## Connect a client
 
 1. Mint a personal access token with the scopes the client needs
@@ -49,6 +54,38 @@ If the instance sits behind a proxy, set `--instance-url` (or
 `MEMOS_INSTANCE_URL`) to its public URL. Requests with an `Origin` header must
 match the request host or that URL; requests without an `Origin` (most desktop
 clients) are allowed.
+
+## Tool loading
+
+The server exposes the complete tool catalog through `tools/list`. A current
+build lists **57 tools**: 29 memory and dream tools plus memos, attachments,
+tasks, calendar and two read-only orientation tools. The catalog is fixed at
+startup and advertises a 24-hour cache hint.
+
+Five high-use entry points are marked with the Claude Code hint
+`_meta: {"anthropic/alwaysLoad": true}` so they stay in context:
+
+- `memo_list_memos`
+- `memo_create_memo`
+- `memory_search_memory`
+- `task_list_tasks`
+- `calendar_list_calendar_events`
+
+Everything else is left to the client’s tool search. That is the recommended
+MCP pattern called **progressive discovery**: the client fetches the catalog but
+defers injecting the full schemas until the model searches for a capability.
+Claude Code enables it by default; OpenAI exposes `tool_search` and
+`defer_loading`; the MCP client guidance recommends switching once definitions
+reach roughly 1–5% of the context window, while Anthropic’s threshold is 10+
+tools or more than 10,000 tokens of definitions.
+
+The server deliberately does **not** hide tools from `tools/list`. The MCP
+specification requires a server to answer with the tools currently available,
+and hiding them would break clients that do not implement tool search. The
+client decides what enters the model context; the server keeps the catalog
+small and well described. See the
+[MCP client best practices](https://modelcontextprotocol.io/docs/2026-07-28/develop/clients/client-best-practices)
+and [Anthropic’s advanced tool use](https://www.anthropic.com/engineering/advanced-tool-use).
 
 ## Authenticate
 
@@ -200,8 +237,9 @@ curl -s http://localhost:8081/mcp \
   -d '{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}'
 ```
 
-On a current build this returns 73 tools across memos, attachments, spaces,
-tasks, calendar, identity and memory.
+On a current build this returns 57 tools across memos, attachments, tasks,
+calendar, the current user and memory. The inherited space tools are not in the
+MCP catalog.
 
 ## Guidance for agents
 

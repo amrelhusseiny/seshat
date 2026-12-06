@@ -12,10 +12,12 @@ import (
 )
 
 func TestCuratedOperationIDsStayProductFocused(t *testing.T) {
-	require.Len(t, curatedOperationIDs, 73)
+	require.Len(t, curatedOperationIDs, 57)
 
 	for _, operationID := range curatedOperationIDs {
 		require.NotContains(t, operationID, "Admin")
+		// Spaces were removed from the single-user interface and the MCP catalog.
+		require.NotContains(t, operationID, "SpaceService_")
 		// AuthService_GetCurrentUser is the single allowed auth op (read-only
 		// "whoami"); the rest of the auth/identity surface stays off MCP.
 		if operationID != "AuthService_GetCurrentUser" {
@@ -74,6 +76,30 @@ func TestBuildToolFromOperationIncludesSchemasAndMetadata(t *testing.T) {
 	outputBytes, err := json.Marshal(tool.OutputSchema)
 	require.NoError(t, err)
 	require.Contains(t, string(outputBytes), `"memos"`)
+}
+
+func TestBuildToolFromOperationMarksCoreToolsAlwaysLoaded(t *testing.T) {
+	spec, err := loadOpenAPISpec("../../proto/gen/openapi.yaml")
+	require.NoError(t, err)
+	registry, err := buildOperationRegistry(spec)
+	require.NoError(t, err)
+
+	core, _ := buildToolFromOperation(registry["MemoService_ListMemos"])
+	require.Equal(t, true, core.Meta[alwaysLoadMetaKey])
+
+	peripheral, _ := buildToolFromOperation(registry["AttachmentService_ListAttachments"])
+	require.NotContains(t, peripheral.Meta, alwaysLoadMetaKey)
+}
+
+func TestAlwaysLoadToolsAreCurated(t *testing.T) {
+	require.LessOrEqual(t, len(alwaysLoadToolNames), 5)
+	curated := map[string]bool{}
+	for _, operationID := range curatedOperationIDs {
+		curated[toolNameFromOperationID(operationID)] = true
+	}
+	for name := range alwaysLoadToolNames {
+		require.True(t, curated[name], "always-loaded tool %q is not in the curated catalog", name)
+	}
 }
 
 func TestBuildToolFromOperationIncludesRequestBodySchema(t *testing.T) {
@@ -462,99 +488,4 @@ func TestBuildCuratedToolsUseStandardSchemaFormats(t *testing.T) {
 		}
 	}
 	require.True(t, sawBase64Content, "expected attachment content to advertise contentEncoding base64")
-}
-
-func TestBuildToolFromOperationExposesSpaceTools(t *testing.T) {
-	spec, err := loadOpenAPISpec("../../proto/gen/openapi.yaml")
-	require.NoError(t, err)
-	registry, err := buildOperationRegistry(spec)
-	require.NoError(t, err)
-
-	tool, operation := buildToolFromOperation(registry["SpaceService_ListSpaces"])
-	require.Equal(t, "space_list_spaces", tool.Name)
-	require.Equal(t, "GET", operation.Method)
-	require.Equal(t, "/api/spaces", operation.Path)
-	require.True(t, tool.Annotations.ReadOnlyHint)
-
-	tool, operation = buildToolFromOperation(registry["SpaceService_CreateSpace"])
-	require.Equal(t, "space_create_space", tool.Name)
-	require.Equal(t, "POST", operation.Method)
-	input, ok := tool.InputSchema.(jsonSchema)
-	require.True(t, ok)
-	require.Contains(t, input["required"], "body")
-	require.NoError(t, validateToolArguments(input, map[string]any{
-		"body": map[string]any{"title": "Team"},
-	}))
-	require.Error(t, validateToolArguments(input, map[string]any{
-		"body": map[string]any{"description": "no title"},
-	}))
-
-	tool, operation = buildToolFromOperation(registry["SpaceService_DeleteSpace"])
-	require.Equal(t, "space_delete_space", tool.Name)
-	require.Equal(t, "DELETE", operation.Method)
-	require.True(t, *tool.Annotations.DestructiveHint)
-}
-
-func TestBuildToolFromOperationTailorsSpaceUpdateBodies(t *testing.T) {
-	spec, err := loadOpenAPISpec("../../proto/gen/openapi.yaml")
-	require.NoError(t, err)
-	registry, err := buildOperationRegistry(spec)
-	require.NoError(t, err)
-
-	tool, operation := buildToolFromOperation(registry["SpaceService_UpdateSpace"])
-	require.Equal(t, "PATCH", operation.Method)
-	require.True(t, *tool.Annotations.DestructiveHint)
-	input, ok := tool.InputSchema.(jsonSchema)
-	require.True(t, ok)
-	body := schemaProperties(schemaProperties(input["properties"])["body"])
-	require.NotContains(t, schemaProperties(body["properties"]), "name")
-	// The gateway infers the update mask from the fields present, so a partial
-	// body is valid but an empty one is not.
-	require.NoError(t, validateToolArguments(input, map[string]any{
-		"space": "spaces/team",
-		"body":  map[string]any{"description": "renamed"},
-	}))
-	require.Error(t, validateToolArguments(input, map[string]any{
-		"space": "spaces/team",
-		"body":  map[string]any{},
-	}))
-
-	tool, operation = buildToolFromOperation(registry["SpaceService_UpdateSpaceMember"])
-	require.Equal(t, "PATCH", operation.Method)
-	require.True(t, *tool.Annotations.DestructiveHint)
-	input, ok = tool.InputSchema.(jsonSchema)
-	require.True(t, ok)
-	body = schemaProperties(schemaProperties(input["properties"])["body"])
-	require.NotContains(t, schemaProperties(body["properties"]), "name")
-	require.NotContains(t, schemaProperties(body["properties"]), "user")
-	require.Equal(t, []string{"role"}, body["required"])
-	require.NoError(t, validateToolArguments(input, map[string]any{
-		"space":  "spaces/team",
-		"member": "sam",
-		"body":   map[string]any{"role": "ADMIN"},
-	}))
-}
-
-func TestBuildToolFromOperationMakesInvitationResponseBodiesOptional(t *testing.T) {
-	spec, err := loadOpenAPISpec("../../proto/gen/openapi.yaml")
-	require.NoError(t, err)
-	registry, err := buildOperationRegistry(spec)
-	require.NoError(t, err)
-
-	for _, operationID := range []string{"SpaceService_AcceptSpaceInvitation", "SpaceService_DeclineSpaceInvitation"} {
-		operation := registry[operationID]
-		require.True(t, operation.RequestBody.Required, operationID)
-		require.False(t, requestBodyRequired(operation), operationID)
-
-		tool, _ := buildToolFromOperation(operation)
-		input, ok := tool.InputSchema.(jsonSchema)
-		require.True(t, ok)
-		require.NotContains(t, input["required"], "body", operationID)
-		body := schemaProperties(schemaProperties(input["properties"])["body"])
-		require.NotContains(t, schemaProperties(body["properties"]), "name", operationID)
-		require.NoError(t, validateToolArguments(input, map[string]any{
-			"space":      "spaces/team",
-			"invitation": "sam",
-		}), operationID)
-	}
 }

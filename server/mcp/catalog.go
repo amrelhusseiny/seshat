@@ -30,25 +30,6 @@ var curatedOperationIDs = []string{
 	// The only allowed auth/identity operation: a read-only "whoami" so agents
 	// can resolve the current user (e.g. for UserService_ListMemoViews).
 	"AuthService_GetCurrentUser",
-	// Spaces: memos carry a placement (Memo.space) and a SPACE audience, so an
-	// agent needs to discover, create, and administer the spaces it can place
-	// memos in, and to handle the invitations that grant membership.
-	"SpaceService_ListSpaces",
-	"SpaceService_GetSpace",
-	"SpaceService_CreateSpace",
-	"SpaceService_UpdateSpace",
-	"SpaceService_DeleteSpace",
-	"SpaceService_ListSpaceMembers",
-	"SpaceService_GetSpaceMember",
-	"SpaceService_UpdateSpaceMember",
-	"SpaceService_DeleteSpaceMember",
-	"SpaceService_ListSpaceInvitations",
-	"SpaceService_ListUserSpaceInvitations",
-	"SpaceService_GetSpaceInvitation",
-	"SpaceService_CreateSpaceInvitation",
-	"SpaceService_AcceptSpaceInvitation",
-	"SpaceService_DeclineSpaceInvitation",
-	"SpaceService_DeleteSpaceInvitation",
 	// Tasks and calendar events are personal resources the caller owns, so an
 	// agent can plan the same to-dos and events the user sees in the app.
 	"TaskService_ListTasks",
@@ -162,31 +143,6 @@ var requestBodySchemaOverrides = map[string]requestBodySchemaOverride{
 		omittedProperties: []string{"name"},
 		minProperties:     1,
 	},
-	// UpdateSpace requires an update mask, which the REST gateway infers from
-	// the fields present in the body. The space name comes from the path.
-	"SpaceService_UpdateSpace": {
-		clearRequired:     true,
-		omittedProperties: []string{"name"},
-		minProperties:     1,
-	},
-	// Only a member's role is mutable; the member name and user identity are
-	// both fixed by the path.
-	"SpaceService_UpdateSpaceMember": {
-		required:          []string{"role"},
-		omittedProperties: []string{"name", "user"},
-	},
-	// Accept and decline are body: "*" bindings whose single field, the
-	// invitation name, is already bound from the path.
-	"SpaceService_AcceptSpaceInvitation": {
-		clearRequired:     true,
-		omittedProperties: []string{"name"},
-		bodyOptional:      true,
-	},
-	"SpaceService_DeclineSpaceInvitation": {
-		clearRequired:     true,
-		omittedProperties: []string{"name"},
-		bodyOptional:      true,
-	},
 	// A new memory must say what it states. Space, kind and confidence have
 	// defaults, and identity is assigned by the server.
 	"MemoryService_CreateMemory": {
@@ -237,6 +193,21 @@ func requestBodyRequired(operation *openAPIOperation) bool {
 		return false
 	}
 	return !requestBodySchemaOverrides[operation.OperationID].bodyOptional
+}
+
+// alwaysLoadMetaKey is an Anthropic/Claude Code hint: these tools stay in the
+// model context while the rest of the catalog can be discovered on demand.
+// Other MCP clients ignore the namespaced key.
+const alwaysLoadMetaKey = "anthropic/alwaysLoad"
+
+// alwaysLoadToolNames keeps the handful of high-use entry points visible. The
+// rest of the catalog is deliberately left to client-side tool search.
+var alwaysLoadToolNames = map[string]bool{
+	"memo_list_memos":               true,
+	"memo_create_memo":              true,
+	"memory_search_memory":          true,
+	"task_list_tasks":               true,
+	"calendar_list_calendar_events": true,
 }
 
 var wordBoundary = regexp.MustCompile(`([a-z0-9])([A-Z])`)
@@ -322,6 +293,10 @@ func buildToolFromOperation(operation *openAPIOperation) (*sdkmcp.Tool, *registe
 		InputSchema:  inputSchema,
 		OutputSchema: outputSchemaForOperation(operation),
 		Annotations:  annotationsForOperation(operation, title),
+	}
+
+	if alwaysLoadToolNames[name] {
+		tool.Meta[alwaysLoadMetaKey] = true
 	}
 
 	return tool, &registeredOperation{
@@ -464,8 +439,6 @@ var destructiveOperationIDs = map[string]bool{
 	"MemoService_UpdateMemo":         true,
 	"MemoService_SetMemoAttachments": true,
 	"MemoService_SetMemoRelations":   true,
-	"SpaceService_UpdateSpace":       true,
-	"SpaceService_UpdateSpaceMember": true,
 }
 
 // annotationsForOperation derives the method-based annotations and then applies

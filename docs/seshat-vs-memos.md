@@ -6,18 +6,28 @@ is still `/api/memos`, and configuration still uses `MEMOS_*` — and adds a
 product layer on top of it. This page is the short comparison; each section
 links to the guide with the details.
 
+Seshat is a **single-user notebook**: one owner account and one Home timeline.
+There is no Explore feed, member list, invitation flow or audience picker. The
+inherited space and identity-provider APIs remain in the engine for data
+compatibility, but the interface does not expose them.
+
 ## At a glance
 
 | Area | Upstream Memos | Seshat |
 | --- | --- | --- |
+| Workspace | Shared instance with users, Spaces and an Explore feed | Single-user notebook: one owner, one Home timeline, no member or audience management |
 | Notes | Memos on a timeline | Memos on a timeline, plus tasks and calendar events stored as memos |
+| Tasks | Not built in | A personal task list with due dates, priorities, status and tags |
+| Calendar | A memo activity calendar | A separate events calendar with month, week and agenda views, all-day events, colours and time zones |
 | Search | Memo search and filter expressions | One phrase, regex and expression search across memos, tasks and events, sortable by creation or last update |
-| Derived memory | Not part of the core product | A separate, auditable memory database with review, dreaming, provenance and export |
+| Memory | Not part of the core product | A separate, auditable memory database with sources, provenance, review, conflicts, cognition, audit and export |
+| Dreaming | Not part of Memos | A scheduled reflection pass that proposes corrections, merges and missing connections for approval |
+| Limits | A built-in memo-size cap | No built-in memo-size cap; only the upload cap remains, and the owner may still set a content limit |
+| Export and import | Whole account archive | Whole account or a selected subset, optional attachment bytes, optional memory vectors and a portable memory bundle |
+| API | Memos, attachments, spaces and users over REST, Connect and gRPC | The same canonical API plus tasks, calendar and memory services |
+| MCP | Not exposed by the core app | `/mcp` with 57 tools, including 29 memory and dream tools; five core tools stay loaded and the rest use client-side tool search |
 | Themes | Upstream Light and Dark palettes | Paper Terminal design with Seshat, Seshat Dark and Paper palettes |
-| Storage | Plain SQLite rows | Optional zstd compression at rest, an FTS5 search index and timeline indexes |
-| Paging | Offset pages | Keyset pages for the memo timeline, with older offset tokens still accepted |
-| Export | Whole account archive | Whole account or a selected subset, optional attachment bytes, optional memory vectors |
-| API and MCP | Memos, attachments, spaces, users | The same surface plus tasks, calendar, memory tools and scoped memory tokens |
+| Interface | A conventional sidebar | A folding icon rail, Edit and Focus Mode on each memo card, a full-screen Mermaid viewer, and task and calendar sidebars |
 
 The canonical data stays compatible in both directions. An existing Memos data
 directory or archive can be opened by Seshat, and a Seshat archive without
@@ -84,6 +94,13 @@ propose derived facts, preferences and connections.
 - **Export & Import** writes a portable bundle of the derived layer. The account
   export carries it beside the canonical records.
 
+Dreaming is a review pass, not an edit. It is inspired by Anthropic's description
+of *dreaming* in
+[The components of agent memory](https://www.anthropic.com/research/components-of-agent-memory):
+an offline pass that revisits what an agent has written down, reconciles it and
+proposes a cleaner memory. Seshat runs the pass on your schedule and waits for
+your approval before changing anything.
+
 Memory is also available over the API and MCP with its own scopes, so a token
 can read memories without being able to write them. Read the
 [Memory guide](memory.md), [Memory API](memory-api.md) and
@@ -108,24 +125,30 @@ Smaller interface changes follow the same idea:
 
 ## Performance and storage
 
-The fork spends its optimizations on large personal archives rather than only
-on the first page:
+Seshat spends its optimizations on large personal archives, not only on the
+first page. The comparison is against the Memos baseline before these changes:
 
-| Improvement | What it does |
-| --- | --- |
-| SQLite content compression | Large memo bodies are stored in a small zstd envelope; the API, search, filters and exports still see plain Markdown |
-| `memos db compact` | Backfills compression, checkpoints the write-ahead log, refreshes the planner and vacuums the file while the server is stopped |
-| FTS5 trigram index | Routes `content.contains` through `memo_fts` on SQLite, with triggers for insert, update and delete |
-| Keyset paging | Continues a memo page from its sort key instead of counting and skipping offsets |
-| Snippet gating | `X-Memos-Include-Snippets: false` skips a Markdown parse per memo in list responses that render full content |
-| Timeline indexes | Cover creation and last-update order, globally and per creator |
-| Aggregated stats | Counts and sums memo stats without loading every row |
-| Response compression | Brotli for precompressed SPA assets, gzip for compressible API responses |
-| Unlimited memo content | The built-in usage limit now caps only uploads; an admin can still set `memo_content_bytes` |
+| Area | Upstream Memos | Seshat |
+| --- | --- | --- |
+| Content at rest | Plain SQLite text | An optional zstd envelope for bodies of 256 B or more when it saves at least 16 B; short or incompressible bodies stay plain |
+| Storage maintenance | No compression backfill or compact command | `memos db compact` backfills or decompresses content, checkpoints the WAL, refreshes the planner and vacuums the file |
+| Content search | A scan for `content.contains(...)` | An SQLite FTS5 trigram index kept current by triggers; terms under three characters still scan |
+| Deep pages | Offset pages | A keyset cursor for time-ordered memo lists; older offset tokens are still accepted |
+| List responses | The server always computes a Markdown snippet | `X-Memos-Include-Snippets: false` skips the parse when the client renders full content |
+| Timeline queries | A scan plus a temporary B-tree | Covering indexes for creation and last-update order, globally and per creator |
+| Sidebar statistics | Pages through memos to count them | One aggregate query; on 30,000 memos, about 770 ms became about 160 ms |
+| Activity calendar | Two timestamp lists per memo | Per-day counts; on 50,000 memos, about 782 KB became about 3.2 KB (741 B compressed instead of 223 KB) |
+| HTTP responses | Uncompressed JSON | Pooled gzip at BestSpeed above 512 B; a 50,000-memo stats response fell from about 2.3 MB to about 320 KB |
+| Frontend assets | gzip on the first request | Brotli precompressed at build time with a gzip fallback; initial assets fell from about 538 KB to 456 KB |
+| Initial bundle | Settings, composer and memo-view code in the shared shell | Route and lazy chunks for settings, the composer, the memo sidebar, the emoji catalog and relative-time formatting; the MemoView chunk fell from 234 KB to 59 KB, the composer is 21 KB lighter, the settings entry chunk is about a third smaller, and the custom relative-time element was replaced by Intl (7 KB) |
+| First paint | The memo list is committed in one render | The first memo paints, then the rest on the next frame; 152 ms became 107 ms after first contentful paint, and long tasks fell from 633 ms to 542 ms |
+| Live updates | Refetch on every change event | Bursts collapse into one refetch round per client every 200 ms |
+| Export size | Whole-archive export | A selected subset, attachment-free exports, best-level deflate, and memory vectors are opt-in |
 
-Compression and the search index are SQLite features. MySQL and PostgreSQL keep
+Compression and the FTS5 index are SQLite features. MySQL and PostgreSQL keep
 plain memo text and the scan path for content search, and all three drivers
-support the same API and keyset behavior.
+support the same API and keyset behavior. The figures above come from the
+fork's benchmark notes and vary with data and hardware.
 
 See [Storage and export size](deploy.md#storage-and-export-size) for the
 operational details.
@@ -161,9 +184,9 @@ filter language. Seshat adds:
 - Memory services and scoped personal access tokens (`memory:read`,
   `memory:write`, `memory:reflect`, `dream:read`, `dream:approve`).
 - Task and calendar RPCs.
-- An MCP server that exposes memos, attachments, spaces, tasks, calendar and
-  memory tools. A current build lists 73 tools, including 29 memory and dream
-  tools.
+- An MCP server that exposes memos, attachments, tasks, calendar and memory
+  tools. A current build lists 57 tools, including 29 memory and dream tools;
+  the inherited space and identity tools are not in the MCP catalog.
 
 The [API guide](api.md) and [MCP guide](mcp.md) are the entry points.
 
@@ -173,8 +196,10 @@ What stays the same:
 
 - The Go module path, `/api/memos`, `MEMOS_*` environment variables, data
   directory and canonical database schema keep their Memos names.
-- Memos, spaces, attachments, comments, reactions, webhooks, single sign-on,
-  personal access tokens and the CEL filter language work as before.
+- Memos, attachments, comments, reactions, webhooks, personal access tokens and
+  the CEL filter language work as before. The inherited space and
+  identity-provider APIs remain for compatibility, but the interface is a
+  single-user notebook.
 - Whole-account archives use the documented Memos export format; the memory
   bundle is additive, and readers ignore what they do not recognize.
 - A database migrated by Seshat still serves the upstream API surface.

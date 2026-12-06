@@ -1,9 +1,9 @@
 # Seshat documentation
 
-Seshat is a self-hosted notebook for memos, tasks and a calendar, with a
-long-term memory layer you can inspect and take with you. These guides describe
-the fork's own surface; the engine, API and data format stay compatible with
-Memos.
+Seshat is a self-hosted, single-user notebook for memos, tasks and a calendar,
+with a long-term memory layer you can inspect and take with you. These guides
+describe the fork's own surface; the engine, API and data format stay compatible
+with Memos.
 
 New here? Start with the [README](../README.md) and the five-minute
 [quick start](../README.md#quick-start). If you are deciding whether to move
@@ -18,7 +18,7 @@ from Memos, read [How Seshat compares to Memos](seshat-vs-memos.md) first.
 | [API](api.md) | You are calling the HTTP API, writing a script, or creating a token |
 | [Filter expressions](usage/filter-expressions.md) | You are writing a search expression or a saved view |
 | [Webhooks](integrations/webhooks.md) | You want memo activity delivered to your own service |
-| [Single sign-on](integrations/sso.md) | You are connecting GitHub, GitLab, Google or a custom OAuth2 provider |
+| [Single sign-on](integrations/sso.md) | You want the owner account to sign in through GitHub, GitLab, Google or another OAuth2 provider |
 | [Web Clipper](integrations/web-clipper.md) | You are saving pages from the browser |
 | [Memory](memory.md) | You want to understand what Seshat derives, what it stores, and how to switch it off |
 | [Memory API](memory-api.md) | You are calling the memory endpoints or creating a scoped token |
@@ -28,14 +28,16 @@ from Memos, read [How Seshat compares to Memos](seshat-vs-memos.md) first.
 
 ## Screenshots
 
-All screenshots in these guides come from a running instance seeded with a small
-personal notebook. They live in [`assets/screenshots/`](assets/screenshots/).
+All screenshots in these guides come from a running single-user instance seeded
+with a small personal notebook. They are captured in the Light theme at
+1920×1280 with a 1.5× device scale (2880×1920 pixels), and live in
+[`assets/screenshots/`](assets/screenshots/).
 
 | Screenshot | Shows |
 | --- | --- |
-| `home.png` | The timeline, sidebar views and the calendar |
+| `home.png` | The Home timeline, sidebar views and the calendar |
 | `tasks.png` | Tasks with due dates, priorities and status |
-| `calendar.png` | The month view with events and tasks |
+| `calendar.png` | The month view with events, all-day entries and the agenda |
 | `search.png` | One search across memos, tasks and events |
 | `memory-overview.png` | Counts for sources, memories, vectors and jobs |
 | `memory-search.png` | Hybrid retrieval with match reasons |
@@ -55,13 +57,17 @@ Behaviour that needs a decision record lives in [`design/`](design/):
   memory bundle it carries.
 - [Memory implementation tracker](design/memory-implementation-tracker.md) —
   what was built in each phase, with deviations and open items.
-- [Multi-spaces](design/multi-spaces.md), [declarative
+- [Multi-spaces](design/multi-spaces.md) is retained as a historical engine
+  design; the interface itself is a single-user notebook. [Declarative
   configuration](design/declarative-configuration.md), [API abuse
   controls](design/api-abuse-controls.md) and the other Memos designs remain the
   reference for the shared engine.
 
 ## Conventions
 
+- **Single-user** means one owner account, one Home timeline and no Explore
+  feed. Inherited Memos resources such as Spaces and identity providers can
+  still appear in the API but not in the interface.
 - **Memo** is still the common noun for a note, including in API paths
   (`/api/memos`), environment variables (`MEMOS_*`) and the data directory.
 - **Memory** means derived data: projections, memories, cognition, dreams and

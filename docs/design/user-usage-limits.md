@@ -128,6 +128,13 @@ Migration `26.10/00` adds an index on `attachment.creator_id` on every driver, a
 
 ## Amendments
 
+### 2026-12-06 (Unreleased) — the interface no longer exposes usage limits
+
+The backend still enforces stored usage limits, but the single-user interface
+removed the Members and Usage-limits screens. The owner account is the only
+subject, and the built-in upload cap remains in force. This document is
+historical for the settings screens.
+
 ### 2026-12-04 (Unreleased) — memo content has no built-in cap
 
 The built-in default entry now sets only `upload_bytes` (32 MiB). `memo_content_bytes` has no built-in value, so a fresh instance, and

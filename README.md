@@ -5,10 +5,10 @@
 
 ### A self-hosted notebook for your memos, tasks and calendar — with a memory you can audit.
 
-Seshat is an open-source, self-hosted note-taking app: a personal timeline for
-everyday writing, with tasks and a calendar beside it, and a long-term memory
-that derives facts and preferences from what you write — every one of them
-traceable back to the memo, task or event it came from.
+Seshat is an open-source, self-hosted, single-user note-taking app: a personal
+timeline for everyday writing, with tasks and a calendar beside it, and a
+long-term memory that derives facts and preferences from what you write — every
+one of them traceable back to the memo, task or event it came from.
 
 ![The Seshat home timeline: calendar and views in the sidebar, memos in the centre](docs/assets/screenshots/home.png)
 
@@ -21,22 +21,61 @@ traceable back to the memo, task or event it came from.
 
 Seshat keeps the Memos engine and data model and adds a layer on top of it:
 
+### Feature set
+
 | Area | Upstream Memos | Seshat |
 | --- | --- | --- |
+| Workspace | A shared instance with users, Spaces and an Explore feed | A single-user notebook: one owner, one Home timeline, no member or audience management |
 | Notes | Memos on a timeline | Memos, plus tasks and calendar events stored as ordinary memos |
+| Tasks | Not built in | A personal task list with due dates, priorities, status and tags |
+| Calendar | A memo activity calendar | A separate events calendar with month, week and agenda views, all-day events, colours and time zones |
 | Search | Memo search and filter expressions | One phrase, regex and expression search across memos, tasks and events, sortable by creation or last update |
-| Derived memory | Not part of the core product | A separate, auditable memory database with review, dreaming, provenance and export |
+| Memory | Not part of the core product | A separate, auditable memory database with sources, provenance, review, conflicts, cognition, audit and export |
+| Dreaming | Not part of Memos | A scheduled reflection pass that proposes corrections, merges and missing connections for your approval |
+| Limits | A built-in memo-size cap | No built-in memo-size cap; only the upload cap remains, and the owner may still set a content limit |
+| Export and import | Whole account archive | Whole account or a selected subset, optional attachment bytes, optional memory vectors and a portable memory bundle |
+| API | Memos, attachments, spaces and users over REST, Connect and gRPC | The same canonical API plus tasks, calendar and memory services |
+| MCP | Not exposed by the core app | `/mcp` with 57 tools, including 29 memory and dream tools; five core tools stay loaded and the rest use client-side tool search |
 | Themes | Upstream Light and Dark | Paper Terminal design with Seshat, Seshat Dark and Paper palettes |
-| Storage | Plain SQLite rows | Optional zstd compression at rest, an FTS5 search index and timeline indexes |
-| Paging | Offset pages | Keyset pages for the memo timeline, with older offset tokens still accepted |
-| Export | Whole account archive | Whole account or a selected subset, optional attachment bytes and memory vectors |
-| API and MCP | Memos, attachments, spaces and users | The same surface plus tasks, calendar, memory tools and scoped memory tokens |
+| Interface | A conventional sidebar | A folding icon rail, Edit and Focus Mode on each memo card, a full-screen Mermaid viewer, and task and calendar sidebars |
+
+The interface also puts a task or an event in the same timeline as any other
+note: both are ordinary memos in a documented `Task:` / `Event:` format, so
+they export, import and open as a note anywhere, including on an upstream Memos
+instance.
 
 The canonical data stays compatible in both directions: an existing Memos data
 directory or archive opens in Seshat, and a Seshat archive without derived data
 imports into upstream Memos. Read
 **[How Seshat compares to Memos](docs/seshat-vs-memos.md)** for the detailed
 list and the compatibility caveats.
+
+### What makes it faster
+
+Seshat spends its optimizations on large personal archives, not only on the
+first page:
+
+| Area | Upstream Memos | Seshat |
+| --- | --- | --- |
+| Content at rest | Plain SQLite text | Optional zstd envelope for bodies of 256 B or more when it saves at least 16 B; short or incompressible bodies stay plain |
+| Storage maintenance | No compression backfill or compact command | `memos db compact` backfills or decompresses content, checkpoints the WAL, refreshes the planner and vacuums the file |
+| Content search | A scan for `content.contains(...)` | SQLite FTS5 trigram index kept current by triggers; terms under three characters still scan |
+| Deep pages | Offset pages | A keyset cursor for time-ordered memo lists; older offset tokens are still accepted |
+| List responses | The server always computes a Markdown snippet | `X-Memos-Include-Snippets: false` skips the parse when the client renders full content |
+| Timeline queries | A scan plus a temporary B-tree | Covering indexes for creation and last-update order, globally and per creator |
+| Sidebar statistics | Pages through memos to count them | One aggregate query; on 30,000 memos, about 770 ms became about 160 ms |
+| Activity calendar | Two timestamp lists per memo | Per-day counts; on 50,000 memos, about 782 KB became about 3.2 KB (741 B compressed instead of 223 KB) |
+| HTTP responses | Uncompressed JSON | Pooled gzip at BestSpeed above 512 B; a 50,000-memo stats response fell from about 2.3 MB to about 320 KB |
+| Frontend assets | gzip on the first request | Brotli precompressed at build time with a gzip fallback; initial assets fell from about 538 KB to 456 KB |
+| Initial bundle | Settings, composer and memo-view code in the shared shell | Route and lazy chunks for settings, the composer, the memo sidebar, the emoji catalog and relative-time formatting; the MemoView chunk fell from 234 KB to 59 KB, the composer is 21 KB lighter, the settings entry chunk is about a third smaller, and the custom relative-time element was replaced by Intl (7 KB) |
+| First paint | The memo list is committed in one render | The first memo paints, then the rest on the next frame; 152 ms became 107 ms after first contentful paint, and long tasks fell from 633 ms to 542 ms |
+| Live updates | Refetch on every change event | Bursts collapse into one refetch round per client every 200 ms |
+| Export size | Whole-archive export | A selected subset, attachment-free exports, best-level deflate, and memory vectors are opt-in |
+
+Compression and the FTS5 index are SQLite-only. MySQL and PostgreSQL keep plain
+text and the scan path; the API and keyset behaviour are the same on all three.
+The figures above come from the fork's benchmark notes and vary with data and
+hardware.
 
 - **Everyday writing.** A single sentence can be a whole memo, or you can take
   your time with a longer entry, using Markdown to give your words structure.
@@ -52,13 +91,12 @@ list and the compatibility caveats.
   database, shows you exactly what it stored, and lets you exclude any memo,
   approve or reject every proposal, and export the whole layer or delete it and
   rebuild it from your records.
-- **Your own data.** Your record lives on your own server. An administrator can
-  export the account archive as one ZIP, and each account can export its own
-  memory bundle.
+- **Your own data.** The notebook lives on your own server. The owner can export
+  the account archive as one ZIP, and the memory layer as a portable bundle.
 
 | Tasks | Calendar |
 | --- | --- |
-| ![Task list with due dates, priorities and completion state](docs/assets/screenshots/tasks.png) | ![Month view with events, tasks and memos on the same grid](docs/assets/screenshots/calendar.png) |
+| ![Task list with due dates, priorities and completion state](docs/assets/screenshots/tasks.png) | ![Month view with events, all-day entries and the agenda](docs/assets/screenshots/calendar.png) |
 
 | Unified search | Memory |
 | --- | --- |
@@ -118,8 +156,15 @@ Everything the model writes waits for you:
 | --- | --- |
 | ![Memory settings for a single memo: include in memory and allow dreaming](docs/assets/screenshots/memo-memory-controls.png) | ![Portable memory bundle with restore modes](docs/assets/screenshots/memory-portability.png) |
 
+Dreaming is deliberately a review, not an edit. Seshat's version is inspired by
+Anthropic's description of *dreaming* in
+[The components of agent memory](https://www.anthropic.com/research/components-of-agent-memory):
+an offline pass that revisits what an agent has written down, reconciles it and
+proposes a cleaner memory. In Seshat the pass follows the schedule you set in
+**Memory → Settings**, and every result waits for your approval.
+
 Memory runs without a model provider, but semantic retrieval and extraction
-need one. Until an administrator enables a provider, search is keyword-only and
+need one. Until the owner enables a provider, search is keyword-only and
 the interface says so. Providers are configured in **Memory → Settings**;
 credentials pasted there are encrypted at rest, never returned by the API and
 never included in an export. Environment variables remain a fallback for
@@ -158,8 +203,9 @@ docker run -d \
   seshat
 ```
 
-Open http://localhost:5230 and create the first account. Everything Seshat keeps
-is in `~/.memos`, so back up that one folder.
+Open http://localhost:5230 and create the owner account: Seshat is a single-user
+notebook, so this is the only account. Everything it keeps is in `~/.memos`, so
+back up that one folder.
 
 ### From source
 
@@ -223,7 +269,7 @@ database:
 
 | File | Contents | Recoverable |
 | --- | --- | --- |
-| `memos_prod.db` | Memos, users, tasks, events and settings | Back this up |
+| `memos_prod.db` | Memos, the owner account, tasks, events and settings | Back this up |
 | `memory.db` | Projections, derived memories, dreams, audit trail | Rebuilt from sources, or restored from a bundle |
 | `memory.db.key` | Encrypts provider keys saved in the interface | Re-enter the keys if lost |
 
@@ -233,8 +279,8 @@ so a copied or exported `memory.db` alone cannot disclose them.
 
 Stop the server, copy the directory, and you have a complete backup. Attachments
 are stored in the database by default; if the instance uses external object
-storage, back that up separately. While the server runs, an administrator can
-use **Settings → Export memos** for a consistent account archive: it carries the
+storage, back that up separately. While the server runs, the owner can use
+**Settings → Export memos** for a consistent account archive: it carries the
 canonical records **and** the portable memory bundle, so an import can restore
 both. To export only some memos, add `?ids=<uid>,<uid>` or a memo-list
 `?filter=...` expression; the archive keeps the normal layout and imports into
@@ -280,7 +326,7 @@ curl -s -X POST http://localhost:8081/api/users/demo/personalAccessTokens \
 | [API](docs/api.md) | HTTP authentication, tokens, errors and the endpoint index |
 | [Filter expressions](docs/usage/filter-expressions.md) | Search and saved-view expressions |
 | [Webhooks](docs/integrations/webhooks.md) | Events, payloads and signature verification |
-| [Single sign-on](docs/integrations/sso.md) | OAuth2 providers and account linking |
+| [Single sign-on](docs/integrations/sso.md) | An OAuth2 identity for the owner account, configured outside the interface |
 | [Web Clipper](docs/integrations/web-clipper.md) | Installing and connecting the browser extension |
 | [Memory](docs/memory.md) | The twelve tabs, privacy controls, providers, backup and restore |
 | [Memory API](docs/memory-api.md) | REST endpoints, scoped tokens, verified examples |

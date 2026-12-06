@@ -273,3 +273,14 @@ and the account are now two things in two places:
 - **The account is the sidebar's last row.** One row with the user's avatar and name opens the account menu (Inbox, Archived, Settings,
   theme and language, About, Sign out). The row shows an Inbox mark with the unread count only while something is unread, so an
   invitation to a Space is visible without opening a menu. Guests get a sign-in row whose menu holds the preferences and About.
+
+## Amendments
+
+### 2026-12-06 (Unreleased) — the Seshat interface became single-user
+
+Seshat now presents one Home timeline and one owner account. The interface no
+longer exposes Explore, Spaces, membership, invitations, Space placement,
+audience controls or the Space-specific settings. The engine keeps the Space
+tables, migrations and API resources for data compatibility, and the owner can
+still read inherited placement through the API, but this document is historical
+for the interface rather than a description of the current screens.

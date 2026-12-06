@@ -190,148 +190,6 @@ func TestMCPToolCallForwardsClientAddress(t *testing.T) {
 	}
 }
 
-// TestMCPToolCallBindsSpaceResourcesFromPath drives the space tools through the
-// adapter: canonical and nested resource names collapse to path segments, the
-// custom-method suffixes (":accept", ":decline") survive substitution, the
-// path-bound fields removed from the schemas never reappear in the body, and
-// the invitation responses need no body at all.
-func TestMCPToolCallBindsSpaceResourcesFromPath(t *testing.T) {
-	tests := []struct {
-		name       string
-		toolName   string
-		arguments  map[string]any
-		method     string
-		path       string
-		body       map[string]any
-		response   map[string]any
-		structured map[string]any
-	}{
-		{
-			name:     "accept invitation without body",
-			toolName: "space_accept_space_invitation",
-			arguments: map[string]any{
-				"space":      "spaces/team",
-				"invitation": "spaces/team/invitations/sam",
-			},
-			method:     http.MethodPost,
-			path:       "/api/spaces/team/invitations/sam:accept",
-			body:       map[string]any{},
-			response:   map[string]any{"name": "spaces/team/members/sam", "role": "USER"},
-			structured: map[string]any{"name": "spaces/team/members/sam", "role": "USER"},
-		},
-		{
-			name:     "decline invitation with explicit empty body",
-			toolName: "space_decline_space_invitation",
-			arguments: map[string]any{
-				"space":      "team",
-				"invitation": "sam",
-				"body":       map[string]any{},
-			},
-			method:     http.MethodPost,
-			path:       "/api/spaces/team/invitations/sam:decline",
-			body:       map[string]any{},
-			response:   map[string]any{},
-			structured: map[string]any{},
-		},
-		{
-			name:     "update member role without update mask",
-			toolName: "space_update_space_member",
-			arguments: map[string]any{
-				"space":  "spaces/team",
-				"member": "spaces/team/members/sam",
-				"body":   map[string]any{"role": "ADMIN"},
-			},
-			method:     http.MethodPatch,
-			path:       "/api/spaces/team/members/sam",
-			body:       map[string]any{"role": "ADMIN"},
-			response:   map[string]any{"name": "spaces/team/members/sam", "role": "ADMIN"},
-			structured: map[string]any{"name": "spaces/team/members/sam", "role": "ADMIN"},
-		},
-		{
-			name:     "partial space update without update mask",
-			toolName: "space_update_space",
-			arguments: map[string]any{
-				"space": "team",
-				"body":  map[string]any{"description": "renamed"},
-			},
-			method:     http.MethodPatch,
-			path:       "/api/spaces/team",
-			body:       map[string]any{"description": "renamed"},
-			response:   map[string]any{"name": "spaces/team", "title": "Team", "description": "renamed"},
-			structured: map[string]any{"name": "spaces/team", "title": "Team", "description": "renamed"},
-		},
-		{
-			name:     "create invitation binds the parent space",
-			toolName: "space_create_space_invitation",
-			arguments: map[string]any{
-				"space": "spaces/team",
-				"body":  map[string]any{"invitee": "users/sam", "role": "USER"},
-			},
-			method:     http.MethodPost,
-			path:       "/api/spaces/team/invitations",
-			body:       map[string]any{"invitee": "users/sam", "role": "USER"},
-			response:   map[string]any{"name": "spaces/team/invitations/sam"},
-			structured: map[string]any{"name": "spaces/team/invitations/sam"},
-		},
-		{
-			name:     "delete member from nested name",
-			toolName: "space_delete_space_member",
-			arguments: map[string]any{
-				"space":  "spaces/team",
-				"member": "spaces/team/members/sam",
-			},
-			method:     http.MethodDelete,
-			path:       "/api/spaces/team/members/sam",
-			response:   map[string]any{},
-			structured: map[string]any{},
-		},
-	}
-
-	for _, test := range tests {
-		t.Run(test.name, func(t *testing.T) {
-			mux := http.NewServeMux()
-			routeHits := 0
-			mux.Handle("/api/spaces/{rest...}", httphandler.Func(func(w http.ResponseWriter, r *http.Request) error {
-				routeHits++
-				require.Equal(t, test.method, r.Method)
-				require.Equal(t, test.path, r.URL.Path)
-				require.Empty(t, r.URL.Query().Get("updateMask"))
-				if test.body != nil {
-					body := map[string]any{}
-					require.NoError(t, json.NewDecoder(r.Body).Decode(&body))
-					require.Equal(t, test.body, body)
-					require.NotContains(t, body, "name")
-					require.NotContains(t, body, "user")
-				} else {
-					require.Empty(t, r.Header.Get("Content-Type"))
-				}
-				return httphandler.JSON(w, http.StatusOK, test.response)
-			}))
-
-			service, err := NewMCPService(&profile.Profile{Version: "test-version"}, mux)
-			require.NoError(t, err)
-			service.RegisterRoutes(mux)
-
-			initializeMCP(t, mux)
-			response := postMCP(t, mux, map[string]any{
-				"jsonrpc": "2.0",
-				"id":      2,
-				"method":  "tools/call",
-				"params": map[string]any{
-					"name":      test.toolName,
-					"arguments": test.arguments,
-				},
-			})
-
-			result, ok := response["result"].(map[string]any)
-			require.True(t, ok)
-			require.NotEqual(t, true, result["isError"], result)
-			require.Equal(t, test.structured, result["structuredContent"])
-			require.Equal(t, 1, routeHits)
-		})
-	}
-}
-
 func TestMCPProtocolListsCuratedToolsOnly(t *testing.T) {
 	mux := http.NewServeMux()
 
@@ -350,6 +208,7 @@ func TestMCPProtocolListsCuratedToolsOnly(t *testing.T) {
 	require.True(t, ok)
 	tools, ok := result["tools"].([]any)
 	require.True(t, ok)
+	require.Len(t, tools, 57)
 	require.Len(t, tools, len(curatedOperationIDs))
 
 	names := map[string]struct{}{}
@@ -359,11 +218,17 @@ func TestMCPProtocolListsCuratedToolsOnly(t *testing.T) {
 		name, ok := tool["name"].(string)
 		require.True(t, ok)
 		names[name] = struct{}{}
+		if name == "memo_list_memos" {
+			meta, ok := tool["_meta"].(map[string]any)
+			require.True(t, ok)
+			require.Equal(t, true, meta[alwaysLoadMetaKey])
+		}
 		require.Contains(t, tool, "inputSchema")
 		require.Contains(t, tool, "outputSchema")
 	}
 	require.Contains(t, names, "memo_list_memos")
 	require.Contains(t, names, "memo_create_memo")
+	require.NotContains(t, names, "space_list_spaces")
 	require.NotContains(t, names, "auth_sign_in")
 	require.NotContains(t, names, "user_create_user")
 }

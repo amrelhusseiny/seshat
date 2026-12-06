@@ -95,10 +95,10 @@ use `$ref`. `openapi.go` resolves these into local definitions:
   to `required`. Body `$defs` are lifted to the schema's top-level `$defs`.
 - Per-operation overrides relax resource-level requirements for create and
   partial-update bodies and remove fields already supplied by a path binding
-  from `body: "*"` schemas. Memo and space updates may omit `updateMask` so the
-  REST gateway can infer it from the fields present in the request body. A
-  `body: "*"` binding whose only field is path-bound (accepting or declining a
-  space invitation) has its `body` made optional instead of demanding `{}`.
+  from `body: "*"` schemas. Memo updates may omit `updateMask` so the REST
+  gateway can infer it from the fields present in the request body. A `body: "*"`
+  binding whose only field is path-bound has its `body` made optional instead of
+  demanding `{}`.
 - The schema sets `"additionalProperties": false`.
 
 The output schema is the operation's 200 `application/json` schema. When a 200
@@ -162,13 +162,21 @@ a personal access token as a bearer credential. Example client config:
 ## Tool surface
 
 The server exposes a curated allowlist (`curatedOperationIDs` in `catalog.go`),
-centered on memos and attachments, plus the space service (memos carry a
-placement and a `SPACE` audience, so agents must be able to discover and
-administer spaces and answer invitations), the signed-in user's personal tasks
-and calendar events, and two read-only orientation tools:
-`user_list_memo_views` (surfaces a user's named CEL filters for reuse with
-`memo_list_memos`) and `auth_get_current_user` (a "whoami" so an agent can
-resolve its own user — the single allowed auth/identity operation):
+centered on memos and attachments, the signed-in user's personal tasks and
+calendar events, and two read-only orientation tools: `user_list_memo_views`
+(surfaces a user's named CEL filters for reuse with `memo_list_memos`) and
+`auth_get_current_user` (a "whoami" so an agent can resolve its own user — the
+single allowed auth/identity operation). The catalog is scoped for the
+single-user product; the inherited Space, member and invitation tools are not
+exposed over MCP even though the REST API keeps them for Memos compatibility. A
+current build exposes 57 tools.
+
+Five high-use tools carry `_meta: {"anthropic/alwaysLoad": true}` for clients
+that support deferred loading: `memo_list_memos`, `memo_create_memo`,
+`memory_search_memory`, `task_list_tasks` and `calendar_list_calendar_events`.
+The rest of the catalog is left to client-side tool search. The server still
+returns the full available set from `tools/list`, because the protocol requires
+it; deferral is a host-side decision.
 
 | OpenAPI operation | MCP tool |
 | --- | --- |
@@ -190,22 +198,6 @@ resolve its own user — the single allowed auth/identity operation):
 | `AttachmentService_DeleteAttachment` | `attachment_delete_attachment` |
 | `UserService_ListMemoViews` | `user_list_memo_views` |
 | `AuthService_GetCurrentUser` | `auth_get_current_user` |
-| `SpaceService_ListSpaces` | `space_list_spaces` |
-| `SpaceService_GetSpace` | `space_get_space` |
-| `SpaceService_CreateSpace` | `space_create_space` |
-| `SpaceService_UpdateSpace` | `space_update_space` |
-| `SpaceService_DeleteSpace` | `space_delete_space` |
-| `SpaceService_ListSpaceMembers` | `space_list_space_members` |
-| `SpaceService_GetSpaceMember` | `space_get_space_member` |
-| `SpaceService_UpdateSpaceMember` | `space_update_space_member` |
-| `SpaceService_DeleteSpaceMember` | `space_delete_space_member` |
-| `SpaceService_ListSpaceInvitations` | `space_list_space_invitations` |
-| `SpaceService_ListUserSpaceInvitations` | `space_list_user_space_invitations` |
-| `SpaceService_GetSpaceInvitation` | `space_get_space_invitation` |
-| `SpaceService_CreateSpaceInvitation` | `space_create_space_invitation` |
-| `SpaceService_AcceptSpaceInvitation` | `space_accept_space_invitation` |
-| `SpaceService_DeclineSpaceInvitation` | `space_decline_space_invitation` |
-| `SpaceService_DeleteSpaceInvitation` | `space_delete_space_invitation` |
 | `TaskService_ListTasks` | `task_list_tasks` |
 | `TaskService_GetTask` | `task_get_task` |
 | `TaskService_CreateTask` | `task_create_task` |
@@ -232,11 +224,8 @@ by `_`. So `MemoService_ListMemos → memo_list_memos`.
 Per-operation overrides then correct cases the method heuristic gets wrong.
 `MemoService_SetMemoAttachments` and `MemoService_SetMemoRelations` are PATCH
 but declaratively replace the full set on a memo, so they report both
-`IdempotentHint: true` and `DestructiveHint: true`. `MemoService_UpdateMemo`,
-`SpaceService_UpdateSpace`, and `SpaceService_UpdateSpaceMember` also report
-`DestructiveHint: true` because they overwrite existing fields (a member's role
-included). `SpaceService_DeleteSpace` is destructive by method, and the API
-also deletes every memo placed in the space.
+`IdempotentHint: true` and `DestructiveHint: true`. `MemoService_UpdateMemo`
+also reports `DestructiveHint: true` because it overwrites existing fields.
 
 `OpenWorldHint` is `false` for all tools. Annotations are client hints; they do
 not replace API authorization.
