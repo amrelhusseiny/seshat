@@ -17,8 +17,11 @@ dist/
 *.db
 *.db-shm
 *.db-wal
+*.db-journal
 *.sqlite
 *.sqlite3
+*.sqlite-wal
+*.sqlite-shm
 *.db.key
 *.pem
 *.key
