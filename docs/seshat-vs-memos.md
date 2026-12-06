@@ -15,7 +15,10 @@ compatibility, but the interface does not expose them.
 
 | Area | Upstream Memos | Seshat |
 | --- | --- | --- |
+| Workspace | Shared instance with users, Spaces and an Explore feed | Single-user notebook: one owner, one Home timeline, no member or audience management |
 | Notes | Memos on a timeline | Memos on a timeline, plus tasks and calendar events stored as memos |
+| Tasks | Not built in | A personal task list with due dates, priorities, status and tags |
+| Calendar | A memo activity calendar | A separate events calendar with month, week and agenda views, all-day events, colours and time zones |
 | Search | Memo search and filter expressions | One phrase, regex and expression search across memos, tasks and events, sortable by creation or last update |
 | Derived memory | Not part of the core product | A separate, auditable memory database with review, provenance and export |
 | Dreaming | Not part of Memos | A scheduled reflection pass that proposes corrections, merges and missing connections for approval |
@@ -24,6 +27,11 @@ compatibility, but the interface does not expose them.
 | Paging | Offset pages | Keyset pages for the memo timeline, with older offset tokens still accepted |
 | Export | Whole account archive | Whole account or a selected subset, optional attachment bytes, optional memory vectors |
 | API and MCP | Memos, attachments, spaces, users | The canonical API plus tasks, calendar, memory tools and scoped memory tokens; the interface is a single-user notebook |
+
+The interface also folds the sidebar to an icon rail, puts Edit and Focus Mode
+on each memo card, and opens Mermaid diagrams in a full-screen viewer. A task or
+an event remains an ordinary memo in the documented `Task:` / `Event:` format,
+so it exports, imports and opens as a note anywhere, including upstream.
 
 The canonical data stays compatible in both directions. An existing Memos data
 directory or archive can be opened by Seshat, and a Seshat archive without
