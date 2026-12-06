@@ -2,13 +2,11 @@ import { create } from "@bufbuild/protobuf";
 import { Button, Checkbox, Select } from "@usememos/ui";
 import { isEqual } from "lodash-es";
 import { useEffect, useMemo, useState } from "react";
-import { identityProviderServiceClient } from "@/connect";
 import { useInstance } from "@/contexts/InstanceContext";
 import { isFieldManaged, useManagedResource } from "@/hooks/useConfigurationQueries";
 import useDialog from "@/hooks/useDialog";
 import { PRODUCT_NAME } from "@/lib/branding";
 import { toast } from "@/lib/toast";
-import { IdentityProvider } from "@/types/proto/api/idp_service_pb";
 import {
   InstanceAccessMode,
   InstanceSetting_AccessSetting,
@@ -33,7 +31,6 @@ const InstanceSection = () => {
   const { accessSetting: originalAccessSetting, generalSetting: originalGeneralSetting, profile } = useInstance();
   const [instanceAccessSetting, setInstanceAccessSetting] = useState<InstanceSetting_AccessSetting>(originalAccessSetting);
   const [instanceGeneralSetting, setInstanceGeneralSetting] = useState<InstanceSetting_GeneralSetting>(originalGeneralSetting);
-  const [identityProviderList, setIdentityProviderList] = useState<IdentityProvider[]>([]);
   const managedGeneral = useManagedResource(buildInstanceSettingName(InstanceSetting_Key.GENERAL));
   const managedAccess = useManagedResource(buildInstanceSettingName(InstanceSetting_Key.ACCESS));
   const generalLocked = (field: string) => isFieldManaged(managedGeneral, `generalSetting.${field}`);
@@ -49,15 +46,6 @@ const InstanceSection = () => {
   useEffect(() => {
     setInstanceGeneralSetting(originalGeneralSetting);
   }, [originalGeneralSetting]);
-
-  const fetchIdentityProviderList = async () => {
-    const { identityProviders } = await identityProviderServiceClient.listIdentityProviders({});
-    setIdentityProviderList(identityProviders);
-  };
-
-  useEffect(() => {
-    fetchIdentityProviderList();
-  }, []);
 
   const weekStartDayOptions = useMemo(
     () => [
@@ -166,12 +154,7 @@ const InstanceSection = () => {
         title={t("setting.instance.access-title")}
         description={t("setting.instance.access-description")}
         showSeparator
-        actions={
-          groupChip(accessLocked, managedAccess) ??
-          groupChip(
-            ["disallowUserRegistration", "disallowPasswordAuth", "disallowChangeUsername", "disallowChangeNickname"].some(generalLocked),
-          )
-        }
+        actions={groupChip(accessLocked, managedAccess)}
       >
         <SettingList>
           <SettingListItem
@@ -182,54 +165,6 @@ const InstanceSection = () => {
               disabled={profile.demo || accessLocked}
               checked={instanceAccessSetting.accessMode === InstanceAccessMode.PUBLIC}
               onCheckedChange={(checked) => updateAccessMode(checked ? InstanceAccessMode.PUBLIC : InstanceAccessMode.PRIVATE)}
-            />
-          </SettingListItem>
-
-          <SettingListItem
-            label={t("setting.instance.disallow-user-registration")}
-            description={t("setting.instance.disallow-user-registration-description")}
-          >
-            <Checkbox
-              disabled={profile.demo || generalLocked("disallowUserRegistration")}
-              checked={instanceGeneralSetting.disallowUserRegistration}
-              onCheckedChange={(checked) => updatePartialSetting({ disallowUserRegistration: checked })}
-            />
-          </SettingListItem>
-
-          <SettingListItem
-            label={t("setting.instance.disallow-password-auth")}
-            description={t("setting.instance.disallow-password-auth-description")}
-          >
-            <Checkbox
-              disabled={
-                profile.demo ||
-                generalLocked("disallowPasswordAuth") ||
-                (identityProviderList.length === 0 && !instanceGeneralSetting.disallowPasswordAuth)
-              }
-              checked={instanceGeneralSetting.disallowPasswordAuth}
-              onCheckedChange={(checked) => updatePartialSetting({ disallowPasswordAuth: checked })}
-            />
-          </SettingListItem>
-
-          <SettingListItem
-            label={t("setting.instance.disallow-change-username")}
-            description={t("setting.instance.disallow-change-username-description")}
-          >
-            <Checkbox
-              disabled={generalLocked("disallowChangeUsername")}
-              checked={instanceGeneralSetting.disallowChangeUsername}
-              onCheckedChange={(checked) => updatePartialSetting({ disallowChangeUsername: checked })}
-            />
-          </SettingListItem>
-
-          <SettingListItem
-            label={t("setting.instance.disallow-change-nickname")}
-            description={t("setting.instance.disallow-change-nickname-description")}
-          >
-            <Checkbox
-              disabled={generalLocked("disallowChangeNickname")}
-              checked={instanceGeneralSetting.disallowChangeNickname}
-              onCheckedChange={(checked) => updatePartialSetting({ disallowChangeNickname: checked })}
             />
           </SettingListItem>
         </SettingList>

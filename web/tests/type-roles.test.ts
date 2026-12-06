@@ -25,7 +25,7 @@ describe("type roles", () => {
     // A new use is fine when it is one of those roles: add it here. Page titles use `mu-heading`,
     // section titles `mu-label`, body text `mu-body`.
     expect(filesUsing(/\bmu-title\b/)).toEqual([
-      // The sidebar title: a place, Space, person or custom instance name.
+      // The sidebar title: a calendar agenda or a custom instance name.
       "components/EventCalendar/AgendaView.tsx",
       "components/IdentityLabel.tsx",
       "components/MemoActionMenu/MemoShareImagePreview.tsx",
@@ -56,8 +56,6 @@ describe("type roles", () => {
         "components/AppSidebar/ViewsSection.tsx",
         "components/CustomIconPicker.tsx",
         "components/MemoFilters.tsx",
-        "components/SpaceIcon.tsx",
-        "components/SpaceMark.tsx",
         "pages/MemoViews.tsx",
         // The serif wordmark.
         "components/IdentityLabel.tsx",

@@ -29,7 +29,6 @@ import { type AttachmentSection, useAppSidebar } from "@/contexts/AppSidebarCont
 import { useAuth } from "@/contexts/AuthContext";
 import { useGlobalMemoEditor } from "@/contexts/GlobalMemoEditorContext";
 import { useInstance } from "@/contexts/InstanceContext";
-import { useSpaceContext } from "@/contexts/SpaceContext";
 import { useAttachmentLibraryStats } from "@/hooks/useAttachmentLibrary";
 import useCurrentUser from "@/hooks/useCurrentUser";
 import { useFilteredMemoStats } from "@/hooks/useFilteredMemoStats";
@@ -82,17 +81,13 @@ const CollectionSidebarContent = ({
 }) => {
   const t = useTranslate();
   const currentUser = useCurrentUser();
-  const { memoFilter } = useSpaceContext();
   const md = useMediaQuery("md");
   const { mobileOpen, setMobileOpen } = useAppSidebar();
   const { isInitialized: authInitialized } = useAuth();
   const { isInitialized: instanceInitialized } = useInstance();
-  // User-level collections stay aligned with their unscoped feeds even when a Space is remembered.
-  const isUserLevelCollection = context === "archived";
-  const collectionFilter = isUserLevelCollection ? undefined : memoFilter;
   // The counts follow the lists: comments are in them only while the viewer includes comments.
   const commentScopeFilter = useCommentScopeFilter();
-  const statsFilter = combineCELFilters(collectionFilter, scopeFilter, commentScopeFilter);
+  const statsFilter = combineCELFilters(scopeFilter, commentScopeFilter);
   const { statistics, tags } = useFilteredMemoStats({
     context: context === "archived" ? "archived" : "collection",
     filter: statsFilter,
@@ -117,9 +112,8 @@ const CollectionSidebarContent = ({
 
 const AttachmentsSidebarContent = () => {
   const t = useTranslate();
-  const { memoFilter } = useSpaceContext();
   const { attachmentSection, setAttachmentSection, setMobileOpen } = useAppSidebar();
-  const { isComplete, stats } = useAttachmentLibraryStats(memoFilter);
+  const { isComplete, stats } = useAttachmentLibraryStats();
   const total = stats.media + stats.documents + stats.audio;
   const rows: Array<{ value: AttachmentSection; icon: LucideIcon; label: string; count?: number }> = [
     { value: "all", icon: ListIcon, label: t("common.all"), count: isComplete ? total : undefined },

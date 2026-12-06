@@ -4,7 +4,6 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import QuickFindDialog from "@/components/AppSidebar/QuickFindDialog";
 import MemoFilters from "@/components/MemoFilters";
 import { AppSidebarProvider, useAppSidebar } from "@/contexts/AppSidebarContext";
-import { SpaceProvider } from "@/contexts/SpaceContext";
 
 const state = vi.hoisted(() => ({
   currentUser: { name: "users/alice" } as { name: string } | undefined,
@@ -71,11 +70,9 @@ describe("Quick Find navigation", () => {
         {
           path: "*",
           element: (
-            <SpaceProvider>
-              <AppSidebarProvider>
-                <Harness />
-              </AppSidebarProvider>
-            </SpaceProvider>
+            <AppSidebarProvider>
+              <Harness />
+            </AppSidebarProvider>
           ),
         },
       ],

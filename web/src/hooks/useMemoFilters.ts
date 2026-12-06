@@ -7,25 +7,19 @@ import { useMemoViews } from "@/hooks/useUserQueries";
 import { buildTimestampRangeFilter, getLocalDayTimestampRange, getTimeBasisField } from "@/lib/calendar-utils";
 import { combineCELFilters, TOP_LEVEL_MEMO_FILTER } from "@/lib/cel-filter";
 import { getMemoViewId } from "@/lib/memo-views";
-import { buildMemoCreatorFilter, getVisibilityName } from "@/lib/resource-names";
 import { caseInsensitivePattern } from "@/lib/search";
-import { Visibility } from "@/types/proto/api/memo_service_pb";
 
 const escapeFilterValue = (value: string): string => JSON.stringify(value);
 
 export interface UseMemoFiltersOptions {
-  creatorName?: string;
   includeMemoViews?: boolean;
   includePinned?: boolean;
-  visibilities?: Visibility[];
 }
 
 interface BuildMemoFilterOptions {
-  creatorName?: string;
   filters: MemoFilter[];
   includePinned: boolean;
   selectedMemoViewFilter?: string;
-  visibilities?: Visibility[];
   /** Which timestamp a `displayTime` day filter selects on; defaults to creation time. */
   timeBasis?: MemoTimeBasis;
   /** Leaves comments out. A memo list includes them unless its filter says otherwise. */
@@ -33,11 +27,9 @@ interface BuildMemoFilterOptions {
 }
 
 export const buildMemoFilter = ({
-  creatorName,
   filters,
   includePinned,
   selectedMemoViewFilter,
-  visibilities,
   timeBasis = "create_time",
   topLevelOnly = false,
 }: BuildMemoFilterOptions): string | undefined => {
@@ -45,13 +37,6 @@ export const buildMemoFilter = ({
 
   if (topLevelOnly) {
     conditions.push(TOP_LEVEL_MEMO_FILTER);
-  }
-
-  if (creatorName) {
-    const creatorFilter = buildMemoCreatorFilter(creatorName);
-    if (creatorFilter) {
-      conditions.push(creatorFilter);
-    }
   }
 
   if (selectedMemoViewFilter) {
@@ -91,11 +76,6 @@ export const buildMemoFilter = ({
     }
   }
 
-  if (visibilities && visibilities.length > 0) {
-    const visibilityValues = visibilities.map((visibility) => `"${getVisibilityName(visibility)}"`).join(", ");
-    conditions.push(`visibility in [${visibilityValues}]`);
-  }
-
   return combineCELFilters(...conditions);
 };
 
@@ -116,7 +96,7 @@ export const useSelectedMemoViewFilter = (): string | undefined => {
 };
 
 export const useMemoFilters = (options: UseMemoFiltersOptions = {}): string | undefined => {
-  const { creatorName, includeMemoViews = false, includePinned = false, visibilities } = options;
+  const { includeMemoViews = false, includePinned = false } = options;
 
   const { filters } = useMemoFilterContext();
   const selectedMemoViewFilter = useSelectedMemoViewFilter();
@@ -127,14 +107,12 @@ export const useMemoFilters = (options: UseMemoFiltersOptions = {}): string | un
   return useMemo(
     () =>
       buildMemoFilter({
-        creatorName,
         filters,
         includePinned,
         selectedMemoViewFilter: includeMemoViews ? selectedMemoViewFilter : undefined,
-        visibilities,
         timeBasis,
         topLevelOnly: !includeComments,
       }),
-    [creatorName, filters, includePinned, includeMemoViews, selectedMemoViewFilter, visibilities, timeBasis, includeComments],
+    [filters, includePinned, includeMemoViews, selectedMemoViewFilter, timeBasis, includeComments],
   );
 };

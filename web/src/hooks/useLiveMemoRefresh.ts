@@ -4,7 +4,6 @@ import { getRequestToken, refreshAccessToken } from "@/connect";
 import { useAuth } from "@/contexts/AuthContext";
 import { attachmentKeys } from "@/hooks/useAttachmentQueries";
 import { memoKeys } from "@/hooks/useMemoQueries";
-import { spaceKeys } from "@/hooks/useSpaceQueries";
 import { userKeys } from "@/hooks/useUserQueries";
 
 /**
@@ -20,8 +19,6 @@ const SSE_CONNECTION_LOCK_NAME = "memos-sse-connection";
 const SSE_SYNC_CHANNEL_NAME = "memos-sse-sync";
 
 const MEMO_CHANGED_SSE_EVENT_TYPE = "memo.changed" as const;
-const SPACE_CHANGED_SSE_EVENT_TYPE = "space.changed" as const;
-
 /**
  * Change events arrive per memo, so a bulk import or several editors in other
  * tabs produce a burst. Refetching every affected cache for each one is what
@@ -65,7 +62,7 @@ export function useSSEConnectionStatus(): SSEConnectionStatus {
 }
 
 interface SSEChangeEvent {
-  type: typeof MEMO_CHANGED_SSE_EVENT_TYPE | typeof SPACE_CHANGED_SSE_EVENT_TYPE;
+  type: typeof MEMO_CHANGED_SSE_EVENT_TYPE;
 }
 
 type SSESyncMessage =
@@ -79,7 +76,7 @@ type SSESyncMessage =
 
 /**
  * useLiveMemoRefresh connects to the server's SSE endpoint and invalidates
- * Space- and memo-backed React Query caches when a change event is received.
+ * the memo-backed React Query caches when a change event is received.
  *
  * This enables real-time updates across all open instances of the app.
  */
@@ -470,31 +467,21 @@ type LiveQueryClient = ReturnType<typeof useQueryClient>;
 
 interface PendingInvalidation {
   timer: ReturnType<typeof setTimeout>;
-  /** A Space changed, so the Space list has to be refreshed too. */
-  spaces: boolean;
 }
 
 const pendingInvalidations = new WeakMap<LiveQueryClient, PendingInvalidation>();
 
-function handleSSEEvent(event: SSEChangeEvent, queryClient: LiveQueryClient) {
+function handleSSEEvent(_event: SSEChangeEvent, queryClient: LiveQueryClient) {
   const pending = pendingInvalidations.get(queryClient);
-  const spaces = pending?.spaces || event.type === SPACE_CHANGED_SSE_EVENT_TYPE;
   if (pending) clearTimeout(pending.timer);
   const timer = setTimeout(() => {
     pendingInvalidations.delete(queryClient);
-    if (spaces) {
-      invalidateAllLiveQueries(queryClient);
-    } else {
-      invalidateLiveMemoQueries(queryClient);
-    }
+    invalidateLiveMemoQueries(queryClient);
   }, INVALIDATION_COALESCE_MS);
-  pendingInvalidations.set(queryClient, { timer, spaces });
+  pendingInvalidations.set(queryClient, { timer });
 }
 
 function invalidateAllLiveQueries(queryClient: LiveQueryClient) {
-  queryClient.invalidateQueries({ queryKey: spaceKeys.all, refetchType: "active" });
-  // Space invitations are delivered to the inbox and resolved with the same event.
-  queryClient.invalidateQueries({ queryKey: userKeys.notifications(), refetchType: "active" });
   invalidateLiveMemoQueries(queryClient);
 }
 

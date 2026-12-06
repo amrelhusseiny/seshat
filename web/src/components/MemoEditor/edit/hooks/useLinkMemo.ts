@@ -2,10 +2,8 @@ import { create } from "@bufbuild/protobuf";
 import { useEffect, useMemo, useState } from "react";
 import { memoServiceClient } from "@/connect";
 import { useDebouncedEffect } from "@/hooks";
-import useCurrentUser from "@/hooks/useCurrentUser";
 import { TOP_LEVEL_MEMO_FILTER } from "@/lib/cel-filter";
 import { DEFAULT_LIST_MEMOS_PAGE_SIZE } from "@/lib/constants";
-import { buildMemoCreatorFilter } from "@/lib/resource-names";
 import {
   type Memo,
   type MemoRelation,
@@ -22,7 +20,6 @@ interface UseLinkMemoParams {
 }
 
 export const useLinkMemo = ({ isOpen, currentMemoName, existingRelations, onAddRelation }: UseLinkMemoParams) => {
-  const user = useCurrentUser();
   const [searchText, setSearchText] = useState("");
   const [isFetching, setIsFetching] = useState(true);
   const [fetchedMemos, setFetchedMemos] = useState<Memo[]>([]);
@@ -47,10 +44,6 @@ export const useLinkMemo = ({ isOpen, currentMemoName, existingRelations, onAddR
       try {
         // Candidates are top-level memos, as before comments were listed with them.
         const conditions: string[] = [TOP_LEVEL_MEMO_FILTER];
-        const creatorFilter = buildMemoCreatorFilter(user?.name ?? "");
-        if (creatorFilter) {
-          conditions.push(creatorFilter);
-        }
         if (searchText) {
           conditions.push(`content.contains(${JSON.stringify(searchText)})`);
         }

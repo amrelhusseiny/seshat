@@ -8,7 +8,6 @@ import { getLocationCoordinatesText } from "@/components/MemoMetadata/Location/l
 import { MEMO_PANEL_INSET, MEMO_PANEL_WIDTH_CSS, MemoPanel, MemoPanelList, type MemoPanelSize } from "@/components/MemoPanel";
 import { createMemoNavigationState } from "@/components/MemoView/navigation";
 import { useMemoFilterContext } from "@/contexts/MemoFilterContext";
-import { useSpaceContext } from "@/contexts/SpaceContext";
 import useCurrentUser from "@/hooks/useCurrentUser";
 import useMediaQuery from "@/hooks/useMediaQuery";
 import { toast } from "@/lib/toast";
@@ -30,11 +29,10 @@ export function MapView() {
   const routeRef = useRef(location);
   routeRef.current = location;
   const desktop = useMediaQuery("md");
-  const { selectedSpaceName, creatorUsername } = useSpaceContext();
   const user = useCurrentUser();
   const { filters, removeFilter } = useMemoFilterContext();
   const query = useMapMemos();
-  const pins = useMapPins(query.memos, !creatorUsername);
+  const pins = useMapPins(query.memos, true);
   const mapRef = useRef<L.Map | null>(null);
   const [panelSize, setPanelSize] = useState<MemoPanelSize>({ width: 0, height: 0 });
   // Only a real change may re-render the map tree.
@@ -298,9 +296,9 @@ export function MapView() {
           selectionKey={selectedKey}
           emptyText={t(query.complete ? "map.no-results" : "map.loading")}
           compose={
-            composeLocation && user && (!creatorUsername || creatorUsername === user.username)
+            composeLocation && user
               ? {
-                  scope: `map:${user?.name}:${selectedSpaceName ?? "all"}:${locationKey(composeLocation)}`,
+                  scope: `map:${user?.name}:${locationKey(composeLocation)}`,
                   label: t("map.new-here"),
                   defaults: { location: composeLocation },
                   onComposingChange: setComposing,
