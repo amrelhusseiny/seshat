@@ -21,6 +21,8 @@ one of them traceable back to the memo, task or event it came from.
 
 Seshat keeps the Memos engine and data model and adds a layer on top of it:
 
+### Feature set
+
 | Area | Upstream Memos | Seshat |
 | --- | --- | --- |
 | Workspace | A shared instance with users, Spaces and an Explore feed | A single-user notebook: one owner, one Home timeline, no member or audience management |
@@ -28,18 +30,18 @@ Seshat keeps the Memos engine and data model and adds a layer on top of it:
 | Tasks | Not built in | A personal task list with due dates, priorities, status and tags |
 | Calendar | A memo activity calendar | A separate events calendar with month, week and agenda views, all-day events, colours and time zones |
 | Search | Memo search and filter expressions | One phrase, regex and expression search across memos, tasks and events, sortable by creation or last update |
-| Derived memory | Not part of the core product | A separate, auditable memory database with review, provenance and export |
+| Memory | Not part of the core product | A separate, auditable memory database with sources, provenance, review, conflicts, cognition, audit and export |
 | Dreaming | Not part of Memos | A scheduled reflection pass that proposes corrections, merges and missing connections for your approval |
+| Limits | A built-in memo-size cap | No built-in memo-size cap; only the upload cap remains, and the owner may still set a content limit |
+| Export and import | Whole account archive | Whole account or a selected subset, optional attachment bytes, optional memory vectors and a portable memory bundle |
+| API | Memos, attachments, spaces and users over REST, Connect and gRPC | The same canonical API plus tasks, calendar and memory services |
+| MCP | Not exposed by the core app | `/mcp` with 73 tools, including 29 memory and dream tools and scoped memory tokens |
 | Themes | Upstream Light and Dark | Paper Terminal design with Seshat, Seshat Dark and Paper palettes |
-| Storage | Plain SQLite rows | Optional zstd compression at rest, an FTS5 search index and timeline indexes |
-| Paging | Offset pages | Keyset pages for the memo timeline, with older offset tokens still accepted |
-| Export | Whole account archive | Whole account or a selected subset, optional attachment bytes and memory vectors |
-| API and MCP | Memos, attachments, spaces and users | The canonical API plus tasks, calendar, memory tools and scoped memory tokens; the interface is a single-user notebook |
+| Interface | A conventional sidebar | A folding icon rail, Edit and Focus Mode on each memo card, a full-screen Mermaid viewer, and task and calendar sidebars |
 
-The interface also folds the sidebar to an icon rail, puts Edit and Focus Mode
-on each memo card, and opens Mermaid diagrams in a full-screen viewer. A task or
-an event is still a memo in a documented `Task:` / `Event:` format, so it
-exports, imports and opens as a note anywhere, including on an upstream Memos
+The interface also puts a task or an event in the same timeline as any other
+note: both are ordinary memos in a documented `Task:` / `Event:` format, so
+they export, import and open as a note anywhere, including on an upstream Memos
 instance.
 
 The canonical data stays compatible in both directions: an existing Memos data
@@ -47,6 +49,33 @@ directory or archive opens in Seshat, and a Seshat archive without derived data
 imports into upstream Memos. Read
 **[How Seshat compares to Memos](docs/seshat-vs-memos.md)** for the detailed
 list and the compatibility caveats.
+
+### What makes it faster
+
+Seshat spends its optimizations on large personal archives, not only on the
+first page:
+
+| Area | Upstream Memos | Seshat |
+| --- | --- | --- |
+| Content at rest | Plain SQLite text | Optional zstd envelope for bodies of 256 B or more when it saves at least 16 B; short or incompressible bodies stay plain |
+| Storage maintenance | No compression backfill or compact command | `memos db compact` backfills or decompresses content, checkpoints the WAL, refreshes the planner and vacuums the file |
+| Content search | A scan for `content.contains(...)` | SQLite FTS5 trigram index kept current by triggers; terms under three characters still scan |
+| Deep pages | Offset pages | A keyset cursor for time-ordered memo lists; older offset tokens are still accepted |
+| List responses | The server always computes a Markdown snippet | `X-Memos-Include-Snippets: false` skips the parse when the client renders full content |
+| Timeline queries | A scan plus a temporary B-tree | Covering indexes for creation and last-update order, globally and per creator |
+| Sidebar statistics | Pages through memos to count them | One aggregate query; on 30,000 memos, about 770 ms became about 160 ms |
+| Activity calendar | Two timestamp lists per memo | Per-day counts; on 50,000 memos, about 782 KB became about 3.2 KB (741 B compressed instead of 223 KB) |
+| HTTP responses | Uncompressed JSON | Pooled gzip at BestSpeed above 512 B; a 50,000-memo stats response fell from about 2.3 MB to about 320 KB |
+| Frontend assets | gzip on the first request | Brotli precompressed at build time with a gzip fallback; initial assets fell from about 538 KB to 456 KB |
+| Initial bundle | Settings, composer and memo-view code in the shared shell | Route and lazy chunks for settings, the composer, the memo sidebar, the emoji catalog and relative-time formatting; the MemoView chunk fell from 234 KB to 59 KB, the composer is 21 KB lighter, the settings entry chunk is about a third smaller, and the custom relative-time element was replaced by Intl (7 KB) |
+| First paint | The memo list is committed in one render | The first memo paints, then the rest on the next frame; 152 ms became 107 ms after first contentful paint, and long tasks fell from 633 ms to 542 ms |
+| Live updates | Refetch on every change event | Bursts collapse into one refetch round per client every 200 ms |
+| Export size | Whole-archive export | A selected subset, attachment-free exports, best-level deflate, and memory vectors are opt-in |
+
+Compression and the FTS5 index are SQLite-only. MySQL and PostgreSQL keep plain
+text and the scan path; the API and keyset behaviour are the same on all three.
+The figures above come from the fork's benchmark notes and vary with data and
+hardware.
 
 - **Everyday writing.** A single sentence can be a whole memo, or you can take
   your time with a longer entry, using Markdown to give your words structure.
