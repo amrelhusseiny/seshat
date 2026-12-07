@@ -2,6 +2,8 @@ package configuration
 
 import (
 	"context"
+	"path/filepath"
+	"strings"
 	"testing"
 	"time"
 
@@ -101,6 +103,32 @@ func TestApplyLifecycle(t *testing.T) {
 			require.Equal(t, int32(2), resource.WriteOnlyVersion)
 		}
 	}
+}
+
+func TestApplyMissingConfigurationDoesNotDestroyResources(t *testing.T) {
+	ctx := context.Background()
+	s := newTestStore(t)
+	_, state := applyFor(t, loadDesired(t, instanceFiles("Company", "first-password", "1")), s)
+	require.Equal(t, int64(1), state.Serial)
+
+	desired, err := Load(filepath.Join(t.TempDir(), "absent"), OSResolver())
+	require.NoError(t, err)
+	plan, next, err := Apply(ctx, desired, s, ApplyMetadata{Now: time.Now()})
+	require.NoError(t, err)
+	require.Nil(t, next)
+	require.False(t, plan.Valid())
+	require.Contains(t, strings.Join(plan.Message.Errors, "\n"), "managed but no longer declared")
+
+	username := "admin"
+	user, err := s.GetUser(ctx, &store.FindUser{Username: &username})
+	require.NoError(t, err)
+	require.NotNil(t, user, "a missing config directory must not delete the declared user")
+	providers, err := s.ListIdentityProviders(ctx, &store.FindIdentityProvider{})
+	require.NoError(t, err)
+	require.Len(t, providers, 1, "a missing config directory must not delete the provider")
+	record, err := s.GetConfigurationState(ctx)
+	require.NoError(t, err)
+	require.Equal(t, int64(1), record.Serial)
 }
 
 func TestApplyInvalidPlanWritesNothing(t *testing.T) {

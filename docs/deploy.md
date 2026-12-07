@@ -16,6 +16,10 @@ docker run -d \
   ghcr.io/amrelhusseiny/seshat:stable
 ```
 
+`stable` is a moving tag. For a deployment that must upgrade deliberately,
+replace it with an explicit release such as `ghcr.io/amrelhusseiny/seshat:26.12.0`
+and change that value when you are ready to upgrade.
+
 Open `http://localhost:5230` and create the owner account. That account is the
 only one: Seshat is a single-user notebook, so there is no member list or
 registration flow after setup.
@@ -61,6 +65,9 @@ underscores, so `--log-level` is `MEMOS_LOG_LEVEL`.
 | `--log-level` | `MEMOS_LOG_LEVEL` | `info` | `debug`, `info`, `warn` or `error` |
 | `--rate-limit` | `MEMOS_RATE_LIMIT` | `true` | Request rate limiting |
 | `--memo-content-compression` | `MEMOS_MEMO_CONTENT_COMPRESSION` | `true` | Store SQLite memo content compressed at rest; reads, search and exports see plain text |
+| `--backup-before-migrate` | `MEMOS_BACKUP_BEFORE_MIGRATE` | `true` | Snapshot SQLite databases before a schema migration |
+| `--backup-dir` | `MEMOS_BACKUP_DIR` | `<data>/backups` | Where pre-migration and manual snapshots are written |
+| `--backup-retention` | `MEMOS_BACKUP_RETENTION` | `3` | Number of automatic snapshots to keep |
 
 Set `MEMOS_INSTANCE_URL` whenever the instance is behind a proxy or a public
 hostname. SSO sign-in rejects a callback whose origin does not match it.
@@ -82,15 +89,37 @@ The full list, including email, storage and memory tuning, is in
 | `memos_prod.db` | Memos, the owner account, tasks, events and settings | Back this up |
 | `memory.db` | Projections, derived memories, dreams, audit trail | Rebuilt from sources, or restored from a bundle |
 | `memory.db.key` | Encrypts provider keys saved in the interface | Re-enter the keys if lost |
+| `assets/` | Locally stored attachment files | Back this up when `STORAGE` uses local storage |
+
+Instances created before the storage default changed store attachment bytes in
+`memos_prod.db`; new installations use local storage under `assets/`. Either
+way, copy the whole data directory. If the instance uses external object
+storage, back that up separately. If `--dsn` points outside `--data`, that
+database file is not part of the directory copy.
+
+`backups/` holds automatic and manual snapshots. It is intentionally excluded
+from the instance's local-storage size, but it is part of the data volume: keep
+it on persistent storage and include it in off-host backups.
 
 Back up `memory.db.key` with the same care as the databases: without it, keys
 saved in **Memory → Settings** must be entered again. It is not in the database,
 so a copied or exported `memory.db` alone cannot disclose them.
 
-Stop the server and copy the whole data directory for a consistent backup. If
-the instance uses external object storage, back that up separately. While the
-server runs, the owner can use **Settings → Export memos** for a consistent
-account archive that also carries the portable memory bundle.
+Stop the server and copy the whole data directory for a consistent backup. For a
+running SQLite instance, `memos db backup --data <dir>` writes a consistent
+snapshot of both databases, the key and local attachments to
+`<data>/backups/manual-<timestamp>`. Restore it with the server stopped:
+
+```sh
+memos db restore --data <dir> --from <data>/backups/manual-<timestamp>
+```
+
+The server holds an exclusive lock on `<data>/.memos.lock` while it runs; the
+restore command refuses while that lock is held. Existing files are moved to
+`backups/pre-restore-<timestamp>` rather than deleted. Add `--skip-assets` to a
+backup when attachment bytes are in S3 or another external store. While the server runs, the owner can use
+**Settings → Export memos** for a consistent account archive that also carries
+the portable memory bundle.
 
 ## Storage and export size
 
@@ -207,13 +236,30 @@ address; otherwise rate limits see the proxy as every client.
 
 ## Upgrades
 
-Stop the server, back up the data directory, replace the binary or image, and
-start it again. The Memos schema and the memory schema migrate on startup. A
-failed memory migration stops startup with a clear error instead of serving a
-half-initialized memory layer; restoring the backup is safe.
+Stop the server, run `memos db backup --data <dir>`, copy the data directory,
+replace the binary or image, and start it again. The Memos schema and the memory
+schema migrate on startup. SQLite databases are snapshotted automatically
+before a schema change under `<data>/backups`; keep that directory with the data
+it protects. If the snapshot cannot be written, startup stops rather than
+migrating without a rollback copy. A failed memory migration stops startup with
+a clear error instead of serving a half-initialized memory layer; restoring the
+backup is safe.
+
+On MySQL or PostgreSQL, automatic snapshots are not available. Run `mysqldump`
+or `pg_dump` before the upgrade. MySQL commits DDL implicitly, so an interrupted
+migration can leave partial schema changes behind an old version marker; restore
+the dump rather than retrying blindly.
+
+Rolling back means restoring the snapshot, not running the old binary against
+migrated files: a database newer than the binary is rejected on purpose. If the
+data was written with content compression, run `memos db compact --decompress`
+before moving it to upstream Memos or an older Seshat release. The memory
+database also rejects a schema newer than the binary.
 
 Coming from a release before v0.31.0, run the upstream v0.31.0 release once
-first; see [the migration notes](../store/migration/README.md).
+first; see [the migration notes](../store/migration/README.md). The `26.12`
+migration removes the inherited `AI` instance setting and the provider keys it
+held; enter provider credentials again in **Memory → Settings**.
 
 ## Demo mode
 

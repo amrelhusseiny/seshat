@@ -113,7 +113,12 @@ func NewServer(ctx context.Context, profile *profile.Profile, store *store.Store
 	// The memory subsystem has its own SQLite database. Opening it never
 	// touches the Memos schema, and a failure here would otherwise take down
 	// ordinary memo serving, so it is opened eagerly and reported clearly.
-	memoryDatabase, err := memory.Open(filepath.Join(profile.Data, "memory.db"))
+	memoryDatabase, err := memory.OpenWithOptions(filepath.Join(profile.Data, "memory.db"), memory.OpenOptions{
+		BackupBeforeMigrate: profile.BackupBeforeMigrate,
+		BackupDir:           profile.BackupDir,
+		BackupRetention:     profile.BackupRetention,
+		AppVersion:          profile.Version,
+	})
 	if err != nil {
 		return nil, errors.Wrap(err, "failed to open memory database")
 	}

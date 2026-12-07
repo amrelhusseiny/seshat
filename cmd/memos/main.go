@@ -16,6 +16,7 @@ import (
 	"github.com/spf13/viper"
 
 	"github.com/usememos/memos/core/configuration"
+	"github.com/usememos/memos/internal/processlock"
 	"github.com/usememos/memos/internal/profile"
 	"github.com/usememos/memos/internal/version"
 	"github.com/usememos/memos/internal/webhook"
@@ -73,6 +74,9 @@ func init() {
 	rootCmd.Flags().String("log-level", "info", "log verbosity level (debug, info, warn, error)")
 	rootCmd.Flags().Bool("rate-limit", true, "enable request rate limiting")
 	rootCmd.Flags().Bool("memo-content-compression", true, "store SQLite memo content compressed at rest (decoded transparently for the API and exports)")
+	rootCmd.Flags().Bool("backup-before-migrate", true, "snapshot SQLite data before a schema migration runs")
+	rootCmd.Flags().String("backup-dir", "", "directory for pre-migration snapshots (default <data>/backups)")
+	rootCmd.Flags().Int("backup-retention", 3, "number of automatic snapshots to keep")
 	rootCmd.Flags().String("config-dir", configuration.DefaultDir, "directory of declarative configuration files")
 	rootCmd.Flags().String("config-apply", "startup", "when to apply the declarative configuration: startup, or off to leave it to memos config apply")
 	rootCmd.Flags().StringSlice("trusted-proxies", []string{"private"}, "proxies whose forwarding headers identify the client: CIDRs, IPs, \"private\" (default; the loopback and private ranges), or \"none\" when the instance is reached without a header-rewriting proxy")
@@ -94,6 +98,9 @@ func init() {
 		"log-level",
 		"rate-limit",
 		"memo-content-compression",
+		"backup-before-migrate",
+		"backup-dir",
+		"backup-retention",
 		"trusted-proxies",
 		"config-dir",
 		"config-apply",
@@ -131,6 +138,9 @@ func runServer() error {
 		RateLimit:              viper.GetBool("rate-limit"),
 		TrustedProxies:         viper.GetStringSlice("trusted-proxies"),
 		MemoContentCompression: viper.GetBool("memo-content-compression"),
+		BackupBeforeMigrate:    viper.GetBool("backup-before-migrate"),
+		BackupDir:              viper.GetString("backup-dir"),
+		BackupRetention:        viper.GetInt("backup-retention"),
 		Version:                version.GetCurrentVersion(),
 		Commit:                 version.Commit,
 	}
@@ -147,6 +157,14 @@ func runServer() error {
 	if err := instanceProfile.Validate(); err != nil {
 		return errors.Wrap(err, "failed to validate profile")
 	}
+	dataLock, err := processlock.Acquire(filepath.Join(instanceProfile.Data, ".memos.lock"))
+	if err != nil {
+		if errors.Is(err, processlock.ErrHeld) {
+			return errors.Errorf("another Seshat process is already using data directory %s", instanceProfile.Data)
+		}
+		return errors.Wrap(err, "failed to lock data directory")
+	}
+	defer func() { _ = dataLock.Close() }()
 
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
@@ -289,7 +307,11 @@ func applyConfigurationAtStartup(ctx context.Context, storeInstance *store.Store
 		slog.Warn("configuration warning", "warning", warning)
 	}
 	if !plan.Valid() {
-		return errors.Errorf("configuration in %s cannot be applied:\n  %s", dir, strings.Join(plan.Message.Errors, "\n  "))
+		message := strings.Join(plan.Message.Errors, "\n  ")
+		if len(desired.Sources) == 0 {
+			message += "\n  the configuration directory is empty or missing; restore it, or add explicit removed entries to release managed resources"
+		}
+		return errors.Errorf("configuration in %s cannot be applied:\n  %s", dir, message)
 	}
 	if !plan.HasChanges() {
 		if plan.Message.Serial > 0 {

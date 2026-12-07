@@ -182,7 +182,11 @@ git tag 26.12.0 && git push origin 26.12.0
 
 The release workflow validates the tag, runs the upgrade smoke test against the
 previous image, and publishes `amrelhusseiny/seshat` plus a `stable` tag for
-stable releases.
+stable releases. When no earlier supported tag exists, the smoke test uses the
+v0.31.0 baseline image so the first release still exercises an upgrade. The test
+now checks memo content, attachment bytes, saved settings, memory, the memory
+credential key and a stored provider credential, not just that the process
+starts.
 
 ## Working on memory
 

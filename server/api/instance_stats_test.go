@@ -21,6 +21,18 @@ func TestWalkLocalStorage_SumsFileSizes(t *testing.T) {
 	require.Equal(t, int64(13), size)
 }
 
+func TestWalkLocalStorage_SkipsBackupSnapshots(t *testing.T) {
+	dir := t.TempDir()
+	require.NoError(t, os.WriteFile(filepath.Join(dir, "a.txt"), []byte("hello"), 0o600))
+	backups := filepath.Join(dir, "backups", "pre-migration")
+	require.NoError(t, os.MkdirAll(backups, 0o700))
+	require.NoError(t, os.WriteFile(filepath.Join(backups, "memos_prod.db"), []byte("duplicate snapshot"), 0o600))
+
+	size, err := walkLocalStorage(dir)
+	require.NoError(t, err)
+	require.Equal(t, int64(5), size)
+}
+
 func TestWalkLocalStorage_EmptyDir(t *testing.T) {
 	size, err := walkLocalStorage("")
 	require.Error(t, err)

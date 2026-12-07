@@ -138,6 +138,7 @@ func walkLocalStorage(dir string) (int64, error) {
 		return -1, errors.New("empty data directory")
 	}
 	var total int64
+	backups := filepath.Join(dir, "backups")
 	err := filepath.WalkDir(dir, func(path string, entry os.DirEntry, walkErr error) error {
 		if walkErr != nil {
 			if path == dir {
@@ -148,6 +149,11 @@ func walkLocalStorage(dir string) (int64, error) {
 			return nil
 		}
 		if entry.IsDir() {
+			if path == backups {
+				// Snapshots duplicate the database; counting them would make the
+				// instance appear to use far more local storage than it does.
+				return filepath.SkipDir
+			}
 			return nil
 		}
 		info, err := entry.Info()

@@ -35,6 +35,18 @@ start one instance of the new version to run migrations. Start the remaining
 instances only after that instance has completed migration successfully. Do not
 run different Memos versions against the same database during an upgrade.
 
+On SQLite, `memos db backup --data <dir>` snapshots the main and memory databases
+plus the credential key and local attachments; the server also writes a
+pre-migration snapshot automatically before applying a pending schema change.
+Keep the backups outside the running process's write path, or at least on the
+same persistent volume. On MySQL and PostgreSQL, run `mysqldump` or `pg_dump`
+first: automatic snapshots are SQLite-only.
+
+The memory database has its own migration table and transaction. It rejects a
+schema newer than the binary and fails startup on a migration error, so a
+rollback restores the snapshot instead of running old code against a newer
+memory schema.
+
 Migrations run at startup before the HTTP server starts. Index builds can take
 time on large attachment tables and block concurrent writes; SQLite also allows
 only one writer. The attachment lookup index in schema 26.11.1 uses this
