@@ -29,6 +29,7 @@ dist/
 *.pfx
 /.devdata/
 /.seshat/
+/backups/
 .env
 .env.*
 !.env.example

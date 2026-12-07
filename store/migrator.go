@@ -121,6 +121,9 @@ func (s *Store) Migrate(ctx context.Context) error {
 	}
 	// Apply migrations if needed.
 	if order < 0 {
+		if err := s.backupBeforeMigration(ctx, instanceBasicSetting.SchemaVersion, currentSchemaVersion); err != nil {
+			return errors.Wrap(err, "failed to back up before migration")
+		}
 		if err := s.applyMigrations(ctx, instanceBasicSetting.SchemaVersion, currentSchemaVersion); err != nil {
 			return errors.Wrap(err, "failed to apply migrations")
 		}

@@ -43,6 +43,14 @@ type Profile struct {
 	// envelope and decodes it on read. It is a storage detail: the API, export
 	// and import always see plain Markdown. MySQL and PostgreSQL ignore it.
 	MemoContentCompression bool
+	// BackupBeforeMigrate snapshots the SQLite databases before a schema
+	// migration runs. The snapshot is the rollback path when the new binary
+	// cannot start and the old binary refuses the migrated schema.
+	BackupBeforeMigrate bool
+	// BackupDir is where automatic and manual snapshots are written.
+	BackupDir string
+	// BackupRetention is the number of automatic snapshots to keep.
+	BackupRetention int
 }
 
 func checkDataDir(dataDir string) (string, error) {
@@ -122,6 +130,12 @@ func (p *Profile) Validate() error {
 		}
 		dbFile := fmt.Sprintf("memos_%s.db", mode)
 		p.DSN = filepath.Join(dataDir, dbFile)
+	}
+	if p.BackupDir == "" {
+		p.BackupDir = filepath.Join(dataDir, "backups")
+	}
+	if p.BackupRetention <= 0 {
+		p.BackupRetention = 3
 	}
 
 	return nil
