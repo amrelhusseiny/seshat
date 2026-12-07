@@ -325,8 +325,10 @@ create_attachment() {
   local content="$2"
   local payload response encoded uid
   encoded="$(printf '%s' "$content" | base64 | tr -d '\n')"
+  # The RPC maps `body: "attachment"`, so the attachment fields are the body
+  # itself rather than nested under an "attachment" key.
   payload="$(jq -nc --arg filename "smoke.txt" --arg type "text/plain" --arg content "$encoded" \
-    '{attachment:{filename:$filename,type:$type,content:$content}}')"
+    '{filename:$filename,type:$type,content:$content}')"
   response="$(curl --fail --silent --show-error \
     --header "Authorization: Bearer $token" \
     --header 'Content-Type: application/json' \
@@ -388,8 +390,13 @@ assert_memory() {
 
 store_provider_secret() {
   local token="$1"
-  local payload response
-  payload="$(jq -nc '{kind:"embedding",provider:"fake",apiKey:"smoke-provider-secret"}')"
+  local current payload response
+  # The PATCH replaces the whole configuration when no update mask is sent, so
+  # round-trip the current defaults and add only the credential.
+  current="$(curl --fail --silent --show-error \
+    --header "Authorization: Bearer $token" \
+    "$(api_url)/memory/providers/embedding")"
+  payload="$(jq -c '{provider,baseUrl,model,dimensions,credentialEnv,maxConcurrency,requestsPerMinute,batchSize,timeoutSeconds,maxRetries,workerCount,enabled} + {apiKey:"smoke-provider-secret"}' <<<"$current")"
   response="$(curl --fail --silent --show-error \
     --header "Authorization: Bearer $token" \
     --header 'Content-Type: application/json' \
