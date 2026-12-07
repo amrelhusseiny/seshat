@@ -14,6 +14,7 @@ import (
 
 	"github.com/usememos/memos/core/memory"
 	"github.com/usememos/memos/internal/backup"
+	"github.com/usememos/memos/internal/processlock"
 	"github.com/usememos/memos/internal/profile"
 	"github.com/usememos/memos/internal/version"
 	"github.com/usememos/memos/store"
@@ -188,6 +189,13 @@ func runDBRestore(cmd *cobra.Command) error {
 	}
 	if err := verifyManifest(from, manifest); err != nil {
 		return err
+	}
+	held, err := processlock.Held(filepath.Join(instanceProfile.Data, ".memos.lock"))
+	if err != nil {
+		return errors.Wrap(err, "check whether the server is running")
+	}
+	if held {
+		return errors.New("the server is running; stop it before restoring")
 	}
 
 	mainSource, err := findMainDatabase(from, manifest, filepath.Base(instanceProfile.DSN))

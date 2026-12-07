@@ -16,6 +16,7 @@ import (
 	"github.com/spf13/viper"
 
 	"github.com/usememos/memos/core/configuration"
+	"github.com/usememos/memos/internal/processlock"
 	"github.com/usememos/memos/internal/profile"
 	"github.com/usememos/memos/internal/version"
 	"github.com/usememos/memos/internal/webhook"
@@ -156,6 +157,14 @@ func runServer() error {
 	if err := instanceProfile.Validate(); err != nil {
 		return errors.Wrap(err, "failed to validate profile")
 	}
+	dataLock, err := processlock.Acquire(filepath.Join(instanceProfile.Data, ".memos.lock"))
+	if err != nil {
+		if errors.Is(err, processlock.ErrHeld) {
+			return errors.Errorf("another Seshat process is already using data directory %s", instanceProfile.Data)
+		}
+		return errors.Wrap(err, "failed to lock data directory")
+	}
+	defer func() { _ = dataLock.Close() }()
 
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
