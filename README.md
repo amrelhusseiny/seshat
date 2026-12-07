@@ -297,7 +297,8 @@ memos db restore --data <dir> --from <data>/backups/manual-<timestamp>
 ```
 
 Existing files are moved to `backups/pre-restore-<timestamp>` rather than
-deleted. While the server runs, the owner can also use **Settings → Export
+deleted, and restore refuses while the server lock at `<data>/.memos.lock` is
+held. While the server runs, the owner can also use **Settings → Export
 memos** for a consistent account archive: it carries the canonical records
 **and** the portable memory bundle, so an import can restore both. To export
 only some memos, add `?ids=<uid>,<uid>` or a memo-list `?filter=...` expression;

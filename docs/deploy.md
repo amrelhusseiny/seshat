@@ -114,9 +114,10 @@ snapshot of both databases, the key and local attachments to
 memos db restore --data <dir> --from <data>/backups/manual-<timestamp>
 ```
 
-Existing files are moved to `backups/pre-restore-<timestamp>` rather than
-deleted. Add `--skip-assets` to a backup when attachment bytes are in S3 or
-another external store. While the server runs, the owner can use
+The server holds an exclusive lock on `<data>/.memos.lock` while it runs; the
+restore command refuses while that lock is held. Existing files are moved to
+`backups/pre-restore-<timestamp>` rather than deleted. Add `--skip-assets` to a
+backup when attachment bytes are in S3 or another external store. While the server runs, the owner can use
 **Settings → Export memos** for a consistent account archive that also carries
 the portable memory bundle.
 
