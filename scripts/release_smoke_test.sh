@@ -145,6 +145,20 @@ detect_previous_image() {
   bash "$SCRIPT_DIR/release_version.sh" previous-image "$REPO_ROOT"
 }
 
+resolve_previous_image() {
+  if [[ -n "$previous_image" ]]; then
+    return
+  fi
+  if previous_image="$(detect_previous_image 2>/dev/null)"; then
+    return
+  fi
+  # The first CalVer release has no earlier supported tag. Test the documented
+  # baseline upgrade path instead of skipping the job; subsequent releases use
+  # the real previous image.
+  previous_image="${MEMOS_SMOKE_BASELINE_IMAGE:-neosmemo/memos:0.31.0}"
+  log "No supported previous Seshat release; using the v0.31.0 baseline image"
+}
+
 build_local_candidate() {
   local commit_sha build_version image_tag
   command -v pnpm >/dev/null 2>&1 || die "pnpm is required to build the local candidate"
@@ -207,11 +221,13 @@ wait_until_ready() {
 }
 
 current_base_url=""
+current_container=""
 
 set_current_base_url() {
   local container_name="$1"
   local port_mapping port
 
+  current_container="$container_name"
   port_mapping="$(docker port "$container_name" 5230/tcp)"
   port="${port_mapping##*:}"
   [[ -n "$port" ]] || die "could not determine the host port for $container_name"
@@ -304,6 +320,103 @@ assert_memo() {
     jq -e --arg content "$content" '.content == $content' >/dev/null
 }
 
+create_attachment() {
+  local token="$1"
+  local content="$2"
+  local payload response encoded uid
+  encoded="$(printf '%s' "$content" | base64 | tr -d '\n')"
+  payload="$(jq -nc --arg filename "smoke.txt" --arg type "text/plain" --arg content "$encoded" \
+    '{attachment:{filename:$filename,type:$type,content:$content}}')"
+  response="$(curl --fail --silent --show-error \
+    --header "Authorization: Bearer $token" \
+    --header 'Content-Type: application/json' \
+    --data "$payload" \
+    "$(api_url)/attachments")"
+  uid="$(jq -er '.name | sub("^attachments/"; "")' <<<"$response")"
+  [[ -n "$uid" ]] || die "attachment response did not include a name"
+  printf '%s\n' "$uid"
+}
+
+assert_attachment() {
+  local token="$1"
+  local attachment_id="$2"
+  local content="$3"
+  local expected actual body
+  expected="$temp_dir/attachment-expected-$attachment_id"
+  actual="$temp_dir/attachment-actual-$attachment_id"
+  body="$temp_dir/attachment-body-$attachment_id"
+  printf '%s' "$content" >"$expected"
+  curl --fail --silent --show-error \
+    --header "Authorization: Bearer $token" \
+    "$(api_url)/attachments/$attachment_id" >"$body"
+  jq -e --arg name "attachments/$attachment_id" \
+    --arg size "$(wc -c <"$expected")" \
+    '.name == $name and (.size|tostring) == $size' <"$body" >/dev/null
+  curl --fail --silent --show-error \
+    --header "Authorization: Bearer $token" \
+    "$current_base_url/file/attachments/$attachment_id" >"$actual"
+  cmp "$expected" "$actual" >/dev/null
+}
+
+supports_memory() {
+  local token="$1"
+  curl --fail --silent --output /dev/null --max-time 2 \
+    --header "Authorization: Bearer $token" \
+    "$(api_url)/memory/overview"
+}
+
+create_memory() {
+  local token="$1"
+  local payload response
+  payload="$(jq -nc '{space:"personal",kind:"MEMORY_KIND_FACT",title:"Upgrade sentinel",content:"memory created before release upgrade",confidence:0.9}')"
+  response="$(curl --fail --silent --show-error \
+    --header "Authorization: Bearer $token" \
+    --header 'Content-Type: application/json' \
+    --data "$payload" \
+    "$(api_url)/memory/memories")"
+  jq -er '.memory.uid' <<<"$response"
+}
+
+assert_memory() {
+  local token="$1"
+  local uid="$2"
+  curl --fail --silent --show-error \
+    --header "Authorization: Bearer $token" \
+    "$(api_url)/memory/memories/$uid" |
+    jq -e '.memory.content == "memory created before release upgrade"' >/dev/null
+}
+
+store_provider_secret() {
+  local token="$1"
+  local payload response
+  payload="$(jq -nc '{kind:"embedding",provider:"fake",apiKey:"smoke-provider-secret"}')"
+  response="$(curl --fail --silent --show-error \
+    --header "Authorization: Bearer $token" \
+    --header 'Content-Type: application/json' \
+    --request PATCH \
+    --data "$payload" \
+    "$(api_url)/memory/providers/embedding")"
+  jq -e '.credentialSet == true and .credentialSource == "stored"' <<<"$response" >/dev/null
+}
+
+assert_provider_secret() {
+  local token="$1"
+  curl --fail --silent --show-error \
+    --header "Authorization: Bearer $token" \
+    "$(api_url)/memory/providers/embedding" |
+    jq -e '.credentialSet == true and .credentialSource == "stored"' >/dev/null
+}
+
+assert_memory_database() {
+  docker exec "$current_container" test -f /var/opt/memos/memory.db ||
+    die "memory.db was not created in the data volume"
+}
+
+assert_memory_key() {
+  docker exec "$current_container" test -f /var/opt/memos/memory.db.key ||
+    die "memory.db.key was not created in the data volume"
+}
+
 if [[ -z "$candidate_image" ]]; then
   build_local_candidate
 else
@@ -311,7 +424,7 @@ else
 fi
 
 if [[ -z "$previous_image" ]]; then
-  previous_image="$(detect_previous_image)"
+  resolve_previous_image
 fi
 ensure_image "$previous_image"
 [[ "$candidate_image" != "$previous_image" ]] || die "candidate and previous images must be different"
@@ -326,12 +439,20 @@ assert_frontend_assets
 create_admin
 fresh_token="$(sign_in)"
 create_memo "$fresh_token" "release-smoke" "fresh install smoke sentinel"
+fresh_attachment="$(create_attachment "$fresh_token" "fresh install attachment sentinel")"
+fresh_memory="$(create_memory "$fresh_token")"
+store_provider_secret "$fresh_token"
+assert_memory_database
+assert_memory_key
 
 docker restart "$fresh_container" >/dev/null
 set_current_base_url "$fresh_container"
 wait_until_ready "$fresh_container" "$current_base_url"
 fresh_token="$(sign_in)"
 assert_memo "$fresh_token" "release-smoke" "fresh install smoke sentinel"
+assert_attachment "$fresh_token" "$fresh_attachment" "fresh install attachment sentinel"
+assert_memory "$fresh_token" "$fresh_memory"
+assert_provider_secret "$fresh_token"
 docker rm -f "$fresh_container" >/dev/null
 
 log "Running $previous_image to $candidate_image upgrade smoke test"
@@ -340,12 +461,27 @@ start_container "$upgrade_old_container" "$previous_image" "$upgrade_volume"
 create_admin
 upgrade_token="$(sign_in)"
 create_memo "$upgrade_token" "pre-upgrade-smoke" "created before release upgrade"
+upgrade_attachment="$(create_attachment "$upgrade_token" "attachment created before release upgrade")"
+upgrade_memory_supported=0
+upgrade_memory=""
+if supports_memory "$upgrade_token"; then
+  upgrade_memory_supported=1
+  upgrade_memory="$(create_memory "$upgrade_token")"
+  store_provider_secret "$upgrade_token"
+fi
 docker rm -f "$upgrade_old_container" >/dev/null
 
 start_container "$upgrade_new_container" "$candidate_image" "$upgrade_volume"
 assert_frontend_assets
 upgrade_token="$(sign_in)"
 assert_memo "$upgrade_token" "pre-upgrade-smoke" "created before release upgrade"
+assert_attachment "$upgrade_token" "$upgrade_attachment" "attachment created before release upgrade"
+assert_memory_database
+if [[ "$upgrade_memory_supported" == "1" ]]; then
+  assert_memory "$upgrade_token" "$upgrade_memory"
+  assert_provider_secret "$upgrade_token"
+  assert_memory_key
+fi
 create_memo "$upgrade_token" "post-upgrade-smoke" "created after release upgrade"
 assert_memo "$upgrade_token" "post-upgrade-smoke" "created after release upgrade"
 

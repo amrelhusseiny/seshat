@@ -105,6 +105,12 @@ func requireUpgradePreservesData(ctx context.Context, t *testing.T, previous *st
 		}},
 	})
 	require.NoError(t, err)
+	attachment, err := previous.CreateAttachment(ctx, &store.Attachment{
+		UID: "upgrade-attachment", CreatorID: user.ID, Filename: "upgrade-sentinel.txt",
+		Type: "text/plain", Blob: []byte("attachment must survive the upgrade"),
+		Size: int64(len("attachment must survive the upgrade")),
+	})
+	require.NoError(t, err)
 	require.NoError(t, previous.Close())
 
 	verify := func(candidate *store.Store) {
@@ -126,6 +132,11 @@ func requireUpgradePreservesData(ctx context.Context, t *testing.T, previous *st
 		preservedAccess, err := candidate.GetInstanceAccessSetting(ctx)
 		require.NoError(t, err)
 		require.True(t, proto.Equal(access.GetAccessSetting(), preservedAccess), "explicit access mode must not be reset")
+		preservedAttachment, err := candidate.GetAttachment(ctx, &store.FindAttachment{UID: &attachment.UID, GetBlob: true})
+		require.NoError(t, err)
+		require.NotNil(t, preservedAttachment)
+		require.Equal(t, attachment.Filename, preservedAttachment.Filename)
+		require.Equal(t, attachment.Blob, preservedAttachment.Blob, "attachment bytes must survive the upgrade")
 		requireLookupIndexes(ctx, t, candidate, candidateProfile.Driver)
 	}
 
