@@ -17,7 +17,7 @@ Seshat keeps three layers apart:
 
 | Layer | Stored in | Authority |
 | --- | --- | --- |
-| **Canonical records** | `memos_prod.db` | Memos, tasks, calendar events, attachments and the owner account. The only source of truth. |
+| **Canonical records** | `memos_prod.db` plus local attachment files under `assets/` | Memos, tasks, calendar events and the owner account. The only source of truth. |
 | **Derived memories** | `memory.db` | Facts, preferences, events, relationships, profiles and notes inferred from canonical records. Always citations, never edits. |
 | **Cognition** | `memory.db` | Observations, mental models, conflicts and dream proposals about the derived layer. |
 
@@ -365,11 +365,22 @@ unlocks.
 SQLite database (WAL, busy timeout, embedded migrations), so memory writes do not
 contend with ordinary memo writes. It is opened and migrated during startup; if
 that fails, startup stops with a clear error rather than running with a
-half-initialized memory layer.
+half-initialized memory layer. `memory.db.key` encrypts provider credentials and
+must be backed up with the database.
+
+Pending memory migrations are applied in one transaction. Before applying them,
+Seshat writes a snapshot under `<data>/backups` when `--backup-before-migrate` is
+on (the default). A memory database newer than the binary is rejected, just like
+the main schema, so a rollback restores the snapshot instead of running old code
+against a newer schema.
 
 ### Backup and restore
 
-- **Stop and copy** the data directory for a complete backup of both layers.
+- **Stop and copy** the data directory for a complete backup of both layers,
+  including `memory.db.key` and local `assets/`.
+- **`memos db backup --data <dir>`** writes a consistent SQLite snapshot of
+  both databases, the key and local attachments; `memos db restore --from
+  <backup> --data <dir>` restores it with the server stopped.
 - **Account export** (**Settings → Export memos**, the owner) for a
   consistent archive while running.
 - **Memory → Export** for the derived layer alone.

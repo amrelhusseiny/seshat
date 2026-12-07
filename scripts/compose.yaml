@@ -1,6 +1,8 @@
 services:
   seshat:
-    image: ghcr.io/amrelhusseiny/seshat:stable
+    # Pin SESHAT_VERSION to a release (for example 26.12.0) in production so an
+    # upgrade is deliberate. The default follows the moving stable tag.
+    image: ghcr.io/amrelhusseiny/seshat:${SESHAT_VERSION:-stable}
     container_name: seshat
     volumes:
       - ~/.memos/:/var/opt/memos

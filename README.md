@@ -251,6 +251,9 @@ underscores, so `--log-level` is `MEMOS_LOG_LEVEL`.
 | `--log-level` | `MEMOS_LOG_LEVEL` | `info` | `debug`, `info`, `warn` or `error` |
 | `--rate-limit` | `MEMOS_RATE_LIMIT` | `true` | Request rate limiting |
 | `--memo-content-compression` | `MEMOS_MEMO_CONTENT_COMPRESSION` | `true` | Store SQLite memo content compressed at rest; reads and exports see plain text |
+| `--backup-before-migrate` | `MEMOS_BACKUP_BEFORE_MIGRATE` | `true` | Snapshot SQLite databases before a schema migration |
+| `--backup-dir` | `MEMOS_BACKUP_DIR` | `<data>/backups` | Where pre-migration and manual snapshots are written |
+| `--backup-retention` | `MEMOS_BACKUP_RETENTION` | `3` | Number of automatic snapshots to keep |
 
 AI provider credentials can be managed entirely in **Memory → Settings**. A key
 pasted there is encrypted with a key file beside the memory database
@@ -272,19 +275,34 @@ database:
 | `memos_prod.db` | Memos, the owner account, tasks, events and settings | Back this up |
 | `memory.db` | Projections, derived memories, dreams, audit trail | Rebuilt from sources, or restored from a bundle |
 | `memory.db.key` | Encrypts provider keys saved in the interface | Re-enter the keys if lost |
+| `assets/` | Locally stored attachment files | Back this up when `STORAGE` uses local storage |
+
+Instances created before the storage default changed store attachment bytes in
+`memos_prod.db`; new installations use local storage under `assets/`. Either
+way, copy the whole data directory. If the instance uses external object
+storage, back that bucket up separately. If `--dsn` points outside `--data`,
+that database file is not in the directory copy.
 
 Back up `memory.db.key` with the same care as the databases: without it, keys
 saved in **Memory → Settings** must be entered again. It is not in the database,
 so a copied or exported `memory.db` alone cannot disclose them.
 
-Stop the server, copy the directory, and you have a complete backup. Attachments
-are stored in the database by default; if the instance uses external object
-storage, back that up separately. While the server runs, the owner can use
-**Settings → Export memos** for a consistent account archive: it carries the
-canonical records **and** the portable memory bundle, so an import can restore
-both. To export only some memos, add `?ids=<uid>,<uid>` or a memo-list
-`?filter=...` expression; the archive keeps the normal layout and imports into
-upstream Memos, but carries no derived memory bundle.
+Stop the server, copy the directory, and you have a complete backup. For a
+running instance, `memos db backup --data <dir>` writes a consistent snapshot of
+both SQLite databases, the key and local attachments to
+`<data>/backups/manual-<timestamp>`. Restore it with the server stopped:
+
+```sh
+memos db restore --data <dir> --from <data>/backups/manual-<timestamp>
+```
+
+Existing files are moved to `backups/pre-restore-<timestamp>` rather than
+deleted. While the server runs, the owner can also use **Settings → Export
+memos** for a consistent account archive: it carries the canonical records
+**and** the portable memory bundle, so an import can restore both. To export
+only some memos, add `?ids=<uid>,<uid>` or a memo-list `?filter=...` expression;
+the archive keeps the normal layout and imports into upstream Memos, but carries
+no derived memory bundle.
 Memory → **Export & Import** writes the derived layer alone, with two restore
 modes: derived memories without vectors, or everything including vectors. The
 account archive adds a third choice, which restores memos only and skips memory.
@@ -347,6 +365,25 @@ schema. If `memory.db` cannot be opened or migrated, the server stops startup
 with a clear error instead of serving a half-initialized memory layer; deleting
 the file and restarting rebuilds it from your canonical data. Derived memories
 and dreams are lost unless you exported a bundle first.
+
+Before an upgrade, on SQLite:
+
+1. Stop the server and run `memos db backup --data <dir>`.
+2. Keep a copy of `<data>/memory.db.key` and, when using local storage,
+   `<data>/assets/`.
+3. Pin the image or binary to a version; `stable` moves.
+4. Start the new version once and check `/healthz` before starting replicas.
+
+Pre-migration snapshots are created automatically by default under
+`<data>/backups` before a schema change. If the snapshot cannot be written,
+startup stops instead of migrating without a rollback copy. A snapshot from a
+release with content compression is not readable by an older binary until you
+run `memos db compact --decompress`. The database rejects a schema newer than the
+binary, so rolling back means restoring the snapshot, not running the old
+binary against migrated files. On MySQL or PostgreSQL, take a `mysqldump` or
+`pg_dump` first; automatic snapshots are SQLite-only. The `26.12` migration
+removes the inherited `AI` setting and its provider keys; re-enter credentials
+in **Memory → Settings**.
 
 On SQLite, the first start after the `26.12` release builds the memo search
 index once and logs the row count and elapsed time. Memo bodies written from
