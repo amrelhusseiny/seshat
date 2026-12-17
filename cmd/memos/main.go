@@ -10,6 +10,9 @@ import (
 	"regexp"
 	"strings"
 	"syscall"
+	// Embed the IANA time zone database so calendar events and user stats work
+	// on hosts or minimal images without /usr/share/zoneinfo.
+	_ "time/tzdata"
 
 	"github.com/pkg/errors"
 	"github.com/spf13/cobra"

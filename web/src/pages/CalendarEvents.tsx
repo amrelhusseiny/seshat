@@ -4,9 +4,11 @@ import { useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import ConfirmDialog from "@/components/ConfirmDialog";
 import AgendaView from "@/components/EventCalendar/AgendaView";
+import DayView from "@/components/EventCalendar/DayView";
 import {
   addDays,
   addMonths,
+  formatDayTitle,
   formatMonthTitle,
   formatWeekTitle,
   parseDateInputValue,
@@ -24,18 +26,20 @@ import { useElementWidth } from "@/hooks/useElementWidth";
 import i18n from "@/i18n";
 import { getErrorMessage } from "@/lib/error";
 import { showErrorToast, toast } from "@/lib/toast";
+import { cn } from "@/lib/utils";
 import type { CalendarEvent } from "@/types/proto/api/calendar_service_pb";
 import { type Translations, useTranslate } from "@/utils/i18n";
 
-type CalendarViewMode = "month" | "week" | "agenda";
+type CalendarViewMode = "day" | "week" | "month" | "agenda";
 
 const VIEWS: { value: CalendarViewMode; labelKey: Translations }[] = [
-  { value: "month", labelKey: "calendar-events.view-month" },
+  { value: "day", labelKey: "calendar-events.view-day" },
   { value: "week", labelKey: "calendar-events.view-week" },
+  { value: "month", labelKey: "calendar-events.view-month" },
   { value: "agenda", labelKey: "calendar-events.view-agenda" },
 ];
 
-const parseView = (value: string | null): CalendarViewMode => (value === "week" || value === "agenda" ? value : "month");
+const parseView = (value: string | null): CalendarViewMode => (value === "day" || value === "week" || value === "agenda" ? value : "month");
 
 interface EditorState {
   open: boolean;
@@ -65,6 +69,10 @@ const CalendarEvents = () => {
   }, [anchor]);
 
   const { rangeStart, rangeEnd } = useMemo(() => {
+    if (view === "day") {
+      const start = startOfDay(anchor);
+      return { rangeStart: start, rangeEnd: addDays(start, 1) };
+    }
     if (view === "week") {
       const start = startOfWeek(anchor);
       return { rangeStart: start, rangeEnd: addDays(start, 7) };
@@ -95,10 +103,17 @@ const CalendarEvents = () => {
   };
 
   const shift = (direction: 1 | -1) => {
-    updateParams(view, view === "week" ? addDays(anchor, direction * 7) : addMonths(anchor, direction));
+    const nextDate =
+      view === "day" ? addDays(anchor, direction) : view === "week" ? addDays(anchor, direction * 7) : addMonths(anchor, direction);
+    updateParams(view, nextDate);
   };
 
-  const title = view === "week" ? formatWeekTitle(startOfWeek(anchor), i18n.language) : "";
+  const title =
+    view === "day"
+      ? formatDayTitle(anchor, i18n.language)
+      : view === "week"
+        ? formatWeekTitle(startOfWeek(anchor), i18n.language)
+        : formatMonthTitle(anchor, i18n.language);
 
   const openCreate = (start: Date, end?: Date) => {
     setEditor({ open: true, defaultStart: start, defaultEnd: end });
@@ -137,7 +152,7 @@ const CalendarEvents = () => {
               onClick={() => shift(-1)}
             />
             <h1 className="truncate mu-heading tracking-normal text-mu-text" aria-live="polite">
-              {view === "week" ? title : formatMonthTitle(anchor, i18n.language)}
+              {title}
             </h1>
             <Button variant="ghost" size="sm" icon={<ChevronRightIcon />} aria-label={t("calendar-events.next")} onClick={() => shift(1)} />
             <Button variant="neutral" size="sm" className="ms-1" onClick={() => updateParams(view, today)}>
@@ -169,11 +184,19 @@ const CalendarEvents = () => {
           {getErrorMessage(error, t("calendar-events.load-failed"))}
         </p>
       ) : isLoading ? (
-        <div className="grid grid-cols-7 gap-px overflow-hidden rounded-mu-lg border border-mu-line bg-mu-line" aria-hidden="true">
-          {Array.from({ length: 35 }, (_, index) => (
+        <div
+          className={cn(
+            "grid gap-px overflow-hidden rounded-mu-lg border border-mu-line bg-mu-line",
+            view === "day" ? "grid-cols-1" : "grid-cols-7",
+          )}
+          aria-hidden="true"
+        >
+          {Array.from({ length: view === "day" ? 1 : 35 }, (_, index) => (
             <div key={index} className="h-16 animate-pulse bg-mu-well/40 sm:h-24" />
           ))}
         </div>
+      ) : view === "day" ? (
+        <DayView anchor={anchor} today={today} events={events} onCreateAt={openCreate} onEditEvent={openEdit} />
       ) : view === "week" ? (
         narrow ? (
           <AgendaView
