@@ -218,6 +218,7 @@ func (s *APIService) CreateCalendarEvent(ctx context.Context, req *apipb.CreateC
 	if err != nil {
 		return nil, err
 	}
+	req.Event.Timezone = strings.TrimSpace(req.Event.Timezone)
 	if err := validateCalendarEventTimezone(req.Event.Timezone); err != nil {
 		return nil, err
 	}
@@ -355,6 +356,7 @@ func (s *APIService) UpdateCalendarEvent(ctx context.Context, req *apipb.UpdateC
 		record.Color = color
 	}
 	if has("timezone") {
+		req.Event.Timezone = strings.TrimSpace(req.Event.Timezone)
 		if err := validateCalendarEventTimezone(req.Event.Timezone); err != nil {
 			return nil, err
 		}

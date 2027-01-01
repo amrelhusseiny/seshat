@@ -35,7 +35,9 @@ vi.mock("@/hooks/useCalendarEventQueries", () => ({
   useCalendarEvents: () => ({ data: state.events, isLoading: false, error: null }),
 }));
 vi.mock("@/components/MemoView", () => ({
-  default: ({ memo }: { memo: { content: string } }) => <article>{memo.content}</article>,
+  default: ({ memo, compact }: { memo: { content: string }; compact?: boolean }) => (
+    <article data-compact={String(Boolean(compact))}>{memo.content}</article>
+  ),
 }));
 vi.mock("@/components/Tasks/TaskEditorDialog", () => ({
   default: ({ open, task }: { open: boolean; task?: { title: string } }) =>
@@ -94,7 +96,9 @@ describe("search page", () => {
   it("searches memos, tasks and events with one phrase", () => {
     renderSearch();
 
-    expect(screen.getByText("The calendar now has a week view")).toBeInTheDocument();
+    const memoResult = screen.getByText("The calendar now has a week view");
+    expect(memoResult).toBeInTheDocument();
+    expect(memoResult.closest("article")).toHaveAttribute("data-compact", "true");
     expect(screen.getByText("Plan the calendar week")).toBeInTheDocument();
     expect(screen.getByText("Buy milk")).toBeInTheDocument();
     expect(screen.queryByText("Read")).not.toBeInTheDocument();

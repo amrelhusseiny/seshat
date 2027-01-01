@@ -19,6 +19,8 @@ import {
   toDateInputValue,
   toDateTimeInputValue,
 } from "./date";
+import TimezonePicker from "./TimezonePicker";
+import { browserTimeZone, isValidTimeZone } from "./timezones";
 
 export const EVENT_COLORS = ["#3b82f6", "#14b8a6", "#22c55e", "#f59e0b", "#f43f5e", "#8b5cf6"] as const;
 
@@ -30,14 +32,6 @@ const COLOR_LABEL_KEY = {
   "#f43f5e": "calendar-events.color-rose",
   "#8b5cf6": "calendar-events.color-violet",
 } as const;
-
-const resolvedTimeZone = (): string => {
-  try {
-    return Intl.DateTimeFormat().resolvedOptions().timeZone ?? "";
-  } catch {
-    return "";
-  }
-};
 
 interface Props {
   open: boolean;
@@ -86,6 +80,7 @@ const EventEditorDialog = ({
   const [start, setStart] = useState<Date>(new Date());
   const [end, setEnd] = useState<Date>(new Date());
   const [color, setColor] = useState<string>("");
+  const [timezone, setTimezone] = useState<string>(() => browserTimeZone());
   const saving = createEvent.isPending || updateEvent.isPending;
 
   useEffect(() => {
@@ -100,6 +95,7 @@ const EventEditorDialog = ({
       setStart(eventStart(event) ?? new Date());
       setEnd(eventEnd(event) ?? new Date());
       setColor(event.color);
+      setTimezone(event.timezone && isValidTimeZone(event.timezone) ? event.timezone : browserTimeZone());
       return;
     }
     const now = new Date();
@@ -113,6 +109,7 @@ const EventEditorDialog = ({
     setStart(firstStart);
     setEnd(firstEnd);
     setColor("");
+    setTimezone(browserTimeZone());
     // The field errors are reset with the same opening; re-running on them would clear typing.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, event, defaultStart, defaultEnd, initialTitle, initialDescription]);
@@ -160,7 +157,7 @@ const EventEditorDialog = ({
       location,
       allDay,
       color,
-      timezone: event?.timezone || resolvedTimeZone(),
+      timezone: isValidTimeZone(timezone) ? timezone : browserTimeZone(),
     };
     try {
       if (event) {
@@ -236,6 +233,10 @@ const EventEditorDialog = ({
               {fieldErrors.errors.end && <Field.Error match>{fieldErrors.errors.end}</Field.Error>}
             </Field.Root>
           </div>
+          <Field.Root>
+            <Field.Label>{t("calendar-events.field-timezone")}</Field.Label>
+            <TimezonePicker value={timezone} onChange={setTimezone} />
+          </Field.Root>
           <Field.Root>
             <Field.Label>{t("calendar-events.field-location")}</Field.Label>
             <Input

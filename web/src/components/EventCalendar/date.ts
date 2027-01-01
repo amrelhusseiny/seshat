@@ -52,7 +52,7 @@ export const formatCompactTime = (date: Date, locale: string): string =>
 export const formatMonthTitle = (date: Date, locale: string): string => date.toLocaleDateString(locale, { month: "long", year: "numeric" });
 
 export const formatDayTitle = (date: Date, locale: string): string =>
-  date.toLocaleDateString(locale, { weekday: "long", month: "long", day: "numeric" });
+  date.toLocaleDateString(locale, { weekday: "long", month: "long", day: "numeric", year: "numeric" });
 
 export const formatWeekTitle = (weekStart: Date, locale: string): string => {
   const weekEnd = addDays(weekStart, 6);

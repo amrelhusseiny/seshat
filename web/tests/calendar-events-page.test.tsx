@@ -1,6 +1,6 @@
 import { create } from "@bufbuild/protobuf";
 import { timestampFromDate } from "@bufbuild/protobuf/wkt";
-import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { MemoryRouter, useSearchParams } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { type CalendarEvent, CalendarEventSchema } from "@/types/proto/api/calendar_service_pb";
@@ -91,16 +91,79 @@ describe("events calendar page", () => {
     expect(screen.getByRole("heading", { name: "October 2026" })).toBeInTheDocument();
   });
 
-  it("switches between month, week and agenda views", () => {
+  it("switches between day, week, month and agenda views", () => {
     renderPage();
+
+    fireEvent.click(screen.getByRole("button", { name: "Day" }));
+    expect(screen.getByTestId("params")).toHaveTextContent("view=day");
+    expect(screen.getByRole("heading", { name: /November 24, 2026/ })).toBeInTheDocument();
+    expect(screen.getByText("Design review")).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: "Week" }));
     expect(screen.getByTestId("params")).toHaveTextContent("view=week");
     expect(screen.getByRole("heading", { name: /Nov 23/ })).toBeInTheDocument();
 
+    fireEvent.click(screen.getByRole("button", { name: "Month" }));
+    expect(screen.getByTestId("params")).toHaveTextContent("view=month");
+
     fireEvent.click(screen.getByRole("button", { name: "Agenda" }));
     expect(screen.getByTestId("params")).toHaveTextContent("view=agenda");
     expect(screen.getByText("Design review")).toBeInTheDocument();
+  });
+
+  it("moves a day view by one day through the URL", () => {
+    renderPage("/calendar?view=day&date=2026-11-24");
+
+    fireEvent.click(screen.getByRole("button", { name: "Next" }));
+    expect(screen.getByTestId("params")).toHaveTextContent("view=day");
+    expect(screen.getByTestId("params")).toHaveTextContent("date=2026-11-25");
+    expect(screen.getByRole("heading", { name: /November 25, 2026/ })).toBeInTheDocument();
+  });
+
+  it("creates an event when a touch slot is pressed and held", () => {
+    vi.useFakeTimers();
+    try {
+      renderPage("/calendar?view=day&date=2026-11-24");
+      const slot = screen.getByRole("button", { name: /Add an event on Tuesday, November 24 at 9 AM/ });
+
+      fireEvent.pointerDown(slot, { pointerType: "touch", clientX: 10, clientY: 10 });
+      act(() => vi.advanceTimersByTime(500));
+      expect(editorSpy.mock.lastCall?.[0]).toMatchObject({ open: true, defaultStart: at(2026, 11, 24, 9) });
+
+      const calls = editorSpy.mock.calls.length;
+      fireEvent.pointerUp(slot);
+      fireEvent.click(slot);
+      expect(editorSpy).toHaveBeenCalledTimes(calls);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("ignores a touch tap on a slot so scrolling cannot create an event", () => {
+    renderPage("/calendar?view=day&date=2026-11-24");
+    const slot = screen.getByRole("button", { name: /Add an event on Tuesday, November 24 at 9 AM/ });
+
+    fireEvent.pointerDown(slot, { pointerType: "touch", clientX: 10, clientY: 10 });
+    fireEvent.pointerUp(slot);
+    fireEvent.click(slot);
+
+    expect(editorSpy.mock.calls.every(([props]) => !props.open)).toBe(true);
+  });
+
+  it("cancels a hold when the finger moves to scroll", () => {
+    vi.useFakeTimers();
+    try {
+      renderPage("/calendar?view=day&date=2026-11-24");
+      const slot = screen.getByRole("button", { name: /Add an event on Tuesday, November 24 at 9 AM/ });
+
+      fireEvent.pointerDown(slot, { pointerType: "touch", clientX: 10, clientY: 10 });
+      fireEvent.pointerMove(slot, { pointerType: "touch", clientX: 10, clientY: 30 });
+      act(() => vi.advanceTimersByTime(600));
+
+      expect(editorSpy.mock.calls.every(([props]) => !props.open)).toBe(true);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("opens a new event at 9:00 on the anchored day", () => {
